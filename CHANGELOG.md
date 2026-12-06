@@ -17,4 +17,5 @@ First public draft.
   hygiene scan (`tools/`).
 - Agent kit: CLI and MCP server (`kit/`).
 - Python reference implementation (`reference/python/`).
+- JS reference core (`reference/js/`): the reference ledger server's protocol modules.
 - Conformance suite (`tests/`).
