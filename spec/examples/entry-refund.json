@@ -1,0 +1,20 @@
+{
+  "body": {
+    "payment": "81227b2ad507ff9fd1a221ad517a185f38c2a09bc41420c7b93a7cbaef1305df",
+    "refunded_at": "2026-01-14T15:58:05Z",
+    "source_id": "sample-source-b",
+    "v": 1
+  },
+  "entry_hash": "5247d85ae52b619152ea74ad03c6d4f9d255bca7bf034a81ad96995151414539",
+  "kind": "refund",
+  "prev_hash": "81227b2ad507ff9fd1a221ad517a185f38c2a09bc41420c7b93a7cbaef1305df",
+  "recorded_at": "2026-01-14T15:58:44Z",
+  "seq": 798,
+  "signatures": [
+    {
+      "key": "OWbFHCbsKjnnu-_SzYCr-2yMknVvk78PoL5ujFhgxek",
+      "role": "source",
+      "sig": "7bnEGiXkWcvpESeBJErrPNuemWq9LuJ644j4oTor8AzOZOI1fGWs_kcCEDbwUgkbff1FuiPWgpidOw1faN6GDg"
+    }
+  ]
+}

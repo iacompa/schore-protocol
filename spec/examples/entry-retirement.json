@@ -1,0 +1,21 @@
+{
+  "body": {
+    "effective_at": "2026-01-14T16:07:19Z",
+    "reason": "compromised",
+    "retired": "sc1vjjx7leev6kxunsoprdvil3o5h",
+    "successor": "sc1dolv75akhqn7sastm4x43dk5dp",
+    "v": 1
+  },
+  "entry_hash": "0f3e34b9d1c4e19509d144a4c3ab09a33be56c3ade066f665b03d44afa8d1819",
+  "kind": "retirement",
+  "prev_hash": "00308379272f87c8496ced05b27b432d0f8449d8e79e4a001937c17d2e006055",
+  "recorded_at": "2026-01-14T16:07:43Z",
+  "seq": 807,
+  "signatures": [
+    {
+      "key": "ErWwLd2l68-taLw5Y-NfhoMssfg2TQ1sI9vDtHl1uGc",
+      "role": "recovery",
+      "sig": "0Kr9D-y9uEXO5_aGU9Gvwaeic87TAObMhLF6cTzNb6mZN1BrScwdxOfny52i4-mw6NnUgZBR-VdSjxs1t5SFBw"
+    }
+  ]
+}

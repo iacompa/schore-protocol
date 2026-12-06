@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/witness-observation.schema.json",
+  "title": "Witness observation",
+  "description": "One line of a witness log (spec/03-ledger-and-integrity.md §7), signed with the witness key as kind \"witness_observation\". Not a chain entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "body",
+    "signature"
+  ],
+  "properties": {
+    "kind": {
+      "const": "witness_observation"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "ledger",
+        "seq",
+        "head_hash",
+        "entries",
+        "export_sha256",
+        "previous",
+        "status",
+        "detail",
+        "observed_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "ledger": {
+          "type": "string"
+        },
+        "seq": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "head_hash": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entries": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "export_sha256": {
+          "$ref": "defs.schema.json#/$defs/hash"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seq",
+                "head_hash"
+              ],
+              "properties": {
+                "seq": {
+                  "$ref": "defs.schema.json#/$defs/safeInteger"
+                },
+                "head_hash": {
+                  "$ref": "defs.schema.json#/$defs/hash"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "first",
+            "consistent",
+            "alarm_invalid_chain",
+            "alarm_chain_shorter",
+            "alarm_history_rewritten"
+          ]
+        },
+        "detail": {},
+        "observed_at": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "sig"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "defs.schema.json#/$defs/publicKey"
+        },
+        "sig": {
+          "$ref": "defs.schema.json#/$defs/signatureValue"
+        }
+      }
+    }
+  }
+}

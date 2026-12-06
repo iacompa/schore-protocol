@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/subscription.schema.json",
+  "title": "Entry body: subscription",
+  "description": "An agent subscribes to recall notices for some tools (all tools when the list is empty). Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "agent",
+    "tools",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "agent": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "tools": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/slug"
+      }
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

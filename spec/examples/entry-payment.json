@@ -1,0 +1,20 @@
+{
+  "body": {
+    "paid_at": "2026-01-13T14:57:10Z",
+    "receipt": "9f3e3b91339310b230272fee84a45ca3e5aba29347df6e4f074da25ee4f1fa3a",
+    "source_id": "sample-source-a",
+    "v": 1
+  },
+  "entry_hash": "6c62cea52ae1ee3e78e5e423801523f4a0d6a0516837577718fce56a984fa205",
+  "kind": "payment",
+  "prev_hash": "e709f92fb89d2580c4a443df8d5d776f3005494a3288159776852066d2cd7c3a",
+  "recorded_at": "2026-01-13T14:57:47Z",
+  "seq": 796,
+  "signatures": [
+    {
+      "key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
+      "role": "source",
+      "sig": "hz7RvTP5VaIGFDka19blBps4fQ4vuxl49WSzdHn-NCzmsdVN68_H_oo8tO4qLDRjYlahbLUJtUlVZTKk40ROAw"
+    }
+  ]
+}

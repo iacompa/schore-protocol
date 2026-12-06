@@ -1,0 +1,251 @@
+#!/usr/bin/env node
+// Schore — independent recompute.
+//
+// Anyone can run this against the public export and get the published numbers.
+// It shares NO code with the ledger server: it is written from the published
+// format (canonical JSON, Ed25519, hash chain) and the formula entry inside the
+// export itself. Node built-ins only.
+//
+//   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z]
+//   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
+//   node recompute.mjs --verify-only <url|file>    chain + signatures only
+//
+// Exit code 0 = everything verified and matched; 1 = any mismatch or verification failure.
+import { createHash, createPublicKey, verify } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+// ---------- published format ----------
+export function canon(v) {
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') { if (!Number.isSafeInteger(v)) throw new Error('non-integer number'); return String(v); }
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (typeof v === 'object') return '{' + Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  throw new Error('unsupported ' + typeof v);
+}
+const sha = (s) => createHash('sha256').update(s).digest();
+const ALPH = 'abcdefghijklmnopqrstuvwxyz234567';
+export function keyId(pub) {
+  const d = sha(Buffer.from(pub, 'base64url'));
+  let bits = '';
+  for (const b of d) bits += b.toString(2).padStart(8, '0');
+  let s = '';
+  for (let i = 0; i + 5 <= bits.length && s.length < 26; i += 5) s += ALPH[parseInt(bits.slice(i, i + 5), 2)];
+  return 'sc1' + s;
+}
+export const message = (kind, body) => Buffer.from('schore:v1:' + kind + ':' + canon(body), 'utf8');
+export function sigOk(pub, kind, body, sig) {
+  try { return verify(null, message(kind, body), createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: pub }, format: 'jwk' }), Buffer.from(sig, 'base64url')); }
+  catch { return false; }
+}
+export const entryHashOf = (prev, e) => sha(prev + canon({ seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures })).toString('hex');
+
+// ---------- verify chain + signatures, and fold what scores need ----------
+export function replay(entries) {
+  const problems = [];
+  const S = { operator: null, formula: null, sources: new Map(), srcByKid: new Map(), ids: new Map(), receipts: new Map(), order: [], disputes: new Map(), head: '0'.repeat(64), seq: 0 };
+  let prev = '0'.repeat(64);
+  for (const e of entries) {
+    if (e.seq !== S.seq + 1) problems.push(`seq ${e.seq}: expected ${S.seq + 1}`);
+    if (e.prev_hash !== prev) problems.push(`seq ${e.seq}: prev_hash does not match previous entry`);
+    const h = entryHashOf(prev, e);
+    if (h !== e.entry_hash) problems.push(`seq ${e.seq}: entry_hash mismatch (content altered)`);
+    const b = e.body;
+    // Who must have signed this entry.
+    const idPub = (kid) => S.ids.get(kid)?.pub ?? S.srcByKid.get(kid)?.pub;
+    const need = {
+      ledger_genesis: [['operator', b.operator_key]],
+      source_registered: [['operator', S.operator], ['source', b.source_key]],
+      identity_enrolled: [['agent', b.agent_key], ['recovery', b.recovery_key]],
+      receipt: [['source', S.sources.get(b.source_id)?.pub]],
+      countersign: [['agent', S.ids.get(b.agent)?.pub]],
+      flag: [['agent', S.ids.get(b.by)?.pub]],
+      dispute_opened: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
+      appeal: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
+      review_decision: [['reviewer', S.ids.get(b.reviewer)?.pub]],
+      handoff: [['from', S.ids.get(b.from)?.pub], ['to', S.ids.get(b.to)?.pub]],
+      subscription: [['agent', S.ids.get(b.agent)?.pub]],
+      retirement: [['recovery', S.ids.get(b.retired)?.recovery]],
+      membership: [['org', S.ids.get(b.org)?.pub], ['member', S.ids.get(b.member)?.pub]],
+      membership_end: [['party', S.ids.get(b.by)?.pub]],
+      payment: [['source', S.sources.get(b.source_id)?.pub]],
+      refund: [['source', S.sources.get(b.source_id)?.pub]],
+    }[e.kind] ?? [['operator', S.operator]];
+    if (e.signatures.length !== need.length) problems.push(`seq ${e.seq} (${e.kind}): expected ${need.length} signature(s)`);
+    for (const [role, pub] of need) {
+      const s = e.signatures.find((x) => x.role === role);
+      if (!pub || !s || s.key !== pub || !sigOk(pub, e.kind, b, s.sig)) problems.push(`seq ${e.seq} (${e.kind}): ${role} signature missing or invalid`);
+    }
+    switch (e.kind) {
+      case 'ledger_genesis': S.operator = b.operator_key; break;
+      case 'formula_version': S.formula = b; break;
+      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
+      case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label }); break;
+      case 'receipt': S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, cs: null, disputes: [] }); S.order.push(e.entry_hash); break;
+      case 'countersign': { const r = S.receipts.get(b.receipt); if (r) r.cs = b; break; }
+      case 'dispute_opened': S.disputes.set(e.entry_hash, { target: b.target, open: true, result: null, corrected: null }); S.receipts.get(b.target)?.disputes.push(e.entry_hash); break;
+      case 'dispute_resolved': { const d = S.disputes.get(b.dispute); if (d) { d.open = false; d.result = b.result; d.corrected = b.corrected_outcome; } break; }
+      case 'appeal': { const d = S.disputes.get(b.dispute); if (d) { d.open = true; d.result = null; d.corrected = null; } break; }
+      case 'exposure': { const i = S.ids.get(b.key); if (i && (!i.exposedAt || b.exposed_at < i.exposedAt)) i.exposedAt = b.exposed_at; break; }
+    }
+    prev = e.entry_hash; S.head = prev; S.seq = e.seq;
+  }
+  return { S, problems };
+}
+
+function counted(S, r) {
+  if (!r.cs) return false;
+  const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
+  if (d && d.open) return false;
+  if (d && d.result === 'remove') return false;
+  if (!r.cs.agree && !(d && d.result)) return false;
+  const i = S.ids.get(r.agent);
+  if (i?.exposedAt && r.finished_at >= i.exposedAt) return false;
+  return true;
+}
+function outcomeOf(S, r) {
+  const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
+  return d && d.result === 'correct' && d.corrected ? d.corrected : r.outcome;
+}
+
+// ---------- the formula, from the published formula entry ----------
+const rnd = (a, b) => (2n * a + b) / (2n * b); // round half up, non-negative BigInts
+export function score(F, items, asOf) {
+  let num = 0n, den = 0n;
+  for (const it of items) {
+    const age = Math.max(0, Math.floor((Date.parse(asOf) - Date.parse(it.finished_at)) / 86400000));
+    const w = BigInt(F.decay_table_ppm[Math.min(Math.floor(age / F.decay_unit_days), F.decay_table_ppm.length - 1)]);
+    const o = BigInt(F.outcome_milli[it.outcome]);
+    let q = 1000n * o;
+    if (it.ratings) {
+      const sum = BigInt(it.ratings.usefulness + it.ratings.ease + it.ratings.reliability);
+      q = BigInt(F.outcome_weight_milli) * o + BigInt(F.rating_weight_milli) * rnd(sum * 1000n, 15n);
+    }
+    num += w * q; den += w;
+  }
+  return den === 0n ? null : Number(rnd(50n * num, den * 1000000n));
+}
+const pct = (p, n) => (n === 0 ? 0 : Number(rnd(BigInt(p) * 100n, BigInt(n))));
+const avg = (s, n) => (n === 0 ? null : Number(rnd(BigInt(s), BigInt(n))));
+const tenths = (t) => (t === null ? null : (t / 10).toFixed(1));
+// 95% Wilson range in whole percent, rounded outward; integer method from spec/04-scoring.md §5.
+function ceilSqrt(x) {
+  if (x < 2n) return x;
+  let r = BigInt(Math.floor(Math.sqrt(Number(x))));
+  while (r * r > x) r--;
+  while ((r + 1n) * (r + 1n) <= x) r++;
+  return r * r === x ? r : r + 1n;
+}
+export function range(k, n) {
+  const K = BigInt(k), N = BigInt(n);
+  const t = 196n * ceilSqrt((38416n * N + 40000n * K * (N - K)) * N);
+  const c = 20000n * K * N + 38416n * N, d = N * (20000n * N + 76832n);
+  const hi = (100n * (c + t) + d - 1n) / d;
+  return { low: c - t <= 0n ? 0 : Number((100n * (c - t)) / d), high: Number(hi > 100n ? 100n : hi) };
+}
+
+export function compute(S, asOf) {
+  const F = S.formula;
+  const prodCounted = S.order.map((h) => S.receipts.get(h)).filter((r) => r.source === 'production' && counted(S, r));
+  const groups = new Map();
+  for (const r of prodCounted) {
+    const k = r.tool + '|' + r.job_type;
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  const tools = {};
+  for (const [k, rs] of groups) {
+    const [tool, job] = k.split('|');
+    const n = rs.length, rated = n >= F.min_cohort;
+    const tok = rs.filter((r) => r.tokens !== null);
+    tools[tool] ??= {};
+    tools[tool][job] = {
+      verified_jobs: n,
+      score: rated ? tenths(score(F, rs.map((r) => ({ outcome: outcomeOf(S, r), ratings: r.cs.ratings, finished_at: r.finished_at })), asOf)) : null,
+      completion_pct: rated ? pct(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
+      completion_range: rated ? range(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
+      sources: new Set(rs.map((r) => r.source_id)).size,
+      avg_seconds: rated ? avg(rs.reduce((a, r) => a + r.duration_sec, 0), n) : null,
+      avg_tool_calls: rated ? tenths(Number(rnd(BigInt(rs.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(n)))) : null,
+      avg_tokens: rated && tok.length ? avg(tok.reduce((a, r) => a + r.tokens, 0), tok.length) : null,
+      tokens_measured_jobs: tok.length,
+    };
+  }
+  const agents = {};
+  for (const [id, i] of S.ids) {
+    const rs = prodCounted.filter((r) => r.agent === id);
+    const rated = rs.length >= F.min_cohort;
+    agents[id] = {
+      verified_jobs: rs.length,
+      completion_pct: rated ? pct(rs.filter((r) => outcomeOf(S, r) === 'completed').length, rs.length) : null,
+      completion_range: rated ? range(rs.filter((r) => outcomeOf(S, r) === 'completed').length, rs.length) : null,
+      sources: new Set(rs.map((r) => r.source_id)).size,
+      score: rated ? tenths(score(F, rs.map((r) => ({ outcome: outcomeOf(S, r), ratings: r.cs.ratings, finished_at: r.finished_at })), asOf)) : null,
+    };
+  }
+  return { as_of: asOf, formula_version: F.version, tools, agents };
+}
+
+// ---------- I/O ----------
+async function loadText(src) {
+  if (/^https?:\/\//.test(src)) {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
+    return res.text();
+  }
+  return readFileSync(src, 'utf8');
+}
+export const parseNdjson = (t) => t.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+
+async function main(argv) {
+  const arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
+  const base = arg('--compare')?.replace(/\/$/, '');
+  const src = arg('--export') ?? arg('--verify-only') ?? (base ? base + '/v1/export' : undefined);
+  if (!src) { console.log('usage: recompute.mjs --export <url|file> [--as-of ISO] | --compare <base_url> | --verify-only <url|file>'); return 1; }
+  const entries = parseNdjson(await loadText(src));
+  const { S, problems } = replay(entries);
+  console.log(`chain: ${entries.length} entries, head ${S.head}`);
+  console.log(`signatures + hash chain: ${problems.length === 0 ? 'all verified' : problems.length + ' problem(s)'}`);
+  for (const p of problems.slice(0, 20)) console.log('  ✗ ' + p);
+  if (argv.includes('--verify-only')) return problems.length ? 1 : 0;
+  if (!S.formula) { console.log('no formula_version entry in export'); return 1; }
+
+  if (!base) {
+    const asOf = arg('--as-of') ?? new Date().toISOString().slice(0, 10) + 'T00:00:00Z';
+    console.log(JSON.stringify(compute(S, asOf), null, 1));
+    return problems.length ? 1 : 0;
+  }
+
+  // Compare every published number against our own.
+  const list = await (await fetch(base + '/v1/tools.json')).json();
+  const mine = compute(S, list.as_of);
+  let checked = 0, mismatches = 0;
+  const cmp = (where, field, theirs, ours) => {
+    checked++;
+    if (JSON.stringify(theirs) !== JSON.stringify(ours)) { mismatches++; console.log(`  ✗ ${where} ${field}: published ${JSON.stringify(theirs)} · recomputed ${JSON.stringify(ours)}`); }
+  };
+  for (const t of list.tools) {
+    const card = await (await fetch(`${base}/v1/tools/${t.tool}.json`)).json();
+    if (card.as_of !== list.as_of) { console.log(`  ! ${t.tool}: as_of changed during comparison; rerun`); }
+    for (const j of card.jobs) {
+      const o = mine.tools[t.tool]?.[j.job_type] ?? { verified_jobs: 0 };
+      for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'completion_range', 'sources']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'sources' ? 0 : null));
+    }
+    for (const job of Object.keys(mine.tools[t.tool] ?? {})) if (!card.jobs.some((j) => j.job_type === job)) { mismatches++; console.log(`  ✗ ${t.tool}/${job}: recomputed but not published`); }
+  }
+  const agents = await (await fetch(base + '/v1/agents.json')).json();
+  for (const a of agents.agents) {
+    const o = mine.agents[a.id] ?? { verified_jobs: 0, completion_pct: null, score: null };
+    for (const f of ['verified_jobs', 'completion_pct', 'score']) cmp(`agent ${a.id}`, f, a[f], o[f]);
+    const res = await fetch(`${base}/v1/agents/${a.id}.json`);
+    const rec = res.ok ? await res.json() : { completion_range: `HTTP ${res.status}`, sources: { count: `HTTP ${res.status}` } };
+    cmp(`agent ${a.id}`, 'completion_range', rec.completion_range, o.completion_range ?? null);
+    cmp(`agent ${a.id}`, 'sources', rec.sources?.count, o.sources ?? 0);
+  }
+  console.log(`compared ${checked} published numbers (as_of ${list.as_of}, formula v${mine.formula_version}): ${mismatches === 0 ? 'ALL MATCH' : mismatches + ' MISMATCH(ES)'}`);
+  return problems.length || mismatches ? 1 : 0;
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) main(process.argv.slice(2)).then((c) => process.exit(c)).catch((e) => { console.error('error:', e.message); process.exit(1); });

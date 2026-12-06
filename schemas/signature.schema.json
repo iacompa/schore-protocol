@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/signature.schema.json",
+  "title": "Signature",
+  "description": "One signature on an entry: the role it signs as, the public key, and the Ed25519 signature over UTF-8(\"schore:v1:\" + kind + \":\" + canonical(body)).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "role",
+    "key",
+    "sig"
+  ],
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "operator",
+        "source",
+        "agent",
+        "recovery",
+        "reviewer",
+        "from",
+        "to",
+        "org",
+        "member",
+        "party"
+      ]
+    },
+    "key": {
+      "$ref": "defs.schema.json#/$defs/publicKey"
+    },
+    "sig": {
+      "$ref": "defs.schema.json#/$defs/signatureValue"
+    }
+  }
+}

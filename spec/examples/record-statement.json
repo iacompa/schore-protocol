@@ -1,0 +1,39 @@
+{
+  "kind": "record_statement",
+  "body": {
+    "v": 1,
+    "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "label": "Sample Agent",
+    "status": "active",
+    "as_of": "2026-03-01T00:00:00Z",
+    "formula_version": 1,
+    "verified_jobs": 29,
+    "rated": true,
+    "completion_pct": 76,
+    "completion_range": {
+      "low": 57,
+      "high": 88
+    },
+    "sources": 2,
+    "by_type": [
+      {
+        "job_type": "booking",
+        "verified_jobs": 29,
+        "completed": 22
+      }
+    ],
+    "summary_line": "Rated for booking (29 jobs, 57–88% completed).",
+    "chain": {
+      "seq": 895,
+      "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0"
+    },
+    "issued_at": "2026-03-01T09:00:00Z",
+    "valid_until": "2026-03-08T09:00:00Z",
+    "record_url": "https://schore.ai/agents/sc1v3bxjmt4nor5ntqkpudwozd7iw"
+  },
+  "signature": {
+    "role": "operator",
+    "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+    "sig": "POjyqDuQRfgMgZpJq05kAAxbqIMVdDXPfkR00reQ8IGuxwl6TVXVWp9gSKoOYr0WFa1r9wYSC2MdcpgcRLs7CQ"
+  }
+}

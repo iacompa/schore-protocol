@@ -1,0 +1,39 @@
+{
+  "body": {
+    "approved_at": "2025-01-01T00:02:17Z",
+    "environment": "local-dev",
+    "name": "Sample Source A",
+    "source_id": "sample-source-a",
+    "source_key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
+    "tools": [
+      {
+        "category": "booking",
+        "id": "sample-booking",
+        "name": "Sample Booking"
+      },
+      {
+        "category": "crm",
+        "id": "sample-crm",
+        "name": "Sample CRM"
+      }
+    ],
+    "v": 1
+  },
+  "entry_hash": "afdaf46e20c2bcc4f2abe9c357cc8fe3388aad1f626e4e791198bfc5fef14646",
+  "kind": "source_registered",
+  "prev_hash": "6cc4a8cf0813a7030cdced9181ffba47b3818dc65afe8c44e2e83663e4749ef3",
+  "recorded_at": "2025-01-01T00:02:50Z",
+  "seq": 3,
+  "signatures": [
+    {
+      "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+      "role": "operator",
+      "sig": "Ol05R8eKI1DwZlJ7V2y12Cf_CMD7Oe4_8IwJmWumL1X3wah6rKO2btIls_5HxaTXd5nCUT3kfG7OeazLZQPCBQ"
+    },
+    {
+      "key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
+      "role": "source",
+      "sig": "Nunxg5xWAQWHwQ0qX8wy7aUyk9e3xw1G9sYACK6kGwr0LrrV5HSxFgStdl24uTvspOkdw_SNx8xi756zK03QBg"
+    }
+  ]
+}

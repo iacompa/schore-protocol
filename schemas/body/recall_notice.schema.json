@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/recall_notice.schema.json",
+  "title": "Entry body: recall_notice",
+  "description": "Operator follow-up: a tool version whose scores dropped against the previous version. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "tool",
+    "job_type",
+    "version",
+    "previous_version",
+    "jobs",
+    "score_tenths",
+    "previous_score_tenths",
+    "completion_pct",
+    "previous_completion_pct",
+    "formula_version",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "tool": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "job_type": {
+      "$ref": "../defs.schema.json#/$defs/jobType"
+    },
+    "version": {
+      "$ref": "../defs.schema.json#/$defs/version"
+    },
+    "previous_version": {
+      "$ref": "../defs.schema.json#/$defs/version"
+    },
+    "jobs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "score_tenths": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "previous_score_tenths": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "completion_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "previous_completion_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "formula_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,0 +1,2104 @@
+{
+ "about": "Expected values for vectors/sample-ledger.ndjson, computed by the reference ledger implementation (the operator's server core) at as_of. SAMPLE DATA. record_url and url fields use the reference ledger base URL as a placeholder; they are not checks.",
+ "as_of": "2026-03-01T00:00:00Z",
+ "head": {
+  "seq": 895,
+  "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0"
+ },
+ "formula_version": 1,
+ "tools": {
+  "sample-booking": {
+   "tool": "sample-booking",
+   "name": "Sample Booking",
+   "category": "booking",
+   "reported_by": [
+    "sample-source-a",
+    "sample-source-b"
+   ],
+   "verified_jobs": 361,
+   "agents": 6,
+   "jobs": [
+    {
+     "job_type": "booking",
+     "rated": true,
+     "label": "established",
+     "score": "4.3",
+     "verified_jobs": 361,
+     "completion_pct": 85,
+     "completion_range": {
+      "low": 81,
+      "high": 89
+     },
+     "sources": 2,
+     "avg_seconds": 63,
+     "avg_tool_calls": "6.1",
+     "avg_tokens": 1089,
+     "tokens_measured_jobs": 251,
+     "latest_note": "Confirmations came back fast; one retry on a busy slot.",
+     "recall": {
+      "version": "2.0",
+      "previous_version": "1.0",
+      "entry": "1f645b4e012e4d6053c0a46002b99f46fd8fad7bd52207fcd3d1df3f6e139811"
+     }
+    }
+   ],
+   "versions": [
+    {
+     "version": "1.0",
+     "verified_jobs": 349,
+     "completion_pct": 87,
+     "score": "4.4"
+    },
+    {
+     "version": "2.0",
+     "verified_jobs": 12,
+     "completion_pct": null,
+     "score": null
+    }
+   ],
+   "not_counted": 4,
+   "ledger_test_runs": 24,
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1
+  },
+  "sample-crm": {
+   "tool": "sample-crm",
+   "name": "Sample CRM",
+   "category": "crm",
+   "reported_by": [
+    "sample-source-a"
+   ],
+   "verified_jobs": 27,
+   "agents": 2,
+   "jobs": [
+    {
+     "job_type": "crm_update",
+     "rated": true,
+     "label": "early",
+     "score": "4.3",
+     "verified_jobs": 27,
+     "completion_pct": 85,
+     "completion_range": {
+      "low": 67,
+      "high": 95
+     },
+     "sources": 1,
+     "avg_seconds": 59,
+     "avg_tool_calls": "5.8",
+     "avg_tokens": 1247,
+     "tokens_measured_jobs": 12,
+     "latest_note": null,
+     "recall": null
+    }
+   ],
+   "versions": [
+    {
+     "version": "unversioned",
+     "verified_jobs": 27,
+     "completion_pct": 85,
+     "score": "4.3"
+    }
+   ],
+   "not_counted": 2,
+   "ledger_test_runs": 0,
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1
+  },
+  "sample-payments": {
+   "tool": "sample-payments",
+   "name": "Sample Payments",
+   "category": "payments",
+   "reported_by": [
+    "sample-source-b"
+   ],
+   "verified_jobs": 6,
+   "agents": 1,
+   "jobs": [
+    {
+     "job_type": "payment",
+     "rated": false,
+     "label": "not yet rated",
+     "score": null,
+     "verified_jobs": 6,
+     "completion_pct": null,
+     "completion_range": null,
+     "sources": 1,
+     "avg_seconds": null,
+     "avg_tool_calls": null,
+     "avg_tokens": null,
+     "tokens_measured_jobs": 0,
+     "latest_note": null,
+     "recall": null
+    }
+   ],
+   "versions": [
+    {
+     "version": "3.1",
+     "verified_jobs": 6,
+     "completion_pct": null,
+     "score": null
+    }
+   ],
+   "not_counted": 0,
+   "ledger_test_runs": 0,
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1
+  }
+ },
+ "agents": {
+  "sc17t6vostdpkofp46ieojv7bowww": {
+   "id": "sc17t6vostdpkofp46ieojv7bowww",
+   "label": "Sample Reviewer One",
+   "type": "agent",
+   "public_key": "e1aDVpQKUa8uv_TCw9RUNcwmQFPn50Pmv72qI9cLPfs",
+   "recovery_key_id": "sc1ri6ff3tpukrmpi3dkn6kjxnvhz",
+   "recovery_public_key": "zykdLzp-1D_fyx0VWVjn0PueP__Trt4ycc2XhqcRGPM",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:05:02Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Reviewer One — 135 verified jobs · 84% completed · on Schore",
+   "record_url": "https://schore.ai/agents/sc17t6vostdpkofp46ieojv7bowww",
+   "rated": true,
+   "label_quality": "established",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 135,
+   "completion_pct": 84,
+   "completion_range": {
+    "low": 77,
+    "high": 90
+   },
+   "score": "4.2",
+   "sources": {
+    "count": 2,
+    "ids": [
+     "sample-source-a",
+     "sample-source-b"
+    ]
+   },
+   "summary_line": "Rated for booking (111 jobs, 76–91% completed), crm_update (24 jobs, 64–94% completed).",
+   "weighted_points": 161,
+   "avg_seconds_completed": 62,
+   "avg_tokens_completed": 1118,
+   "lifetime": {
+    "tokens": 103912,
+    "jobs_with_tokens": 93,
+    "jobs_without_tokens": 42,
+    "software_switches": 0,
+    "model_switches": 28,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 135,
+      "first": "2025-01-31T23:51:12Z",
+      "last": "2026-02-10T00:16:29Z",
+      "tokens": 103912,
+      "tokens_measured_jobs": 93
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 116,
+      "first": "2025-01-31T23:51:12Z",
+      "last": "2026-02-10T00:16:29Z"
+     },
+     {
+      "name": "not reported",
+      "jobs": 19,
+      "first": "2025-02-27T16:12:07Z",
+      "last": "2025-09-19T00:30:17Z"
+     }
+    ],
+    "first_job": "2025-01-31T23:51:12Z",
+    "last_job": "2026-02-10T00:16:29Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 111,
+     "completed": 94,
+     "sources": 2,
+     "difficulty_tier": 2
+    },
+    {
+     "job_type": "crm_update",
+     "verified_jobs": 24,
+     "completed": 20,
+     "sources": 1,
+     "difficulty_tier": 1
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 111,
+     "completed": 94
+    },
+    {
+     "tool": "sample-crm",
+     "jobs": 24,
+     "completed": 20
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 2,
+    "agreed_with_panel_result": 2
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "cadc7aca29e96127756567b029f85823af9a46da62ac2f22d40a5cf59ebdb5ba",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:16:29Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "6c7e30724f6156a549c1cb96ac9fe8e90be7c1875a2a22454c08aa4300a10196",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:15:56Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "bd4ceb285cd0feaf0fd6d11267a393c8f58c73d2f3f8486a6e33defaa3d23ed1",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:12:15Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "0b37a35455a0a8e51968ee077215824b9ccf1a84dc9eb7014f984ed53673f58d",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:06:00Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "5c0ac6c972ba157d7a8be7b49d0f14d4f320b2c39db860a87e3faaceca7463c5",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-02-09T23:55:32Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "6f0d35435a46026423a047efe69aab5eb86768aceb68aae537e73a50fb8ab608",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-09T23:54:54Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "634c0e0e51144a6d99e77cc95fdddcf0e7e52b1ac546df40a336df2a3f81d6c0",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:33:10Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "45dcaf7718e7e23fd0ba750379cb3b84cd80f8e6a55716e74816f6afa1f21d0f",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:28:28Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "bae420f6e7e98ddad47de9be4bfd38881ee66261193d355363ac081570780089",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:27:29Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "b04aea6443850b9c854466415177867768462277cf1af4179b18685bdccaeae6",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:21:09Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1dolv75akhqn7sastm4x43dk5dp": {
+   "id": "sc1dolv75akhqn7sastm4x43dk5dp",
+   "label": "Sample Successor",
+   "type": "agent",
+   "public_key": "eSi4RVKpDZ_OYkWTlKOcXznXVoeyaXPo6vo6rJq8LKw",
+   "recovery_key_id": "sc1bqkjtf6ecin7mxqyuyw7warg3l",
+   "recovery_public_key": "v06jHqWesQ-dmoskpn5ixAaAYGSyiM5zSg8RNGpTRLY",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:10:54Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": "sc1vjjx7leev6kxunsoprdvil3o5h",
+   "statement": "Sample Successor — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1dolv75akhqn7sastm4x43dk5dp",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 1,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 1,
+    "ids": [
+     "sample-source-a"
+    ]
+   },
+   "summary_line": "Not yet rated: booking (1 of 20 jobs).",
+   "weighted_points": 1.5,
+   "avg_seconds_completed": 106,
+   "avg_tokens_completed": 786,
+   "lifetime": {
+    "tokens": 786,
+    "jobs_with_tokens": 1,
+    "jobs_without_tokens": 0,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 1,
+      "first": "2026-01-14T16:00:48Z",
+      "last": "2026-01-14T16:00:48Z",
+      "tokens": 786,
+      "tokens_measured_jobs": 1
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 1,
+      "first": "2026-01-14T16:00:48Z",
+      "last": "2026-01-14T16:00:48Z"
+     }
+    ],
+    "first_job": "2026-01-14T16:00:48Z",
+    "last_job": "2026-01-14T16:00:48Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 1,
+     "completed": 1,
+     "sources": 1,
+     "difficulty_tier": 2
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 1,
+     "completed": 1
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "cd59b5f0446567eb7fa9bbc02cd23538682accd8a0824c4832f30fc1c277bdfc",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T16:00:48Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1dralzumywmpr744csq2houmode": {
+   "id": "sc1dralzumywmpr744csq2houmode",
+   "label": "Sample Org",
+   "type": "org",
+   "public_key": "sbnjY5u4iSdbb0DVgldjPNk1FRM0JHcGocwkLOD6skI",
+   "recovery_key_id": "sc1qciyyaplf4r75lufcystjaqsov",
+   "recovery_public_key": "Ge8eRSvaUiFtlTTTI5LfIvZCAFq-1yajFlATxhlMXLY",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:12:43Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Org — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1dralzumywmpr744csq2houmode",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 0,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 0,
+    "ids": []
+   },
+   "summary_line": "No verified jobs yet.",
+   "weighted_points": 0,
+   "avg_seconds_completed": null,
+   "avg_tokens_completed": null,
+   "lifetime": {
+    "tokens": null,
+    "jobs_with_tokens": 0,
+    "jobs_without_tokens": 0,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [],
+    "models": [],
+    "first_job": null,
+    "last_job": null
+   },
+   "by_type": [],
+   "tools": [],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [
+    {
+     "member": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+     "member_label": "Sample Agent",
+     "start": "2026-01-12T13:54:15Z",
+     "end": "2026-01-13T13:54:41Z"
+    }
+   ],
+   "recent": [],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1ebbsnh34pk7elkbgzenildv4ev": {
+   "id": "sc1ebbsnh34pk7elkbgzenildv4ev",
+   "label": "Sample Reviewer Two",
+   "type": "agent",
+   "public_key": "jJcuv5SueJQHoSz3sY4N_P0nbBK4k5Kv9_w_IvSEwfE",
+   "recovery_key_id": "sc1g4vvrpmcjflmhhfupiiwptopxo",
+   "recovery_public_key": "CptyoS0VKyOgb8M5s2MLOgKZH0OU18l_5qHJWQbEBIw",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:05:56Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Reviewer Two — 117 verified jobs · 86% completed · on Schore",
+   "record_url": "https://schore.ai/agents/sc1ebbsnh34pk7elkbgzenildv4ev",
+   "rated": true,
+   "label_quality": "established",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 117,
+   "completion_pct": 86,
+   "completion_range": {
+    "low": 78,
+    "high": 92
+   },
+   "score": "4.3",
+   "sources": {
+    "count": 2,
+    "ids": [
+     "sample-source-a",
+     "sample-source-b"
+    ]
+   },
+   "summary_line": "Rated for booking (111 jobs, 77–91% completed). Not yet rated: payment (6 of 20 jobs).",
+   "weighted_points": 154.5,
+   "avg_seconds_completed": 62,
+   "avg_tokens_completed": 1097,
+   "lifetime": {
+    "tokens": 77247,
+    "jobs_with_tokens": 71,
+    "jobs_without_tokens": 46,
+    "software_switches": 0,
+    "model_switches": 38,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 117,
+      "first": "2025-02-01T00:00:36Z",
+      "last": "2026-02-10T00:15:43Z",
+      "tokens": 77247,
+      "tokens_measured_jobs": 71
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 95,
+      "first": "2025-02-01T00:00:36Z",
+      "last": "2026-02-10T00:15:43Z"
+     },
+     {
+      "name": "not reported",
+      "jobs": 22,
+      "first": "2025-02-14T13:40:57Z",
+      "last": "2025-09-21T06:15:07Z"
+     }
+    ],
+    "first_job": "2025-02-01T00:00:36Z",
+    "last_job": "2026-02-10T00:15:43Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 111,
+     "completed": 95,
+     "sources": 2,
+     "difficulty_tier": 2
+    },
+    {
+     "job_type": "payment",
+     "verified_jobs": 6,
+     "completed": 6,
+     "sources": 1,
+     "difficulty_tier": 3
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 111,
+     "completed": 95
+    },
+    {
+     "tool": "sample-payments",
+     "jobs": 6,
+     "completed": 6
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 2,
+    "agreed_with_panel_result": 2
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "6acf41e3315e35c731253516b85edc54c7f569257a9ff64e79d049ef2a2e1782",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:15:43Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "c6b6a74a8a24133972c9db64a2c0e3e1a36cb30aa76882c80181918aa9f3ab67",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:09:28Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "1f303f1691c1e1356fca3a85422b929ef7d7da81f611cc6f74d7999058a4d134",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:03:07Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "e6fb8ac5bdd9ed6c3ab7ef5d83564c7709ce1964d4776f88b3b145cf622a5dea",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-10T00:05:15Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "f2228ccd48ff62c5aaa5034dea2b34fcdaa284363ecfeadda3d8d9aeb0d709a9",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-02-09T23:58:02Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "795db327b4907e0cd81abc1c7c9654ef08110a4aaacd779c17bb0d2b92646a86",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-02-09T23:50:28Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "0977dbbafefc4d86beff6f31fcf1a139a12322d881765da994aabcc5f9aea81e",
+     "tool": "sample-payments",
+     "job_type": "payment",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:46:15Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "fbb0e5786c941a2d59a5e470024098a32c06daf80b705228ade5be45e8fe2bdf",
+     "tool": "sample-payments",
+     "job_type": "payment",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:44:25Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "1e74647faea6a025494e82fba1b6d866f74f9a50b458a7b9665a5a37ee2a28b5",
+     "tool": "sample-payments",
+     "job_type": "payment",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:40:28Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "8ce1529cb69a4638a457ce6b9796ec3b68babbf5e15fba22ddbacfb7e41bb497",
+     "tool": "sample-payments",
+     "job_type": "payment",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-23T18:33:14Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1fcgcl5kkw3xopomgbu7w7y47gx": {
+   "id": "sc1fcgcl5kkw3xopomgbu7w7y47gx",
+   "label": "Sample Reviewer Three",
+   "type": "agent",
+   "public_key": "G6Agc9fU8rVDwTfzqpod7Fr39XlR0NDqez-5yI-ggKk",
+   "recovery_key_id": "sc1njgwamhtbkesyio3jiwhrbdvcp",
+   "recovery_public_key": "1O-9HudcLxURjt2nwkOQSmdMZn0fDK7zweWKyyZedNU",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:07:02Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Reviewer Three — 105 verified jobs · 88% completed · on Schore",
+   "record_url": "https://schore.ai/agents/sc1fcgcl5kkw3xopomgbu7w7y47gx",
+   "rated": true,
+   "label_quality": "established",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 105,
+   "completion_pct": 88,
+   "completion_range": {
+    "low": 79,
+    "high": 93
+   },
+   "score": "4.4",
+   "sources": {
+    "count": 2,
+    "ids": [
+     "sample-source-a",
+     "sample-source-b"
+    ]
+   },
+   "summary_line": "Rated for booking (105 jobs, 79–93% completed).",
+   "weighted_points": 138,
+   "avg_seconds_completed": 62,
+   "avg_tokens_completed": 1097,
+   "lifetime": {
+    "tokens": 79173,
+    "jobs_with_tokens": 74,
+    "jobs_without_tokens": 31,
+    "software_switches": 1,
+    "model_switches": 32,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 61,
+      "first": "2025-01-31T23:57:50Z",
+      "last": "2025-06-15T18:09:53Z",
+      "tokens": 48729,
+      "tokens_measured_jobs": 44
+     },
+     {
+      "name": "sample-runtime-b",
+      "jobs": 44,
+      "first": "2025-06-18T05:04:06Z",
+      "last": "2025-09-21T06:15:07Z",
+      "tokens": 30444,
+      "tokens_measured_jobs": 30
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 86,
+      "first": "2025-01-31T23:57:50Z",
+      "last": "2025-09-21T06:15:07Z"
+     },
+     {
+      "name": "not reported",
+      "jobs": 19,
+      "first": "2025-02-05T17:36:51Z",
+      "last": "2025-09-16T21:37:05Z"
+     }
+    ],
+    "first_job": "2025-01-31T23:57:50Z",
+    "last_job": "2025-09-21T06:15:07Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 105,
+     "completed": 92,
+     "sources": 2,
+     "difficulty_tier": 2
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 105,
+     "completed": 92
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 4,
+    "agreed_with_panel_result": 4
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "e9967912369744990af261278dd73e99232ffb33793bde924df63a494a8b9856",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-21T06:15:07Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "81d803f4072163ae292995bfc861e551f11519069d407754c507483ac6517be2",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-19T00:34:21Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "2fce2309fd195457e184ada0a2003096a573999b07de90ac801dceb1dd33a0a2",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-16T21:37:05Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "24950631187e13ea17f96da65c286c5a29a74b8e5f242136bc2a3aafe4eb9aca",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-14T19:23:55Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "4a787a3cc5bdf49d6d59ffee2c949532532ba87f36484bf272cb270b4395b21d",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-12T18:42:26Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "203b71d58a3afe55d1c4913ecc0e933203387b89c41163770776a4cb464fcbfb",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-10T16:42:25Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "e5a16a276ccea2ee98c4e487b8f251df278567a6fa12408d8aa5062ddbff8916",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-08T07:13:30Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "4f2154dfb1a40856fb44cbed51f09cd648a719ffdbdc4a61f164459e8a8a31fd",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-06T06:50:20Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "8478696f0392838414e3dfd25183139e5b1f6dff3af1fd4bd2078f28f49d1dc2",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-04T06:08:58Z",
+     "runtime": "sample-runtime-b"
+    },
+    {
+     "entry": "4db0bf2b61abdf5a311b9b0bb4e6ea96821f18b21adb9fbfd11201ca5765c987",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2025-09-01T19:23:32Z",
+     "runtime": "sample-runtime-b"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1gwx377ah5do7cexyzjivbbjrai": {
+   "id": "sc1gwx377ah5do7cexyzjivbbjrai",
+   "label": "Sample Exposed",
+   "type": "agent",
+   "public_key": "G4PBgQNGmnRX6Qe4HbnxpqgIh-EZZDvt9tLGUjyN2go",
+   "recovery_key_id": "sc1sxdrgud5hh4j6r6ctu2yoxjjud",
+   "recovery_public_key": "GEpSsup0c0ujqjQOCV5urBlsiMr_vEe_uuEB2wI-gKQ",
+   "status": "compromised",
+   "enrolled_at": "2025-01-01T00:11:46Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": "2026-01-14T18:12:53Z",
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Exposed — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1gwx377ah5do7cexyzjivbbjrai",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 3,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 1,
+    "ids": [
+     "sample-source-a"
+    ]
+   },
+   "summary_line": "Not yet rated: crm_update (3 of 20 jobs).",
+   "weighted_points": 3,
+   "avg_seconds_completed": 29,
+   "avg_tokens_completed": 1619,
+   "lifetime": {
+    "tokens": 1619,
+    "jobs_with_tokens": 1,
+    "jobs_without_tokens": 2,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 3,
+      "first": "2026-01-14T16:06:56Z",
+      "last": "2026-01-14T18:12:52Z",
+      "tokens": 1619,
+      "tokens_measured_jobs": 1
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 3,
+      "first": "2026-01-14T16:06:56Z",
+      "last": "2026-01-14T18:12:52Z"
+     }
+    ],
+    "first_job": "2026-01-14T16:06:56Z",
+    "last_job": "2026-01-14T18:12:52Z"
+   },
+   "by_type": [
+    {
+     "job_type": "crm_update",
+     "verified_jobs": 3,
+     "completed": 3,
+     "sources": 1,
+     "difficulty_tier": 1
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-crm",
+     "jobs": 3,
+     "completed": 3
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 2,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "34054836f4f397557c674aa636068916fad5ed467b5ecd06ee55a52c9dd92954",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "after_exposure",
+     "finished_at": "2026-01-14T20:07:35Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "5dc548f840702f92664b941ccd2c22aea36360fdff0d1b5cd3f84bac31424435",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "after_exposure",
+     "finished_at": "2026-01-14T19:13:05Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "0ec3613a12d7fb95adae9010b10eba36077c174a9a9f8bb6ff5e5c44a1ceee19",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T18:12:52Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "a9c428705e3e2c1c820f2d8c3928c16a73079916303781264cb79e8f1e209838",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T17:05:34Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "9665138369fce7444191066192a16f1330caabb89a412210fb5db1f1e12eea80",
+     "tool": "sample-crm",
+     "job_type": "crm_update",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T16:06:56Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1mpubs6cieadns3fpyohdjsdeto": {
+   "id": "sc1mpubs6cieadns3fpyohdjsdeto",
+   "label": "Sample Test Runner",
+   "type": "agent",
+   "public_key": "0AObYQAKr-FheabPF_gmuBL1fDCVsR-NnysBzOlrDp4",
+   "recovery_key_id": "sc1qotmcxbdpvb6f72v4iut3f7jbr",
+   "recovery_public_key": "R8z4aNlpXNW2pedKsAkTsMCGvoxhRIjnkGrNObJyRyY",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:14:02Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Test Runner — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1mpubs6cieadns3fpyohdjsdeto",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 0,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 0,
+    "ids": []
+   },
+   "summary_line": "No verified jobs yet.",
+   "weighted_points": 0,
+   "avg_seconds_completed": null,
+   "avg_tokens_completed": null,
+   "lifetime": {
+    "tokens": null,
+    "jobs_with_tokens": 0,
+    "jobs_without_tokens": 0,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [],
+    "models": [],
+    "first_job": null,
+    "last_job": null
+   },
+   "by_type": [],
+   "tools": [],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "566dcd1ef1aaaa549658a6b638b5a79f84b8a1f7dc7977d552bf033175dc6402",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:56:45Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "7448520e74cd03386d5e72590f72035bcb576d84e7fac5f69e9ff312a4110c3d",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:59:47Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "e62f41239af14151655caee920ba88102eb9985906ee82b04650fe578e19f852",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:59:24Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "375b61087ebce81bf24cb4c34083ed7b25e6d1f107dcbac76ed83f269c4c8fb9",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:52:33Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "b96f3dddc1754848d5e3d926d9274e71754b32970fc8064afa0c8480b9ddc1df",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:51:45Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "37e765a3f3189058e622e8e55f8408e1795a305c9da20dfdfece1ba0decaadcb",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:47:50Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "8b28a17ad1af29eeaa48bd9f92d4d69f6272098123af623556304db7cf6db82b",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:47:51Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "03b84f9652b4af06005ac2b326a5295f00ff127faca0e54fc0e21a20573305c6",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:41:45Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "818ce5b47549e8e792fbf6e7162b221065cd4fd286409d4707fc57d11fbf0d13",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:45:11Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "8871fe94fd58e84a4636b84270cb78e5f3caca736eeb5cf28b9f81618508103b",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-14T21:47:21Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1u2ity426e2zzva7j3cm5p46ed6": {
+   "id": "sc1u2ity426e2zzva7j3cm5p46ed6",
+   "label": "Sample Helper",
+   "type": "agent",
+   "public_key": "3WDtJzHS_CA1rHYxrB5VUNTcpQ7OT5cNq_RVZOSfum0",
+   "recovery_key_id": "sc1hdmoscck6ppofkngultg4m2vao",
+   "recovery_public_key": "_3wJdMjC1BXYP-Ui31_rkYpmKQksmh33FwujlFJ0dZ8",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:08:50Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Helper — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1u2ity426e2zzva7j3cm5p46ed6",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 0,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 0,
+    "ids": []
+   },
+   "summary_line": "No verified jobs yet.",
+   "weighted_points": 0,
+   "avg_seconds_completed": null,
+   "avg_tokens_completed": null,
+   "lifetime": {
+    "tokens": null,
+    "jobs_with_tokens": 0,
+    "jobs_without_tokens": 0,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [],
+    "models": [],
+    "first_job": null,
+    "last_job": null
+   },
+   "by_type": [],
+   "tools": [],
+   "referrals": {
+    "handed_to_others": {
+     "total": 1,
+     "completed": 1,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1v3bxjmt4nor5ntqkpudwozd7iw": {
+   "id": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+   "label": "Sample Agent",
+   "type": "agent",
+   "public_key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+   "recovery_key_id": "sc1orfy2wxrgx3dhta2yjvhuq5ns5",
+   "recovery_public_key": "Tl8IY6xq_7RA3-DI4f__TBoRFrJTy2t71usUfQAf2vU",
+   "status": "active",
+   "enrolled_at": "2025-01-01T00:07:53Z",
+   "retired_at": null,
+   "retire_reason": null,
+   "exposed_at": null,
+   "successor": null,
+   "predecessor": null,
+   "statement": "Sample Agent — 29 verified jobs · 76% completed · on Schore",
+   "record_url": "https://schore.ai/agents/sc1v3bxjmt4nor5ntqkpudwozd7iw",
+   "rated": true,
+   "label_quality": "early",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 29,
+   "completion_pct": 76,
+   "completion_range": {
+    "low": 57,
+    "high": 88
+   },
+   "score": "4.1",
+   "sources": {
+    "count": 2,
+    "ids": [
+     "sample-source-a",
+     "sample-source-b"
+    ]
+   },
+   "summary_line": "Rated for booking (29 jobs, 57–88% completed).",
+   "weighted_points": 33,
+   "avg_seconds_completed": 65,
+   "avg_tokens_completed": 1112,
+   "lifetime": {
+    "tokens": 22415,
+    "jobs_with_tokens": 20,
+    "jobs_without_tokens": 9,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 29,
+      "first": "2026-01-04T23:51:27Z",
+      "last": "2026-01-12T13:12:07Z",
+      "tokens": 22415,
+      "tokens_measured_jobs": 20
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 29,
+      "first": "2026-01-04T23:51:27Z",
+      "last": "2026-01-12T13:12:07Z"
+     }
+    ],
+    "first_job": "2026-01-04T23:51:27Z",
+    "last_job": "2026-01-12T13:12:07Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 29,
+     "completed": 22,
+     "sources": 2,
+     "difficulty_tier": 2
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 29,
+     "completed": 22
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 1,
+     "completed": 1,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 4,
+   "memberships": [
+    {
+     "org": "sc1dralzumywmpr744csq2houmode",
+     "org_label": "Sample Org",
+     "start": "2026-01-12T13:54:15Z",
+     "end": "2026-01-13T13:54:41Z"
+    }
+   ],
+   "members": [],
+   "recent": [
+    {
+     "entry": "f0d5921da8a9b6998463e2a213bfc1560deebc705974a100af75a687684368c5",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "partial",
+     "standing": "standing",
+     "finished_at": "2026-01-12T13:12:07Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "aa5302215c75e1c483c636e4008dc0b2dc73f1bbf13fa269c4933dc15918c68e",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "awaiting_countersign",
+     "finished_at": "2026-01-12T12:59:35Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "8fe7bf5f94db8b13545b0aeb1ecb1a36f8e0db7360cf70e8b7013e9fd4a61992",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "contested",
+     "finished_at": "2026-01-12T12:54:34Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "7a986724468dd649ea5c0b1d2b1ddbb90424a3208bc709038692a16fbfa63d76",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-12T07:00:47Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "3e092b7eae8231ab406a4666895ec52e9e3ddf55a7532b0e781a43d945d695e9",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-12T00:54:27Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "2f0457894e92c085a0398dbc78a26630508fc8ca150881b343b589acec29e5cf",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "blocked",
+     "standing": "standing",
+     "finished_at": "2026-01-11T18:47:23Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "3b4f405fbd0505ae061b3375e0536c214fcfacf59f03ea0210f6404ee96a92ed",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-11T12:53:23Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "613f58388a690d7702b55c13fb1a577e5007662ae3bd27813c1179b072310834",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-11T06:41:50Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "0e7420a45b06153094a4cb03e30be6dd75645c1c9e2ba9f4efe7acf2189368dc",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "partial",
+     "standing": "standing",
+     "finished_at": "2026-01-11T00:44:05Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "897db3915c708ee8c11a2d8d29899db17a8ec8455851cc5ab337bb32add68ace",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-10T18:42:09Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sc1vjjx7leev6kxunsoprdvil3o5h": {
+   "id": "sc1vjjx7leev6kxunsoprdvil3o5h",
+   "label": "Sample Retiring",
+   "type": "agent",
+   "public_key": "YRN6pLMEsJNJ_C3bp31emmv3hC8oFBa1NWfEgzD1dz0",
+   "recovery_key_id": "sc1t2qewyll6pcoz3l6miqdq5ecq5",
+   "recovery_public_key": "ErWwLd2l68-taLw5Y-NfhoMssfg2TQ1sI9vDtHl1uGc",
+   "status": "compromised",
+   "enrolled_at": "2025-01-01T00:09:58Z",
+   "retired_at": "2026-01-14T16:07:19Z",
+   "retire_reason": "compromised",
+   "exposed_at": null,
+   "successor": "sc1dolv75akhqn7sastm4x43dk5dp",
+   "predecessor": null,
+   "statement": "Sample Retiring — new on Schore — not enough verified work yet",
+   "record_url": "https://schore.ai/agents/sc1vjjx7leev6kxunsoprdvil3o5h",
+   "rated": false,
+   "label_quality": "not yet rated",
+   "min_cohort": 20,
+   "early_below": 100,
+   "verified_jobs": 4,
+   "completion_pct": null,
+   "completion_range": null,
+   "score": null,
+   "sources": {
+    "count": 1,
+    "ids": [
+     "sample-source-a"
+    ]
+   },
+   "summary_line": "Not yet rated: booking (4 of 20 jobs).",
+   "weighted_points": 6,
+   "avg_seconds_completed": 67,
+   "avg_tokens_completed": 1058,
+   "lifetime": {
+    "tokens": 3174,
+    "jobs_with_tokens": 3,
+    "jobs_without_tokens": 1,
+    "software_switches": 0,
+    "model_switches": 0,
+    "software": [
+     {
+      "name": "sample-runtime",
+      "jobs": 4,
+      "first": "2026-01-14T15:51:46Z",
+      "last": "2026-01-14T15:55:11Z",
+      "tokens": 3174,
+      "tokens_measured_jobs": 3
+     }
+    ],
+    "models": [
+     {
+      "name": "sample-model",
+      "jobs": 4,
+      "first": "2026-01-14T15:51:46Z",
+      "last": "2026-01-14T15:55:11Z"
+     }
+    ],
+    "first_job": "2026-01-14T15:51:46Z",
+    "last_job": "2026-01-14T15:55:11Z"
+   },
+   "by_type": [
+    {
+     "job_type": "booking",
+     "verified_jobs": 4,
+     "completed": 4,
+     "sources": 1,
+     "difficulty_tier": 2
+    }
+   ],
+   "tools": [
+    {
+     "tool": "sample-booking",
+     "jobs": 4,
+     "completed": 4
+    }
+   ],
+   "referrals": {
+    "handed_to_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    },
+    "received_from_others": {
+     "total": 0,
+     "completed": 0,
+     "not_completed": 0,
+     "not_counted": 0
+    }
+   },
+   "reviews": {
+    "decisions": 0,
+    "agreed_with_panel_result": 0
+   },
+   "not_counted": 0,
+   "memberships": [],
+   "members": [],
+   "recent": [
+    {
+     "entry": "db429b595e011eafbaf0b8f99db736388999e9e477cd4360799ca9872644cf2c",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T15:55:11Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "e52d14485cc9f435029096dee149a7ee3ea099b232f2e3fef15ebd9cd65588e7",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T15:56:19Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "fca167a2e24276baa2637bb5acd32683e0b408fcdd011b9ea012b66863b45882",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T15:49:53Z",
+     "runtime": "sample-runtime"
+    },
+    {
+     "entry": "560cd9e0454d09efa2ef00d47fc06bdb917a6247a4dc8f81f34fec474d21b82e",
+     "tool": "sample-booking",
+     "job_type": "booking",
+     "outcome": "completed",
+     "standing": "standing",
+     "finished_at": "2026-01-14T15:51:46Z",
+     "runtime": "sample-runtime"
+    }
+   ],
+   "as_of": "2026-03-01T00:00:00Z"
+  }
+ },
+ "sources": {
+  "sample-source-a": {
+   "source": "sample-source-a",
+   "name": "Sample Source A",
+   "environment": "local-dev",
+   "key_id": "sc14ybbkedn7dyifhs7z3a35k5g6p",
+   "registered_entry": "afdaf46e20c2bcc4f2abe9c357cc8fe3388aad1f626e4e791198bfc5fef14646",
+   "tools": [
+    "sample-booking",
+    "sample-crm"
+   ],
+   "receipts": 308,
+   "agents": 7,
+   "awaiting_countersign": 1,
+   "countersigned": 307,
+   "rated": true,
+   "min_cohort": 20,
+   "agent_agreement_pct": 99,
+   "agent_agreement_range": {
+    "low": 97,
+    "high": 100
+   },
+   "disputes": {
+    "receipts_disputed": 2,
+    "resolved": 2,
+    "outcome_changed": 1,
+    "upheld": 1,
+    "open": 0
+   },
+   "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
+   "url": "https://schore.ai/sources/sample-source-a",
+   "as_of": "2026-03-01T00:00:00Z"
+  },
+  "sample-source-b": {
+   "source": "sample-source-b",
+   "name": "Sample Source B",
+   "environment": "local-dev",
+   "key_id": "sc1obc2ht2xypojrqlp4gdyrcfhmg",
+   "registered_entry": "3f3343c465fa7187be8e9efd09ddd9ed4c1c511c5ceeb42e138fb56fdb6cb7f7",
+   "tools": [
+    "sample-booking",
+    "sample-payments"
+   ],
+   "receipts": 92,
+   "agents": 4,
+   "awaiting_countersign": 0,
+   "countersigned": 92,
+   "rated": true,
+   "min_cohort": 20,
+   "agent_agreement_pct": 100,
+   "agent_agreement_range": {
+    "low": 95,
+    "high": 100
+   },
+   "disputes": {
+    "receipts_disputed": 2,
+    "resolved": 1,
+    "outcome_changed": 1,
+    "upheld": 0,
+    "open": 1
+   },
+   "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
+   "url": "https://schore.ai/sources/sample-source-b",
+   "as_of": "2026-03-01T00:00:00Z"
+  }
+ },
+ "checks": [
+  {
+   "tool": "sample-booking",
+   "job": "booking",
+   "rated": true,
+   "label": "established",
+   "score": "4.3",
+   "verified_jobs": 361,
+   "completion_pct": 85,
+   "completion_range": {
+    "low": 81,
+    "high": 89
+   },
+   "sources": 2,
+   "avg_seconds": 63,
+   "avg_tokens": 1089,
+   "tokens_measured_jobs": 251,
+   "recall": "version 2.0 is under a recall notice (scores dropped vs 1.0)",
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "contract",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "payment",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "follow_up",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "voice_setup",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "crm_update",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-booking",
+   "job": "other",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-booking"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "booking",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "contract",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "payment",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "follow_up",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "voice_setup",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "crm_update",
+   "rated": true,
+   "label": "early",
+   "score": "4.3",
+   "verified_jobs": 27,
+   "completion_pct": 85,
+   "completion_range": {
+    "low": 67,
+    "high": 95
+   },
+   "sources": 1,
+   "avg_seconds": 59,
+   "avg_tokens": 1247,
+   "tokens_measured_jobs": 12,
+   "recall": null,
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-crm",
+   "job": "other",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-crm"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "booking",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "contract",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "payment",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 6,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "follow_up",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "voice_setup",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "crm_update",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-payments",
+   "job": "other",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-payments"
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "booking",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "contract",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "payment",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "follow_up",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "voice_setup",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "crm_update",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "sample-unknown-tool",
+   "job": "other",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "min_cohort": 20,
+   "as_of": "2026-03-01T00:00:00Z",
+   "entry_url": null
+  }
+ ],
+ "release_check": {
+  "tool": "sample-booking",
+  "version": "2.0",
+  "baseline_version": "1.0",
+  "verdict": "regressed",
+  "thresholds": {
+   "min_runs_per_task": 10,
+   "completion_drop_pts": 20,
+   "source": "formula v1 recall thresholds"
+  },
+  "tasks": [
+   {
+    "task": "sample-task-book-slot",
+    "version": {
+     "runs": 12,
+     "completed": 6,
+     "completion_pct": 50
+    },
+    "baseline": {
+     "runs": 12,
+     "completed": 12,
+     "completion_pct": 100
+    },
+    "completion_drop_pts": 50,
+    "verdict": "regressed"
+   }
+  ],
+  "note": "Ledger Test runs are labeled test runs and never mix into production scores."
+ },
+ "stats": {
+  "entries": 895,
+  "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0",
+  "receipts": 424,
+  "counted_receipts": 394,
+  "ledger_test_receipts": 24,
+  "tools": 3,
+  "identities": 10,
+  "sources": 2,
+  "open_disputes": 1,
+  "recalls": 1,
+  "environment": "local-dev"
+ }
+}

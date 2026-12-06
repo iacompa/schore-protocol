@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/dispute_opened.schema.json",
+  "title": "Entry body: dispute_opened",
+  "description": "A party to a receipt (its agent or its source) disputes it with an evidence reference. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "target",
+    "by",
+    "claim",
+    "proposed_outcome",
+    "evidence_ref",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "target": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "by": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "claim": {
+      "enum": [
+        "outcome_wrong",
+        "not_my_job",
+        "measurement_wrong"
+      ]
+    },
+    "proposed_outcome": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/outcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_ref": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

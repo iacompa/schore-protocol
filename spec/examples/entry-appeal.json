@@ -1,0 +1,21 @@
+{
+  "body": {
+    "at": "2026-01-12T13:49:50Z",
+    "by": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "dispute": "3870ba315544b936e0def0cf701b96310997a60357e25cd3751ee7e5aebc3ef3",
+    "evidence_ref": "sample-evidence-appeal",
+    "v": 1
+  },
+  "entry_hash": "9a3f2b5f9f51d8482149e0acb0a10518e6b8f7c6e5b853ec949c32e5157be6ac",
+  "kind": "appeal",
+  "prev_hash": "ec8c37b85f312ef360cb3dd49accb01d758ca061857e49db23beefd3ac092bbd",
+  "recorded_at": "2026-01-12T13:50:21Z",
+  "seq": 790,
+  "signatures": [
+    {
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "role": "agent",
+      "sig": "wm0wshcIQt4qOUJQYjSslwz0_GN1Y9SvecAAPXJzEIc0IV1_kVUS7UYJ11R43Qh8PlU2KtCtLmhxR0EFy0-WCA"
+    }
+  ]
+}

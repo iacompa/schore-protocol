@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/identity_enrolled.schema.json",
+  "title": "Entry body: identity_enrolled",
+  "description": "Enrolls an agent or organization identity: working key and recovery key. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "agent_key",
+    "recovery_key",
+    "label",
+    "type",
+    "store",
+    "no_reset_ack",
+    "enrolled_at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "agent_key": {
+      "$ref": "../defs.schema.json#/$defs/publicKey"
+    },
+    "recovery_key": {
+      "$ref": "../defs.schema.json#/$defs/publicKey"
+    },
+    "label": {
+      "$ref": "../defs.schema.json#/$defs/label"
+    },
+    "type": {
+      "enum": [
+        "agent",
+        "org"
+      ]
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "exportable",
+            "one_way"
+          ]
+        },
+        "name": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        }
+      }
+    },
+    "no_reset_ack": {
+      "const": true
+    },
+    "enrolled_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

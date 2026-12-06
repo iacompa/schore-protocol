@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/membership_end.schema.json",
+  "title": "Entry body: membership_end",
+  "description": "Ends a current membership. Signed by the org or the member. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "org",
+    "member",
+    "by",
+    "end"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "org": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "member": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "by": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "end": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

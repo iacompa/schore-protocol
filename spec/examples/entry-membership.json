@@ -1,0 +1,25 @@
+{
+  "body": {
+    "member": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "org": "sc1dralzumywmpr744csq2houmode",
+    "start": "2026-01-12T13:54:15Z",
+    "v": 1
+  },
+  "entry_hash": "f0e636f81ac518d4b9a5864326bab74fcfaf44ee0509103fa1115a341a8ea49d",
+  "kind": "membership",
+  "prev_hash": "f828ab51db05e8dba45a59877440a09c5e8204959c283566c90018e0a50e2827",
+  "recorded_at": "2026-01-12T13:54:41Z",
+  "seq": 793,
+  "signatures": [
+    {
+      "key": "sbnjY5u4iSdbb0DVgldjPNk1FRM0JHcGocwkLOD6skI",
+      "role": "org",
+      "sig": "dGdexL7hgoqDFPZoaq93VoOSLnv6iYBYJT3YPo3Jb1d4IqxyzSGlyW1s9cvVWW70Cd532nmUAdScenPJd7Q_Ag"
+    },
+    {
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "role": "member",
+      "sig": "BVzHtbLoCHtLBCUQoLEcq4VKX7ppqvFqPKD-Zxtvs1UB7ldOSFkhMdSBfpPnSLmffUd2GJKOfNIfr05vSWlhBA"
+    }
+  ]
+}

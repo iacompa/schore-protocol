@@ -1,0 +1,36 @@
+{
+  "body": {
+    "agent": "sc17t6vostdpkofp46ieojv7bowww",
+    "duration_sec": 66,
+    "finished_at": "2025-01-31T23:51:12Z",
+    "job_type": "booking",
+    "outcome": "completed",
+    "proof": "sample-proof-0001",
+    "receipt_id": "sample-r-0001",
+    "runtime": {
+      "model": "sample-model",
+      "software": "sample-runtime",
+      "software_version": null
+    },
+    "source": "production",
+    "source_id": "sample-source-a",
+    "task_id": null,
+    "tokens": 366,
+    "tool": "sample-booking",
+    "tool_calls": 10,
+    "tool_version": "1.0",
+    "v": 1
+  },
+  "entry_hash": "151a80f1a3bf88e04ac0473567e0a4bded6e1fa5317b61f694988e8143388418",
+  "kind": "receipt",
+  "prev_hash": "8e3ec480608267dfe55dabdfc171af38a886d59bb60908c22f64ea0cb324e688",
+  "recorded_at": "2025-02-01T00:00:55Z",
+  "seq": 15,
+  "signatures": [
+    {
+      "key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
+      "role": "source",
+      "sig": "1IznHaCe6LnYCRPYWG9Kt8bXIDTWOmtPWylEVZk6uEXVqu3ZgJIVDxyJT-u5nTmATFKSuiXVKwVtuqYBwSDRDw"
+    }
+  ]
+}

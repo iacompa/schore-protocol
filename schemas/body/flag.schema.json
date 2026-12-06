@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/flag.schema.json",
+  "title": "Entry body: flag",
+  "description": "Any enrolled identity flags an entry for attention. Flags change no number. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "target",
+    "by",
+    "reason",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "target": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "by": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "reason": {
+      "enum": [
+        "looks_wrong",
+        "possible_private_data",
+        "duplicate"
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

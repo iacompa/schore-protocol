@@ -1,0 +1,10 @@
+{
+  "tool": "sample-booking",
+  "job": "contract",
+  "rated": false,
+  "status": "not yet rated",
+  "verified_jobs": 0,
+  "min_cohort": 20,
+  "as_of": "2026-03-01T00:00:00Z",
+  "entry_url": "https://schore.ai/tools/sample-booking"
+}

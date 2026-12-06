@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/review_decision.schema.json",
+  "title": "Entry body: review_decision",
+  "description": "One panel reviewer decision. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "dispute",
+    "round",
+    "reviewer",
+    "decision",
+    "corrected_outcome",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "dispute": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "reviewer": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "decision": {
+      "enum": [
+        "uphold",
+        "correct",
+        "remove"
+      ]
+    },
+    "corrected_outcome": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/outcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

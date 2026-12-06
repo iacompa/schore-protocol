@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/source-request.schema.json",
+  "title": "Source request",
+  "description": "POST /v1/source-requests: a source_registered body pre-signed by the source key (as kind source_registered). Pending until the operator countersigns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "body",
+    "signature"
+  ],
+  "properties": {
+    "body": {
+      "$ref": "body/source_registered.schema.json"
+    },
+    "signature": {
+      "$ref": "defs.schema.json#/$defs/signatureValue"
+    }
+  }
+}

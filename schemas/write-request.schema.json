@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/write-request.schema.json",
+  "title": "Write request",
+  "description": "Request body of every signed write endpoint (spec/07-read-api.md §5). Exactly one entry; private context only for receipt, payment and subscription, where it is required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "body",
+    "signatures"
+  ],
+  "properties": {
+    "body": {
+      "type": "object"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "$ref": "signature.schema.json"
+      }
+    },
+    "private": {
+      "type": "object"
+    }
+  }
+}

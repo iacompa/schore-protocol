@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/private/receipt.schema.json",
+  "title": "Private context: receipt",
+  "description": "Private context sent with a receipt. Stored by the operator, never exported or served.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workspace",
+    "reviews_enabled",
+    "errors"
+  ],
+  "properties": {
+    "workspace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,64}$",
+      "description": "Salted pseudonym of the business workspace."
+    },
+    "reviews_enabled": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "recoverable"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "recoverable": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    }
+  }
+}

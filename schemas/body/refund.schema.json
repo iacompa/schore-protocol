@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/refund.schema.json",
+  "title": "Entry body: refund",
+  "description": "The source records that a payment was refunded. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "payment",
+    "source_id",
+    "refunded_at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "payment": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "source_id": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "refunded_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

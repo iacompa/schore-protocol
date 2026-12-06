@@ -1,0 +1,26 @@
+{
+  "body": {
+    "at": "2026-01-12T13:52:46Z",
+    "from": "sc1u2ity426e2zzva7j3cm5p46ed6",
+    "receipt": "613f58388a690d7702b55c13fb1a577e5007662ae3bd27813c1179b072310834",
+    "to": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "v": 1
+  },
+  "entry_hash": "f828ab51db05e8dba45a59877440a09c5e8204959c283566c90018e0a50e2827",
+  "kind": "handoff",
+  "prev_hash": "85b5471ff27af43f825e7c48f6e133a2d904745ea7352877fc3cd6bf9f88ade9",
+  "recorded_at": "2026-01-12T13:53:15Z",
+  "seq": 792,
+  "signatures": [
+    {
+      "key": "3WDtJzHS_CA1rHYxrB5VUNTcpQ7OT5cNq_RVZOSfum0",
+      "role": "from",
+      "sig": "bcKrGH7J-tMsbpS8CU2ZBrH1sxhtr0bJ0HIY9kzNfElrxDQseCGDK8fdmssJjikh_X2WZGdLr_gETxQxI-hFCg"
+    },
+    {
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "role": "to",
+      "sig": "DKQeMIQ6ol8-Z8EM98EgBftlfIc_mAeFK1rLTd6lwchhpSf-iW63DbMXpMIz4h4qs6cX23UMq-Mka68xGTojAw"
+    }
+  ]
+}

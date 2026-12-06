@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/record-statement.schema.json",
+  "title": "Record statement",
+  "description": "An Agent Track Record's headline numbers, signed by the operator key and pinned to a chain position. Not a chain entry. Signed as kind \"record_statement\".",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "body",
+    "signature"
+  ],
+  "properties": {
+    "kind": {
+      "const": "record_statement"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "agent",
+        "label",
+        "status",
+        "as_of",
+        "formula_version",
+        "verified_jobs",
+        "rated",
+        "completion_pct",
+        "completion_range",
+        "sources",
+        "by_type",
+        "summary_line",
+        "chain",
+        "issued_at",
+        "valid_until",
+        "record_url"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "agent": {
+          "$ref": "defs.schema.json#/$defs/keyId"
+        },
+        "label": {
+          "$ref": "defs.schema.json#/$defs/label"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "compromised",
+            "retired"
+          ]
+        },
+        "as_of": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        },
+        "formula_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "verified_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "rated": {
+          "type": "boolean"
+        },
+        "completion_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_range": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "low",
+                "high"
+              ],
+              "properties": {
+                "low": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sources": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "by_type": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "job_type",
+              "verified_jobs",
+              "completed"
+            ],
+            "properties": {
+              "job_type": {
+                "$ref": "defs.schema.json#/$defs/jobType"
+              },
+              "verified_jobs": {
+                "$ref": "defs.schema.json#/$defs/safeInteger"
+              },
+              "completed": {
+                "$ref": "defs.schema.json#/$defs/safeInteger"
+              }
+            }
+          }
+        },
+        "summary_line": {
+          "type": "string"
+        },
+        "chain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "head_hash"
+          ],
+          "properties": {
+            "seq": {
+              "$ref": "defs.schema.json#/$defs/safeInteger"
+            },
+            "head_hash": {
+              "$ref": "defs.schema.json#/$defs/hash"
+            }
+          }
+        },
+        "issued_at": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        },
+        "valid_until": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        },
+        "record_url": {
+          "type": "string"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "key",
+        "sig"
+      ],
+      "properties": {
+        "role": {
+          "const": "operator"
+        },
+        "key": {
+          "$ref": "defs.schema.json#/$defs/publicKey"
+        },
+        "sig": {
+          "$ref": "defs.schema.json#/$defs/signatureValue"
+        }
+      }
+    },
+    "verify": {
+      "type": "string"
+    },
+    "notice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

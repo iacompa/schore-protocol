@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/countersign.schema.json",
+  "title": "Entry body: countersign",
+  "description": "The agent named on a receipt agrees or disagrees with it, optionally with ratings and a note. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "receipt",
+    "agent",
+    "agree",
+    "ratings",
+    "note",
+    "signed_at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "receipt": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "agent": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "agree": {
+      "type": "boolean"
+    },
+    "ratings": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/ratings"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "note": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/note"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signed_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/check-response.schema.json",
+  "title": "Check response",
+  "description": "GET /v1/check answer. Always HTTP 200: an unknown or unrated subject is answered with rated:false, never with an error or a guessed score.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "job",
+        "rated",
+        "status"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "job": {
+          "type": "string"
+        },
+        "rated": {
+          "const": false
+        },
+        "status": {
+          "type": "string"
+        },
+        "verified_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "min_cohort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "as_of": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        },
+        "entry_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "job",
+        "rated",
+        "label",
+        "score",
+        "verified_jobs",
+        "completion_pct",
+        "completion_range",
+        "sources",
+        "avg_seconds",
+        "avg_tokens",
+        "tokens_measured_jobs",
+        "recall",
+        "as_of",
+        "formula_version",
+        "entry_url"
+      ],
+      "properties": {
+        "tool": {
+          "$ref": "defs.schema.json#/$defs/slug"
+        },
+        "job": {
+          "$ref": "defs.schema.json#/$defs/jobType"
+        },
+        "rated": {
+          "const": true
+        },
+        "label": {
+          "enum": [
+            "early",
+            "established"
+          ]
+        },
+        "score": {
+          "type": "string",
+          "pattern": "^[0-5]\\.\\d$"
+        },
+        "verified_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "completion_pct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "completion_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "sources": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "avg_seconds": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "avg_tokens": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/safeInteger"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokens_measured_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger"
+        },
+        "recall": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as_of": {
+          "$ref": "defs.schema.json#/$defs/timestamp"
+        },
+        "formula_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "entry_url": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

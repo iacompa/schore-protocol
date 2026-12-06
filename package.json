@@ -1,0 +1,17 @@
+{
+  "name": "schore-protocol",
+  "version": "1.0.0-draft",
+  "description": "Schore Protocol: open specification, schemas, test vectors and reference tools for verified records of agent work.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "scan": "node tools/scan/scan-secrets.mjs",
+    "validate": "node tools/schema/validate.mjs --entries vectors/sample-ledger.ndjson",
+    "recompute": "node tools/recompute/recompute.mjs --export vectors/sample-ledger.ndjson --as-of 2026-03-01T00:00:00Z",
+    "kit": "node kit/schore.mjs",
+    "mcp": "node kit/schore-mcp.mjs"
+  }
+}

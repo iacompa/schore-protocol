@@ -1,0 +1,19 @@
+{
+  "kind": "witness_observation",
+  "body": {
+    "v": 1,
+    "ledger": "https://schore.ai",
+    "seq": 895,
+    "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0",
+    "entries": 895,
+    "export_sha256": "ca989294d9fc169be0070029bf4b63b16ecbeb83b19b5ffea8a73bb2280d4559",
+    "previous": null,
+    "status": "first",
+    "detail": null,
+    "observed_at": "2026-03-01T09:00:00Z"
+  },
+  "signature": {
+    "key": "DiTzNoV-4gZPpsxljSEe2OTKnchv-yXB_u-ocIPsu0Y",
+    "sig": "UfTMxh4Yn81cqJE-3eltYqNE5biwUO2y-JFlKocP8XidDFXjwqRHcJRPZpGhPlynpoyF1ijBU-fl6bPoB8y8Bg"
+  }
+}

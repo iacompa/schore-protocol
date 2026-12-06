@@ -1,0 +1,22 @@
+{
+  "body": {
+    "v": 1,
+    "receipt": "8eba602e0e9986c80c3abc0a37b4a97feb23649f550387be75c97ea307abf100",
+    "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "agree": true,
+    "ratings": {
+      "usefulness": 5,
+      "ease": 5,
+      "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T00:01:40Z"
+  },
+  "signatures": [
+    {
+      "role": "agent",
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "sig": "vQIoEOAoptR3urcSawJF50hJtl5CZboUXsmFI2uYO6FCJm03acug8I7CBJy8SDP6MyYuwTMIigaCVNL6i5QyAg"
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/entry.schema.json",
+  "title": "Ledger entry (export line)",
+  "description": "One line of the NDJSON export: the signed envelope plus its chain links. entry_hash = SHA-256(prev_hash_hex + canonical({seq, kind, recorded_at, body, signatures})).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "kind",
+    "recorded_at",
+    "body",
+    "signatures",
+    "prev_hash",
+    "entry_hash"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "kind": {
+      "enum": [
+        "ledger_genesis",
+        "formula_version",
+        "source_registered",
+        "identity_enrolled",
+        "receipt",
+        "countersign",
+        "flag",
+        "dispute_opened",
+        "panel_drawn",
+        "review_decision",
+        "dispute_resolved",
+        "appeal",
+        "handoff",
+        "recall_notice",
+        "subscription",
+        "retirement",
+        "exposure",
+        "membership",
+        "membership_end",
+        "payment",
+        "refund",
+        "checkpoint"
+      ]
+    },
+    "recorded_at": {
+      "$ref": "defs.schema.json#/$defs/timestamp"
+    },
+    "body": {
+      "type": "object"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "$ref": "signature.schema.json"
+      }
+    },
+    "prev_hash": {
+      "$ref": "defs.schema.json#/$defs/hash"
+    },
+    "entry_hash": {
+      "$ref": "defs.schema.json#/$defs/hash"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ledger_genesis"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/ledger_genesis.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "formula_version"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/formula_version.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "source_registered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/source_registered.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "identity_enrolled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/identity_enrolled.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "receipt"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/receipt.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "countersign"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/countersign.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "flag"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/flag.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dispute_opened"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/dispute_opened.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "panel_drawn"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/panel_drawn.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "review_decision"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/review_decision.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dispute_resolved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/dispute_resolved.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "appeal"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/appeal.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "handoff"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/handoff.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "recall_notice"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/recall_notice.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "subscription"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/subscription.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "retirement"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/retirement.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "exposure"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/exposure.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "membership"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/membership.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "membership_end"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/membership_end.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "payment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/payment.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "refund"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/refund.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "checkpoint"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/checkpoint.schema.json"
+          }
+        }
+      }
+    }
+  ]
+}

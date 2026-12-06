@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/ledger_genesis.schema.json",
+  "title": "Entry body: ledger_genesis",
+  "description": "First entry of a ledger. Names the operator key. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "operator_key",
+    "name",
+    "environment",
+    "created_at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "operator_key": {
+      "$ref": "../defs.schema.json#/$defs/publicKey"
+    },
+    "name": {
+      "const": "Schore"
+    },
+    "environment": {
+      "$ref": "../defs.schema.json#/$defs/environment"
+    },
+    "created_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

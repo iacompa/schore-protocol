@@ -1,0 +1,30 @@
+{
+  "body": {
+    "at": "2026-01-12T13:12:36Z",
+    "corrected_outcome": "completed",
+    "decisions": [
+      "0878d48c0fede8ebc24044d150262627d78406f981c0d39448a8e8f8fdc5e4ac",
+      "b365456ebc93c648bc4c95f11820cc3b1a2b89c9cc22edad187ca9e6f3abfb47"
+    ],
+    "dispute": "c0972ee0effb4e81db050f4432b3b68f41e29049d319c01dae56ca440b0012aa",
+    "result": "correct",
+    "round": 1,
+    "v": 1,
+    "weights_ppm": [
+      210000,
+      210000
+    ]
+  },
+  "entry_hash": "14c1e22f9e23c3dc8bff0442dc0393f96e6c6de70a8f45f6c95d460d6ff3d260",
+  "kind": "dispute_resolved",
+  "prev_hash": "b365456ebc93c648bc4c95f11820cc3b1a2b89c9cc22edad187ca9e6f3abfb47",
+  "recorded_at": "2026-01-12T13:13:18Z",
+  "seq": 772,
+  "signatures": [
+    {
+      "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+      "role": "operator",
+      "sig": "xP0s6GM8rwusmPjMpOzrWqcUlEEp4UpeYjg5Gldlfov71vW-xz22ELy0YoYhdu9C0PH9HcqCwaRBc7z6jGq8Bg"
+    }
+  ]
+}

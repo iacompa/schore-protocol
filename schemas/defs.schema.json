@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/defs.schema.json",
+  "title": "Schore v1 shared definitions",
+  "description": "Value formats shared by every Schore v1 wire object (spec/02-receipts-and-entries.md §2).",
+  "$defs": {
+    "publicKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Ed25519 raw 32-byte public key, base64url without padding."
+    },
+    "signatureValue": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$",
+      "description": "Ed25519 64-byte signature, base64url without padding."
+    },
+    "keyId": {
+      "type": "string",
+      "pattern": "^sc1[a-z2-7]{26}$",
+      "description": "\"sc1\" + first 26 characters of lowercase RFC 4648 base32 of SHA-256(raw public key)."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "An entry hash: 64 lowercase hex characters."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "UTC timestamp, seconds precision, YYYY-MM-DDTHH:MM:SSZ."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,47}$",
+      "description": "Lowercase identifier, 1-48 characters."
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_:.-]{1,64}$",
+      "description": "Opaque reference, 1-64 characters. Resolves only inside the system that issued it."
+    },
+    "label": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}$",
+      "description": "Identity label, 1-40 characters. A label, not an identity."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._&()'-]{0,59}$",
+      "description": "Display name of a tool or source, 1-60 characters."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$",
+      "description": "Version string, 1-40 characters."
+    },
+    "jobType": {
+      "enum": [
+        "booking",
+        "contract",
+        "payment",
+        "follow_up",
+        "voice_setup",
+        "crm_update",
+        "other"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "partial",
+        "blocked"
+      ]
+    },
+    "toolCategory": {
+      "enum": [
+        "booking",
+        "crm",
+        "payments",
+        "voice",
+        "contracts",
+        "business-platform",
+        "messaging",
+        "other"
+      ]
+    },
+    "environment": {
+      "enum": [
+        "local-dev",
+        "production"
+      ]
+    },
+    "ratings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "usefulness",
+        "ease",
+        "reliability"
+      ],
+      "properties": {
+        "usefulness": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "ease": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "reliability": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The one free-text field. At most 200 characters (the reference implementation counts UTF-16 code units, so a note with characters outside the Basic Multilingual Plane may be refused below 200 code points). Refused when it looks like an email address, a link, a long digit run (phone, account or ID number), a price or amount, or contains markup characters < > { }.",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "[A-Za-z0-9_.+-]+@[A-Za-z0-9_-]+\\.[A-Za-z0-9_.-]+"
+          },
+          {
+            "pattern": "[hH][tT][tT][pP][sS]?://|[wW][wW][wW]\\."
+          },
+          {
+            "pattern": "\\+?\\d[\\d\\s().-]{6,}\\d"
+          },
+          {
+            "pattern": "[$€£¥]\\s?\\d|\\d\\s?([uU][sS][dD]|[eE][uU][rR]|[gG][bB][pP]|[dD][oO][lL][lL][aA][rR][sS]?)\\b"
+          },
+          {
+            "pattern": "[<>{}]"
+          }
+        ]
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "category"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "defs.schema.json#/$defs/slug"
+        },
+        "name": {
+          "$ref": "defs.schema.json#/$defs/name"
+        },
+        "category": {
+          "$ref": "defs.schema.json#/$defs/toolCategory"
+        }
+      }
+    },
+    "safeInteger": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

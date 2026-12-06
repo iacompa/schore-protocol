@@ -1,0 +1,21 @@
+{
+  "tool": "sample-booking",
+  "job": "booking",
+  "rated": true,
+  "label": "established",
+  "score": "4.3",
+  "verified_jobs": 361,
+  "completion_pct": 85,
+  "completion_range": {
+    "low": 81,
+    "high": 89
+  },
+  "sources": 2,
+  "avg_seconds": 63,
+  "avg_tokens": 1089,
+  "tokens_measured_jobs": 251,
+  "recall": "version 2.0 is under a recall notice (scores dropped vs 1.0)",
+  "as_of": "2026-03-01T00:00:00Z",
+  "formula_version": 1,
+  "entry_url": "https://schore.ai/tools/sample-booking"
+}

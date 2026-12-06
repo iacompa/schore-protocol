@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/verify-request.schema.json",
+  "title": "Verify request",
+  "description": "POST /v1/verify: a presentation plus an optional policy.",
+  "type": "object",
+  "required": [
+    "agent",
+    "audience",
+    "challenge",
+    "signed_at",
+    "signature"
+  ],
+  "properties": {
+    "agent": {
+      "$ref": "defs.schema.json#/$defs/keyId"
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "challenge": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128
+    },
+    "signed_at": {
+      "$ref": "defs.schema.json#/$defs/timestamp"
+    },
+    "signature": {
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "policy.schema.json"
+    }
+  }
+}

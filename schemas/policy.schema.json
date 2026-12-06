@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/policy.schema.json",
+  "title": "Entry policy",
+  "description": "Optional rules a business attaches to a verify call. Unknown rules are refused, never ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "job_type": {
+      "$ref": "defs.schema.json#/$defs/jobType"
+    },
+    "min_jobs": {
+      "$ref": "defs.schema.json#/$defs/safeInteger"
+    },
+    "min_completion_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "min_sources": {
+      "$ref": "defs.schema.json#/$defs/safeInteger"
+    },
+    "min_businesses": {
+      "$ref": "defs.schema.json#/$defs/safeInteger"
+    },
+    "max_top_business_share_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "established_only": {
+      "type": "boolean"
+    }
+  }
+}

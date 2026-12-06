@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/receipt.schema.json",
+  "title": "Entry body: receipt",
+  "description": "The measured facts of one job, signed by the receipt source. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "receipt_id",
+    "source_id",
+    "agent",
+    "tool",
+    "tool_version",
+    "job_type",
+    "outcome",
+    "duration_sec",
+    "tool_calls",
+    "tokens",
+    "runtime",
+    "proof",
+    "finished_at",
+    "source",
+    "task_id"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "receipt_id": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    },
+    "source_id": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "agent": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "tool": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "tool_version": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/version"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "job_type": {
+      "$ref": "../defs.schema.json#/$defs/jobType"
+    },
+    "outcome": {
+      "$ref": "../defs.schema.json#/$defs/outcome"
+    },
+    "duration_sec": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 604800
+    },
+    "tool_calls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "tokens": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "software",
+        "software_version",
+        "model"
+      ],
+      "properties": {
+        "software": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "$ref": "../defs.schema.json#/$defs/version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "../defs.schema.json#/$defs/slug"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "proof": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    },
+    "finished_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "source": {
+      "enum": [
+        "production",
+        "ledger_test"
+      ]
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

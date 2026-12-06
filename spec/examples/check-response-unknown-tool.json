@@ -1,0 +1,10 @@
+{
+  "tool": "sample-unknown-tool",
+  "job": "booking",
+  "rated": false,
+  "status": "unknown tool",
+  "verified_jobs": 0,
+  "min_cohort": 20,
+  "as_of": "2026-03-01T00:00:00Z",
+  "entry_url": null
+}

@@ -1,0 +1,28 @@
+{
+  "body": {
+    "at": "2026-02-10T00:22:10Z",
+    "completion_pct": 40,
+    "formula_version": 1,
+    "job_type": "booking",
+    "jobs": 10,
+    "previous_completion_pct": 87,
+    "previous_score_tenths": 44,
+    "previous_version": "1.0",
+    "score_tenths": 25,
+    "tool": "sample-booking",
+    "v": 1,
+    "version": "2.0"
+  },
+  "entry_hash": "1f645b4e012e4d6053c0a46002b99f46fd8fad7bd52207fcd3d1df3f6e139811",
+  "kind": "recall_notice",
+  "prev_hash": "e1d3fe93a64fa4f19e8703fbab018becd215453dce9c3bac3a9ae4a1df281a9a",
+  "recorded_at": "2026-02-10T00:23:04Z",
+  "seq": 890,
+  "signatures": [
+    {
+      "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+      "role": "operator",
+      "sig": "R15WZHFtKFDtvZ91qlA0L2IzHLZ2OJFIST7JIL1ldN69sYsu6U-2K50drhu1mIY8Bao2wUn1qC-q0is8HhxmAA"
+    }
+  ]
+}

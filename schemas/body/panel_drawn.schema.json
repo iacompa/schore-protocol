@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/panel_drawn.schema.json",
+  "title": "Entry body: panel_drawn",
+  "description": "Operator follow-up: the reviewer panel for a dispute round, drawn by hash. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "dispute",
+    "round",
+    "reviewers",
+    "seed",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "dispute": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "reviewers": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/keyId"
+      }
+    },
+    "seed": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

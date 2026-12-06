@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/private/payment.schema.json",
+  "title": "Private context: payment",
+  "description": "Private context sent with a payment. Never exported or served per business.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "amount_minor",
+    "currency",
+    "workspace"
+  ],
+  "properties": {
+    "amount_minor": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000
+    },
+    "currency": {
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "CAD",
+        "AUD"
+      ]
+    },
+    "workspace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,64}$"
+    }
+  }
+}

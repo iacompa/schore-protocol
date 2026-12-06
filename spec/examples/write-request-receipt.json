@@ -1,0 +1,39 @@
+{
+  "body": {
+    "v": 1,
+    "receipt_id": "sample-r-0346",
+    "source_id": "sample-source-b",
+    "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "tool": "sample-booking",
+    "tool_version": "1.0",
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 29,
+    "tool_calls": 7,
+    "tokens": 935,
+    "runtime": {
+      "software": "sample-runtime",
+      "software_version": null,
+      "model": "sample-model"
+    },
+    "proof": "sample-proof-0346",
+    "finished_at": "2026-01-04T23:51:27Z",
+    "source": "production",
+    "task_id": null
+  },
+  "signatures": [
+    {
+      "role": "source",
+      "key": "OWbFHCbsKjnnu-_SzYCr-2yMknVvk78PoL5ujFhgxek",
+      "sig": "EZMM_TgoRj7vOuLnMOOIz94YHkYmhGVsVZvr-pGS_sDlbTGC2jamWmi9D7sNYfm1N96dSEtXLO_MexaPGzLsAQ"
+    }
+  ],
+  "private": {
+    "workspace": "ws_sample_0001",
+    "reviews_enabled": true,
+    "errors": {
+      "count": 1,
+      "recoverable": 1
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "body": {
+    "agent": "sc17t6vostdpkofp46ieojv7bowww",
+    "agree": true,
+    "note": null,
+    "ratings": null,
+    "receipt": "151a80f1a3bf88e04ac0473567e0a4bded6e1fa5317b61f694988e8143388418",
+    "signed_at": "2025-02-01T00:01:45Z",
+    "v": 1
+  },
+  "entry_hash": "c80743573beee6c891505b61a98c733b721bf15e33c58efb1ea1f31ec07c601a",
+  "kind": "countersign",
+  "prev_hash": "151a80f1a3bf88e04ac0473567e0a4bded6e1fa5317b61f694988e8143388418",
+  "recorded_at": "2025-02-01T00:02:29Z",
+  "seq": 16,
+  "signatures": [
+    {
+      "key": "e1aDVpQKUa8uv_TCw9RUNcwmQFPn50Pmv72qI9cLPfs",
+      "role": "agent",
+      "sig": "B2BfTq4rsqOGhbBdxe4aNI9HiB2LcF0wlwRmaVXZUpBd6DC-8H4swiK-vc8gpik0Ex9jd412BXGkMh-j6SLXDg"
+    }
+  ]
+}

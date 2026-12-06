@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/dispute_resolved.schema.json",
+  "title": "Entry body: dispute_resolved",
+  "description": "Operator follow-up: the result of a dispute round, with the decisions and weights it rests on. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "dispute",
+    "round",
+    "result",
+    "corrected_outcome",
+    "decisions",
+    "weights_ppm",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "dispute": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "result": {
+      "enum": [
+        "uphold",
+        "correct",
+        "remove"
+      ]
+    },
+    "corrected_outcome": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/outcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/hash"
+      }
+    },
+    "weights_ppm": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+      }
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

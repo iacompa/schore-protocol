@@ -1,0 +1,62 @@
+# Schore Protocol v1.0-draft — 10. Governance and versioning
+
+Status: draft, normative. Keywords as in 00 §1. The process for contributors is in
+`GOVERNANCE.md` and `CONTRIBUTING.md`; this document fixes what a change must look like.
+
+## 1. Version identifiers
+
+1. The protocol version is `v1`. It appears in every signing message (`schore:v1:`), in
+   every body (`"v": 1`) and in the key-file format (`schore-key/v1`).
+2. This text is `v1.0-draft`. While a document is draft, its rules can change; each change
+   is listed in `CHANGELOG.md`.
+3. A change that would make a previously valid entry invalid, change a signing message,
+   change a hash, or change the meaning of an existing field is a new protocol version
+   (`v2`). Entries already in a chain keep the meaning they had when they were appended.
+4. Additive changes that old verifiers can ignore safely (a new optional read endpoint, a
+   new SHOULD) are minor versions of this text. New fields in a body are not additive,
+   because bodies are closed (02 §1.3); they need a new body version (`"v": 2`).
+
+## 2. Proposing a change
+
+1. Anyone MAY propose a change, as an issue or pull request on this repository.
+2. A proposal that changes a normative rule MUST state: the rule as it is, the rule as
+   proposed, why, and how conformance is affected. A change to arithmetic, serialization,
+   hashing or signing MUST come with updated test vectors and with a negative control that
+   fails under the old rule or the new one, as appropriate.
+3. A change is accepted only when this repository's tests pass with it and the reference
+   implementations agree.
+
+## 3. Formula versions
+
+1. Scoring parameters live in `formula_version` entries in the chain (04 §9), so every
+   figure can be traced to the exact parameters that produced it.
+2. A change to a parameter or to the arithmetic of 04 is a new formula version with a
+   higher `version`, published here first, then appended to the chain. A formula entry
+   is never edited.
+3. A new formula version MUST NOT be introduced to raise or lower any particular tool,
+   source or agent. Each change states its expected effect on published figures,
+   measured on the sample ledger and, where available, on a public export.
+
+## 4. Neutrality
+
+1. The ledger operator's own tools, sources and agents are listed, counted, scored,
+   disputed and recalled under exactly the same rules as everyone else's. No rule in this
+   specification may name or exempt a particular operator, tool, source or agent.
+2. Reads stay free, with no paid placement, no paid ranking and no paid removal (07 §1).
+   A proposal that adds any of these will not be accepted.
+3. The organization that maintains this repository also operates the reference ledger.
+   That relationship is disclosed in `GOVERNANCE.md`; it grants no exception to §4.1.
+
+## 5. Implementations
+
+1. Any party MAY implement the protocol and run a ledger. A ledger is identified by its
+   genesis entry and operator key, not by its address; this specification does not
+   require any ledger to be the reference ledger.
+2. A conformance claim (08) names the conformance class and the version of this text.
+
+## Rationale (non-normative)
+
+A record that can be recomputed is only as trustworthy as the rules it is recomputed
+with. Keeping the parameters in the chain, and every change in public with vectors,
+means a reader can tell which rules produced which number, and a ranking cannot be
+moved quietly.

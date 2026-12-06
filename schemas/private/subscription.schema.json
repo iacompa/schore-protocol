@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/private/subscription.schema.json",
+  "title": "Private context: subscription",
+  "description": "Private context sent with a subscription. Never exported or served.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "webhook_url"
+  ],
+  "properties": {
+    "webhook_url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s]{1,300}$"
+    }
+  }
+}

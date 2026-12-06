@@ -1,0 +1,21 @@
+{
+  "body": {
+    "at": "2026-01-12T13:51:21Z",
+    "by": "sc1u2ity426e2zzva7j3cm5p46ed6",
+    "reason": "looks_wrong",
+    "target": "c89fc51e3ff47f454ae907267dd7d8c79010ef013334b1fe837b1ee66056f569",
+    "v": 1
+  },
+  "entry_hash": "85b5471ff27af43f825e7c48f6e133a2d904745ea7352877fc3cd6bf9f88ade9",
+  "kind": "flag",
+  "prev_hash": "9a3f2b5f9f51d8482149e0acb0a10518e6b8f7c6e5b853ec949c32e5157be6ac",
+  "recorded_at": "2026-01-12T13:51:46Z",
+  "seq": 791,
+  "signatures": [
+    {
+      "key": "3WDtJzHS_CA1rHYxrB5VUNTcpQ7OT5cNq_RVZOSfum0",
+      "role": "agent",
+      "sig": "EbQgn4DNXVdnB8Yx28m_WESxQrPBaS5dSQL5n0rzk-X-EMN5_7mGxsKbOiO73tWUQKmgtPyaH1JVOElHas_JCw"
+    }
+  ]
+}

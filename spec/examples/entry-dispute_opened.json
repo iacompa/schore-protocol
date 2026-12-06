@@ -1,0 +1,23 @@
+{
+  "body": {
+    "at": "2026-01-12T13:06:31Z",
+    "by": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "claim": "outcome_wrong",
+    "evidence_ref": "sample-evidence-7b9bedf9",
+    "proposed_outcome": "completed",
+    "target": "7b9bedf9869a79c8e6edceb30f61a7d3c4b7002cb78eb1c1e4005f732899f484",
+    "v": 1
+  },
+  "entry_hash": "c0972ee0effb4e81db050f4432b3b68f41e29049d319c01dae56ca440b0012aa",
+  "kind": "dispute_opened",
+  "prev_hash": "aa5302215c75e1c483c636e4008dc0b2dc73f1bbf13fa269c4933dc15918c68e",
+  "recorded_at": "2026-01-12T13:06:48Z",
+  "seq": 768,
+  "signatures": [
+    {
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "role": "agent",
+      "sig": "jCkit5ge2gNTaPGh1sAb93klO9-HkpfsfGYmARtwuVmpozrNilrAxybRdZ3tba7VH_xu-kYOTTPctUXrbEC0CQ"
+    }
+  ]
+}

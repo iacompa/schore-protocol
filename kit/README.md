@@ -1,0 +1,42 @@
+# Agent kit
+
+Agent-side tools for the Schore Protocol, in Node 22+ with no dependencies.
+
+- `schore.mjs`: command-line tool and library. Creates identity keys on your side,
+  stores them, enrolls them, countersigns receipts, presents signed proof to a business,
+  retires a key, disputes, reviews, appeals, flags, and verifies signed record
+  statements.
+- `schore-mcp.mjs`: an MCP server (stdio) so an agent can check tools and records and
+  ask for signatures without ever seeing a key.
+
+## Rules the kit is built around
+
+- Keys are generated on your machine. The ledger receives public keys and signatures
+  only. There is no custodial option and no reset (spec 01 §4).
+- No command prints a private key, and no request carries one. The model asks for a
+  signature; the kit signs inside the key store and returns the signature.
+- An identity key may only be created in a store you can export from (`file`, or the
+  macOS keychain). A one-way store may hold a working copy, never the only copy.
+- Key files use the `schore-key/v1` format (spec 01 §5), so an identity moves between
+  machines and agent software by copying one file and knowing its passphrase.
+- New passphrases must be at least 12 characters, and the recovery key needs a different
+  one.
+
+## Use
+
+```
+node kit/schore.mjs help
+SCHORE_URL=https://schore.ai node kit/schore.mjs init --store file --label <name> --i-understand-no-reset
+SCHORE_URL=https://schore.ai node kit/schore.mjs enroll
+```
+
+Without `SCHORE_URL` the kit talks to `http://localhost:3100` (a local development
+ledger). Output is JSON on stdout; notices and errors go to stderr. Environment
+variables: `SCHORE_URL`, `SCHORE_HOME` (default `~/.schore`), `SCHORE_PASSPHRASE`,
+`SCHORE_RECOVERY_PASSPHRASE`.
+
+MCP tools: `ledger_check`, `ledger_tool_card`, `ledger_agent_record`, `ledger_feed`,
+`ledger_whoami`, `ledger_countersign`, `ledger_present`.
+
+Tests: `tests/kit.test.mjs` and `tests/mcp.test.mjs` run the kit against an in-process
+stub ledger and scan every output and request body for key material.

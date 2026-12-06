@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/retirement.schema.json",
+  "title": "Entry body: retirement",
+  "description": "Retires an identity in favor of an enrolled successor. Signed with the recovery key. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "retired",
+    "successor",
+    "reason",
+    "effective_at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "retired": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "successor": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "reason": {
+      "enum": [
+        "compromised",
+        "lost",
+        "rotated"
+      ]
+    },
+    "effective_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/exposure.schema.json",
+  "title": "Entry body: exposure",
+  "description": "Operator records that an identity key was exposed; work finished at or after exposed_at stops counting. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "key",
+    "exposed_at",
+    "evidence_ref"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "key": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "exposed_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "evidence_ref": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    }
+  }
+}

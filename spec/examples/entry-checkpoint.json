@@ -1,0 +1,21 @@
+{
+  "body": {
+    "at": "2026-01-14T22:09:13Z",
+    "entries": 868,
+    "head_hash": "6c98e0ada856c5f10363bd62ede7a535ae8f50c4a0efb4d9b3019e12589f4872",
+    "seq": 868,
+    "v": 1
+  },
+  "entry_hash": "a7ee6a7825c4761b5ac5ba385cde46e5368a064c731df09b1e6f600dfb1cb42b",
+  "kind": "checkpoint",
+  "prev_hash": "6c98e0ada856c5f10363bd62ede7a535ae8f50c4a0efb4d9b3019e12589f4872",
+  "recorded_at": "2026-01-14T22:10:07Z",
+  "seq": 869,
+  "signatures": [
+    {
+      "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+      "role": "operator",
+      "sig": "GxclxdCoocc0-vC8-s5u3iaW0txWO1GxBss0uTFCOJK_oIqoonkh84kaul2Jd2kMgBj3FD5J0u7F6HCRpE1_DA"
+    }
+  ]
+}

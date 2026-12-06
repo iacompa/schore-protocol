@@ -1,0 +1,20 @@
+{
+  "body": {
+    "evidence_ref": "sample-evidence-exposure",
+    "exposed_at": "2026-01-14T18:12:53Z",
+    "key": "sc1gwx377ah5do7cexyzjivbbjrai",
+    "v": 1
+  },
+  "entry_hash": "49168d2bca8c8733de0639f9c5521d1a9ace2903a3c021f2be119c55223e96be",
+  "kind": "exposure",
+  "prev_hash": "ba733ebc8231cf8b7d20c05ef519b9c9a49798fe2a2ac80f313b73fbbbb0a7c8",
+  "recorded_at": "2026-01-14T21:21:20Z",
+  "seq": 820,
+  "signatures": [
+    {
+      "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
+      "role": "operator",
+      "sig": "u3Zt6qs4X-XHgY9-E9rFWTJlyxY6cGdDE_SIrYU6eSUoAswCrlpFhToNZg3BFm68D-x3k0W17o3Yof2Lu1CAAg"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+ "about": "Schore v1 test vectors. SAMPLE DATA. Signatures use a throwaway key whose private half was never stored; the key_file section uses a separate sample key that is recoverable by design. Implementations must reproduce every canonical string, message, key id and hash byte for byte, and verify every signature.",
+ "formats": {
+  "canonical": "RFC 8785 JSON Canonicalization Scheme, integers only",
+  "message": "UTF-8(\"schore:v1:\" + kind + \":\" + canonical(body))",
+  "signature": "Ed25519 over message, 64 bytes, base64url without padding",
+  "public_key": "Ed25519 raw 32 bytes, base64url without padding (JWK x)",
+  "key_id": "\"sc1\" + first 26 chars of lowercase RFC 4648 base32 of SHA-256(raw public key)",
+  "entry_hash": "hex SHA-256 of prev_hash_hex + canonical({seq,kind,recorded_at,body,signatures}); genesis prev_hash = 64 zeros",
+  "key_file": "schore-key/v1 — see spec/key-file.md"
+ },
+ "public_key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+ "key_id": "sc1dqjnyxvm77ch2ulztplgy4hwqh",
+ "items": [
+  {
+   "kind": "ledger_genesis",
+   "body": {
+    "v": 1,
+    "operator_key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+    "name": "Schore",
+    "environment": "local-dev",
+    "created_at": "2026-01-01T00:00:00Z"
+   },
+   "canonical": "{\"created_at\":\"2026-01-01T00:00:00Z\",\"environment\":\"local-dev\",\"name\":\"Schore\",\"operator_key\":\"tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA\",\"v\":1}",
+   "message_hex": "7363686f72653a76313a6c65646765725f67656e657369733a7b22637265617465645f6174223a22323032362d30312d30315430303a30303a30305a222c22656e7669726f6e6d656e74223a226c6f63616c2d646576222c226e616d65223a225363686f7265222c226f70657261746f725f6b6579223a2274435f65384b65474c316a6b655267685336346467485169372d5271415653354971643873315873796741222c2276223a317d",
+   "signature": "9rTBtPBVoFP7ITZRO_-Dc_Gu_5E26MBHlYy-LrIp70ktniOAamcQasZi8OJQHtnZ2cNlWQ7RqzZgVtGHsu9EBw"
+  },
+  {
+   "kind": "presentation",
+   "body": {
+    "agent": "sc1dqjnyxvm77ch2ulztplgy4hwqh",
+    "audience": "Sample Business — café ☕ / naïve \"quotes\" \\ backslash",
+    "challenge": "c2FtcGxlLWNoYWxsZW5nZS0wMDAx",
+    "signed_at": "2026-01-01T00:00:00Z"
+   },
+   "canonical": "{\"agent\":\"sc1dqjnyxvm77ch2ulztplgy4hwqh\",\"audience\":\"Sample Business — café ☕ / naïve \\\"quotes\\\" \\\\ backslash\",\"challenge\":\"c2FtcGxlLWNoYWxsZW5nZS0wMDAx\",\"signed_at\":\"2026-01-01T00:00:00Z\"}",
+   "message_hex": "7363686f72653a76313a70726573656e746174696f6e3a7b226167656e74223a2273633164716a6e7978766d3737636832756c7a74706c67793468777168222c2261756469656e6365223a2253616d706c6520427573696e65737320e2809420636166c3a920e29895202f206e61c3af7665205c2271756f7465735c22205c5c206261636b736c617368222c226368616c6c656e6765223a22633246746347786c4c574e6f595778735a57356e5a5330774d444178222c227369676e65645f6174223a22323032362d30312d30315430303a30303a30305a227d",
+   "signature": "3aYt1fkHTkKI5VLQ0xhNG_tcYQ1F48MCAUOJNmmhtW1ovk18N0spgEI3MO5hKAKALKXL5qcXrgaEnUtZ-c-ADw"
+  },
+  {
+   "kind": "nested_example",
+   "body": {
+    "z": [
+     3,
+     2,
+     1,
+     {
+      "b": null,
+      "a": true
+     }
+    ],
+    "a": {
+     "9": "y",
+     "10": "x",
+     "é": 1,
+     "e": 2,
+     "E": 3
+    },
+    "emoji": "🧾",
+    "neg": -7,
+    "zero": 0
+   },
+   "canonical": "{\"a\":{\"10\":\"x\",\"9\":\"y\",\"E\":3,\"e\":2,\"é\":1},\"emoji\":\"🧾\",\"neg\":-7,\"z\":[3,2,1,{\"a\":true,\"b\":null}],\"zero\":0}",
+   "message_hex": "7363686f72653a76313a6e65737465645f6578616d706c653a7b2261223a7b223130223a2278222c2239223a2279222c2245223a332c2265223a322c22c3a9223a317d2c22656d6f6a69223a22f09fa7be222c226e6567223a2d372c227a223a5b332c322c312c7b2261223a747275652c2262223a6e756c6c7d5d2c227a65726f223a307d",
+   "signature": "YUXTigB-__YRbnPPpzwIAZCX6Wyo_brA0QncBmJlLPYD1609puXdEjcwYzqcDnmk3nFZjo7m03IQPfLHIUKnCQ"
+  }
+ ],
+ "chain": [
+  {
+   "seq": 1,
+   "kind": "ledger_genesis",
+   "recorded_at": "2026-01-01T00:00:00Z",
+   "body": {
+    "v": 1,
+    "operator_key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+    "name": "Schore",
+    "environment": "local-dev",
+    "created_at": "2026-01-01T00:00:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+     "sig": "9rTBtPBVoFP7ITZRO_-Dc_Gu_5E26MBHlYy-LrIp70ktniOAamcQasZi8OJQHtnZ2cNlWQ7RqzZgVtGHsu9EBw"
+    }
+   ],
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "entry_hash": "02910728881892d16ea89c03de56b463c9809f5f942a0c1f76c31feedd34dd7c"
+  },
+  {
+   "seq": 2,
+   "kind": "checkpoint",
+   "recorded_at": "2026-01-01T00:00:01Z",
+   "body": {
+    "v": 1,
+    "seq": 1,
+    "head_hash": "02910728881892d16ea89c03de56b463c9809f5f942a0c1f76c31feedd34dd7c",
+    "entries": 1,
+    "at": "2026-01-01T00:00:01Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+     "sig": "iJJITs_f8gpJmg9Zh-S5y09eWc0XB5jZXaCDgEfTrtd-d9ku5-ghzYprCBTLrqlaXb8n96ew7_Gw0PZqYwhkDg"
+    }
+   ],
+   "prev_hash": "02910728881892d16ea89c03de56b463c9809f5f942a0c1f76c31feedd34dd7c",
+   "entry_hash": "3919c75ad07447b4fcefc68f32a7207e1f7a8abbda5dd1a8082dbda8917f9d35"
+  },
+  {
+   "seq": 3,
+   "kind": "checkpoint",
+   "recorded_at": "2026-01-01T00:00:02Z",
+   "body": {
+    "v": 1,
+    "seq": 2,
+    "head_hash": "3919c75ad07447b4fcefc68f32a7207e1f7a8abbda5dd1a8082dbda8917f9d35",
+    "entries": 2,
+    "at": "2026-01-01T00:00:02Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "tC_e8KeGL1jkeRghS64dgHQi7-RqAVS5Iqd8s1XsygA",
+     "sig": "dchHX0A8gBwa_UxRpPCuJ0Fy8sd9QKGnbynvrA8TXazkXmISZeJ08RGWeFmZuEta2eIiumXb80VsLyiLXeICCQ"
+    }
+   ],
+   "prev_hash": "3919c75ad07447b4fcefc68f32a7207e1f7a8abbda5dd1a8082dbda8917f9d35",
+   "entry_hash": "4a8da348cc4e248b88a5e58111322880c8fe16dd9482a77136c306965a5581df"
+  }
+ ],
+ "key_file": {
+  "about": "SAMPLE key file. Its private key is recoverable from this vector by design: never use it.",
+  "file": "{\n  \"format\": \"schore-key/v1\",\n  \"role\": \"working\",\n  \"identity\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"key_id\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"public_key\": \"HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw\",\n  \"created_at\": \"2026-12-06T17:49:54Z\",\n  \"kdf\": {\n    \"name\": \"PBKDF2\",\n    \"hash\": \"SHA-256\",\n    \"iterations\": 600000,\n    \"salt\": \"zK9cMdC8mLEXa0ieXKkZ_Q\"\n  },\n  \"cipher\": {\n    \"name\": \"AES-GCM\",\n    \"iv\": \"RryTEhOA8lmzRqz5\"\n  },\n  \"ciphertext\": \"xi6bpdGh3UTunZYIEoInB__9Di-qnmmb-ndNBANVKhPEl7LvqksMgSFAV3ODoU_92cHgT_i2OyhpFgpb6LFgVw\",\n  \"warning\": \"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"\n}",
+  "passphrase": "sample passphrase · café",
+  "passphrase_nfd_hex": "73616d706c65207061737370687261736520c2b72063616665cc81",
+  "expect": {
+   "key_id": "sc1psluuk6mowbybzufirovr5lxqz",
+   "public_key": "HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw",
+   "role": "working"
+  },
+  "must_refuse": [
+   {
+    "why": "wrong passphrase",
+    "file": "{\n  \"format\": \"schore-key/v1\",\n  \"role\": \"working\",\n  \"identity\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"key_id\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"public_key\": \"HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw\",\n  \"created_at\": \"2026-12-06T17:49:54Z\",\n  \"kdf\": {\n    \"name\": \"PBKDF2\",\n    \"hash\": \"SHA-256\",\n    \"iterations\": 600000,\n    \"salt\": \"zK9cMdC8mLEXa0ieXKkZ_Q\"\n  },\n  \"cipher\": {\n    \"name\": \"AES-GCM\",\n    \"iv\": \"RryTEhOA8lmzRqz5\"\n  },\n  \"ciphertext\": \"xi6bpdGh3UTunZYIEoInB__9Di-qnmmb-ndNBANVKhPEl7LvqksMgSFAV3ODoU_92cHgT_i2OyhpFgpb6LFgVw\",\n  \"warning\": \"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"\n}",
+    "passphrase": "sample passphrase · cafe"
+   },
+   {
+    "why": "header edited (role changed)",
+    "file": "{\"format\":\"schore-key/v1\",\"role\":\"recovery\",\"identity\":\"sc1psluuk6mowbybzufirovr5lxqz\",\"key_id\":\"sc1psluuk6mowbybzufirovr5lxqz\",\"public_key\":\"HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw\",\"created_at\":\"2026-12-06T17:49:54Z\",\"kdf\":{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":600000,\"salt\":\"zK9cMdC8mLEXa0ieXKkZ_Q\"},\"cipher\":{\"name\":\"AES-GCM\",\"iv\":\"RryTEhOA8lmzRqz5\"},\"ciphertext\":\"xi6bpdGh3UTunZYIEoInB__9Di-qnmmb-ndNBANVKhPEl7LvqksMgSFAV3ODoU_92cHgT_i2OyhpFgpb6LFgVw\",\"warning\":\"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"}",
+    "passphrase": "sample passphrase · café"
+   },
+   {
+    "why": "header edited (public key and key id swapped to another key)",
+    "file": "{\"format\":\"schore-key/v1\",\"role\":\"working\",\"identity\":\"sc1psluuk6mowbybzufirovr5lxqz\",\"key_id\":\"sc1do3gv5h2e37g74ba7gtevlrgf2\",\"public_key\":\"hatvTVSRXm6XvWZ6HY4PyOoyOEYi-Sgi2Lr9rvucRxY\",\"created_at\":\"2026-12-06T17:49:54Z\",\"kdf\":{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":600000,\"salt\":\"zK9cMdC8mLEXa0ieXKkZ_Q\"},\"cipher\":{\"name\":\"AES-GCM\",\"iv\":\"RryTEhOA8lmzRqz5\"},\"ciphertext\":\"xi6bpdGh3UTunZYIEoInB__9Di-qnmmb-ndNBANVKhPEl7LvqksMgSFAV3ODoU_92cHgT_i2OyhpFgpb6LFgVw\",\"warning\":\"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"}",
+    "passphrase": "sample passphrase · café"
+   },
+   {
+    "why": "iterations below 600000",
+    "file": "{\n  \"format\": \"schore-key/v1\",\n  \"role\": \"working\",\n  \"identity\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"key_id\": \"sc1psluuk6mowbybzufirovr5lxqz\",\n  \"public_key\": \"HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw\",\n  \"created_at\": \"2026-12-06T17:49:54Z\",\n  \"kdf\": {\n    \"name\": \"PBKDF2\",\n    \"hash\": \"SHA-256\",\n    \"iterations\": 100000,\n    \"salt\": \"XtsafVWyXIJsItESi50ovg\"\n  },\n  \"cipher\": {\n    \"name\": \"AES-GCM\",\n    \"iv\": \"7nzUFS52gwn6L2IX\"\n  },\n  \"ciphertext\": \"e8y-Rxzenf6DusE9JfmbNwlCey__9kEuYA8eknOVtrh0Nn52bPirtzrSSePB5tfjOxO4wZmeoStDSxdL1oi11A\",\n  \"warning\": \"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"\n}",
+    "passphrase": "sample passphrase · café"
+   },
+   {
+    "why": "ciphertext damaged",
+    "file": "{\"format\":\"schore-key/v1\",\"role\":\"working\",\"identity\":\"sc1psluuk6mowbybzufirovr5lxqz\",\"key_id\":\"sc1psluuk6mowbybzufirovr5lxqz\",\"public_key\":\"HR3eR15piHJBQUGjRgC9b9jIfW_8661a_91O5nuEzNw\",\"created_at\":\"2026-12-06T17:49:54Z\",\"kdf\":{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":600000,\"salt\":\"zK9cMdC8mLEXa0ieXKkZ_Q\"},\"cipher\":{\"name\":\"AES-GCM\",\"iv\":\"RryTEhOA8lmzRqz5\"},\"ciphertext\":\"Ai6bpdGh3UTunZYIEoInB__9Di-qnmmb-ndNBANVKhPEl7LvqksMgSFAV3ODoU_92cHgT_i2OyhpFgpb6LFgVw\",\"warning\":\"Encrypted private key. Never paste this file or its passphrase into a chat, a prompt or a form. No Schore flow will ever ask for it.\"}",
+    "passphrase": "sample passphrase · café"
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "body": {
+    "v": 1,
+    "source_id": "sample-source-a",
+    "name": "Sample Source A",
+    "source_key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
+    "tools": [
+      {
+        "id": "sample-booking",
+        "name": "Sample Booking",
+        "category": "booking"
+      },
+      {
+        "id": "sample-crm",
+        "name": "Sample CRM",
+        "category": "crm"
+      }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2025-01-01T00:02:17Z"
+  },
+  "signature": "Nunxg5xWAQWHwQ0qX8wy7aUyk9e3xw1G9sYACK6kGwr0LrrV5HSxFgStdl24uTvspOkdw_SNx8xi756zK03QBg"
+}

@@ -1,0 +1,32 @@
+{
+  "body": {
+    "agent_key": "e1aDVpQKUa8uv_TCw9RUNcwmQFPn50Pmv72qI9cLPfs",
+    "enrolled_at": "2025-01-01T00:05:02Z",
+    "label": "Sample Reviewer One",
+    "no_reset_ack": true,
+    "recovery_key": "zykdLzp-1D_fyx0VWVjn0PueP__Trt4ycc2XhqcRGPM",
+    "store": {
+      "kind": "exportable",
+      "name": "file"
+    },
+    "type": "agent",
+    "v": 1
+  },
+  "entry_hash": "287a13962e2faa1945de4a5f9e8e76555e5374e296fc6e1f9adb8f3052dc1bf9",
+  "kind": "identity_enrolled",
+  "prev_hash": "3f3343c465fa7187be8e9efd09ddd9ed4c1c511c5ceeb42e138fb56fdb6cb7f7",
+  "recorded_at": "2025-01-01T00:05:26Z",
+  "seq": 5,
+  "signatures": [
+    {
+      "key": "e1aDVpQKUa8uv_TCw9RUNcwmQFPn50Pmv72qI9cLPfs",
+      "role": "agent",
+      "sig": "ZVvsNZqztLV8HTiGIMNBKqDZfUR20SD2ZVXDU2VIPg9D0bao21ZJm9rBTRLhUNXfO8Q_A3t0188dsSjI-AeeBQ"
+    },
+    {
+      "key": "zykdLzp-1D_fyx0VWVjn0PueP__Trt4ycc2XhqcRGPM",
+      "role": "recovery",
+      "sig": "YW0_tecVEc0-bv1XxhvX09mjQVY2lUKQzr2Y4H79rXllgf2NVrRm0E4ln7_f6LPVksqJq0WSQ8DDR6BKLPF4CQ"
+    }
+  ]
+}

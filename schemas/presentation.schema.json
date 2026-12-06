@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/presentation.schema.json",
+  "title": "Agent presentation",
+  "description": "Proof before the job: an agent signs {agent, audience, challenge, signed_at} as kind \"presentation\" with its working key. Not a chain entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent",
+    "audience",
+    "challenge",
+    "signed_at",
+    "signature"
+  ],
+  "properties": {
+    "agent": {
+      "$ref": "defs.schema.json#/$defs/keyId"
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "challenge": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128
+    },
+    "signed_at": {
+      "$ref": "defs.schema.json#/$defs/timestamp"
+    },
+    "signature": {
+      "$ref": "defs.schema.json#/$defs/signatureValue"
+    }
+  }
+}
