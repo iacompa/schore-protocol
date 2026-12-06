@@ -391,7 +391,7 @@ const sigObj = (signRole, wireRole, kind, body, cfg) => ({ role: wireRole, key: 
 
 // ------------------------------------------------------------------ ledger calls
 
-export const baseUrl = () => (process.env.SCHORE_URL || 'http://localhost:3100').replace(/\/$/, '');
+export const baseUrl = () => (process.env.SCHORE_URL || 'https://schore.ai').replace(/\/$/, '');
 
 export async function post(path, payload) {
   const res = await fetch(baseUrl() + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
@@ -533,7 +533,7 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
   stores                                            list key stores
   check-statement <statement.json> [--operator-key <key>]   verify a signed record statement (offline with the key)
 
-Env: SCHORE_URL (default http://localhost:3100), SCHORE_HOME (default ~/.schore),
+Env: SCHORE_URL (default https://schore.ai; set http://localhost:3100 for a local ledger), SCHORE_HOME (default ~/.schore),
      SCHORE_PASSPHRASE (working key), SCHORE_RECOVERY_PASSPHRASE (recovery key).
      Non-interactive init (no TTY) needs BOTH passphrases set; init checks them before writing anything.
      New passphrases: at least 12 characters, and a different one for the recovery key.

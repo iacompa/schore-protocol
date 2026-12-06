@@ -79,8 +79,10 @@ does not use the network.
 
 [https://schore.ai](https://schore.ai) is the reference ledger. It is free to read: no
 account, no key, no charge. There is no paid placement, no paid ranking and no paid
-removal, and the operator's own tools are listed under exactly the same rules as every
-other tool (spec 07 §1, 10 §4). Anyone may run another ledger under this specification.
+removal. Its web pages may show at most two labelled "Sponsored" ads, kept out of every
+score, ranking and machine read (spec 07 §1 item 2a). It is built and operated by IA
+Compa, and IA Compa's own tools are listed under exactly the same rules as every other
+tool (spec 07 §1, 10 §4). Anyone may run another ledger under this specification.
 
 ## Licences
 

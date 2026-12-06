@@ -10,6 +10,12 @@ URL; the reference ledger is `https://schore.ai`.
    agent for payment or for its relation to the operator. The operator's own tools are
    listed under exactly the same rules as every other tool.
 2. Lists with no measured order MUST use a neutral order (for example by id) and say so.
+2a. Sponsored slots. A ledger's web pages for people MAY show paid slots, at most two on
+   any page. Each MUST be labelled "Sponsored" on its face and MUST link to a page that
+   states these rules. A sponsored slot MUST NOT be numbered, MUST NOT appear inside a
+   ranked list or table of results, MUST NOT change any figure, order or status, and
+   MUST NOT appear in any read endpoint, feed, badge or machine-readable index. Links in
+   a sponsored slot SHOULD carry `rel="sponsored"`.
 3. Every figure carries `as_of` and `formula_version` (04 §2), and every figure that is
    not rated says so instead of showing a number.
 4. JSON responses use `application/json; charset=utf-8`; the export uses NDJSON.

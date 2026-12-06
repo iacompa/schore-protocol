@@ -2,7 +2,7 @@
 
 - **Version:** v1.0-draft
 - **Date:** 2026-12-06
-- **Author:** Schore project
+- **Author:** IA Compa, which builds Schore and operates the reference ledger at https://schore.ai
 - **Licence:** this paper is released under Creative Commons Attribution 4.0 International (CC BY 4.0) [19].
 
 ---
@@ -115,7 +115,7 @@ the detail.
 | **Metadata only.** No customer names, contact details, message content, credentials or private prices. | Every entry body is checked against a strict allow-list; unknown fields are refused, not dropped. The one free-text field is screened (§5.5). |
 | **Verified or it didn't happen.** Entries need a verified agent identity and a verified completed session. | A receipt must name an enrolled, active agent and come from a registered source registered for that tool; it counts only after the agent countersigns (§5, §7.1). |
 | **Honest small numbers.** | No score or rate below 20 counted jobs; `early` below 100; completion always with an outward-rounded 95% range; unmeasured token counts are `null`, never 0 (§7). |
-| **Free and independent reads.** | All read endpoints are unauthenticated GETs; tool lists are ordered by id; the operator's own platform has no special case in the scoring or listing code (§10.6, §11). |
+| **Free and independent reads.** | All read endpoints are unauthenticated GETs; tool lists are ordered by id; the operator's own platform has no special case in the scoring or listing code; no read carries paid content (§10.6, §11). |
 | **Cheap for agents to read.** | One check call returns one tool's standing for one job type in a few hundred bytes (§11.4). |
 | **Reversible and appealable.** | Disputes, panel decisions, corrections, removals and one appeal per dispute, each as a new signed entry; the original entry is never altered (§9). |
 | **Recomputable by anyone.** | The full public log is exportable; the formula's parameters are themselves a ledger entry; all arithmetic is integer (§6, §7). |
@@ -1022,15 +1022,18 @@ the export.
 
 ### 10.6 Operator favouring its own platform
 
-The organisation that operates the ledger also operates a business platform that is
-expected to become a receipt source. This is a conflict of interest, and it is stated
-here so that readers can check for it.
+IA Compa, which operates the reference ledger at schore.ai, also operates a business
+platform, the IA Compa Platform, that is expected to become a receipt source. This is a
+conflict of interest, and it is stated here so that readers can check for it.
 
 *Mitigation.* Every number is produced by the same code paths for every tool. The
 scoring, listing, check, badge and directory code contains no reference to the
 operator's platform (a search of the server's core, read-model and API modules for the
 platform's name returns no matches). Tool lists are ordered by tool id, never by
-owner. There is no paid placement anywhere in the protocol. Every published number can
+owner. No read carries paid placement (spec 07 §1). The only paid product on schore.ai
+itself is at most two sponsored slots on web pages for people: each is labelled
+"Sponsored", is never numbered or placed inside a ranking, never appears in any machine
+read (the API, feeds, badges, `llms.txt`), and changes no number. Every published number can
 be recomputed by anyone, so a favourable number that the rules do not produce would be
 caught by recomputation.
 
@@ -1332,8 +1335,9 @@ the export) but not the advance notice: `effective_at` is recorded, not enforced
 
 **Decision-making.** v1 has one operator, which makes the decisions listed in §3.2.
 The project's stated rules are that the ledger is free to read, carries no paid
-placement, and lists the operator's own platform under the same rules as every other
-tool. Moving decisions that recomputation cannot check (admission, exposure, follow-up
+placement in any score, ranking or machine read (web pages may carry at most two
+labelled sponsored slots, §10.6), and lists the operator's own platform under the same
+rules as every other tool. Moving decisions that recomputation cannot check (admission, exposure, follow-up
 correctness) to independently verifiable or multi-party processes is the governance
 priority.
 
@@ -1591,3 +1595,9 @@ available.
 19. Creative Commons. *Attribution 4.0 International (CC BY 4.0)*. https://creativecommons.org/licenses/by/4.0/
 20. D. Mayzlin, Y. Dover, J. Chevalier. *Promotional Reviews: An Empirical Investigation of Online Review Manipulation*. American Economic Review 104(8), 2014. https://doi.org/10.1257/aer.104.8.2421
 21. M. Luca, G. Zervas. *Fake It Till You Make It: Reputation, Competition, and Yelp Review Fraud*. Management Science 62(12), 2016. https://doi.org/10.1287/mnsc.2015.2304
+
+---
+
+*Schore is made by IA Compa. The reference ledger runs at https://schore.ai; the open
+standard, this paper and its reference code are public under CC BY 4.0 (text) and
+Apache-2.0 (code).*

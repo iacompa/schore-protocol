@@ -43,7 +43,9 @@ Status: draft, normative. Keywords as in 00 §1. The process for contributors is
    disputed and recalled under exactly the same rules as everyone else's. No rule in this
    specification may name or exempt a particular operator, tool, source or agent.
 2. Reads stay free, with no paid placement, no paid ranking and no paid removal (07 §1).
-   A proposal that adds any of these will not be accepted.
+   A proposal that adds any of these will not be accepted. Labelled sponsored slots on
+   web pages for people, under 07 §1 item 2a, are not placement: they are ads kept out of
+   every score, ranking and machine read.
 3. The organization that maintains this repository also operates the reference ledger.
    That relationship is disclosed in `GOVERNANCE.md`; it grants no exception to §4.1.
 

@@ -2,8 +2,9 @@
 // Repository hygiene scan. Fails on: private key material, an unencrypted Ed25519 PKCS8
 // key, an email address, a hosting-provider hostname (internal infrastructure does not
 // belong in a public standard), the phrase "credit score" (the record is an Agent Track
-// Record), and the word "sponsor" — except on lines that negate it ("never", "not", "no")
-// or carry "scan-allow".
+// Record), and the word "sponsor" in machine-facing files (schemas, kit, reference, vectors):
+// sponsored slots are web-page ads only (spec 07 §1 item 2a). Lines that negate it
+// ("never", "not", "no") or carry "scan-allow" are skipped.
 //   node tools/scan/scan-secrets.mjs [dir] [--names]
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -19,7 +20,7 @@ const RULES = [
   { name: 'email address', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}/ },
   { name: 'hosting-provider hostname', re: /\b[\w.-]+\.(neon\.tech|supabase\.co|vercel\.app|amazonaws\.com|r2\.cloudflarestorage\.com|fly\.dev|herokuapp\.com)\b/i },
   { name: '"credit score" wording', re: /credit score/i, negatable: true },
-  { name: '"sponsor" wording', re: /sponsor/i, negatable: true },
+  { name: '"sponsor" wording in machine-read code', re: /sponsor/i, negatable: true, paths: /^(schemas|kit|reference|vectors)\// },
   // Report-only: earlier working names of the project. Leftovers are listed for review, not failed.
   { name: 'old product name (report only)', re: /Agent Ledger|agent-ledger|agentledger/i, reportOnly: true },
 ];
@@ -47,6 +48,7 @@ export function scan(root = process.cwd()) {
       if (line.includes('scan-allow')) return;
       for (const r of RULES) {
         if (!r.re.test(line)) continue;
+        if (r.paths && !r.paths.test(f)) continue;
         if (r.negatable && /\b(never|not|no|nothing|cannot)\b/i.test(line)) continue;
         (r.reportOnly ? notes : findings).push({ file: f, line: i + 1, rule: r.name, text: line.trim().slice(0, 120) });
       }

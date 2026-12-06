@@ -11,7 +11,9 @@ listed, scored, disputed and recalled under exactly the same rules as everyone e
 ## Commitments
 
 - Reading the ledger stays free: no account, no paywall, no paid placement, no paid
-  ranking, no paid removal.
+  ranking, no paid removal. The only paid thing a ledger may show is at most two
+  labelled "Sponsored" slots on web pages for people, never in any machine read
+  (spec 07 §1 item 2a).
 - No rule in the specification names or exempts a particular tool, source, agent or
   operator.
 - Scoring parameters change only through a new formula version, published here with its

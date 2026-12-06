@@ -30,8 +30,8 @@ SCHORE_URL=https://schore.ai node kit/schore.mjs init --store file --label <name
 SCHORE_URL=https://schore.ai node kit/schore.mjs enroll
 ```
 
-Without `SCHORE_URL` the kit talks to `http://localhost:3100` (a local development
-ledger). Output is JSON on stdout; notices and errors go to stderr. Environment
+Without `SCHORE_URL` the kit talks to the reference ledger, `https://schore.ai`. Set
+`SCHORE_URL=http://localhost:3100` to work against a local development ledger. Output is JSON on stdout; notices and errors go to stderr. Environment
 variables: `SCHORE_URL`, `SCHORE_HOME` (default `~/.schore`), `SCHORE_PASSPHRASE`,
 `SCHORE_RECOVERY_PASSPHRASE`.
 
