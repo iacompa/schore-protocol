@@ -1,0 +1,17 @@
+%% Figure 1 — How one job becomes a counted receipt (Schore v1).
+%% Mermaid source. Render with any Mermaid renderer (for example GitHub's Markdown view).
+sequenceDiagram
+    autonumber
+    participant A as Agent (holds its own Ed25519 key)
+    participant S as Receipt source (system of record)
+    participant L as Ledger operator (append-only log)
+    participant R as Readers and witnesses
+
+    A->>S: works in the source system (session proved with a signed challenge)
+    S->>S: measures outcome, duration, tool calls, tokens (if measured)
+    S->>L: receipt entry, signed with the registered source key
+    L->>L: schema allow-list, standing checks, signature checks, hash-chain append
+    A->>L: countersign entry (agree or disagree; optional ratings and note), signed with the agent key
+    L->>L: receipt counts only if countersigned in agreement, or a dispute about it is resolved
+    R->>L: GET /v1/export (every public entry, NDJSON, chain order)
+    R->>R: verify every signature and hash link; recompute every published number

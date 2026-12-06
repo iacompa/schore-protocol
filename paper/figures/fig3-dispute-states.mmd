@@ -1,0 +1,15 @@
+%% Figure 3 — Life of a dispute in Schore v1 (state as folded by app/src/core/state.ts).
+%% Mermaid source.
+stateDiagram-v2
+    [*] --> awaiting_panel: dispute_opened (signed by the receipt's agent or its source)
+    awaiting_panel --> in_review: panel_drawn (operator-signed; needs at least panel_size eligible reviewers)
+    in_review --> in_review: review_decision (signed by a panel member)
+    in_review --> resolved: dispute_resolved (operator-signed; weighted majority, or all decided)
+    resolved --> awaiting_panel: appeal (once, by a party), round 2 without prior reviewers
+    resolved --> [*]
+
+    note right of awaiting_panel
+        While a dispute is open the receipt does not count.
+        There is no time limit in v1: with too few eligible
+        reviewers the dispute waits indefinitely.
+    end note

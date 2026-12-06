@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Figure 2 — Schore v1 hash chain</title>
+  <desc id="d">Each entry hash is SHA-256 over the previous entry hash (64 hex characters) followed by the canonical JSON of the envelope {seq, kind, recorded_at, body, signatures}. The genesis entry uses 64 zeros as its previous hash. Checkpoints are ordinary operator-signed entries that name an earlier head; witnesses remember heads they have seen.</desc>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #1f2328; }
+    .h { font-weight: bold; }
+    .s { font-size: 11px; fill: #57606a; }
+    .box { fill: #f6f8fa; stroke: #57606a; stroke-width: 1.2; }
+    .cp { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+    .arr { stroke: #1f2328; stroke-width: 1.4; fill: none; marker-end: url(#a); }
+    .dash { stroke: #9a6700; stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; marker-end: url(#b); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker>
+  </defs>
+
+  <text x="20" y="28" class="h">entry_hash(n) = SHA-256( entry_hash(n-1) as 64 hex chars  ||  canonical({seq, kind, recorded_at, body, signatures}) )</text>
+
+  <!-- prev zeros -->
+  <rect x="20" y="70" width="120" height="70" class="box"/>
+  <text x="32" y="98" class="h">prev_hash</text>
+  <text x="32" y="118" class="s">"000…000"</text>
+  <text x="32" y="132" class="s">(64 zeros)</text>
+
+  <!-- genesis -->
+  <rect x="180" y="60" width="150" height="90" class="box"/>
+  <text x="192" y="82" class="h">seq 1</text>
+  <text x="192" y="100" class="s">ledger_genesis</text>
+  <text x="192" y="116" class="s">operator_key</text>
+  <text x="192" y="138" class="s">sig: operator</text>
+
+  <!-- formula -->
+  <rect x="370" y="60" width="150" height="90" class="box"/>
+  <text x="382" y="82" class="h">seq 2</text>
+  <text x="382" y="100" class="s">formula_version</text>
+  <text x="382" y="116" class="s">parameters of v1</text>
+  <text x="382" y="138" class="s">sig: operator</text>
+
+  <!-- receipt -->
+  <rect x="560" y="60" width="130" height="90" class="box"/>
+  <text x="572" y="82" class="h">seq n</text>
+  <text x="572" y="100" class="s">receipt</text>
+  <text x="572" y="116" class="s">metadata only</text>
+  <text x="572" y="138" class="s">sig: source</text>
+
+  <!-- checkpoint -->
+  <rect x="725" y="60" width="120" height="90" class="cp"/>
+  <text x="737" y="82" class="h">seq n+1</text>
+  <text x="737" y="100" class="s">checkpoint</text>
+  <text x="737" y="116" class="s">names head n</text>
+  <text x="737" y="138" class="s">sig: operator</text>
+
+  <path d="M140,105 L178,105" class="arr"/>
+  <path d="M330,105 L368,105" class="arr"/>
+  <path d="M520,105 L536,105" class="arr"/>
+  <text x="538" y="109">…</text>
+  <path d="M690,105 L723,105" class="arr"/>
+  <path d="M785,152 C785,200 625,200 625,154" class="dash"/>
+  <text x="640" y="212" class="s">checkpoint body: {seq: n, head_hash: entry_hash(n)}</text>
+
+  <text x="20" y="250" class="s">Changing any byte of any earlier entry changes its entry_hash and every hash after it.</text>
+  <text x="20" y="268" class="s">A witness that stored (seq, head_hash) earlier detects a rewrite even if the new chain is validly signed.</text>
+  <text x="20" y="286" class="s">recorded_at is assigned by the operator at append time; it is covered by the hash but by no party's signature.</text>
+</svg>
