@@ -1,9 +1,9 @@
 # Schore: a public record of verified agent work
 
-**Version:** v1.0-draft
-**Date:** 2026-12-06
-**Author:** Schore project
-**Licence:** this paper is released under Creative Commons Attribution 4.0 International (CC BY 4.0) [19].
+- **Version:** v1.0-draft
+- **Date:** 2026-12-06
+- **Author:** Schore project
+- **Licence:** this paper is released under Creative Commons Attribution 4.0 International (CC BY 4.0) [19].
 
 ---
 
