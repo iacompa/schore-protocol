@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mailgun",
+  "name": "Mailgun",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Account-wide Webhook Signing Key (Settings > API Security), separate from the API key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "accepted",
+          "delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (JSON with signature object alongside event-data)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "signature object fields timestamp, token, signature; signature = hex HMAC-SHA256 of timestamp + token (no separator) keyed with the Webhook Signing Key",
+        "status": "verified"
+      },
+      "docs": [
+        "https://documentation.mailgun.com/docs/mailgun/user-manual/webhooks/securing-webhooks",
+        "https://documentation.mailgun.com/docs/mailgun/user-manual/webhooks/webhook-payloads"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook verified with the signing key, which the docs say is not the API key; Schore holds no sending credential. The key is account-wide, so it verifies all of that account's webhooks.",
+  "sources": [
+    "https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/",
+    "https://documentation.mailgun.com/docs/mailgun/user-manual/webhooks/securing-webhooks",
+    "https://documentation.mailgun.com/docs/mailgun/user-manual/webhooks/webhook-payloads"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "whereby",
+  "name": "Whereby",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created or edited in the Whereby Embedded dashboard; each endpoint has a signing secret shown there", "status": "verified" },
+      "completion_events": { "value": ["room.session.started", "room.session.ended", "transcription.finished"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header Whereby-Signature: t=<timestamp>,v1=<sig>; sig = HMAC-SHA256 of '<timestamp>.<request body>' keyed with the endpoint signing secret; compare in constant time and check timestamp age", "status": "verified" },
+      "docs": ["https://docs.whereby.com/whereby-product-features/insights-suite-and-api/webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook is the only server push documented. Events may repeat or arrive out of order (per docs), so dedupe by event id. room.session.ended is heuristic (fewer than 2 participants for some time).",
+  "sources": ["https://docs.whereby.com/whereby-product-features/insights-suite-and-api/webhooks", "https://docs.whereby.com/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

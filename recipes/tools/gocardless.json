@@ -1,0 +1,79 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "gocardless",
+  "name": "GoCardless",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint created in the GoCardless Dashboard under Developers > Webhooks; HTTPS URL required; each endpoint has its own secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payments: confirmed",
+          "payments: paid_out",
+          "payments: failed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header Webhook-Signature: HMAC-SHA256 hex digest of the raw request body keyed with the webhook endpoint secret; docs say to reply 498 to an invalid signature; Origin header tells live (api.gocardless.com) from sandbox",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.gocardless.com/docs/api-reference/webhooks",
+        "https://docs.gocardless.com/docs/api-reference/events/payment"
+      ]
+    },
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth app created in the GoCardless dashboard (client_id and client_secret); scope read_only or read_write; the access token lets the app make API requests for the merchant and receive their webhooks",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payments: confirmed",
+          "payments: paid_out",
+          "payments: failed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://connect.gocardless.com/oauth/authorize",
+          "POST https://connect.gocardless.com/oauth/access_token"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (OAuth bearer token; the merchant's webhooks are signed as in the webhook method)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.gocardless.com/docs/api-reference/oauth-reference"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook created in the merchant's Dashboard: Schore keeps only the endpoint secret, never an access token. OAuth suits a partner app connecting many merchants. Events are actions on the payments resource; the docs advise fetching current state rather than trusting event order.",
+  "sources": [
+    "https://docs.gocardless.com/docs/api-reference/webhooks",
+    "https://docs.gocardless.com/docs/api-reference/events/payment",
+    "https://docs.gocardless.com/docs/api-reference/oauth-reference"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

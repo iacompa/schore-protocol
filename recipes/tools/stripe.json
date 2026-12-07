@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "stripe",
+  "name": "Stripe",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Event destination (webhook endpoint) added by the user in Stripe Workbench with chosen event types; Stripe shows its endpoint secret (whsec_...). Fetching the latest object needs a restricted key with read access only to the resources fetched",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment_intent.succeeded"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.stripe.com/v1/payment_intents/{id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.stripe.com/webhooks/signature",
+        "https://docs.stripe.com/events/set-up-events"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; the snapshot payload evidences the payment with no stored credential. Stripe advises re-fetching before critical actions, which needs a restricted read-only key (label the risk). Stripe Connect OAuth not researched here.",
+  "sources": [
+    "https://docs.stripe.com/webhooks/signature",
+    "https://docs.stripe.com/events/set-up-events"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

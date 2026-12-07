@@ -1,0 +1,53 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "paypal",
+  "name": "PayPal",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Listener URL subscribed to specific event types on the user's PayPal REST app (up to 10 URLs per app); the webhook ID recorded at subscription is needed to verify",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "PAYMENT.CAPTURE.COMPLETED",
+          "INVOICING.INVOICE.PAID",
+          "CHECKOUT.ORDER.COMPLETED"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v1/notifications/verify-webhook-signature"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Headers paypal-transmission-id, paypal-transmission-time, paypal-transmission-sig, paypal-cert-url. Signed string 'transmissionId|timeStamp|webhookId|crc32' (crc32 = decimal CRC32 of raw body); verify SHA256withRSA with the public key from the certificate at paypal-cert-url, or post the event back unchanged to POST /v1/notifications/verify-webhook-signature (Bearer access token). Postback not supported for mock events.",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.paypal.com/api/rest/webhooks/",
+        "https://developer.paypal.com/api/rest/webhooks/rest/",
+        "https://developer.paypal.com/api/rest/webhooks/event-names/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; local signature verification needs no stored PayPal credential. CHECKOUT.ORDER.COMPLETED is for marketplaces and platforms only; INVOICING.INVOICE.PAID also fires for partial or pending payment, so check the invoice status.",
+  "sources": [
+    "https://developer.paypal.com/api/rest/webhooks/",
+    "https://developer.paypal.com/api/rest/webhooks/rest/",
+    "https://developer.paypal.com/api/rest/webhooks/event-names/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

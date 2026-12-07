@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "sendgrid",
+  "name": "SendGrid",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Event Webhook with signature verification enabled (public key shown in the webhook's edit dialog); optional OAuth 2.0 Client Credentials toggle can be used in addition",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "processed",
+          "delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Headers X-Twilio-Email-Event-Webhook-Signature and X-Twilio-Email-Event-Webhook-Timestamp; ECDSA signature over a sha256 hash of timestamp + raw payload bytes, verified with the webhook's public key",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook-security-features",
+        "https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed Event Webhook verified with a public key: Schore holds no secret at all and no SendGrid API key.",
+  "sources": [
+    "https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook-security-features",
+    "https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

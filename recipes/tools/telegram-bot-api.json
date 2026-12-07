@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "telegram-bot-api",
+  "name": "Telegram Bot API",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Bot owner calls setWebhook (https://api.telegram.org/bot<token>/setWebhook) with the receiver URL and a secret_token of 1-256 characters",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (JSON-serialized Update)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No signature; every webhook request carries header X-Telegram-Bot-Api-Secret-Token equal to the secret_token set in setWebhook",
+        "status": "verified"
+      },
+      "docs": [
+        "https://core.telegram.org/bots/api"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook avoids Schore holding the bot token. Updates describe incoming messages (message, business_message), not messages the bot sent, so which update proves an agent's job is not settled by the docs read.",
+  "sources": [
+    "https://core.telegram.org/bots/api"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

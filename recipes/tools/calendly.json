@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "calendly",
+  "name": "Calendly",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth app access token (Authorization: Bearer) with scope scheduled_events:read for invitee events; Schore then creates a user-scope webhook subscription", "status": "verified" },
+      "completion_events": { "value": ["invitee.created", "invitee.canceled"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.calendly.com/webhook_subscriptions"], "status": "verified" },
+      "signature": { "value": "Header Calendly-Webhook-Signature: t=<unix>,v1=<hex>; v1 = hex HMAC-SHA256(signing_key, \"<t>.\" + raw body bytes); key is the signing_key given at subscription, or the OAuth app's webhook signing key if omitted; examples accept timestamps up to 180 seconds old; reject with 401", "status": "verified" },
+      "docs": ["https://developer.calendly.com/docs/webhooks/overview.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with a webhook subscription: the user approves on Calendly's site, events arrive signed with a key Schore sets, and no personal access token is stored.",
+  "sources": ["https://developer.calendly.com/docs/webhooks/overview.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

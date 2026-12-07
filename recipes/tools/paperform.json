@@ -1,0 +1,77 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "paperform",
+  "name": "Paperform",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook added in the form editor (After Submission > Integrations & Webhooks > Add Webhook), Triggered On New Submission or Partial Submission; optional custom headers",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "New Submission webhook (JSON POST on submission)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "None: the docs state 'Webhook payloads from Paperform aren't signed'; they suggest a custom header carrying a shared secret and rejecting requests without it",
+        "status": "verified"
+      },
+      "docs": [
+        "https://paperform.com/help/articles/how-to-use-webhooks/"
+      ]
+    },
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "Bearer token sent as 'Authorization: Bearer <token>' (Standard or Business API plans)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.paperform.co/v1/submissions/{id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://paperform.readme.io/reference/getsubmission",
+        "https://paperform.readme.io/reference/getting-started-1"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Unsigned webhook (shared-secret custom header) as the trigger, then confirm the submission exists with an API read; the API needs a stored bearer key, labelled higher risk. No OAuth documented.",
+  "sources": [
+    "https://paperform.com/help/articles/how-to-use-webhooks/",
+    "https://paperform.readme.io/reference/getsubmission",
+    "https://paperform.readme.io/llms.txt",
+    "https://paperform.readme.io/reference/getting-started-1"
+  ],
+  "official_domains": [
+    "paperform.com",
+    "paperform.readme.io"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

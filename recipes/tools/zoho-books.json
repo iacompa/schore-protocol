@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoho-books",
+  "name": "Zoho Books",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Zoho OAuth 2.0 token in header 'Authorization: Zoho-oauthtoken {access_token}'; scope ZohoBooks.invoices.READ",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "invoice status = paid (status values: sent, draft, overdue, paid, void, unpaid, partially_paid, viewed)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /invoices/{invoice_id} (base https://www.zohoapis.com/books/v3 in the doc examples; organization_id query parameter required)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.zoho.com/books/api/v3/",
+        "https://www.zoho.com/books/api/v3/invoices/"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth pull with the read-only invoices scope. No webhook documentation was found in the API reference pages read.",
+  "sources": [
+    "https://www.zoho.com/books/api/v3/",
+    "https://www.zoho.com/books/api/v3/invoices/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

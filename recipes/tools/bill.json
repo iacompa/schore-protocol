@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "bill",
+  "name": "BILL",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Subscription created with POST /v3/subscriptions (headers devKey, sessionId, X-Idempotent-Key) naming a notificationUrl and events; the response returns a one-time securityKey. Up to 10 subscriptions per organization", "status": "verified" },
+      "completion_events": { "value": ["payment.updated", "payment.failed", "invoice.created", "invoice.updated"], "status": "verified" },
+      "endpoints": { "value": ["POST /v3/subscriptions", "GET /v3/events/catalog", "POST /v3/subscriptions/{subscriptionId}/test (test event)"], "status": "verified" },
+      "signature": { "value": "Header x-bill-sha-signature: base64(HMAC-SHA256(key = subscription securityKey, message = notification payload))", "status": "verified" },
+      "docs": ["https://developer.bill.com/docs/test-with-webhook-security", "https://developer.bill.com/docs/working-with-bill-webhooks", "https://developer.bill.com/docs/payment-webhook-notification-payloads", "https://developer.bill.com/docs/invoice-webhook-notification-payloads"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook subscription preferred: after setup Schore holds only the securityKey. Creating the subscription needs a BILL session (devKey + sessionId), which the user should run once; Schore should not keep it. Test events carry eventType 'test' and never count.",
+  "sources": ["https://developer.bill.com/docs/test-with-webhook-security", "https://developer.bill.com/docs/working-with-bill-webhooks", "https://developer.bill.com/docs/payment-webhook-notification-payloads", "https://developer.bill.com/docs/invoice-webhook-notification-payloads", "https://developer.bill.com/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "formspree",
+  "name": "Formspree",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook Plugin on the form (type Simple Webhook recommended; Professional and Business plans); signing secret shown in the Formspree webhook settings", "status": "verified" },
+      "completion_events": { "value": ["new submission (webhook sent on every new submission)"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header Formspree-Signature: t=<unix>,v1=<hex>; v1 = hex(HMAC-SHA256(webhook signing secret, '{t}.{raw_body}')); optional timestamp tolerance against replay", "status": "verified" },
+      "docs": ["https://help.formspree.io/articles/advanced-features/verify-webhook-signatures", "https://help.formspree.io/hc/en-us/articles/360015234873-Webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook is the documented push method. The payload carries the submitted field values (personal data): Schore keeps only that a submission happened and when.",
+  "sources": ["https://help.formspree.io/articles/advanced-features/verify-webhook-signatures", "https://help.formspree.io/hc/en-us/articles/360015234873-Webhooks"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoho-mail",
+  "name": "Zoho Mail",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /api/accounts/{accountId}/messages/view",
+          "GET /api/accounts/{accountId}/folders/folderid/messages/{messageId}/details"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls the Zoho Mail API over HTTPS)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.zoho.com/mail/help/api/"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Read-only OAuth scope for message listing/metadata; no webhook documented on the API index read. Prefer the details (metadata) endpoint over content.",
+  "sources": [
+    "https://www.zoho.com/mail/help/api/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

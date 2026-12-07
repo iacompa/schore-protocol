@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "klaviyo",
+  "name": "Klaviyo",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "System webhooks managed via the Webhooks API; available to Advanced KDP customers and Klaviyo app partners; signed with the webhook secret_key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "event:klaviyo.received_email",
+          "event:klaviyo.received_sms"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {endpoint URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.klaviyo.com/en/docs/working_with_system_webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "System webhooks need no stored Klaviyo key on Schore's side, but are limited to Advanced KDP customers and app partners.",
+  "sources": [
+    "https://developers.klaviyo.com/en/docs/working_with_system_webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

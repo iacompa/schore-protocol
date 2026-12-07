@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "activecampaign",
+  "name": "ActiveCampaign",
+  "job_types": { "value": ["crm_update", "follow_up"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created with POST /webhooks (account API key in the Api-Token header); the webhook names its events and sources", "status": "verified" },
+      "completion_events": { "value": ["deal_add", "deal_update", "subscribe", "update", "contact_task_add", "sent"], "status": "verified" },
+      "endpoints": { "value": ["POST /webhooks"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://developers.activecampaign.com/page/webhooks", "https://developers.activecampaign.com/reference/create-webhook"]
+    },
+    {
+      "method": "api_key",
+      "auth": { "value": "Account API key sent as HTTP header Api-Token to the account's own API host (https://<account>.api-us1.com/api/3/...)", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": null, "status": "unverified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developers.activecampaign.com/reference/authentication"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the API key is needed once to create the webhook and need not be kept. The pages read show no OAuth and no webhook signature, so deliveries cannot be authenticated from these docs.",
+  "sources": ["https://developers.activecampaign.com/page/webhooks", "https://developers.activecampaign.com/reference/create-webhook", "https://developers.activecampaign.com/reference/authentication"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

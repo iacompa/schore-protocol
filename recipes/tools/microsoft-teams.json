@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "microsoft-teams",
+  "name": "Microsoft Teams",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Microsoft Graph OAuth; least-privileged permission for a chat subscription: delegated Chat.Read (application: ChatMessage.Read.Chat via RSC, beta only, or Chat.Read.All); channel: delegated ChannelMessage.Read.All",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "created (changeType on #Microsoft.Graph.chatMessage)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://graph.microsoft.com/v1.0/subscriptions (resource /chats/{chat-id}/messages or /teams/{team-id}/channels/{channel-id}/messages)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No HMAC: each notification echoes the subscription's clientState secret; notifications with resource data also carry validationTokens and encryptedContent (decrypt with the subscriber's encryptionCertificate)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth-created Graph change-notification subscription; subscribe without resource data (includeResourceData false) so Schore receives ids and changeType only, never message bodies.",
+  "sources": [
+    "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

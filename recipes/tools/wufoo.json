@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "wufoo",
+  "name": "Wufoo",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook added with PUT /api/v3/forms/{identifier}/webhooks.{format} on {subdomain}.wufoo.com (url required; optional handshakeKey; metadata) using the API key as HTTP Basic username", "status": "verified" },
+      "completion_events": { "value": ["entry submitted (POST to the webhook url)"], "status": "verified" },
+      "endpoints": { "value": ["PUT /api/v3/forms/{identifier}/webhooks.{format} (host {subdomain}.wufoo.com)"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://wufoo.github.io/docs/"]
+    },
+    {
+      "method": "api_key",
+      "auth": { "value": "HTTP Basic Auth with the API key as username and any value as password", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET /api/v3/forms/{identifier}/entries.{format} (host {subdomain}.wufoo.com)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://wufoo.github.io/docs/"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook as trigger, but the docs describe no signature, only an optional handshakeKey ('to help the recipient ignore unwanted POSTs') without saying how it is sent; confirm entries with the API read. No OAuth; the API key is a stored credential (higher risk).",
+  "sources": ["https://wufoo.github.io/docs/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

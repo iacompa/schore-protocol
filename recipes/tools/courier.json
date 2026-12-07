@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "courier",
+  "name": "Courier",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Outbound webhook destination added in the dashboard (Platform > Webhooks > Outbound Webhooks > Add; no API for creating destinations); Courier issues a whsec_ secret per destination",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message:updated with data status DELIVERED"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "courier-signature header 't=<ms timestamp>,signature=<hex>'; signature = hex HMAC-SHA256 of '<t>.<raw_body>' keyed with the destination's whsec_ secret; compare in constant time. No tolerance window stated",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.courier.com/docs/monitor/webhooks/security",
+        "https://courier.com/docs/platform/workspaces/outbound-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user adds Schore's URL as a destination and copies the secret; Schore holds no Courier key. DELIVERED status (from the docs' example) is mapped to follow_up by Schore; the full status list was not read.",
+  "sources": [
+    "https://www.courier.com/docs/monitor/webhooks/security",
+    "https://courier.com/docs/platform/workspaces/outbound-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

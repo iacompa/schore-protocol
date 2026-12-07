@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mailchimp",
+  "name": "Mailchimp",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "List webhook created in the Mailchimp web app or via POST https://api.mailchimp.com/3.0/lists/{list_id}/webhooks; signing secret shown exactly once",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (application/x-www-form-urlencoded)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Optional: header X-Mailchimp-Signature t={timestamp},v1={hex_signature}; HMAC-SHA256 over '{timestamp}.{raw_body}'; reject mismatches or timestamps older than 5 minutes; timing-safe compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://mailchimp.com/developer/marketing/guides/sync-audience-data-webhooks/",
+        "https://mailchimp.com/developer/marketing/api/list-webhooks/add-webhook/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "The user can add Schore's URL in the Mailchimp web app, so no Mailchimp API key is stored. campaign fires when a campaign is sent or cancelled; subscribe/profile evidence audience updates.",
+  "sources": [
+    "https://mailchimp.com/developer/marketing/guides/sync-audience-data-webhooks/",
+    "https://mailchimp.com/developer/marketing/api/list-webhooks/add-webhook/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

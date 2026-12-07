@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoom",
+  "name": "Zoom",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Event Subscriptions on a Zoom Marketplace app (Features > Access): event notification endpoint URL plus the app's webhook secret token; endpoint must answer the endpoint.url_validation challenge within 3 seconds", "status": "verified" },
+      "completion_events": { "value": ["meeting.started", "meeting.ended", "meeting.participant_joined", "meeting.participant_left"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Headers x-zm-signature and x-zm-request-timestamp; x-zm-signature = 'v0=' + hex(HMAC-SHA256(key = webhook secret token, message = 'v0:' + timestamp + ':' + request body))", "status": "verified" },
+      "docs": ["https://developers.zoom.us/docs/api/webhooks/", "https://developers.zoom.us/docs/api/meetings/events/"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed event subscription on a Zoom Marketplace app; Schore keeps only the webhook secret token. REST pull reads were not checked for this recipe.",
+  "sources": ["https://developers.zoom.us/docs/api/webhooks/", "https://developers.zoom.us/docs/api/meetings/events/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

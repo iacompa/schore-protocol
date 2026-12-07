@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "checkout-com",
+  "name": "Checkout.com",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook configuration created in the Dashboard (Developers > Webhooks > Create configuration: endpoint URL, event types) or as a workflow through the Workflows API; signature key and optional Authorization-header key generated there", "status": "verified" },
+      "completion_events": { "value": ["payment_captured", "payment_approved", "payment_declined", "payment_capture_declined", "payment_refunded"], "status": "verified" },
+      "endpoints": { "value": ["POST https://{prefix}.api.checkout.com/workflows (add a workflow; optional)"], "status": "verified" },
+      "signature": { "value": "Header Cko-Signature: HMAC-SHA256 of the raw payload body keyed with the webhook signature key (output encoding not stated on the page read); optionally a key in the Authorization header of every webhook", "status": "verified" },
+      "docs": ["https://www.checkout.com/docs/developer-resources/webhooks/manage-webhooks/set-up-your-webhook-receiver"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook created in the merchant's Dashboard: Schore keeps only the signature key, never a secret API key.",
+  "sources": ["https://www.checkout.com/docs/developer-resources/webhooks/manage-webhooks/set-up-your-webhook-receiver"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "nylas",
+  "name": "Nylas",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook destination created for the Nylas application (POST /v3/webhooks or Dashboard > Notifications > Create webhook) at a public HTTPS webhook_url; Nylas first sends a GET with a challenge parameter that must be echoed within 20 seconds",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v3/webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Nylas-Signature (or x-nylas-signature): hex HMAC-SHA256 of the exact request body bytes (the compressed bytes when compressed), keyed with the endpoint's webhook_secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.nylas.com/docs/v3/notifications/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: deliveries are signed with a per-endpoint secret and need no stored user credential. How an end user's account becomes a grant of the application (hosted OAuth) was not read and is not recorded here.",
+  "sources": [
+    "https://developer.nylas.com/docs/v3/notifications/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

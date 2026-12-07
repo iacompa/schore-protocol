@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "sendbird",
+  "name": "Sendbird",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint configured in the Sendbird application; signature key is the application's master API token",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "group_channel:message_send",
+          "open_channel:message_send"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (JSON payload)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header x-sendbird-signature (preferred over legacy x-signature); HMAC SHA-256 of the request body keyed with the master API token (secondary API tokens do not work)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://sendbird.com/docs/chat/platform-api/v3/webhook/webhook-overview"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the only method recorded, but verifying it requires the master API token, which can also call the Platform API: Schore would hold a full-power key. Label this risk plainly.",
+  "sources": [
+    "https://sendbird.com/docs/chat/platform-api/v3/webhook/webhook-overview"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

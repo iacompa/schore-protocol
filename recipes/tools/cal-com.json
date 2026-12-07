@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "cal-com",
+  "name": "Cal.com",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth2 authorization code: https://app.cal.com/auth/oauth2/authorize, token POST https://api.cal.com/v2/auth/oauth2/token, scope BOOKING_READ", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET /v2/bookings/{bookingUid} (header cal-api-version required; status accepted|pending|cancelled|rejected|awaiting_host)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://cal.com/docs/api-reference/v2/oauth", "https://cal.com/docs/api-reference/v2/bookings/get-a-booking"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created with POST /v2/webhooks (Bearer API key, or OAuth token with WEBHOOK_WRITE scope); request carries subscriberUrl, triggers and a secret", "status": "verified" },
+      "completion_events": { "value": ["BOOKING_CREATED", "BOOKING_RESCHEDULED", "BOOKING_CANCELLED", "BOOKING_PAID", "MEETING_ENDED"], "status": "verified" },
+      "endpoints": { "value": ["POST /v2/webhooks"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://cal.com/docs/api-reference/v2/webhooks/create-a-webhook"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth preferred: narrow BOOKING_READ scope, revocable. The webhook carries a secret, but the pages read do not state how payloads are signed, so webhook signature verification stays unverified.",
+  "sources": ["https://cal.com/docs/api-reference/v2/oauth", "https://cal.com/docs/api-reference/v2/bookings/get-a-booking", "https://cal.com/docs/api-reference/v2/webhooks/create-a-webhook"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

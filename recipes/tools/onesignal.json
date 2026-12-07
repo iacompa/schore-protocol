@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "onesignal",
+  "name": "OneSignal",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Event Streams: user adds a custom header (e.g. Authorization: Bearer <token> or X-API-Key) carrying a secret issued by the receiver",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message.push.sent",
+          "message.sms.delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {stream URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No signature or HMAC documented; verify a secret header configured on the stream; dedupe on event.id",
+        "status": "verified"
+      },
+      "docs": [
+        "https://documentation.onesignal.com/docs/en/event-streams"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Event Streams push to a Schore-issued URL with a Schore-issued secret header; no OneSignal key stored. Shared-secret header, not a signature: label it.",
+  "sources": [
+    "https://documentation.onesignal.com/docs/en/event-streams"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "paddle",
+  "name": "Paddle",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Notification destination with its own secret key, created in Paddle",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "transaction.completed",
+          "transaction.paid"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /transactions/{transaction_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Paddle-Signature header 'ts=<unix>;h1=<hex>'; h1 = HMAC-SHA256 over '<ts>:<raw body>' keyed with the notification destination's secret key",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.paddle.com/webhooks/signature-verification",
+        "https://developer.paddle.com/webhooks/overview",
+        "https://developer.paddle.com/api-reference/transactions/get-transaction"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user creates a notification destination pointing at Schore's URL; Schore holds no credential that can touch Paddle. No OAuth flow found in the pages read; API-key polling omitted (header scheme not stated on the page read).",
+  "sources": [
+    "https://developer.paddle.com/webhooks/signature-verification",
+    "https://developer.paddle.com/webhooks/overview",
+    "https://developer.paddle.com/api-reference/transactions/get-transaction"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

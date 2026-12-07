@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "docusign",
+  "name": "DocuSign",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "DocuSign Connect configuration pointing at Schore's URL, with secret HMAC keys defined on the Connect screen",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "envelope-completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "One header per HMAC key (up to one hundred), e.g. X-Docusign-Signature-1, X-Docusign-Signature-2; each is HMAC-SHA256 of the message body including line ends, keyed with a Connect HMAC key; encoding not stated on the page read",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.docusign.com/platform/webhooks/connect/hmac/",
+        "https://developers.docusign.com/platform/webhooks/connect/event-triggers/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Connect webhook with HMAC preferred: no stored DocuSign credential needed to verify. DocuSign also offers OAuth (Authorization Code Grant, JWT Grant; 'signature' scope) for API reads, not detailed here.",
+  "sources": [
+    "https://developers.docusign.com/platform/webhooks/connect/hmac/",
+    "https://developers.docusign.com/platform/webhooks/connect/event-triggers/",
+    "https://developers.docusign.com/platform/auth/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

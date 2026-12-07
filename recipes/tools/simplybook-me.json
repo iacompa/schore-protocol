@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "simplybook-me",
+  "name": "SimplyBook.me",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": { "value": "JSON-RPC getUserToken on the login service (company login, user login, user password or API User Key), then headers X-Company-Login and X-User-Token on the admin service", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["POST /admin (JSON-RPC method getBookingDetails($id))"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://simplybook.me/en/api/developer-api"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "pluginZapierSubscribe($url, $notificationType) registers a URL for a notification type", "status": "verified" },
+      "completion_events": { "value": ["create", "cancel", "change"], "status": "verified" },
+      "endpoints": { "value": null, "status": "unverified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://simplybook.me/en/api/developer-api"]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "API key with polling: the docs read show no OAuth and no signed webhook. The subscribe call documents no payload or signature, so the webhook method stays unverified. Use an API User Key, never a password; label the stored-key risk.",
+  "sources": ["https://simplybook.me/en/api/developer-api"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

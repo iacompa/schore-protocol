@@ -1,0 +1,55 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "kit",
+  "name": "Kit",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth2 authorization code (https://api.kit.com/v4/oauth/authorize, token https://api.kit.com/v4/oauth/token; scopes read, write) used to create a webhook endpoint; deliveries are signed with the endpoint secret shown once at creation",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "broadcast.sent",
+          "subscriber.created",
+          "subscriber.tag_added"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v4/webhook_endpoints"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Kit-Signature: t=<timestamp>,v1=<signature>; hex HMAC-SHA256 with the endpoint secret over '{t}.' + raw body; reject timestamps older than 300 seconds; during secret rotation accept any v1 entry",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint",
+        "https://developers.kit.com/webhooks/verifying-signatures",
+        "https://developers.kit.com/webhooks/event-types"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth (not the X-Kit-Api-Key header) to register a signed webhook endpoint; Schore then stores only the endpoint secret. The legacy POST /v4/webhooks is marked previous-generation; its page documents no signature verification.",
+  "sources": [
+    "https://developers.kit.com/api-reference/webhooks/create-a-webhook",
+    "https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint",
+    "https://developers.kit.com/webhooks/verifying-signatures",
+    "https://developers.kit.com/webhooks/event-types"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

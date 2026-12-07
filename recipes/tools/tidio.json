@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "tidio",
+  "name": "Tidio",
+  "job_types": { "value": ["crm_update", "other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook endpoint added by a project owner or admin under Settings > Developer > Webhooks (Plus and Premium plans only), grouped in a stack, with chosen events", "status": "verified" },
+      "completion_events": { "value": ["contact.created", "contact.updated", "conversation.solved_by_operator", "ticket.status_updated"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header x-tidio-signature: t=<timestamp>,s=<sig>[,s=<sig>...]; HMAC-SHA256 with the webhook secret over '{request_body}_{signing_timestamp}'; valid if it equals any s value", "status": "verified" },
+      "docs": ["https://developers.tidio.com/docs/webhooks-introduction", "https://developers.tidio.com/docs/webhooks-signature-verification", "https://developers.tidio.com/reference/events"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred. The OpenAPI uses a stored client id + client secret pair (no OAuth documented). Caution from the docs: changes made through the OpenAPI do not trigger webhooks, so an agent working via the API leaves no webhook trail.",
+  "sources": ["https://developers.tidio.com/docs/webhooks-introduction", "https://developers.tidio.com/docs/webhooks-signature-verification", "https://developers.tidio.com/reference/events", "https://developers.tidio.com/docs/openapi-authorization"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

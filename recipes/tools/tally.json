@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "tally",
+  "name": "Tally",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook added in the form's integrations or with POST https://api.tally.so/webhooks (url, eventTypes, optional signingSecret); signing must be switched on by setting a signing secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "FORM_RESPONSE"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.tally.so/webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://tally.so/help/webhooks",
+        "https://developers.tally.so/api-reference/endpoint/webhooks/post"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook (Schore must require a signing secret; signing is optional in Tally). The REST API uses a stored bearer API key (tly-...), no OAuth documented, so it is not offered. Payload holds respondent answers: keep only the event and time.",
+  "sources": [
+    "https://tally.so/help/webhooks",
+    "https://developers.tally.so/api-reference/endpoint/webhooks/post",
+    "https://developers.tally.so/api-reference/api-keys",
+    "https://developers.tally.so/llms.txt"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

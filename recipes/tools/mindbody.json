@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mindbody",
+  "name": "Mindbody",
+  "job_types": {
+    "value": [
+      "booking"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Subscription created with the integrating developer's API key (header API-Key) from back-end servers; it is linked to the developer portal account and starts pending",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "appointmentBooking.created",
+          "classRosterBooking.created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://mb-api.mindbodyonline.com/push/api/v1/subscriptions"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.mindbodyonline.com/WebhooksDocumentation"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: the key is Schore's own developer key and the signing key comes from the subscription, so no business credential is stored. How a business consents to a developer's subscription was not settled by the page read.",
+  "sources": [
+    "https://developers.mindbodyonline.com/WebhooksDocumentation"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

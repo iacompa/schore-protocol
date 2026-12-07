@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "klarna",
+  "name": "Klarna",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": { "value": "Merchant API credential (format klarna_<live|test>_api_<random>) from the Klarna Partner Portal, sent as Authorization: Basic <API key>; tied to one Merchant ID", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": ["GET https://api.klarna.com/ordermanagement/v1/orders/{order_id} (order details)", "GET https://api.klarna.com/ordermanagement/v1/orders/{order_id}/captures (captures of an order)"], "status": "verified" },
+      "signature": { "value": "n/a (pull with Basic auth; Klarna callbacks to merchants are documented only with source IP allowlists, no payload signature on the pages read)", "status": "verified" },
+      "docs": ["https://docs.klarna.com/acquirer/klarna/get-started/integration-resilience/authentication/", "https://docs.klarna.com/acquirer/klarna/api/ordermanagement/", "https://docs.klarna.com/acquirer/klarna/get-started/integration-resilience/callbacks/"]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only a pull with a stored API key is settled for a direct merchant, which is weaker than a signed webhook. Klarna's HMAC-signed webhooks (Klarna-Signature) are documented for partners in Klarna Network Distribution; whether direct merchants can use them, and which order fields mean completed, are not settled.",
+  "sources": ["https://docs.klarna.com/acquirer/klarna/get-started/integration-resilience/authentication/", "https://docs.klarna.com/acquirer/klarna/api/ordermanagement/", "https://docs.klarna.com/acquirer/klarna/get-started/integration-resilience/callbacks/", "https://docs.klarna.com/klarna-network-distribution/setup-your-integration/connection-configuration/setup-your-webhooks/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

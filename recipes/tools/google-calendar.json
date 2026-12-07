@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "google-calendar",
+  "name": "Google Calendar",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Google OAuth 2.0, read-only scope https://www.googleapis.com/auth/calendar.events.readonly (or calendar.events.owned.readonly)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "X-Goog-Resource-State: exists"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://www.googleapis.com/calendar/v3/calendars/{calendarId}/events/watch",
+          "GET https://www.googleapis.com/calendar/v3/calendars/{calendarId}/events (incremental with syncToken)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No payload signature: the docs say to use the channel token (header X-Goog-Channel-Token, set by the watch request) to verify the notification is for a channel the application created; delivery only to an HTTPS address with a valid certificate",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.google.com/workspace/calendar/api/guides/push",
+        "https://developers.google.com/workspace/calendar/api/auth",
+        "https://developers.google.com/workspace/calendar/api/v3/reference/events/list"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with a read-only events scope plus a push channel: the notification only says something changed; the booking evidence is the events read made with the granted token.",
+  "sources": [
+    "https://developers.google.com/workspace/calendar/api/guides/push",
+    "https://developers.google.com/workspace/calendar/api/auth",
+    "https://developers.google.com/workspace/calendar/api/v3/reference/events/list"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

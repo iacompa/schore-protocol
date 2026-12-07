@@ -1,0 +1,23 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "amazon-selling-partner-api",
+  "name": "Amazon Selling Partner API",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth 2.0 through Login with Amazon (LWA) for public applications; the selling partner authorizes via browser redirects (website authorization workflow)", "status": "verified" },
+      "completion_events": { "value": ["OrderStatus = Shipped"], "status": "verified" },
+      "endpoints": { "value": ["GET /orders/v0/orders/{orderId}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developer-docs.amazon/sp-api/docs/authorizing-selling-partner-api-applications", "https://developer-docs.amazon/sp-api/reference/getorder"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth (LWA) pull of the order. Push notifications exist (e.g. ORDER_CHANGE) but are delivered only to Amazon SQS or EventBridge, not to an HTTPS webhook, so they are not part of this recipe.",
+  "sources": ["https://developer-docs.amazon/sp-api/docs/authorizing-selling-partner-api-applications", "https://developer-docs.amazon/sp-api/reference/getorder", "https://developer-docs.amazon/sp-api/docs/notifications-api-v1-use-case-guide", "https://developer-docs.amazon/sp-api/docs/notification-type-values"],
+  "official_domains": ["developer-docs.amazon"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

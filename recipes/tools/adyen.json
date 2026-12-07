@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "adyen",
+  "name": "Adyen",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Standard webhook set up by the merchant, with an HMAC key generated in the Customer Area (test and live keys differ)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "additionalData.hmacSignature: Base64 of HMAC-SHA256 over the UTF-8 string pspReference:originalReference:merchantAccountCode:merchantReference:value:currency:eventCode:success (empty fields as empty strings, colon-delimited), keyed with the hex-decoded HMAC key. Webhooks that sign in headers instead use the raw body (different procedure)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.adyen.com/development-resources/webhooks/secure-webhooks/verify-hmac-signatures"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with an HMAC key: Schore holds only the key that verifies deliveries, never an API credential that can move money.",
+  "sources": [
+    "https://docs.adyen.com/development-resources/webhooks/secure-webhooks/verify-hmac-signatures"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mailerlite",
+  "name": "MailerLite",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created via POST https://connect.mailerlite.com/api/webhooks; each webhook has its own secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "campaign.sent",
+          "subscriber.created",
+          "subscriber.automation_completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header Signature: HMAC (sha256) of the payload JSON keyed with the webhook's secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.mailerlite.com/docs/webhooks.html"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook with a per-webhook secret. Creating it via the API needs a MailerLite token held by the user, not by Schore.",
+  "sources": [
+    "https://developers.mailerlite.com/docs/webhooks.html"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

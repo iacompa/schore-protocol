@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "freshbooks",
+  "name": "FreshBooks",
+  "job_types": {
+    "value": [
+      "payment",
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Callback registered with an OAuth-authorized call (scope per event, e.g. user:invoices:read); FreshBooks POSTs a verifier code and callback id, which must be sent back with a PUT; the verifier is the signing secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment.create",
+          "invoice.create",
+          "client.create",
+          "client.update"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.freshbooks.com/events/account/{account_id}/events/callbacks",
+          "PUT https://api.freshbooks.com/events/account/{account_id}/events/callbacks/{callback_id} (send verifier)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://www.freshbooks.com/api/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook set up through an OAuth-authorized registration with the narrow read scope for the events; after verification Schore needs only the verifier. Signature is over re-serialized form parameters, not raw bytes, so follow the documented JSON format exactly.",
+  "sources": [
+    "https://www.freshbooks.com/api/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

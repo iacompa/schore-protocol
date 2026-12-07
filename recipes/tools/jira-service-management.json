@@ -1,0 +1,69 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "jira-service-management",
+  "name": "Jira Service Management",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Admin webhook created in Jira Administration (or POST https://your-domain.atlassian.net/rest/webhooks/1.0/webhook) with an optional secret field",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "jira:issue_updated",
+          "jira:issue_created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Hub-Signature formatted method=signature; HMAC with the hash named in method (examples use sha256) keyed with the webhook secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.atlassian.com/cloud/jira/platform/webhooks/"
+      ]
+    },
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 (3LO) app registering webhooks via REST; issue events need scope read:issue-details:jira; max 5 webhooks per app per user per tenant; expire after 30 days unless refreshed (PUT)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "jira:issue_updated",
+          "jira:issue_created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.atlassian.com/cloud/jira/platform/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Admin webhook with a Schore-issued secret needs no stored Jira credential. The OAuth app route is read-scoped but webhooks expire every 30 days. Jira Platform webhooks; JSM-specific request events not checked.",
+  "sources": [
+    "https://developer.atlassian.com/cloud/jira/platform/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

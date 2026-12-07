@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "freshdesk",
+  "name": "Freshdesk",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "Personal API key as basic-auth username with dummy password X, Base64-encoded 'APIkey:X' in the Authorization header",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://domain.freshdesk.com/api/v2/tickets (status 4 = Resolved, 5 = Closed)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls the tickets list over HTTPS)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.freshdesk.com/api/"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only a stored personal API key was found in the docs read; label the stored-key risk plainly. Freshdesk automation webhooks were not covered by the API reference portion read.",
+  "sources": [
+    "https://developers.freshdesk.com/api/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

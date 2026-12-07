@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "netsuite",
+  "name": "NetSuite",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 with an application created from an integration record (client ID + client secret); docs call OAuth 2.0 the preferred method over token-based authentication (TBA); REST web services do not accept user-credential login",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0627022005.html",
+        "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1545141500.html",
+        "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_1540391670.html"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth 2.0 pull read of the record the job changed (the docs prefer OAuth 2.0 over TBA). No webhook in the pages read. The OAuth grant types and scope name were not on the pages read.",
+  "sources": [
+    "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_1540391670.html",
+    "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0627022005.html",
+    "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1545141500.html"
+  ],
+  "official_domains": [
+    "docs.oracle.com/en/cloud/saas/netsuite"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

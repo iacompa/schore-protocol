@@ -1,0 +1,55 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "moneybird",
+  "name": "Moneybird",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with POST /{administration_id}/webhooks.json (Authorization: Bearer token; creating a webhook requires all scopes: bank, documents, estimates, sales_invoices, settings and time_entries) with enabled_events; the create response returns the signing secret once (also revealable after MFA on the webhook detail page)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "sales_invoice_state_changed_to_paid",
+          "payment_registered",
+          "sales_invoice_send_email"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /{administration_id}/webhooks.json"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header Moneybird-Signature: t=<unix seconds>,v1=<hex>[,v1=<hex> during rotation]; v1 = hex(HMAC-SHA256(signing secret, t + '.' + raw request body)); accept if any v1 matches; reject t more than 5 minutes off",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.moneybird.com/webhooks/verifying-signatures",
+        "https://developer.moneybird.com/webhooks/events",
+        "https://developer.moneybird.com/api/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook, registered once with a Bearer token that holds every scope the docs require for creating a webhook (bank, documents, estimates, sales_invoices, settings, time_entries). OAuth is preferred over a personal API token, which the docs say trades security for simplicity. Schore then keeps only the signing secret.",
+  "sources": [
+    "https://developer.moneybird.com/webhooks/verifying-signatures",
+    "https://developer.moneybird.com/webhooks/events",
+    "https://developer.moneybird.com/authentication",
+    "https://developer.moneybird.com/llms.txt",
+    "https://developer.moneybird.com/api/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

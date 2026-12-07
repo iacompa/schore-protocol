@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "quo",
+  "name": "Quo",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with POST /webhooks (Quo-Api-Version header pins the payload version); API requests carry the API key raw in the Authorization header (no Bearer); no OAuth mentioned",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "call.completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "webhook-signature header: space-separated 'v1,<base64>' entries; HMAC-SHA256 over '{webhook-id}.{webhook-timestamp}.{raw-body}'; webhook-id is the idempotency key, webhook-timestamp is unix seconds when Quo signed. Secret format and timestamp tolerance not stated on the page read",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.quo.com/docs/2026-03-30/webhooks-overview",
+        "https://www.quo.com/docs/2026-03-30/webhooks-event-payloads",
+        "https://www.quo.com/docs/mdx/api-reference/authentication"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; the API key is needed once to create the webhook and need not be kept. call.completed = 'A call ended', terminal event with final status and duration. Recipe follows the 2026-03-30 API version; the legacy OpenPhone-Signature scheme is different. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://www.quo.com/docs/2026-03-30/webhooks-overview",
+    "https://www.quo.com/docs/2026-03-30/webhooks-event-payloads",
+    "https://www.quo.com/docs/mdx/api-reference/authentication"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

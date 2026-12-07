@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "bandwidth",
+  "name": "Bandwidth",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "User sets Schore's URL as the voice application's CallStatusCallbackUrl ('Url to receive disconnect events for inbound calls') and Schore-issued Basic auth credentials in CallbackCreds (UserId, Password)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "Disconnect"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "none cryptographic: HTTP Basic auth credentials (CallbackCreds) applied to message and voice events; docs call this highly recommended",
+        "status": "verified"
+      },
+      "docs": [
+        "https://dev.bandwidth.com/docs/voice/programmable-voice/webhooks/",
+        "https://dev.bandwidth.com/docs/account/applications/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with Schore-issued Basic auth credentials: Schore holds no Bandwidth credential. Disconnect = 'sent when a call ends'. Job-type mapping (a finished call as follow_up/other) is Schore's reading.",
+  "sources": [
+    "https://dev.bandwidth.com/docs/voice/programmable-voice/webhooks/",
+    "https://dev.bandwidth.com/docs/account/applications/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

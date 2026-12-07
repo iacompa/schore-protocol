@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "copper",
+  "name": "Copper",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth 2.0 authorization code: GET https://app.copper.com/oauth/authorize, token POST https://app.copper.com/oauth/token; scope must be developer/v1/all", "status": "verified" },
+      "completion_events": { "value": ["opportunity update", "opportunity new", "task update", "lead new", "person new"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.copper.com/developer_api/v1/webhooks (target, type, event new|update|delete, optional secret and headers)"], "status": "verified" },
+      "signature": { "value": "No payload signature: the subscription's optional secret (custom key/value pairs) and optional custom headers are sent with every notification so the endpoint can authenticate the request; HTTPS targets only; notifications are not retried", "status": "verified" },
+      "docs": ["https://developer.copper.com/introduction/oauth/flow.html", "https://developer.copper.com/webhooks/overview.html", "https://developer.copper.com/webhooks/create-new-subscription.html"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth plus a webhook subscription carrying a Schore-issued shared secret. Weaker than an HMAC: the secret travels in each notification, and the only OAuth scope is full developer access.",
+  "sources": ["https://developer.copper.com/introduction/oauth/flow.html", "https://developer.copper.com/webhooks/overview.html", "https://developer.copper.com/webhooks/create-new-subscription.html"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

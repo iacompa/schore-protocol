@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "jotform",
+  "name": "Jotform",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook added with POST https://api.jotform.com/v1/form/{formId}/webhooks (parameters webhookURL, apiKey); the API key is sent as APIKEY header or query parameter", "status": "verified" },
+      "completion_events": { "value": ["submission notification POST to the webhook URL"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.jotform.com/v1/form/{formId}/webhooks"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://api.jotform.com/docs/"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred over storing the API key, but the docs page read gives no payload format and no signature scheme, so authenticity is unverified. No OAuth documented (the JS SDK login flow hands back the user's API key).",
+  "sources": ["https://api.jotform.com/docs/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

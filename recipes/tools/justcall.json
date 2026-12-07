@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "justcall",
+  "name": "JustCall",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": [
+          "call.completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "x-justcall-signature = hex HMAC-SHA256, keyed with the API secret, over '<API secret>|<encodeURIComponent(body.webhook_url)>|<body.type>|<x-justcall-request-timestamp header>'; x-justcall-signature-version also sent. The signed string does not cover the payload data",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.justcall.io/docs/dynamic-webhook-signatures",
+        "https://developer.justcall.io/docs/call-events"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the only method recorded, but verifying it requires the user's JustCall API secret, so Schore would store a credential (label the risk). The signature covers URL, type and timestamp, not the call data. call.completed = 'a call is completed and logged'. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://developer.justcall.io/docs/dynamic-webhook-signatures",
+    "https://developer.justcall.io/docs/call-events"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

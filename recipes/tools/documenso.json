@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "documenso",
+  "name": "Documenso",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created in the dashboard (Team settings > Webhooks > Create Webhook) with a user-chosen optional secret, so Schore can issue both URL and secret; a Test button sends sample payloads",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "DOCUMENT_COMPLETED"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "none cryptographic: X-Documenso-Secret header carries the configured secret as a plain string (empty string if no secret set); compare against the stored secret in constant time",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.documenso.com/docs/developers/webhooks/verification",
+        "https://docs.documenso.com/docs/developers/webhooks/events",
+        "https://docs.documenso.com/docs/developers/webhooks/setup"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user pastes Schore's URL and secret; Schore holds no Documenso credential. The secret is a plain shared token, not an HMAC, so it gives no payload integrity; Schore must require a secret. DOCUMENT_COMPLETED = all recipients completed.",
+  "sources": [
+    "https://docs.documenso.com/docs/developers/webhooks/verification",
+    "https://docs.documenso.com/docs/developers/webhooks/events",
+    "https://docs.documenso.com/docs/developers/webhooks/setup"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

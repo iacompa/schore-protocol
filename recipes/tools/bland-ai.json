@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "bland-ai",
+  "name": "Bland AI",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Post-call webhook URL passed as the webhook parameter when sending a call (must start with https://); signing secret created by the account owner in Dev Portal > Account Settings > Keys ('Replace Secret', shown once)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "post-call webhook with completed: true and status \"completed\""
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.bland.ai/tutorials/webhook-signing",
+        "https://docs.bland.ai/tutorials/post-call-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; Bland generates the secret (shown once) and the user copies it to Schore. Signature over re-serialized JSON may differ from raw bytes. Job-type mapping (a completed call as follow_up/other) is Schore's reading.",
+  "sources": [
+    "https://docs.bland.ai/tutorials/webhook-signing",
+    "https://docs.bland.ai/tutorials/post-call-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

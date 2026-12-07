@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "pandadoc",
+  "name": "PandaDoc",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook subscription created in the Developer Dashboard or via POST /public/v1/webhook-subscriptions (OAuth2 authorizationCode flow, or Authorization: API-Key <key>); PandaDoc shows a shared key per subscription",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "document_state_changed with data status document.completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /public/v1/webhook-subscriptions"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "signature query parameter appended to the POST URL = hex HMAC-SHA256 of the raw HTTP body keyed with the subscription's shared key; an X-PandaDoc-Webhook-Event-Id header is also sent",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.pandadoc.com/docs/webhook-verification",
+        "https://developers.pandadoc.com/docs/webhook-events",
+        "https://developers.pandadoc.com/reference/create-webhooks-subscription"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; if created by API, use the OAuth2 authorization-code flow rather than a stored API key. PandaDoc generates the shared key, so the user copies it to Schore.",
+  "sources": [
+    "https://developers.pandadoc.com/docs/webhook-verification",
+    "https://developers.pandadoc.com/docs/webhook-events",
+    "https://developers.pandadoc.com/reference/create-webhooks-subscription"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

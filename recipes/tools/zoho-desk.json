@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoho-desk",
+  "name": "Zoho Desk",
+  "job_types": { "value": ["crm_update", "follow_up", "other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Zoho OAuth 2.0 access token sent as 'Authorization: Zoho-oauthtoken <token>' with orgId header; read scope Desk.tickets.READ", "status": "verified" },
+      "completion_events": { "value": ["ticket statusType = Closed"], "status": "verified" },
+      "endpoints": { "value": ["GET /api/v1/tickets/{ticket_id}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://desk.zoho.com/DeskAPIDocument"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook subscription created through POST /api/v1/webhooks (OAuth scope Desk.webhooks.CREATE); Zoho Desk sends a validation request and expects 200 OK", "status": "verified" },
+      "completion_events": { "value": ["Ticket_Update", "Ticket_Thread_Add", "Contact_Add", "Contact_Update"], "status": "verified" },
+      "endpoints": { "value": ["POST /api/v1/webhooks"], "status": "verified" },
+      "signature": { "value": "Header X-ZDesk-JWT: RS256-signed JWT (kid in header; claims iss=orgId:<id>, aud=webhookId:<id>, exp, iat); verify with the JWKS at https://desk.zoho.com/.well-known/jwks.json. The JWT covers header and claims, not the body.", "status": "verified" },
+      "docs": ["https://desk.zoho.com/support/WebhookDocument.do"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred for live events, but creating one needs an OAuth token with Desk.webhooks.CREATE, so both start with OAuth. The JWT proves origin and audience but does not sign the body; confirm the outcome with a Desk.tickets.READ read.",
+  "sources": ["https://desk.zoho.com/DeskAPIDocument", "https://desk.zoho.com/support/WebhookDocument.do"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

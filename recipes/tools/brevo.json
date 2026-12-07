@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "brevo",
+  "name": "Brevo",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Transactional webhook created in Brevo (API path /v3/webhooks) with an auth object {type: bearer, token} or custom headers carrying a receiver-issued secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "request",
+          "delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "No signature documented; options are IP allow-listing of Brevo ranges, basic credentials in the URL, a bearer token header, or custom headers",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.brevo.com/docs/transactional-webhooks",
+        "https://developers.brevo.com/docs/secured-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a Schore-issued bearer token; no Brevo API key stored. Shared token, not a payload signature: label it. Brevo event value 'request' = Sent, 'delivered' = Delivered (transactional email).",
+  "sources": [
+    "https://developers.brevo.com/docs/transactional-webhooks",
+    "https://developers.brevo.com/docs/secured-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

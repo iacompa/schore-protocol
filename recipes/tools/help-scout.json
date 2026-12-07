@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "help-scout",
+  "name": "Help Scout",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook configured with a secret key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "convo.agent.reply.created",
+          "convo.status"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "Header X-HelpScout-Signature: base64 HMAC-SHA1 of the raw request body keyed with the webhook secret key; event name in header X-HelpScout-Event",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.helpscout.com/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook with a user-set secret; no Help Scout token stored. HMAC-SHA1 is the documented scheme.",
+  "sources": [
+    "https://developer.helpscout.com/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

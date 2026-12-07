@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "knock",
+  "name": "Knock",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Per-webhook signing secret shown on the webhook's Overview tab in the Knock dashboard",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message.sent",
+          "message.delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header x-knock-signature, format t=timestamp,s=encoded-signature; HMAC-SHA256 with the webhook secret over timestamp (milliseconds) + '.' + stringified JSON payload",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.knock.app/developer-tools/outbound-webhooks/overview",
+        "https://docs.knock.app/developer-tools/outbound-webhooks/event-types"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Outbound webhooks need no stored Knock key; the user pastes Schore's URL into Knock and Schore verifies x-knock-signature.",
+  "sources": [
+    "https://docs.knock.app/developer-tools/outbound-webhooks/overview",
+    "https://docs.knock.app/developer-tools/outbound-webhooks/event-types"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

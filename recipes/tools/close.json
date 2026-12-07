@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "close",
+  "name": "Close",
+  "job_types": { "value": ["crm_update", "follow_up"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth 2.0: authorize at https://app.close.com/oauth2/authorize/?client_id=...&response_type=code, token POST https://api.close.com/oauth2/token/; the documented example token carries scope all.full_access offline_access", "status": "verified" },
+      "completion_events": { "value": ["opportunity updated (status_type won)", "activity.call created", "lead created", "lead updated"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.close.com/api/v1/webhook/ (events: list of {object_type, action})"], "status": "verified" },
+      "signature": { "value": "Headers close-sig-hash and close-sig-timestamp: hex sha256 HMAC of close-sig-timestamp + payload concatenated, keyed with the subscription's signature_key (hex-decoded in the docs' example), returned by the subscription POST", "status": "verified" },
+      "docs": ["https://developer.close.com/api/resources/webhooks/llms.txt", "https://developer.close.com/api/resources/webhooks/create.md", "https://developer.close.com/api/overview/oauth-authentication.md"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth plus a webhook subscription with its own signature key; no API key stored. Caution: the documented token scope is full access, broader than Schore needs.",
+  "sources": ["https://developer.close.com/api/resources/webhooks/llms.txt", "https://developer.close.com/api/resources/webhooks/create.md", "https://developer.close.com/api/overview/oauth-authentication.md", "https://developer.close.com/api/resources/webhooks/list"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

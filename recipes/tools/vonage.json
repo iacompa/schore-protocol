@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "vonage",
+  "name": "Vonage",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Schore's URL as the Voice application's event_url (Application API, dashboard or Vonage CLI); verification needs the account's signature secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "status completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Authorization header carries a JWT (alg HS256) signed with the account signature secret linked to the api_key claim; payload_hash claim = SHA-256 of the request payload, compare to detect tampering. On by default for new Voice applications, off by default for older ones",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.vonage.com/en/getting-started/concepts/webhooks",
+        "https://developer.vonage.com/en/voice/voice-api/webhook-reference"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded; verifying needs the user's Vonage signature secret, so Schore would store a credential (label the risk). completed = 'The call is over', with summary data. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://developer.vonage.com/en/getting-started/concepts/webhooks",
+    "https://developer.vonage.com/en/voice/voice-api/webhook-reference"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

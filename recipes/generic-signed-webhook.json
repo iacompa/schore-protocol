@@ -1,0 +1,45 @@
+{
+  "format": "schore-generic-webhook/v1",
+  "name": "Schore generic signed webhook",
+  "use": "Fallback for any tool with no recipe, and for custom or internal tools. Schore issues the URL and the signing secret; the user pastes both into their tool; Schore never holds a credential that can act on the tool. A tool connected this way gains no trust from the connection: receipts still pass source qualification and probation unchanged.",
+  "issued_by_schore": {
+    "url": "One https URL per connection, shown once in the private account when the connection is created.",
+    "secret": "A string 'sws1_' followed by 43 base64url characters (32 random bytes). Shown once. The HMAC key is the UTF-8 bytes of the whole string, prefix included."
+  },
+  "request": {
+    "method": "POST",
+    "content_type": "application/json",
+    "max_body_bytes": 65536,
+    "headers": {
+      "Schore-Webhook-Timestamp": "Unix time in whole seconds, decimal digits only, when the sender signed the request.",
+      "Schore-Webhook-Signature": "'v1=' followed by the lowercase hex HMAC-SHA256. During a secret rotation the sender may send two, separated by one space: 'v1=<hex> v1=<hex>'."
+    },
+    "signed_message": "timestamp + '.' + raw body bytes, exactly as sent (no re-serialisation)",
+    "body": {
+      "event_id": "Required. 1-128 characters from A-Z a-z 0-9 . _ : -. Unique per event at the sender; it is the idempotency key. It is inside the body, so it is covered by the signature.",
+      "type": "Required. 'job.completed', 'job.failed' or 'test'.",
+      "job_type": "Required unless type is 'test'. One of booking, contract, payment, follow_up, voice_setup, crm_update, other.",
+      "occurred_at": "Required. RFC 3339 time the job finished at the tool.",
+      "test": "Required boolean; true exactly when type is 'test'. A test event proves the connection and never becomes evidence or a receipt.",
+      "duration_sec": "Optional integer 0-604800.",
+      "other_fields": "Refused (400). Metadata only: no names, contact details, message content, credentials or prices."
+    }
+  },
+  "receiver_rules": [
+    "Reject (401) when the timestamp is missing, malformed, or more than 300 seconds from the receiver's clock in either direction (replay window).",
+    "Compute the HMAC with every active secret of the connection (one, or two during a rotation) and compare in constant time against every v1 value; reject (401) if none matches.",
+    "Only after the signature matches, parse the body; reject (400) on a schema violation, (413) above 65536 bytes.",
+    "Idempotency: keep accepted event_ids per connection for at least 7 days. A repeated event_id is answered 200 with duplicate true and is not counted again.",
+    "Rotation: a new secret is issued while the old one stays valid for up to 24 hours; then the old one is revoked. No downtime: senders switch at any point in the overlap.",
+    "Disconnect revokes every secret of the connection at once; later deliveries are rejected (401)."
+  ],
+  "responses": { "200": "accepted, or duplicate (body says which)", "400": "malformed body", "401": "timestamp or signature check failed", "413": "body too large" },
+  "reference_implementation": "tools/recipes/generic-webhook.mjs",
+  "sample_vector": {
+    "label": "SAMPLE - illustrative values, not a real secret",
+    "secret": "sws1_SAMPLE_0123456789abcdefghijklmnopqrstuvwxyz",
+    "timestamp": "1796637600",
+    "raw_body": "{\"event_id\":\"evt_SAMPLE_0001\",\"type\":\"job.completed\",\"job_type\":\"booking\",\"occurred_at\":\"2026-12-07T10:00:00Z\",\"test\":false,\"duration_sec\":42}",
+    "signature_header": "v1=f3b1f732c5febec75bb4b96ffca523f97b32893e0356cb0c961a6115af11f43f"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "crisp",
+  "name": "Crisp",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Website Hook added in the Crisp Dashboard (website settings > Advanced configuration > Web Hooks > Add a Web Hook); receiver URL carries a key query parameter",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message:received",
+          "session:set_state"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {hook URL}?key=KEY (JSON body)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Website Hooks are not signed; verify a secret key appended to the endpoint URL over HTTPS (Plugin Hooks, a separate mechanism, carry X-Crisp-Signature)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.crisp.chat/guides/web-hooks/website-hooks/",
+        "https://docs.crisp.chat/references/web-hooks/v1/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Website Hook with a Schore-issued URL key; no Crisp token stored. Unsigned (URL key only): label it. message:received = operator message received by a visitor; session:set_state covers state changes such as resolved.",
+  "sources": [
+    "https://docs.crisp.chat/guides/web-hooks/website-hooks/",
+    "https://docs.crisp.chat/references/web-hooks/v1/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

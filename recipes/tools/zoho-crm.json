@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoho-crm",
+  "name": "Zoho CRM",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Zoho OAuth access token (header Authorization: Zoho-oauthtoken ...) with scope ZohoCRM.notifications.CREATE (or .ALL) to enable instant notifications", "status": "verified" },
+      "completion_events": { "value": ["Deals.edit", "Deals.create", "Leads.create", "Sales_Orders.edit"], "status": "verified" },
+      "endpoints": { "value": ["POST https://www.zohoapis.com/crm/v8/actions/watch (channel_id, events ['{module}.{operation}'], notify_url, optional token, channel_expiry)"], "status": "verified" },
+      "signature": { "value": "No payload signature: the optional token (max 50 characters) and the channel_id given at subscription are sent back in each callback body so the receiver can check the notification is from Zoho CRM for that channel", "status": "verified" },
+      "docs": ["https://www.zoho.com/crm/developer/docs/api/v8/notifications/enable.html"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with a notification channel: the user grants a notifications scope on Zoho's own screen and Schore sets a per-channel token. A token echoed in the body is weaker than a signature.",
+  "sources": ["https://www.zoho.com/crm/developer/docs/api/v8/notifications/enable.html"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

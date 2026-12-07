@@ -1,0 +1,31 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "adobe-commerce",
+  "name": "Adobe Commerce",
+  "job_types": { "value": null, "status": "unverified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Integration (OAuth 1.0a) for third-party systems; REST base https://<host>/rest/<store-view-code>/<endpoint> (PaaS) or https://<server>.api.commerce.adobe.com/<tenant-id>/<endpoint> (SaaS)", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": null, "status": "unverified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developer.adobe.com/commerce/webapi/get-started/authentication/", "https://developer.adobe.com/commerce/webapi/rest/"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Commerce webhook configuration with a signing key pair; receiver verifies with the public key from the webhooks configuration", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://developer.adobe.com/commerce/extensibility/webhooks/signature-verification/"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Incomplete recipe. The signature page calls the x-adobe-commerce-webhook-signature header an 'HMAC SHA256' signature yet verifies it with a public key, so the scheme is left unverified. Commerce webhooks appear synchronous (the receiver returns operations). Order/job read endpoints were not found on the pages read.",
+  "sources": ["https://developer.adobe.com/commerce/webapi/get-started/authentication/", "https://developer.adobe.com/commerce/webapi/rest/", "https://developer.adobe.com/commerce/extensibility/webhooks/signature-verification/"],
+  "official_domains": ["developer.adobe.com/commerce"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

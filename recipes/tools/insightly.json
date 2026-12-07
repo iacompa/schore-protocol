@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "insightly",
+  "name": "Insightly",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "HTTP Basic authentication with the user's API key (Base64-encoded) in the Authorization header, against the pod's API URL https://api.{pod}.insightly.com/v3.1/",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.{pod}.insightly.com/v3.1/Opportunities/Search?field_name=PROBABILITY&field_value=100 (documented example)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://api.insightly.com/v3.1/Help"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only method found: the API help page documents per-user API keys and no OAuth or webhooks. Higher risk: the key identifies a user and must be stored encrypted, rotatable and deletable.",
+  "sources": [
+    "https://api.insightly.com/v3.1/Help"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "flutterwave",
+  "name": "Flutterwave",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook URL and optional secret hash set in the Flutterwave dashboard under Settings", "status": "verified" },
+      "completion_events": { "value": ["charge.completed", "transfer.completed"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.flutterwave.com/v3/transactions/{id}/resend-hook (resend a transaction webhook)"], "status": "verified" },
+      "signature": { "value": "No HMAC: if a secret hash is set, Flutterwave sends it verbatim in header verif-hash; the receiver compares it (constant-time) with the stored secret hash and discards the request if missing or different", "status": "verified" },
+      "docs": ["https://developer.flutterwave.com/docs/webhooks.md"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a Schore-issued secret hash, set in Flutterwave's own dashboard; no API secret key stored. The shared secret travels in each request, which is weaker than a signature.",
+  "sources": ["https://developer.flutterwave.com/docs/webhooks.md"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

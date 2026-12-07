@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zenoti",
+  "name": "Zenoti",
+  "job_types": {
+    "value": [
+      "booking"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Configured in Zenoti: select an event, specify the verb, paste the receiving application's webhook URL; requires a subscription to the Zenoti API package, enabled through the customer success manager",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.zenoti.com/docs/overview-1.md",
+        "https://docs.zenoti.com/reference/webhook-events.md"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook configured in Zenoti, so no Zenoti credential is stored. The events are listed by display name only (wire identifiers not shown) and no signature scheme is documented on the pages read, so both stay unverified.",
+  "sources": [
+    "https://docs.zenoti.com/",
+    "https://docs.zenoti.com/docs/overview-1.md",
+    "https://docs.zenoti.com/reference/webhook-events.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

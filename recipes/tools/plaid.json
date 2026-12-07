@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "plaid",
+  "name": "Plaid",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook carries no transfer data; follow-up calls need the user's Plaid client_id and secret (PLAID-CLIENT-ID / PLAID-SECRET headers or request body)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "TRANSFER_EVENTS_UPDATE (webhook_type TRANSFER), then event_type settled or funds_available from /transfer/event/sync"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /transfer/event/sync"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Plaid-Verification header holds a JWT; alg must be ES256; get the key via /webhook_verification_key/get; compare SHA-256 of the webhook body with the request_body_sha256 claim; reject if iat is more than 5 minutes old",
+        "status": "verified"
+      },
+      "docs": [
+        "https://plaid.com/docs/api/webhooks/webhook-verification/",
+        "https://plaid.com/docs/transfer/reconciling-transfers/",
+        "https://plaid.com/docs/api/products/transfer/reading-transfers/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the trigger, but Plaid requires the user's client_id and secret to read transfer events, so this is a stored-key connection in practice: label the risk. No user-approval OAuth flow found in the pages read. Covers Plaid Transfer only.",
+  "sources": [
+    "https://plaid.com/docs/api/webhooks/webhook-verification/",
+    "https://plaid.com/docs/transfer/reconciling-transfers/",
+    "https://plaid.com/docs/api/products/transfer/reading-transfers/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

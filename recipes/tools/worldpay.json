@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "worldpay",
+  "name": "Worldpay",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook URL added and events enabled by the merchant's Worldpay Implementation Manager; the Event-Signature shared secret is issued by Worldpay through the same contact",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "settled (eventDetails.type)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Event-Signature header formatted {keyId}/{hashFunction}/{signature}; HMAC generated from the webhook body and the shared secret using hashFunction (currently SHA256); signature encoding not stated on the page read. Worldpay also documents a client-certificate check as an alternative.",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.worldpay.com/access/products/events/signature",
+        "https://docs.worldpay.com/access/products/events",
+        "https://docs.worldpay.com/access/products/events/openapi/payment",
+        "https://docs.worldpay.com/access/products/events/openapi/payment/settledpayment.md"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook only path found (Access Worldpay Events); setup goes through the merchant's Worldpay Implementation Manager, so it is not self-serve. settled = 'We have received the funds and are preparing to transfer them to your bank account.'",
+  "sources": [
+    "https://docs.worldpay.com/access/products/events/signature",
+    "https://docs.worldpay.com/access/products/events",
+    "https://docs.worldpay.com/access/products/events/openapi/payment",
+    "https://docs.worldpay.com/access/products/events/openapi/payment/settledpayment.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

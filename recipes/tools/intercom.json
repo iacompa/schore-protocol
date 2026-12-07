@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "intercom",
+  "name": "Intercom",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Public Intercom app installed by the user (OAuth permission grant) with the Read conversations permission; webhook topics subscribed on the app",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "conversation.admin.closed",
+          "conversation.admin.replied"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (HTTPS; Intercom also sends a HEAD request to validate the URL)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Hub-Signature = 'sha1=' + hex HMAC-SHA1 (RFC 2104) of the JSON request body keyed with the app's client_secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.intercom.com/docs/webhooks/setting-up-webhooks",
+        "https://developers.intercom.com/docs/references/webhooks/webhook-models"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "User installs Schore's Intercom app (permission grant on Intercom); webhooks are signed with Schore's own client_secret, so no customer key is stored. Read conversations is the only permission needed for these topics.",
+  "sources": [
+    "https://developers.intercom.com/docs/webhooks/setting-up-webhooks",
+    "https://developers.intercom.com/docs/references/webhooks/webhook-models"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

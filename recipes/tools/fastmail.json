@@ -1,0 +1,63 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "fastmail",
+  "name": "Fastmail",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 Authorization Code flow with PKCE (for apps used by others); JMAP session resource at https://api.fastmail.com/jmap/session",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://www.fastmail.com/dev/"
+      ]
+    },
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "API token from Settings > Privacy & Security > Manage API tokens, sent as Authorization: Bearer {value}",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://www.fastmail.com/dev/"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Prefer OAuth 2.0 (PKCE) over a stored API token. No webhook is documented on the page read; which JMAP objects/methods prove a sent message was not settled.",
+  "sources": [
+    "https://www.fastmail.com/dev/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

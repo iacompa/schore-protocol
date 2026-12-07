@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "cronofy",
+  "name": "Cronofy",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth access token (Authorization: Bearer {ACCESS_TOKEN}), renewed with the refresh_token; Read Events needs read_events (which includes read_free_busy)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "change"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v1/channels (create notification channel on the data center host)",
+          "GET /v1/events (read events; use changes_since from a change notification as last_modified)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Optional header Cronofy-HMAC-SHA256: Base64 HMAC-SHA256 of the request body keyed with the application's client secret; with several active client secrets, one value per secret, comma-separated",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.cronofy.com/api-reference/calendar-control/push-notifications/index.md",
+        "https://docs.cronofy.com/api-reference/calendar-control/push-notifications/create-channel/index.md",
+        "https://docs.cronofy.com/api-reference/calendar-control/calendar-events/read-events/index.md"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with a push notification channel: the user authorizes on Cronofy's flow, a 'change' notification signals new events, and Schore reads the events with the granted token. A change notification alone does not prove a booking; the event read does.",
+  "sources": [
+    "https://docs.cronofy.com/api-reference/calendar-control/push-notifications/index.md",
+    "https://docs.cronofy.com/api-reference/calendar-control/push-notifications/create-channel/index.md",
+    "https://docs.cronofy.com/api-reference/calendar-control/calendar-events/read-events/index.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

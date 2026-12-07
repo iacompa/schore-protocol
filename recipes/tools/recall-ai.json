@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "recall-ai",
+  "name": "Recall.ai",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Bot status webhooks configured on the Recall dashboard; requests are signed once a workspace verification secret (whsec_...) is created on the dashboard API keys page", "status": "verified" },
+      "completion_events": { "value": ["bot.call_ended", "bot.done", "bot.fatal"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Headers webhook-id, webhook-timestamp, webhook-signature ('v1,<sig>' space-separated); sig = base64(HMAC-SHA256(key = base64-decoded secret after 'whsec_', message = id + '.' + timestamp + '.' + raw payload)). Accounts created before 2025-12-15 sign Svix webhooks with the per-endpoint Svix secret and svix-id/svix-timestamp/svix-signature headers", "status": "verified" },
+      "docs": ["https://docs.recall.ai/docs/authenticating-requests-from-recallai", "https://docs.recall.ai/docs/bot-status-change-events"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred; the workspace verification secret must be created first or requests arrive unsigned. bot.fatal is a failure outcome. The REST API uses a stored API key (no OAuth in the pages read).",
+  "sources": ["https://docs.recall.ai/docs/authenticating-requests-from-recallai", "https://docs.recall.ai/docs/bot-status-change-events", "https://docs.recall.ai/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

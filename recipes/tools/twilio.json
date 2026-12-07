@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "twilio",
+  "name": "Twilio",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Call StatusCallback URL = Schore's URL with StatusCallbackEvent including completed; verification needs the account's Auth Token",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "StatusCallbackEvent completed (CallStatus completed)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "X-Twilio-Signature: Twilio sorts the POST parameters alphabetically and appends them to the full URL, then hashes with HMAC-SHA1 keyed with the account Auth Token; for JSON bodies Twilio adds a bodySHA256 query parameter (SHA-256 of the raw body) that is included in the calculation. Encoding not stated on the page read",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.twilio.com/docs/usage/webhooks/webhooks-security",
+        "https://www.twilio.com/docs/voice/api/call-resource"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded; verifying X-Twilio-Signature needs the user's Auth Token, so Schore would store a credential (label the risk). completed = 'The call was answered and has ended normally.' Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://www.twilio.com/docs/usage/webhooks/webhooks-security",
+    "https://www.twilio.com/docs/voice/api/call-resource"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

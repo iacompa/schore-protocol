@@ -1,0 +1,77 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "gorgias",
+  "name": "Gorgias",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth2 app with read-only scope events:read",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "ticket-closed",
+          "ticket-message-created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://{domain}.gorgias.com/api/events (filter types, created_datetime)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls the Gorgias events list over HTTPS)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.gorgias.com/docs/oauth2-scopes.md",
+        "https://developers.gorgias.com/reference/list-events.md"
+      ]
+    },
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "HTTP Basic auth: Gorgias account email as username, API key as password",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "ticket-closed",
+          "ticket-message-created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://{domain}.gorgias.com/api/events"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls the Gorgias events list over HTTPS)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.gorgias.com/reference/list-events.md"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Prefer an OAuth2 app limited to events:read over a stored API key; poll the events list (no webhook documented in the developer index).",
+  "sources": [
+    "https://developers.gorgias.com/reference/introduction",
+    "https://developers.gorgias.com/llms.txt",
+    "https://developers.gorgias.com/reference/list-events.md",
+    "https://developers.gorgias.com/docs/oauth2-scopes.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

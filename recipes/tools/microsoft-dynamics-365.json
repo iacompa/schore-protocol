@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "microsoft-dynamics-365",
+  "name": "Microsoft Dynamics 365",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Dataverse WebHook service endpoint plus a registered step (message + primary table, e.g. Update on opportunity), registered by the environment's administrator; endpoint secured with the HttpHeader, WebhookKey or HttpQueryString authentication option", "status": "verified" },
+      "completion_events": { "value": ["x-ms-dynamics-request-name: Create", "x-ms-dynamics-request-name: Update"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "No payload signature: the request carries the authentication value configured at registration (a header key/value for HttpHeader, or a query-string key for WebhookKey / HttpQueryString); headers x-ms-dynamics-organization, x-ms-dynamics-entity-name, x-ms-dynamics-request-name; body is the JSON RemoteExecutionContext", "status": "verified" },
+      "docs": ["https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a Schore-issued key in a header: no Dataverse credential is stored. Caution: the body is the full execution context and can contain personal fields; Schore must keep only the event metadata.",
+  "sources": ["https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

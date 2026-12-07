@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mollie",
+  "name": "Mollie",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "App access token (OAuth) with scope payments.read", "status": "verified" },
+      "completion_events": { "value": ["paid"], "status": "verified" },
+      "endpoints": { "value": ["GET https://api.mollie.com/v2/payments/{paymentId}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://docs.mollie.com/reference/authentication", "https://docs.mollie.com/reference/get-payment"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook URL supplied by the integrator; the POST carries only the resource id, which is then fetched with an authenticated API call", "status": "verified" },
+      "completion_events": { "value": ["paid"], "status": "verified" },
+      "endpoints": { "value": ["GET https://api.mollie.com/v2/payments/{paymentId}"], "status": "verified" },
+      "signature": { "value": "none on classic webhooks: POST with a single parameter id; docs direct the receiver to fetch the payment from the authenticated API instead of trusting the call", "status": "verified" },
+      "docs": ["https://docs.mollie.com/reference/webhooks"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth (payments.read) preferred over a stored API key. Classic webhooks are unsigned and carry only an id, so they only trigger a fetch; 'paid' is the payment status the fetch must show.",
+  "sources": ["https://docs.mollie.com/reference/webhooks", "https://docs.mollie.com/reference/get-payment", "https://docs.mollie.com/reference/authentication"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

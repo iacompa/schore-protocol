@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "expensify",
+  "name": "Expensify",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth2 authorization code flow (docs: 'currently in private beta'): https://www.expensify.com/oauth/authorize then https://www.expensify.com/oauth/token; the token is passed as credentials.authToken", "status": "verified" },
+      "completion_events": { "value": ["report reportState = REIMBURSED"], "status": "verified" },
+      "endpoints": { "value": ["POST https://integrations.expensify.com/Integration-Server/ExpensifyIntegrations (requestJobDescription; report export filtered by reportState)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://integrations.expensify.com/Integration-Server/doc/"]
+    },
+    {
+      "method": "api_key",
+      "auth": { "value": "Partner credentials partnerUserID + partnerUserSecret in the credentials object", "status": "verified" },
+      "completion_events": { "value": ["report reportState = REIMBURSED"], "status": "verified" },
+      "endpoints": { "value": ["POST https://integrations.expensify.com/Integration-Server/ExpensifyIntegrations (requestJobDescription; report export filtered by reportState)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://integrations.expensify.com/Integration-Server/doc/"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "No webhooks documented, so this is a pull recipe. OAuth is preferred but in private beta; otherwise a stored partner credential pair (labelled higher risk) is the only route.",
+  "sources": ["https://integrations.expensify.com/Integration-Server/doc/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

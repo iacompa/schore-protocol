@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "recurly",
+  "name": "Recurly",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint configured in Recurly (JSON payload format); Recurly assigns each endpoint a unique secret key shown on the Webhook Endpoints page",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment.succeeded",
+          "subscription.renewed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "recurly-signature header: Unix timestamp in milliseconds followed by one or more hex signatures; each is HMAC-SHA256 over '<timestamp>.<raw body>' keyed with the endpoint's secret; after key regeneration old and new keys are valid for 24 hours; XML payloads are not signed",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/signature-verification",
+        "https://docs.recurly.com/recurly-subscriptions/docs/webhooks",
+        "https://docs.recurly.com/recurly-subscriptions/docs/synchronous-payments-guides"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred (JSON format only; XML is unsigned). JSON payloads are lightweight metadata, so a follow-up API read may be needed; that endpoint was not verified.",
+  "sources": [
+    "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/signature-verification",
+    "https://docs.recurly.com/recurly-subscriptions/docs/webhooks",
+    "https://docs.recurly.com/recurly-subscriptions/docs/synchronous-payments-guides",
+    "https://docs.recurly.com/recurly-subscriptions/docs/invoice-notifications"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

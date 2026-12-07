@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "agora",
+  "name": "Agora",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Notifications webhook created in Agora Console (Webhooks > New Webhook): HTTPS receiving URL, subscribed events, Console-generated signing secret; health check sends test events (channelName test_webhook)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "eventType 101 channel create",
+          "eventType 102 channel destroy",
+          "eventType 103 broadcaster join channel",
+          "eventType 104 broadcaster leave channel",
+          "eventType 107 user join channel with communication mode",
+          "eventType 108 user leave channel with communication mode"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.agora.io/en/realtime-media/rtc/build/optimize-and-operate/receive-notifications",
+        "https://docs.agora.io/en/api-reference/api-ref/rtc/channel-event-types"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed Notifications webhook; verify Agora-Signature-V2 (SHA256). No OAuth read of channel sessions was found in the pages read. Test events from the Console health check use channelName test_webhook and must never count.",
+  "sources": [
+    "https://docs.agora.io/en/realtime-media/rtc/build/optimize-and-operate/receive-notifications",
+    "https://docs.agora.io/en/api-reference/api-ref/rtc/channel-event-types"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

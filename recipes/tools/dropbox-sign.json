@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "dropbox-sign",
+  "name": "Dropbox Sign",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Callback URL set at account level (Account settings) or app level (API App configuration; takes priority); verifying events needs the account's API key from the API settings page",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "signature_request_all_signed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "event_hash in the payload = HMAC-SHA256 of event_time concatenated with event_type (no separator) keyed with the API key (docs: echo -n $event_time$event_type | openssl dgst -sha256 -hmac $apikey); compare and reject on mismatch. A Content-Sha256 header ('base64 encoded SHA256 signature', also generated with the API key) is also sent. Receiver must return HTTP 200 with a body containing 'Hello API Event Received'",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.hellosign.com/api/manual-reference-pages/glossary/callbacks-events",
+        "https://developers.hellosign.com/docs/guides/events-and-callbacks/walkthrough"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the only method recorded, but the event hash is keyed with the user's API key, so verification means Schore stores that key (label the risk; rotation must be coordinated). The hash covers only event_time and event_type, not the full payload.",
+  "sources": [
+    "https://developers.hellosign.com/api/manual-reference-pages/glossary/callbacks-events",
+    "https://developers.hellosign.com/docs/guides/events-and-callbacks/walkthrough"
+  ],
+  "official_domains": [
+    "developers.hellosign.com"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "front",
+  "name": "Front",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Front application webhook; apps published to the App Store must add OAuth so customers authorize Front to send events; signing key is the app secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "outbound_sent",
+          "conversation_archived"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (event JSON body)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Headers x-front-signature and x-front-request-timestamp (milliseconds); base64 HMAC-SHA256 with the app secret over timestamp + ':' + raw body (UTF-8)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://dev.frontapp.com/docs/webhooks-1",
+        "https://dev.frontapp.com/docs/application-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Customer authorizes Schore's Front app via OAuth; events arrive signed with Schore's own app secret, so no customer key is stored.",
+  "sources": [
+    "https://dev.frontapp.com/docs/webhooks-1",
+    "https://dev.frontapp.com/docs/application-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

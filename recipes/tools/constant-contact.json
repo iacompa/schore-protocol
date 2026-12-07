@@ -1,0 +1,41 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "constant-contact",
+  "name": "Constant Contact",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth2 (Authorization Code, PKCE or Device Authorization flow; rotating refresh tokens recommended)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.constantcontact.com/api_guide/getting_started.html"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth2 is mandatory for the v3 API. Constant Contact's webhooks are Technology Partner webhooks for billing/account topics only, so they do not evidence sends; the read endpoints that would prove a send were not settled.",
+  "sources": [
+    "https://developer.constantcontact.com/api_guide/getting_started.html"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

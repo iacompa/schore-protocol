@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "formstack",
+  "name": "Formstack",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created with POST https://www.formstack.com/api/v2025/forms/{formId}/webhooks using a Personal Access Token (tied to a Formstack user's permissions); fields include url, sharedSecret, hmacSecret, customHmacHeader", "status": "verified" },
+      "completion_events": { "value": ["form submission pushed to the webhook URL"], "status": "verified" },
+      "endpoints": { "value": ["POST https://www.formstack.com/api/v2025/forms/{formId}/webhooks"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://developers.formstack.com/reference/webhook", "https://developers.formstack.com/reference/createwebhook-1", "https://developers.formstack.com/reference/authentication"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with an hmacSecret set ('HMAC secret used for signing webhook payload data'); the hash algorithm and default header name are not stated in the pages read, so the scheme is unverified. Setup needs a Personal Access Token once (no OAuth in V2025 auth page).",
+  "sources": ["https://developers.formstack.com/reference/webhook", "https://developers.formstack.com/reference/createwebhook-1", "https://developers.formstack.com/reference/authentication", "https://developers.formstack.com/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

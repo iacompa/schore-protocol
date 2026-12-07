@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "signnow",
+  "name": "signNow",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Event subscription created with POST /v2/event-subscriptions (Bearer token in Authorization header), with a user-chosen secret_key attribute (any string up to 300 characters), so Schore can issue the secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "document.complete"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.signnow.com/v2/event-subscriptions"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "X-SignNow-Signature header = base64 HMAC-SHA256 of the raw request body keyed with the subscription's secret_key",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.signnow.com/docs/guides-handling-signnow-event-callbacks",
+        "https://docs.signnow.com/docs/manage-event-subscriptions/operations/create-event-subscription-2"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: Schore supplies URL and secret_key; creating the subscription needs a Bearer token once (how that token is obtained was not read).",
+  "sources": [
+    "https://docs.signnow.com/docs/guides-handling-signnow-event-callbacks",
+    "https://docs.signnow.com/docs/manage-event-subscriptions/operations/create-event-subscription-2"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

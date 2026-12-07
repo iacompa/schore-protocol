@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "telnyx",
+  "name": "Telnyx",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Schore's URL set as webhook_event_url on the user's Voice API connection (Mission Control or Call Control Applications API); verification uses the account's public key from Mission Control Portal, no secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "call.hangup"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.telnyx.com/development/api-fundamentals/webhooks/receiving-webhooks",
+        "https://developers.telnyx.com/docs/messaging/messages/receiving-webhooks",
+        "https://developers.telnyx.com/docs/voice/programmable-voice/voice-api-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: Ed25519 with the account's public key, so Schore stores no secret at all. call.hangup = 'The call has ended' (Hangup, Reject, or remote hangup), so read the cause. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://developers.telnyx.com/development/api-fundamentals/webhooks/receiving-webhooks",
+    "https://developers.telnyx.com/docs/messaging/messages/receiving-webhooks",
+    "https://developers.telnyx.com/docs/voice/programmable-voice/voice-api-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

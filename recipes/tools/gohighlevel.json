@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "gohighlevel",
+  "name": "GoHighLevel",
+  "job_types": { "value": ["booking", "crm_update", "payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Marketplace app, OAuth 2.0 authorization-code flow (POST /oauth/token exchanges the code or a refresh token); token issued for a Sub-Account (location) or an Agency; scopes requested at authorization", "status": "verified" },
+      "completion_events": { "value": ["AppointmentCreate", "OpportunityStatusUpdate", "OpportunityStageUpdate", "OpportunityCreate", "OrderStatusUpdate", "TaskComplete"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header X-GHL-Signature: base64 Ed25519 signature of the raw request body, verified with the public key published in the Webhook Integration Guide; legacy X-WH-Signature (RSA-SHA256) may also be sent on some OAuth app webhooks during the transition; payload carries timestamp and webhookId (docs' example deduplicates on webhookId)", "status": "verified" },
+      "docs": ["https://marketplace.gohighlevel.com/docs/llms.txt", "https://marketplace.gohighlevel.com/docs/llms/guides/webhook.md"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth marketplace app with its webhook events: the user installs the app on HighLevel's own screens, deliveries are signed with HighLevel's Ed25519 key, and no Private Integration Token is stored.",
+  "sources": ["https://marketplace.gohighlevel.com/docs/llms.txt", "https://marketplace.gohighlevel.com/docs/llms/guides/webhook.md"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

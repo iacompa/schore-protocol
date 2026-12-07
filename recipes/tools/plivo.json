@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "plivo",
+  "name": "Plivo",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Schore's URL set as the Hangup URL of the voice application on a Plivo number (inbound) or as hangup_url in the outbound call request; verification needs the account's Plivo Auth Token",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "Hangup URL request when the call is disconnected"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "X-Plivo-Signature-V3 (and X-Plivo-Signature-Ma-V3 with the main account token) = Base64 HMAC-SHA256, keyed with the Plivo Auth Token, of: final request URL (scheme, port, query) + for POST the parameters sorted by name (case-sensitive) appended as name+value pairs, then the nonce from X-Plivo-Signature-V3-Nonce. Multiple active tokens give a comma-separated list",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.plivo.com/docs/voice/concepts/signature-validation",
+        "https://www.plivo.com/docs/voice/concepts/callbacks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded, but verifying it needs the user's Plivo Auth Token, so Schore would store a credential (label the risk). The nonce helps against replays. Call status values in the hangup request were not read. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://www.plivo.com/docs/voice/concepts/signature-validation",
+    "https://www.plivo.com/docs/voice/concepts/callbacks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

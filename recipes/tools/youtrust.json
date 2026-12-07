@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "youtrust",
+  "name": "Youtrust (formerly Yousign)",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook subscription created by the user (events, sandbox or production environment, endpoint URL); Youtrust shows the subscription's secret key in the app",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "signature_request.done"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "x-yousign-signature-256 header = 'sha256=' + SHA-256 HMAC of the raw payload keyed with the subscription secret; x-yousign-issued-at gives the send timestamp, x-yousign-retry the retry count (0 = first delivery)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.youtrust.com/docs/use-webhooks-in-your-app",
+        "https://developers.youtrust.com/docs/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user creates a subscription pointing at Schore's URL and copies the secret; Schore holds no API key. signature_request.done = status went from ongoing to done, all required signers signed.",
+  "sources": [
+    "https://developers.youtrust.com/docs/use-webhooks-in-your-app",
+    "https://developers.youtrust.com/docs/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

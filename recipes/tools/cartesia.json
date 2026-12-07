@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "cartesia",
+  "name": "Cartesia",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "Bearer Cartesia API key (sk_car_...) plus required header Cartesia-Version: 2026-03-01",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "status completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /agents/calls/{call_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.cartesia.ai/2026-03-01/api-reference/agents/calls/get-call"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Stored-key polling is the only method found: no call-completion webhook was found in Cartesia docs. Label the added risk; use a dedicated, deletable key. Covers Cartesia managed agent calls (statuses created, started, completed, failed).",
+  "sources": [
+    "https://docs.cartesia.ai/2026-03-01/api-reference/agents/calls/get-call"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "surveymonkey",
+  "name": "SurveyMonkey",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created by an OAuth app with POST https://api.surveymonkey.com/v3/webhooks (scope webhooks_write; event_type, object_type, object_ids, subscription_url); user approves the app at https://api.surveymonkey.com/oauth/authorize", "status": "verified" },
+      "completion_events": { "value": ["response_completed"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.surveymonkey.com/v3/webhooks"], "status": "verified" },
+      "signature": { "value": "Headers Sm-Apikey (client ID) and Sm-Signature; Sm-Signature = base64(HMAC-SHA1(key = '<client_id or api_key>&<api_secret>', message = raw request body))", "status": "verified" },
+      "docs": ["https://api.surveymonkey.com/v3/docs"]
+    },
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth 2.0 authorization code via https://api.surveymonkey.com/oauth/authorize; scope responses_read (metadata only, not answers)", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET https://api.surveymonkey.com/v3/surveys/{survey_id}/responses/{response_id}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://api.surveymonkey.com/v3/docs"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook created through Schore's own OAuth app (the signing key is that app's client id + secret); responses_read lets Schore confirm a response without reading answers. HMAC-SHA1 is what the docs specify.",
+  "sources": ["https://api.surveymonkey.com/v3/docs", "https://developer.surveymonkey.com/api/v3/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

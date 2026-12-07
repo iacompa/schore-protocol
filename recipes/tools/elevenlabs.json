@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "elevenlabs",
+  "name": "ElevenLabs",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Post-call webhook (HMAC auth) created in the ElevenAgents settings page for the workspace or selected per agent; ElevenLabs generates the shared secret on creation",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "post_call_transcription"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; ElevenLabs generates the secret, which the user copies to Schore. post_call_transcription carries full conversation data, so Schore must keep only metadata. call_initiation_failure marks failed attempts. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

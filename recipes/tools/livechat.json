@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "livechat",
+  "name": "LiveChat",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": [
+          "chat_deactivated",
+          "incoming_event"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://platform.text.com/docs/management/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook payloads carry a secret_key; no LiveChat token would be stored after registration. Registration auth and verification procedure not settled.",
+  "sources": [
+    "https://platform.text.com/docs/management/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

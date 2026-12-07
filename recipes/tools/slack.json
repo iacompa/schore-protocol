@@ -1,0 +1,54 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "slack",
+  "name": "Slack",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "User installs a Slack app via OAuth granting history scopes (channels:history, groups:history, im:history, mpim:history as needed); Slack then delivers Events API callbacks to the app's Request URL",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message.channels",
+          "message.im",
+          "message.groups",
+          "message.mpim"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {Request URL} (Events API, outer type event_callback; retries carry x-slack-retry-num)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Slack-Signature = 'v0=' + hex HMAC-SHA256 with the app Signing Secret over 'v0:' + X-Slack-Request-Timestamp + ':' + raw body; reject if timestamp differs from local time by more than five minutes; constant-time compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.slack.dev/apis/events-api/",
+        "https://docs.slack.dev/reference/events/message",
+        "https://docs.slack.dev/authentication/verifying-requests-from-slack"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth install plus signed Events API callbacks: revocable, scoped, no user key stored. Message events include text; Schore must keep only metadata (ts, channel id, subtype e.g. bot_message).",
+  "sources": [
+    "https://docs.slack.dev/apis/events-api/",
+    "https://docs.slack.dev/reference/events/message",
+    "https://docs.slack.dev/authentication/verifying-requests-from-slack"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,72 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "google-chat",
+  "name": "Google Chat",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 user or app authorization; read-only scope https://www.googleapis.com/auth/chat.messages.readonly is accepted by spaceEvents.list",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "google.workspace.chat.message.v1.created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://chat.googleapis.com/v1/{parent=spaces/*}/spaceEvents"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls spaceEvents.list over HTTPS with an OAuth token)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.google.com/workspace/chat/events-overview",
+        "https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents/list"
+      ]
+    },
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Google sends a bearer token in the Authorization header of each HTTPS request to the Chat app endpoint",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "Google-signed OIDC ID token (email claim = the Google Chat system service account (chat at system.gserviceaccount.com), audience = configured endpoint URL) or self-signed JWT issued by that same Chat system service account (audience = project number); respond 401 on failure",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.google.com/workspace/chat/verify-requests-from-chat"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with a read-only scope lets Schore list message-created space events without a stored key. The HTTP-endpoint (webhook) route carries Google-signed tokens but delivers interaction events to a Chat app; which of those prove job completion was not settled.",
+  "sources": [
+    "https://developers.google.com/workspace/chat/events-overview",
+    "https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents/list",
+    "https://developers.google.com/workspace/chat/verify-requests-from-chat"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

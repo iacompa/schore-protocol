@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "gmail",
+  "name": "Gmail",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Google OAuth 2.0; narrowest accepted scope for history.list is https://www.googleapis.com/auth/gmail.metadata",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "messageAdded"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://www.googleapis.com/gmail/v1/users/me/watch",
+          "GET https://gmail.googleapis.com/gmail/v1/users/{userId}/history"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.google.com/workspace/gmail/api/guides/push",
+        "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with the gmail.metadata scope (no message bodies). watch() sends Pub/Sub push notifications carrying emailAddress + historyId; Schore then reads history.list. Pub/Sub push request authentication is not described on the pages read.",
+  "sources": [
+    "https://developers.google.com/workspace/gmail/api/guides/push",
+    "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

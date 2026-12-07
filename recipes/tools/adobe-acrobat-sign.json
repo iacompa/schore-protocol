@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "adobe-acrobat-sign",
+  "name": "Adobe Acrobat Sign",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created through the API with an OAuth access token carrying webhook_write (webhook_read to list/get); webhook scopes must be enabled for the application",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "AGREEMENT_WORKFLOW_COMPLETED"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /webhooks",
+          "GET /webhooks/{webhookId}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "none (no payload signature described): every notification carries X-ADOBESIGN-CLIENTID = client ID of the application that created the webhook; the receiver must answer 2XX and echo the client ID in that header or in JSON body key xAdobeSignClientId, also on the initial HTTPS GET verification request",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/webhookapis",
+        "https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "OAuth-created webhook preferred: the user approves narrow webhook scopes on Adobe's site. Notifications are unsigned, so the client-ID check is the only origin check; a follow-up agreement read would strengthen evidence (endpoint not verified).",
+  "sources": [
+    "https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/webhookapis",
+    "https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

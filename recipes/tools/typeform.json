@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "typeform",
+  "name": "Typeform",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created/updated with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag} (url, enabled, secret, event_types) using an OAuth token with scope webhooks:write; user approves at https://api.typeform.com/oauth/authorize", "status": "verified" },
+      "completion_events": { "value": ["form_response"], "status": "verified" },
+      "endpoints": { "value": ["PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}"], "status": "verified" },
+      "signature": { "value": "Header Typeform-Signature: 'sha256=' + base64(HMAC-SHA256(key = webhook secret, message = entire raw payload))", "status": "verified" },
+      "docs": ["https://www.typeform.com/developers/webhooks/secure-your-webhooks/", "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/", "https://www.typeform.com/developers/webhooks/example-payload/", "https://www.typeform.com/developers/get-started/scopes/"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook registered through OAuth (webhooks:write), so Schore never stores a personal token; set the secret on creation (it is optional). responses:read exists for a confirming pull read, not detailed here.",
+  "sources": ["https://www.typeform.com/developers/webhooks/secure-your-webhooks/", "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/", "https://www.typeform.com/developers/webhooks/example-payload/", "https://www.typeform.com/developers/get-started/scopes/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

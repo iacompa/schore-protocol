@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "talkdesk",
+  "name": "Talkdesk",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Events API: callback URL provided when creating/updating an app version in a Talkdesk Partner Project; scope events:write",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /events/signature-keys/{id} (unauthenticated; base URL per region)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.talkdesk.com/docs/events-api"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Partial recipe. The signed Events API is for Talkdesk partner apps and lists only app lifecycle events (app.installed ... user.logout); no call-completion event was found there. Call events (call_finished) appear in Automations/Card Trigger docs, not read.",
+  "sources": [
+    "https://docs.talkdesk.com/docs/events-api"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

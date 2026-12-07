@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "attio",
+  "name": "Attio",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created on the workspace's developer settings page (or through the webhooks API); its webhook secret is viewable there", "status": "verified" },
+      "completion_events": { "value": ["record.created", "record.updated", "list-entry.created", "list-entry.updated", "task.updated", "note.created"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header Attio-Signature (also sent as X-Attio-Signature): hex SHA256 HMAC of the request body (interpreted as a UTF-8 string) using the webhook secret", "status": "verified" },
+      "docs": ["https://docs.attio.com/rest-api/guides/webhooks", "https://docs.attio.com/rest-api/endpoint-reference/webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: the user creates it in Attio's own settings and Schore keeps only the webhook secret. The API path for creating webhooks through OAuth was not read, so it is not listed.",
+  "sources": ["https://docs.attio.com/rest-api/guides/webhooks", "https://docs.attio.com/rest-api/endpoint-reference/webhooks"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

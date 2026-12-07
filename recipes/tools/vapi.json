@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "vapi",
+  "name": "Vapi",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Schore's URL as the server URL of the user's saved assistant or phone number, with a Custom Credential (Bearer Token, OAuth 2.0 client credentials, or HMAC) whose secret Schore issues",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "end-of-call-report"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Configurable by the user: HMAC credential with a chosen header name (docs example x-signature), hash algorithm (SHA256, SHA1, etc.) and payload format; or a Bearer Token credential (e.g. header X-Vapi-Secret). The text does not fix one signed-string format; Schore must record the chosen settings",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.vapi.ai/server-url/server-authentication",
+        "https://docs.vapi.ai/server-url/events"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user creates a Custom Credential with Schore's secret (HMAC SHA256 recommended), so Schore holds no Vapi key. end-of-call-report is an informational event; endedReason semantics not read. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://docs.vapi.ai/server-url/server-authentication",
+    "https://docs.vapi.ai/server-url/events"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

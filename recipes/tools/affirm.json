@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "affirm",
+  "name": "Affirm",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint and signature are configured by Affirm on request (merchant help or the technical account manager); available only to Key and Enterprise merchants",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.affirm.com/developers/v1.1-developer-reference/docs/verify-and-validate-webhook-signatures",
+        "https://docs.affirm.com/en-CA/developers/changelog/how-to-use-webhooks-with-affirm"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: no merchant API key stored. Setup needs Affirm's own staff and an eligible merchant tier; the event names and the signature algorithm are not settled by the pages read.",
+  "sources": [
+    "https://docs.affirm.com/developers/v1.1-developer-reference/docs/verify-and-validate-webhook-signatures",
+    "https://docs.affirm.com/en-CA/developers/changelog/how-to-use-webhooks-with-affirm"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

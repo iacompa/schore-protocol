@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "square-appointments",
+  "name": "Square Appointments",
+  "job_types": {
+    "value": [
+      "booking"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Square OAuth with permission APPOINTMENTS_READ (seller-level: APPOINTMENTS_ALL_READ and APPOINTMENTS_READ)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "booking.created",
+          "booking.updated"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /v2/bookings/{booking_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.squareup.com/docs/bookings-api/what-it-is",
+        "https://developer.squareup.com/reference/square/bookings-api/retrieve-booking",
+        "https://developer.squareup.com/docs/webhooks/step3validate"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with read-only appointment permissions, plus the application's booking webhooks as a trigger; the booking read with the granted token is the evidence.",
+  "sources": [
+    "https://developer.squareup.com/docs/bookings-api/what-it-is",
+    "https://developer.squareup.com/reference/square/bookings-api/retrieve-booking",
+    "https://developer.squareup.com/docs/webhooks/step3validate"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

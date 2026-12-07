@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "iacompa-platform",
+  "name": "Compa Platform",
+  "job_types": { "value": ["booking", "crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Outbound webhook added by the account owner or an admin (adding a webhook or a new secret needs a two-step code from the last 10 minutes); secret has the form whsec_...; feature still rolling out to accounts", "status": "verified" },
+      "completion_events": { "value": ["booking.created", "booking.cancelled", "opportunity.stage_changed", "contact.created", "contact.updated", "task.completed", "webhook.test"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header X-IACompa-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the whole whsec_ secret; reject if t is more than 300 seconds from the receiver's clock; X-IACompa-Delivery is the same on every retry (deduplicate on it); a new secret replaces the old one immediately, with no overlap", "status": "verified" },
+      "docs": ["https://iacompa.com/platform/docs/developers/webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: Schore keeps only the signing secret, which cannot act on the account. webhook.test is the documented test send and never counts as evidence. Listed under the same rules as every other tool.",
+  "sources": ["https://iacompa.com/platform/docs/developers/webhooks", "https://iacompa.com/platform/docs/developers/mcp-server"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

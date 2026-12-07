@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "nutshell",
+  "name": "Nutshell",
+  "job_types": { "value": ["crm_update", "booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Outgoing webhook created in the Nutshell web UI under Setup > API keys; every webhook receives all events (no per-webhook event selection)", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://developers.nutshell.com/docs/working-with-webhooks.md", "https://developers.nutshell.com/docs/sample-webhook-payload.md"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook created in Nutshell's own setup screen, so no key is stored. The guide describes event categories (lead outcome won/lost/canceled, Scheduler booking received) but not exact event names, and no signature scheme.",
+  "sources": ["https://developers.nutshell.com/docs/working-with-webhooks.md", "https://developers.nutshell.com/docs/sample-webhook-payload.md"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "customer-io",
+  "name": "Customer.io",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Reporting webhook with its own signing key (Integrations > Reporting webhooks)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "object_type=email, metric=sent",
+          "object_type=email, metric=delivered",
+          "object_type=sms, metric=delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (JSON)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-CIO-Signature: HMAC-SHA256 with the webhook signing key over 'v0:' + X-CIO-Timestamp + ':' + raw body",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.customer.io/journeys/webhooks/",
+        "https://docs.customer.io/integrations/data-out/connections/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Reporting webhooks are signed per webhook; no Customer.io API key stored.",
+  "sources": [
+    "https://docs.customer.io/journeys/webhooks/",
+    "https://docs.customer.io/integrations/data-out/connections/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

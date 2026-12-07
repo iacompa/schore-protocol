@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "capsule-crm",
+  "name": "Capsule CRM",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "REST hook subscription by a registered application, authorised by a user with the Administrator role on the account; at most 20 REST hooks per account", "status": "verified" },
+      "completion_events": { "value": ["opportunity/closed", "kase/closed", "task/completed", "party/created", "party/updated"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.capsulecrm.com/api/v2/resthooks"], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://developer.capsulecrm.com/v2/overview/avoid-polling-with-rest-hooks", "https://developer.capsulecrm.com/v2/operations/REST_Hook"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "A registered application with an administrator's approval subscribes REST hooks, so no user key is stored. No signature scheme for hook deliveries is documented on the pages read.",
+  "sources": ["https://developer.capsulecrm.com/", "https://developer.capsulecrm.com/v2/overview/avoid-polling-with-rest-hooks", "https://developer.capsulecrm.com/v2/operations/REST_Hook"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

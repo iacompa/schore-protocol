@@ -1,0 +1,51 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "daily",
+  "name": "Daily",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with POST /webhooks (Authorization: Bearer <Daily API key>) giving url, eventTypes and optionally your own base64 hmac secret; Daily sends a signed {\"test\": \"test\"} verification request that must get 200 within 8 seconds",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "meeting.started",
+          "meeting.ended"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.daily.co/reference/rest-api/webhooks",
+        "https://docs.daily.co/reference/rest-api/webhooks/events/meeting-ended"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred. Setting it up needs the user's Daily API key once (the user runs the create call or pastes Schore's URL and hmac into it); Schore should not keep the key. No OAuth was documented in the pages read.",
+  "sources": [
+    "https://docs.daily.co/reference/rest-api/webhooks",
+    "https://docs.daily.co/reference/rest-api/webhooks/events/meeting-ended",
+    "https://docs.daily.co/llms.txt"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

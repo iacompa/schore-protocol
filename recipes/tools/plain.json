@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "plain",
+  "name": "Plain",
+  "job_types": { "value": ["follow_up", "other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook target created by a workspace admin under Settings > Webhooks (HTTPS endpoint, chosen events); optional mTLS or basic-auth credentials in the target URL", "status": "verified" },
+      "completion_events": { "value": ["thread.email_sent", "thread.thread_status_transitioned"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header Plain-Request-Signature: HMAC-SHA256 of the request body with the workspace request-signing secret, hex-encoded", "status": "verified" },
+      "docs": ["https://www.plain.com/docs/webhooks", "https://www.plain.com/docs/request-signing", "https://www.plain.com/docs/webhooks/thread-status-transitioned", "https://core-api.uk.plain.com/webhooks/schema/latest.json"]
+    },
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth 2.0 authorization code flow at https://signin.auth.plain.com (PKCE for client-side apps); token acts with the signed-in user's role permissions", "status": "verified" },
+      "completion_events": { "value": ["Thread.status = DONE"], "status": "verified" },
+      "endpoints": { "value": ["POST https://core-api.uk.plain.com/graphql/v1 (query thread)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://www.plain.com/docs/graphql/oauth", "https://www.plain.com/docs/graphql/introduction", "https://www.plain.com/docs/graphql-reference/types/ThreadStatus"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred: Schore holds no credential that can touch the workspace. OAuth tokens carry the user's full role permissions (no narrow scope documented), so OAuth is second; a machine-user API key is the last resort.",
+  "sources": ["https://www.plain.com/docs/webhooks", "https://www.plain.com/docs/request-signing", "https://www.plain.com/docs/graphql/oauth", "https://www.plain.com/docs/graphql/authentication", "https://www.plain.com/docs/graphql/introduction"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

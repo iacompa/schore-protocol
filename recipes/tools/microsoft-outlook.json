@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "microsoft-outlook",
+  "name": "Microsoft Outlook",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Microsoft Graph OAuth, Authorization: Bearer {token}; least-privileged delegated permissions: Mail.ReadBasic (message), Calendars.Read (event); Graph subscriptions do not accept write permissions where read suffices",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "created (changeType on message or event resources)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://graph.microsoft.com/v1.0/subscriptions (resource me/messages, me/mailfolders('inbox')/messages or me/events)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No HMAC: subscription sets an optional clientState secret that notifications echo; the notificationUrl must answer Graph's validation request or subscription creation fails with 400",
+        "status": "verified"
+      },
+      "docs": [
+        "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth-created Graph change-notification subscription with read-only permissions (Mail.ReadBasic, Calendars.Read); Schore requires clientState and stores no mailbox password or key.",
+  "sources": [
+    "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

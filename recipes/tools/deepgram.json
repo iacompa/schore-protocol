@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "deepgram",
+  "name": "Deepgram",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Per-request callback: the caller adds a callback query parameter set to Schore's URL; Deepgram replies at once with a request_id and posts results to the callback when done",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "callback delivery of the transcription result for the request_id"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "none cryptographic: Basic Auth credentials embedded in the callback URL (https://username:password@host), recommended; or a secret passed with the extra parameter and returned in metadata.extra of the callback body",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.deepgram.com/docs/callback"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Callback with Schore-issued Basic Auth credentials; Schore holds no Deepgram key. Evidences that a transcription request completed (job type other). Retries up to 10 times, 30 s apart, on non-2xx.",
+  "sources": [
+    "https://developers.deepgram.com/docs/callback"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

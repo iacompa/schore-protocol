@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mandrill",
+  "name": "Mandrill",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook added on the Mandrill Webhooks page; its authentication key is generated at creation and can be viewed or reset there",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "send",
+          "delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (form parameter mandrill_events holds the event array)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Mandrill-Signature: base64 HMAC-SHA1 (not hex) keyed with the webhook key over the webhook URL exactly as entered (incl. query string) + each POST parameter key and value sorted by key, no delimiter",
+        "status": "verified"
+      },
+      "docs": [
+        "https://mailchimp.com/developer/transactional/guides/track-respond-activity-webhooks/",
+        "https://mailchimp.com/developer/transactional/docs/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook with a per-webhook key; no Mandrill API key stored. HMAC-SHA1 is weaker than SHA-256 but is the documented scheme.",
+  "sources": [
+    "https://mailchimp.com/developer/transactional/guides/track-respond-activity-webhooks/",
+    "https://mailchimp.com/developer/transactional/docs/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

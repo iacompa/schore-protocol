@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "vonage-video-api",
+  "name": "Vonage Video API",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Session Monitoring callback URL set on the application (Video capability) in the Vonage Video API account; signature secret toggled on for signed callbacks (up to 50 characters)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "sessionCreated",
+          "sessionDestroyed",
+          "connectionCreated",
+          "connectionDestroyed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.vonage.com/en/video/guides/session-monitoring",
+        "https://developer.vonage.com/en/video/how-tos/verifying-webhooks/index"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed session-monitoring callbacks; Schore must require the signature secret to be on. Optional payload verification exists, but its hash algorithm was not stated on the page read, so it is not relied on here.",
+  "sources": [
+    "https://developer.vonage.com/en/video/guides/session-monitoring",
+    "https://developer.vonage.com/en/video/how-tos/verifying-webhooks/index"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

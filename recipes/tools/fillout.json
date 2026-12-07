@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "fillout",
+  "name": "Fillout",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Fillout 3rd-party app OAuth: user approves at GET https://app.zite.com/authorize/oauth; code exchanged at POST https://server.fillout.com/public/oauth/accessToken; token used as 'Authorization: Bearer <token>' on the REST API", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET https://api.fillout.com/v1/api/forms/{formId}/submissions/{submissionId} (submission exists; EU orgs use eu-api.fillout.com)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://fillout.com/help/oauth-applications", "https://fillout.com/help/fillout-rest-api", "https://fillout.com/help/api-reference/get-submission-by-id"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created with POST https://api.fillout.com/v1/api/webhook/create (formId, url), or the form's Webhook integration in the editor", "status": "verified" },
+      "completion_events": { "value": ["form submission POST to the webhook URL"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api.fillout.com/v1/api/webhook/create"], "status": "verified" },
+      "signature": { "value": "No signature scheme documented; the editor integration can add a static header, e.g. 'Authorization: Bearer <secret token>', as a shared secret", "status": "verified" },
+      "docs": ["https://fillout.com/help/api-reference/create-a-webhook", "https://fillout.com/help/webhook"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth read of the submission preferred because webhooks are unsigned (only an optional static bearer header). Submissions contain respondent data: Schore keeps only existence and timing.",
+  "sources": ["https://fillout.com/help/fillout-rest-api", "https://fillout.com/help/oauth-applications", "https://fillout.com/help/api-reference/get-submission-by-id", "https://fillout.com/help/api-reference/create-a-webhook", "https://fillout.com/help/webhook", "https://fillout.com/help/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

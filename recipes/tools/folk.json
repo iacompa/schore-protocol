@@ -1,0 +1,55 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "folk",
+  "name": "folk",
+  "job_types": {
+    "value": [
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created on the workspace API settings page (or POST https://api.folk.app/v1/webhooks with an API key); folk generates a webhook secret shown only once",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "person.created",
+          "person.updated",
+          "company.created",
+          "company.updated",
+          "object.created",
+          "task.completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.folk.app/webhooks/handle-deliveries.md",
+        "https://developer.folk.app/webhooks/events-and-payloads.md",
+        "https://developer.folk.app/webhooks/create-webhooks.md"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook created in folk's own settings: Schore keeps only the webhook secret. The API itself uses workspace API keys (no OAuth on the pages read), so no key is stored.",
+  "sources": [
+    "https://developer.folk.app/webhooks/handle-deliveries.md",
+    "https://developer.folk.app/webhooks/events-and-payloads.md",
+    "https://developer.folk.app/webhooks/create-webhooks.md",
+    "https://developer.folk.app/api-reference/authentication.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

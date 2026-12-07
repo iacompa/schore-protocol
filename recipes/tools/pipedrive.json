@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "pipedrive",
+  "name": "Pipedrive",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Pipedrive Marketplace app OAuth 2.0: GET /oauth/authorize (customer clicks 'Allow and install' for the app's scopes), tokens from POST /oauth/token; the app then creates a webhook", "status": "verified" },
+      "completion_events": { "value": ["change.deal", "create.deal", "create.activity", "change.activity"], "status": "verified" },
+      "endpoints": { "value": ["POST /api/v1/webhooks (subscription_url, event_action create|change|delete|*, event_object deal|activity|lead|..., optional http_auth_user/http_auth_password; webhooks v2 default since 2025-03-17)"], "status": "verified" },
+      "signature": { "value": "No payload signature documented: the subscriber may set http_auth_user and http_auth_password, which Pipedrive sends as HTTP basic auth to the subscription URL", "status": "verified" },
+      "docs": ["https://developers.pipedrive.com/docs/api/v1/Webhooks", "https://developers.pipedrive.com/docs/api/v1/Oauth"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth app installed by the customer on Pipedrive's own screen, plus a webhook protected by Schore-issued basic-auth credentials; no personal API token is stored. Basic auth is weaker than a signature.",
+  "sources": ["https://developers.pipedrive.com/docs/api/v1/Webhooks", "https://developers.pipedrive.com/docs/api/v1/Oauth"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

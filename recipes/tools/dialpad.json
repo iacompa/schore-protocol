@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "dialpad",
+  "name": "Dialpad",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with POST /api/v2/webhooks (hook_url = Schore's URL, secret = Schore-issued) using Bearer auth with an API key; then a call event subscription for the hangup state",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "hangup"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /api/v2/webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Events are sent in JWT format, signed with the webhook's shared secret using HS256; decode and verify the JWT signature",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.dialpad.com/reference/webhookscreate",
+        "https://developers.dialpad.com/docs/event-subscriptions",
+        "https://developers.dialpad.com/docs/call-events"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with Schore-issued secret; the API key is needed only to create the webhook and subscription and need not be kept. hangup = 'Call ended.' Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://developers.dialpad.com/reference/webhookscreate",
+    "https://developers.dialpad.com/docs/event-subscriptions",
+    "https://developers.dialpad.com/docs/call-events"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

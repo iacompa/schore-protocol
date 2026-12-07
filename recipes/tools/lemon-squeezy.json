@@ -1,0 +1,56 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "lemon-squeezy",
+  "name": "Lemon Squeezy",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook set up in the dashboard under Settings > Webhooks (callback URL, events, signing secret of 6 to 40 characters chosen by the receiver), or created with POST /v1/webhooks using a Bearer API key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "order_created",
+          "order_refunded",
+          "subscription_payment_success",
+          "subscription_payment_failed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.lemonsqueezy.com/v1/webhooks (create a webhook; optional)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.lemonsqueezy.com/help/webhooks",
+        "https://docs.lemonsqueezy.com/help/webhooks/signing-requests",
+        "https://docs.lemonsqueezy.com/help/webhooks/event-types",
+        "https://docs.lemonsqueezy.com/api/webhooks/create-webhook"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook set up in the store's own dashboard with a Schore-chosen signing secret: Schore never holds an API key.",
+  "sources": [
+    "https://docs.lemonsqueezy.com/help/webhooks",
+    "https://docs.lemonsqueezy.com/help/webhooks/signing-requests",
+    "https://docs.lemonsqueezy.com/help/webhooks/event-types",
+    "https://docs.lemonsqueezy.com/api/webhooks/create-webhook"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "discord",
+  "name": "Discord",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "Bot token in header: Authorization: Bot <token>",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /channels/{channel.id}/messages",
+          "GET /channels/{channel.id}/messages/{message.id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (Schore polls the Discord REST API over HTTPS with the bot token)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.discord.com/developers/reference",
+        "https://docs.discord.com/developers/resources/message"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Discord webhook events (signed X-Signature-Ed25519 over timestamp+body) cover app authorization, entitlements and lobby/game messages only, not channel messages; channel messages are read back with a bot token scoped by channel permissions (VIEW_CHANNEL, READ_MESSAGE_HISTORY). Bot token is a stored key: label the risk.",
+  "sources": [
+    "https://docs.discord.com/developers/events/webhook-events",
+    "https://docs.discord.com/developers/interactions/overview",
+    "https://docs.discord.com/developers/reference",
+    "https://docs.discord.com/developers/resources/message"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

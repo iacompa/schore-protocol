@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "cognito-forms",
+  "name": "Cognito Forms",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Form Settings > Post JSON Data to a Website: Submit Entry Endpoint, Update Entry Endpoint, Delete Entry Endpoint URLs set per form", "status": "verified" },
+      "completion_events": { "value": ["Submit Entry Endpoint POST (new entry)", "Update Entry Endpoint POST (updated entry)"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": null, "status": "unverified" },
+      "docs": ["https://www.cognitoforms.com/support/66/data-integration/webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "The webhook page documents no signature, secret or auth header, so delivery authenticity is unproven. Payloads carry all entry data (personal data): Schore must keep only event type and timing, never the fields.",
+  "sources": ["https://www.cognitoforms.com/support/66/data-integration/webhooks", "https://www.cognitoforms.com/support/476/data-integration/cognito-forms-api"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "razorpay",
+  "name": "Razorpay",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook URL and secret set by the user in Razorpay; the secret can be Schore-issued",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment.captured",
+          "order.paid"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "X-Razorpay-Signature header = HMAC-SHA256 hex digest of the raw request body keyed with the webhook secret; x-razorpay-event-id is unique per event (use for idempotency); after rotation, validate retries of older requests with the old secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://razorpay.com/docs/webhooks/validate-test/",
+        "https://razorpay.com/docs/us/webhooks/payments"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: the user pastes Schore's URL and secret; Schore holds no Razorpay credential.",
+  "sources": [
+    "https://razorpay.com/docs/webhooks/validate-test/",
+    "https://razorpay.com/docs/us/webhooks/payments"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

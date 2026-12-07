@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "dwolla",
+  "name": "Dwolla",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook subscription created by the Dwolla account's application (POST /webhook-subscriptions with a Bearer access token) with a url and a random secret chosen by the subscriber", "status": "verified" },
+      "completion_events": { "value": ["customer_transfer_completed", "customer_transfer_failed", "customer_bank_transfer_completed", "customer_bank_transfer_failed"], "status": "verified" },
+      "endpoints": { "value": ["POST https://api-sandbox.dwolla.com/webhook-subscriptions (sandbox host shown in the docs)"], "status": "verified" },
+      "signature": { "value": "Header X-Request-Signature-SHA-256: SHA-256 HMAC of the request body keyed with the subscription's secret (hex digest in the docs' example)", "status": "verified" },
+      "docs": ["https://developers.dwolla.com/docs/working-with-webhooks.md", "https://developers.dwolla.com/docs/webhook-events.md"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a Schore-chosen secret: Schore never holds the account's API credentials. The account owner's application creates the subscription once with Schore's URL and secret.",
+  "sources": ["https://developers.dwolla.com/docs/working-with-webhooks.md", "https://developers.dwolla.com/docs/webhook-events.md"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

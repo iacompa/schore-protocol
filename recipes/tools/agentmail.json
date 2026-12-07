@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "agentmail",
+  "name": "AgentMail",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "booking"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with an explicit event_types list; the webhook's secret field (starts with whsec_) is the verification secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message.sent",
+          "message.delivered",
+          "calendar.event.created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.agentmail.to/webhook-verification",
+        "https://docs.agentmail.to/events"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a per-webhook whsec_ secret; no AgentMail API key stored.",
+  "sources": [
+    "https://docs.agentmail.to/webhook-verification",
+    "https://docs.agentmail.to/events"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

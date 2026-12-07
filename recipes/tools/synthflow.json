@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "synthflow",
+  "name": "Synthflow",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Post-call webhook URL passed as external_webhook_url in the call request; signing secret generated in Settings > Workspace Settings > Security > Webhooks",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "post-call webhook with call.status completed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "HTTP_SYNTHFLOW_SIGNATURE = base64 HMAC-SHA256 of the call_id only, keyed with the shared secret; constant-time compare. The signature does not cover the rest of the payload",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.synthflow.ai/security",
+        "https://docs.synthflow.ai/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded. The signature covers only call_id, so call.status and duration are unauthenticated; re-reading the call from the API would be stronger (endpoint not verified). completed = 'Phone call was successful.' Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://docs.synthflow.ai/security",
+    "https://docs.synthflow.ai/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

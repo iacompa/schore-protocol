@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "signwell",
+  "name": "SignWell",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook registered with POST https://www.signwell.com/api/v1/hooks (callback_url) using the X-Api-Key header; the webhook ID returned is the verification key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://www.signwell.com/api/v1/hooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "event.hash in the JSON payload = hex HMAC-SHA256 of '<event.type>@<event.time>' keyed with the webhook ID; constant-time compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.signwell.com/reference/event-hash-verification",
+        "https://developers.signwell.com/reference/createwebhook",
+        "https://developers.signwell.com/reference/event-data"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the only method recorded; registering it needs the user's API key once (no OAuth found in pages read). The hash covers only event type and time, not the payload body. Completion event name not confirmed on official pages read (document_signed exists).",
+  "sources": [
+    "https://developers.signwell.com/reference/event-hash-verification",
+    "https://developers.signwell.com/reference/createwebhook",
+    "https://developers.signwell.com/reference/event-data"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

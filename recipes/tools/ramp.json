@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "ramp",
+  "name": "Ramp",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Subscription created with POST https://api.ramp.com/developer/v1/webhooks (event_types) using an OAuth 2.0 access token that holds the event's read scope (e.g. bills:read); starts pending_verification until the webhooks.verification step completes; response returns the secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "bills.paid",
+          "reimbursements.batch_payment_reimbursed",
+          "payments.updated"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.ramp.com/developer/v1/webhooks"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.ramp.com/llms-guides/webhooks.txt"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook registered with a narrowly scoped OAuth token (Ramp's API is OAuth 2.0 with scopes). Ignore tests.test_event and webhooks.verification; dedupe on X-Ramp-Webhook-ID.",
+  "sources": [
+    "https://docs.ramp.com/llms-guides/webhooks.txt",
+    "https://docs.ramp.com/llms.txt"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

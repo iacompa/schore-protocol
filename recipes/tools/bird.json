@@ -1,0 +1,55 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "bird",
+  "name": "Bird",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint created with POST /v1/webhooks (API key with webhooks:write); Bird returns the whsec_ secret exactly once",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "email.delivered",
+          "whatsapp.delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v1/webhooks",
+          "POST /v1/webhooks/{webhook_id}/rotate-secret"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Standard Webhooks: headers webhook-id, webhook-timestamp, webhook-signature ('v1,<base64 HMAC-SHA256>', space-delimited if several); HMAC-SHA256 over '{webhook-id}.{webhook-timestamp}.{raw body}' keyed with the base64-decoded part of the whsec_ secret; reject timestamps older than 5 minutes; after rotation both secrets sign for 24 hours",
+        "status": "verified"
+      },
+      "docs": [
+        "https://bird.com/docs/guides/webhooks",
+        "https://bird.com/docs/guides/voice/events",
+        "https://bird.com/docs/guides/email/events",
+        "https://bird.com/docs/guides/whatsapp/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; the API key (webhooks:write) is needed once to create the endpoint and need not be kept. Delivery is evidence a message reached the recipient, mapped to follow_up by Schore. SMS has no named delivered event (terminal status only). voice_call.ended does not say why the call ended.",
+  "sources": [
+    "https://bird.com/docs/guides/webhooks",
+    "https://bird.com/docs/guides/voice/events",
+    "https://bird.com/docs/guides/email/events",
+    "https://bird.com/docs/guides/whatsapp/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

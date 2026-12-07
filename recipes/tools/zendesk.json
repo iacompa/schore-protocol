@@ -1,0 +1,84 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zendesk",
+  "name": "Zendesk",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 authorization code grant (PKCE supported) with scope tickets:read; token via POST https://{subdomain}.zendesk.com/oauth/tokens",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "ticket status = solved",
+          "ticket status = closed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /api/v2/tickets/{ticket_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/",
+        "https://developer.zendesk.com/documentation/authentication/creating-and-using-oauth-tokens-with-the-api/",
+        "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+        "https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/"
+      ]
+    },
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook subscribed to Zendesk event types; each webhook has a signing secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "zen:event-type:ticket.status_changed",
+          "zen:event-type:ticket.comment_added",
+          "zen:event-type:ticket.created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Headers X-Zendesk-Webhook-Signature and X-Zendesk-Webhook-Signature-Timestamp; base64(HMACSHA256(TIMESTAMP + BODY)) with the webhook signing secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.zendesk.com/documentation/webhooks/verifying/",
+        "https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed event webhook preferred; OAuth with the narrow tickets:read scope is the pull alternative. API tokens are marked deprecated in the docs and are not used.",
+  "sources": [
+    "https://developer.zendesk.com/documentation/webhooks/verifying/",
+    "https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events/",
+    "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/",
+    "https://developer.zendesk.com/documentation/authentication/creating-and-using-oauth-tokens-with-the-api/",
+    "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+    "https://developer.zendesk.com/api-reference/ticketing/tickets/tickets/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

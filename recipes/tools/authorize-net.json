@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "authorize-net",
+  "name": "Authorize.Net",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook created through the Webhooks REST API with HTTP Basic auth (API Login ID:Transaction Key); a Signature Key must first be configured in the Merchant Interface (Account > Settings > Security Settings > General Security Settings > API Credentials and Keys)", "status": "verified" },
+      "completion_events": { "value": ["net.authorize.payment.authcapture.created", "net.authorize.payment.capture.created", "net.authorize.payment.authorization.created"], "status": "verified" },
+      "endpoints": { "value": ["POST /rest/v1/webhooks (sandbox host apitest.authorize.net in the docs' examples)", "POST /rest/v1/webhooks/{webhookId}/pings (test notification)"], "status": "verified" },
+      "signature": { "value": "Header X-ANET-Signature: HMAC-SHA512 of the notification body keyed with the merchant's Signature Key; reject on mismatch (output encoding and header prefix not stated on the page read)", "status": "verified" },
+      "docs": ["https://developer.authorize.net/api/reference/features/webhooks.html"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook verified with the Signature Key. Creating the webhook needs the API Login ID and Transaction Key, which can act on the account: use them once and never store them; Schore keeps only the Signature Key.",
+  "sources": ["https://developer.authorize.net/api/reference/features/webhooks.html"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

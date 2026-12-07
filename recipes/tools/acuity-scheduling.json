@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "acuity-scheduling",
+  "name": "Acuity Scheduling",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth2 authorization code: https://acuityscheduling.com/oauth2/authorize, token at https://acuityscheduling.com/oauth2/token, scope api-v1", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET https://acuityscheduling.com/api/v1/appointments/{id}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developers.acuityscheduling.com/docs/oauth2", "https://developers.acuityscheduling.com/reference/get-appointments-id"]
+    },
+    {
+      "method": "webhook",
+      "auth": { "value": "Static webhook URL set under Integrations in the Acuity account settings (dynamic webhooks can also be created through the Webhooks API)", "status": "verified" },
+      "completion_events": { "value": ["scheduled", "rescheduled", "canceled", "changed", "order.completed"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header x-acuity-signature: base64 HMAC-SHA256 of the request body, keyed with the main admin's API key (static webhooks) or the user account's API key (dynamic webhooks). Body is form-encoded: action, id, calendarID, appointmentTypeID", "status": "verified" },
+      "docs": ["https://developers.acuityscheduling.com/docs/webhooks"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth preferred: the webhook signature is keyed with the account's API key, so verifying webhooks would mean storing that key. Webhook events (action 'scheduled') can still trigger an OAuth read of the appointment.",
+  "sources": ["https://developers.acuityscheduling.com/docs/oauth2", "https://developers.acuityscheduling.com/reference/get-appointments-id", "https://developers.acuityscheduling.com/docs/webhooks"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

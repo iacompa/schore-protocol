@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "stream",
+  "name": "Stream",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook URL configured on the Stream Chat app; signature key is the app's API secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message.new"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (JSON payload; X-Webhook-Id stable across retries for dedupe; X-Webhook-Attempt counts attempts)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Signature: HMAC-SHA256 of the uncompressed request body keyed with the app API secret; constant-time compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://getstream.io/chat/docs/node/webhooks_overview/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the recorded method, but verification needs the app API secret, which is a server credential for the Stream API: Schore would hold a full-power secret. Label the risk.",
+  "sources": [
+    "https://getstream.io/chat/docs/node/webhooks_overview/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

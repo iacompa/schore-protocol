@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "freshsales",
+  "name": "Freshsales",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "User API key in header Authorization: Token token=<API key>, against the account's own host https://<domain>.myfreshworks.com/crm/sales/api/",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://{domain}.myfreshworks.com/crm/sales/api/deals/{id} (view a deal)",
+          "GET https://{domain}.myfreshworks.com/crm/sales/api/tasks/{id} (view a task)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.freshworks.com/crm/api/"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only method found: the API reference read documents API-key auth and no OAuth or webhook subscription. Higher risk: the user key must be stored encrypted, rotatable and deletable.",
+  "sources": [
+    "https://developers.freshworks.com/crm/api/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

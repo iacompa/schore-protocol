@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "twenty",
+  "name": "Twenty",
+  "job_types": {
+    "value": [
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created in the workspace under Settings > Developers > Webhooks; it receives every create, update and delete event (no event filtering yet)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "opportunity.updated",
+          "person.created",
+          "company.created",
+          "note.created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.twenty.com/developers/extend/webhooks.md"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook created in Twenty's own settings: Schore keeps only the webhook secret, never an API key. Payloads carry the full record, so Schore must keep only event metadata.",
+  "sources": [
+    "https://docs.twenty.com/developers/extend/webhooks.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "google-meet",
+  "name": "Google Meet",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Google OAuth 2.0 with scope https://www.googleapis.com/auth/meetings.space.readonly (or meetings.space.created)", "status": "verified" },
+      "completion_events": { "value": ["ConferenceRecord.endTime set (conference ended)"], "status": "verified" },
+      "endpoints": { "value": ["GET https://meet.googleapis.com/v2/{name=conferenceRecords/*}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developers.google.com/workspace/meet/api/guides/overview", "https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords", "https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords/get"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with the read-only Meet scope. Push events (e.g. google.workspace.meet.conference.v2.ended) exist through the Google Workspace Events API but are delivered to a Google Cloud Pub/Sub topic, not a plain signed webhook; that path is not part of this recipe.",
+  "sources": ["https://developers.google.com/workspace/meet/api/guides/overview", "https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords", "https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords/get", "https://developers.google.com/workspace/events/guides/events-meet", "https://developers.google.com/workspace/meet/api/guides/tutorial-events-python"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "viber-bots",
+  "name": "Viber Bots",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook set via https://chatapi.viber.com/pa/set_webhook with header X-Viber-Auth-Token; the bot authentication token is also the HMAC key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "delivered",
+          "seen"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "Header X-Viber-Content-Signature: HMAC with SHA256 of the callback body keyed with the bot authentication token",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.viber.com/docs/api/rest-bot-api/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the only recorded method, but verifying callbacks requires the bot authentication token, which can also send messages: Schore would hold a full-power token. Label the risk.",
+  "sources": [
+    "https://developers.viber.com/docs/api/rest-bot-api/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

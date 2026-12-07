@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "ringcentral",
+  "name": "RingCentral",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "none cryptographic: a developer-chosen verification token (arbitrary string set when the webhook is created) is sent in the verification-token header with every webhook",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.ringcentral.com/guide/notifications/webhooks/creating-webhooks",
+        "https://developers.ringcentral.com/guide/notifications/webhooks/receiving",
+        "https://developers.ringcentral.com/guide/voice/call-control-sessions"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with a Schore-chosen verification token; the token is a shared value, not a payload signature. The subscription API reference page did not load, so method, path, OAuth permission and the call-ended party status remain to be read.",
+  "sources": [
+    "https://developers.ringcentral.com/guide/notifications/webhooks/creating-webhooks",
+    "https://developers.ringcentral.com/guide/notifications/webhooks/receiving",
+    "https://developers.ringcentral.com/guide/voice/call-control-sessions"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

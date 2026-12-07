@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "livekit",
+  "name": "LiveKit",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook Name and URL entered in the LiveKit Cloud dashboard (or the webhook section of a self-hosted config); verifying needs the project's API key that signs the messages",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "agent_job_ended",
+          "room_finished"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Authorization header holds a JWT signed with the project's API key; the token includes a sha256 hash of the payload; Content-Type is application/webhook+json. JWT algorithm not stated on the page read",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.livekit.io/home/server/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded; verification needs the LiveKit API key/secret, so Schore would store a credential (label the risk; use a dedicated key). Job-type mapping (an ended agent job or room as follow_up/other) is Schore's reading.",
+  "sources": [
+    "https://docs.livekit.io/home/server/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/recipe.schema.json",
+  "title": "Schore known connection recipe (schore-recipe/v1)",
+  "description": "One tool's minimum connection recipe, data only. A known connection recipe is not a partnership and not support, and never raises a tool's trust. Every field carries a status: verified means the cited official docs settle it; unverified means they do not, and then the value may be null. Consistency rules that JSON Schema cannot express (status roll-up, official domains, dates, catalog ids) are checked by tools/recipes/validate.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "tool", "name", "job_types", "methods", "preferred_method", "preference_note", "sources", "checked_at", "recheck_days", "status"],
+  "properties": {
+    "format": { "const": "schore-recipe/v1" },
+    "tool": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "job_types": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "status"],
+      "properties": {
+        "value": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "array", "minItems": 1, "maxItems": 7, "items": { "enum": ["booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "other"] } }
+          ]
+        },
+        "status": { "$ref": "#/$defs/fieldStatus" }
+      }
+    },
+    "methods": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/method" } },
+    "preferred_method": { "$ref": "#/$defs/methodName" },
+    "preference_note": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "official_domains": {
+      "description": "Optional. Extra official documentation hosts of the vendor, beyond the domains of the catalog homepage and checked_url (which are always allowed). An entry is a host (matches that host and its subdomains) or host/path (that exact host under that path, required for shared hosts such as a code host). Extra domains are listed for review by tools/recipes/report.mjs.",
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[A-Za-z0-9._~-]+)*$" }
+    },
+    "sources": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/httpsUrl" } },
+    "checked_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "recheck_days": { "type": "integer", "minimum": 1, "maximum": 365 },
+    "status": { "enum": ["verified", "unverified", "stale"] }
+  },
+  "$defs": {
+    "fieldStatus": { "enum": ["verified", "unverified"] },
+    "methodName": { "enum": ["oauth", "webhook", "api_key", "stream"] },
+    "httpsUrl": { "type": "string", "pattern": "^https://[^\\s/?#]+[^\\s]*$", "maxLength": 400 },
+    "nullableString": { "anyOf": [{ "type": "null" }, { "type": "string", "minLength": 1, "maxLength": 600 }] },
+    "stringField": {
+      "type": "object", "additionalProperties": false, "required": ["value", "status"],
+      "properties": { "value": { "$ref": "#/$defs/nullableString" }, "status": { "$ref": "#/$defs/fieldStatus" } }
+    },
+    "eventsField": {
+      "type": "object", "additionalProperties": false, "required": ["value", "status"],
+      "properties": {
+        "value": { "anyOf": [{ "type": "null" }, { "type": "array", "minItems": 0, "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 120 } }] },
+        "status": { "$ref": "#/$defs/fieldStatus" }
+      }
+    },
+    "endpointsField": {
+      "type": "object", "additionalProperties": false, "required": ["value", "status"],
+      "properties": {
+        "value": { "anyOf": [{ "type": "null" }, { "type": "array", "minItems": 0, "maxItems": 30, "items": { "type": "string", "pattern": "^(GET|POST|PUT|PATCH|DELETE) (/\\S*|https://\\S*|\\{[^{}]{1,40}\\}\\S*)( \\(.{1,200}\\))?$", "maxLength": 280 } }] },
+        "status": { "$ref": "#/$defs/fieldStatus" }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "auth", "completion_events", "endpoints", "signature", "docs"],
+      "properties": {
+        "method": { "$ref": "#/$defs/methodName" },
+        "auth": { "$ref": "#/$defs/stringField" },
+        "completion_events": { "$ref": "#/$defs/eventsField" },
+        "endpoints": { "$ref": "#/$defs/endpointsField" },
+        "signature": { "$ref": "#/$defs/stringField" },
+        "docs": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/httpsUrl" } }
+      }
+    }
+  }
+}

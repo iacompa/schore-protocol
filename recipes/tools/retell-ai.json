@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "retell-ai",
+  "name": "Retell AI",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Account-level webhook URL in the dashboard's webhooks tab, or agent-level webhook_url (overrides account level); verification needs the API key that carries the webhook badge",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "call_ended",
+          "call_analyzed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.retellai.com/features/secure-webhook",
+        "https://docs.retellai.com/features/webhook-overview"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded; verifying needs the user's webhook-badged Retell API key, so Schore would store a credential (label the risk). call_ended fires when a call completes, transfers, or errors, so read the outcome; call_analyzed carries analysis. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://docs.retellai.com/features/secure-webhook",
+    "https://docs.retellai.com/features/webhook-overview"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

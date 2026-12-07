@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "ironclad",
+  "name": "Ironclad",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": [
+          "workflow_completed",
+          "workflow_signature_packet_fully_signed"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /webhooks/verification-key"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "X-Ironclad-Webhook-Event-Id header plus X-Ironclad-Webhook-Verification header (serialized JSON with nonce, signAlgorithm, signature, encoding); verify the signature over the concatenation of X-Ironclad-Webhook-Event-Id + JSON-stringified request body + nonce, in that order, with signAlgorithm and the PEM public key from GET /webhooks/verification-key",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.ironcladapp.com/reference/webhook-verification",
+        "https://developer.ironcladapp.com/reference/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred; signatures are public-key based, so after one key fetch Schore needs no stored secret to verify. How the webhook is created and what token scope is needed were not read.",
+  "sources": [
+    "https://developer.ironcladapp.com/reference/webhook-verification",
+    "https://developer.ironcladapp.com/reference/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

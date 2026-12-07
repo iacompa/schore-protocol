@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "google-forms",
+  "name": "Google Forms",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "Google OAuth 2.0 with scope https://www.googleapis.com/auth/forms.responses.readonly", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET https://forms.googleapis.com/v1/forms/{formId}/responses/{responseId}", "GET https://forms.googleapis.com/v1/forms/{formId}/responses"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developers.google.com/workspace/forms/api/reference/rest/v1/forms.responses/list", "https://developers.google.com/workspace/forms/api/reference/rest/v1/forms.responses/get"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth pull with the read-only responses scope. Push notifications (watch with EventType.RESPONSES) exist, but the only supported target is a Cloud Pub/Sub topic, not a plain webhook, so they are not in this recipe.",
+  "sources": ["https://developers.google.com/workspace/forms/api/reference/rest/v1/forms.responses/list", "https://developers.google.com/workspace/forms/api/reference/rest/v1/forms.responses/get", "https://developers.google.com/workspace/forms/api/guides/push-notifications"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

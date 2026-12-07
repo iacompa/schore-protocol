@@ -1,0 +1,43 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "quickbooks",
+  "name": "QuickBooks",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint configured on the Intuit developer app (Webhooks > Development/Production); notifications only for QuickBooks Online companies connected to the app via OAuth 2.0; app-specific verifier token",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://static.developer.intuit.com/output_html/qbo/docs/develop/webhooks/configure-webhooks.html"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook from an OAuth 2.0-connected company; Schore keeps the verifier token. The exact payment type string (e.g. qbo.payment.created.v1) is not printed in the page read, only the pattern. OAuth pull reads were not researched.",
+  "sources": [
+    "https://static.developer.intuit.com/output_html/qbo/docs/develop/webhooks/configure-webhooks.html"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

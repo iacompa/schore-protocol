@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "messenger-platform",
+  "name": "Messenger Platform",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Meta app webhook subscription; GET verification request with hub.mode=subscribe, hub.verify_token (Verify Token from the App Dashboard) and hub.challenge echoed back",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "message_echoes",
+          "message_deliveries"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET {callback URL} (verification)",
+          "POST {callback URL} (event notifications, JSON payload)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Hub-Signature-256, value prefixed 'sha256='; SHA256 signature generated using the payload and the app's App Secret",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.facebook.com/docs/messenger-platform/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook avoids storing a Page access token. message_echoes = business sent a message; message_deliveries = a sent message was delivered (Messenger only).",
+  "sources": [
+    "https://developers.facebook.com/docs/messenger-platform/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

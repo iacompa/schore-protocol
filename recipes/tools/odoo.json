@@ -1,0 +1,41 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "odoo",
+  "name": "Odoo",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "User login + API key (generated under Preferences > Account Security > New API Key) used in place of the password; authenticate via xmlrpc/2/common. The key gives the same access as the user's password",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.odoo.com/documentation/18.0/developer/reference/external_api.html"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only stored-key method in the External API page: no OAuth and no webhook there. Highest risk class: the key carries the user's full access, so use a dedicated low-privilege Odoo user and label the risk.",
+  "sources": [
+    "https://www.odoo.com/documentation/18.0/developer/reference/external_api.html"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

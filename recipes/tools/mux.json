@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mux",
+  "name": "Mux",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook endpoint configured per environment on the Mux dashboard webhooks settings page or via the Webhooks API; each endpoint has its own signing secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "video.asset.ready"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://www.mux.com/docs/core/verify-webhook-signatures",
+        "https://www.mux.com/llms.txt"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred; the Mux API uses stored access-token id/secret pairs and no OAuth was found in the pages read.",
+  "sources": [
+    "https://www.mux.com/docs/core/verify-webhook-signatures",
+    "https://www.mux.com/llms.txt"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "amazon-ses",
+  "name": "Amazon SES",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "User adds an Amazon SNS event destination to an SES configuration set and subscribes the receiver HTTPS endpoint to the SNS topic (SNS sends a signed subscription confirmation)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "Send",
+          "Delivery"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Amazon SNS message signature: SignatureVersion 2 (SHA256, recommended) or 1 (SHA1); fetch the signing certificate over HTTPS from an SNS-signed URL, check it is issued by Amazon SNS with a valid chain, and reject unexpected TopicArn",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.aws.amazon.com/ses/latest/dg/monitor-using-event-publishing.html",
+        "https://docs.aws.amazon.com/sns/latest/dg/sns-verify-signature-of-message.html"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "SES event publishing via SNS to a Schore HTTPS endpoint needs no AWS credentials on Schore's side. Events only fire for mail sent with the configuration set.",
+  "sources": [
+    "https://docs.aws.amazon.com/ses/latest/dg/monitor-using-event-publishing.html",
+    "https://docs.aws.amazon.com/sns/latest/dg/sns-verify-signature-of-message.html"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

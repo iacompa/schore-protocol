@@ -1,0 +1,53 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "hubspot",
+  "name": "HubSpot",
+  "job_types": {
+    "value": [
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "Public app installed through HubSpot OAuth; deal events need scope crm.objects.deals.read, contact events crm.objects.contacts.read; the target URL is set on the app's configuration page in the developer account",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "deal.creation",
+          "deal.propertyChange",
+          "contact.creation",
+          "contact.propertyChange"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /app-webhooks/2026-09/{appId}/subscriptions (or the app settings UI)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.hubspot.com/docs/api-reference/latest/webhooks/guide",
+        "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/validating-requests"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth public app with webhook subscriptions: the user installs the app on HubSpot's own screens with read-only CRM scopes, and no private-app token is stored.",
+  "sources": [
+    "https://developers.hubspot.com/docs/api-reference/latest/webhooks/guide",
+    "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/validating-requests",
+    "https://developers.hubspot.com/docs/api-reference/webhooks-webhooks-v3/guide"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

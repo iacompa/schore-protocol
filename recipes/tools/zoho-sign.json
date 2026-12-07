@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "zoho-sign",
+  "name": "Zoho Sign",
+  "job_types": {
+    "value": [
+      "contract"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Admin creates the webhook in Zoho Sign: Settings > Developer Settings > Webhooks > Create webhook (callback URL, name, events); integrity settings under Security Settings > Integrity",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "RequestCompleted"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://help.zoho.com/portal/en/kb/zoho-sign/admin-guide/webhooks/articles/securing-zoho-sign-webhooks-with-hmac-authentication",
+        "https://help.zoho.com/portal/en/kb/zoho-sign/admin-guide/webhooks/articles/webhooks-management"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: an admin pastes Schore's URL (and secret) in Zoho Sign; no stored Zoho credential. RequestCompleted = all assigned signers or approvers completed.",
+  "sources": [
+    "https://help.zoho.com/portal/en/kb/zoho-sign/admin-guide/webhooks/articles/securing-zoho-sign-webhooks-with-hmac-authentication",
+    "https://help.zoho.com/portal/en/kb/zoho-sign/admin-guide/webhooks/articles/webhooks-management"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

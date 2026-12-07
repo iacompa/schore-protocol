@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "chatwoot",
+  "name": "Chatwoot",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook URL configured in Chatwoot with a per-webhook secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "conversation_status_changed",
+          "message_created"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Chatwoot-Signature = 'sha256=' + HMAC-SHA256(webhook_secret, '{timestamp}.{raw_body}') with X-Chatwoot-Timestamp (Unix seconds); X-Chatwoot-Delivery delivery id when available; constant-time compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.chatwoot.com/hc/user-guide/articles/1677693021-how-to-use-webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook with timestamp for replay protection; no Chatwoot access token stored. Job type 'other' (support resolution) is a mapping, not settled.",
+  "sources": [
+    "https://www.chatwoot.com/hc/user-guide/articles/1677693021-how-to-use-webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

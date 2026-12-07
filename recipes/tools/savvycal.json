@@ -1,0 +1,30 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "savvycal",
+  "name": "SavvyCal",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook added by the user under Settings > Integrations > Webhooks (or via the Webhooks API); each webhook has its own secret key shown in its settings", "status": "verified" },
+      "completion_events": { "value": ["event.created", "event.approved", "event.rescheduled", "event.canceled", "event.checkout.completed"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header x-savvycal-signature: 'sha256=' + HMAC-SHA256 of the raw request body with the webhook's secret key (the docs' example encodes the digest as hex)", "status": "verified" },
+      "docs": ["https://docs.savvycal.com/developers/webhooks"]
+    },
+    {
+      "method": "oauth",
+      "auth": { "value": "OAuth authorization code: https://savvycal.com/oauth/authorize?response_type=code&client_id=...&redirect_uri=..., token at https://savvycal.com/oauth/token", "status": "verified" },
+      "completion_events": { "value": null, "status": "unverified" },
+      "endpoints": { "value": null, "status": "unverified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://docs.savvycal.com/developers/authentication"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook: the user pastes Schore's URL into SavvyCal and Schore keeps only the per-webhook secret, which cannot act on the account. OAuth read endpoints were not read, so that method is unverified.",
+  "sources": ["https://docs.savvycal.com/developers/webhooks", "https://docs.savvycal.com/developers/authentication", "https://docs.savvycal.com/developers"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

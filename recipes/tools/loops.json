@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "loops",
+  "name": "Loops",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook signing secret (may start with whsec_) from Loops settings",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "transactional.email.sent",
+          "loop.email.sent",
+          "campaign.email.sent",
+          "email.delivered"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "Headers webhook-id, webhook-timestamp, webhook-signature; base64 HMAC-SHA256 over '{id}.{timestamp}.{rawBody}' keyed with the base64-decoded secret (strip whsec_); signature list entries 'v1,<base64>' separated by whitespace; example rejects timestamps more than 300 seconds off",
+        "status": "verified"
+      },
+      "docs": [
+        "https://loops.so/docs/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhooks with replay window and webhook-id for dedupe; no Loops API key stored.",
+  "sources": [
+    "https://loops.so/docs/webhooks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

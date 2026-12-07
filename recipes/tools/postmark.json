@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "postmark",
+  "name": "Postmark",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook URL configured in Postmark with basic-auth credentials embedded (https://<username>:<password>@host/webhook)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "Delivery"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "None: Postmark does not currently support HMAC webhook signature verification; use HTTPS + basic auth in the URL and optionally allowlist Postmark's published IP ranges",
+        "status": "verified"
+      },
+      "docs": [
+        "https://postmarkapp.com/developer/webhooks/webhooks-overview"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Delivery webhook to a Schore URL with Schore-issued basic-auth credentials; no Postmark server token stored. No payload signature exists: label it.",
+  "sources": [
+    "https://postmarkapp.com/developer/webhooks/webhooks-overview"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

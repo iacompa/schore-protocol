@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "setmore",
+  "name": "Setmore",
+  "job_types": { "value": ["booking"], "status": "verified" },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": { "value": "Permanent refresh token provisioned by the Setmore team after an approved access request; exchanged at GET https://developer.setmore.com/api/v2/o/oauth2/token?refreshToken=... for an access token sent as Authorization: Bearer", "status": "verified" },
+      "completion_events": { "value": [], "status": "verified" },
+      "endpoints": { "value": ["GET /bookings/{id} (status CONFIRMED|CANCELLED; base URL not stated on the reference page)"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://developers.setmore.com/", "https://developers.setmore.com/bookings"]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Only method found: the pages read describe no OAuth consent screen and no webhooks, so evidence is read by polling with a long-lived refresh token. Higher risk: the token must be stored encrypted and be deletable.",
+  "sources": ["https://developers.setmore.com/", "https://developers.setmore.com/bookings"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

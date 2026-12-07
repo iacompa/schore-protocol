@@ -1,0 +1,44 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "signalwire",
+  "name": "SignalWire",
+  "job_types": {
+    "value": [
+      "follow_up",
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Compatibility API status-change webhook pointed at Schore's URL; verification needs the project's Signing Key (Dashboard > API Credentials > Signing Key)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "x-signalwire-signature header: HMAC signature over the called URL and the request parameters (virtually always the body), keyed with the project signing key, checked with the SDK validator (validateRequest); hash function and encoding not stated",
+        "status": "verified"
+      },
+      "docs": [
+        "https://signalwire.com/docs/compatibility-api/guides/webhook-security"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook is the method recorded; verification needs the project's signing key. The status-callback event and status value that mean a call completed were not read. Job-type mapping is Schore's reading.",
+  "sources": [
+    "https://signalwire.com/docs/compatibility-api/guides/webhook-security"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

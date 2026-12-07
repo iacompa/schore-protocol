@@ -1,0 +1,87 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "square",
+  "name": "Square",
+  "job_types": {
+    "value": [
+      "payment",
+      "booking"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2 seller authorization at https://connect.squareup.com/oauth2/authorize (ObtainToken returns access + refresh token); read permissions PAYMENTS_READ and APPOINTMENTS_READ",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment status COMPLETED",
+          "booking status ACCEPTED"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /v2/payments/{payment_id}",
+          "GET /v2/bookings/{booking_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.squareup.com/docs/oauth-api/overview",
+        "https://developer.squareup.com/reference/square/payments-api/get-payment",
+        "https://developer.squareup.com/reference/square/bookings-api/retrieve-booking"
+      ]
+    },
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook subscription with its own signature key, on the Square application",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "payment.updated",
+          "booking.created",
+          "booking.updated",
+          "invoice.payment_made"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /v2/payments/{payment_id}",
+          "GET /v2/bookings/{booking_id}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.squareup.com/docs/webhooks/step3validate",
+        "https://developer.squareup.com/reference/square/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth preferred: the seller approves narrow read permissions on Square's own site and can revoke. Webhook subscriptions belong to a Square application, so they pair with the OAuth app. Status values are those shown in the docs' example responses (COMPLETED, ACCEPTED); full enums not read.",
+  "sources": [
+    "https://developer.squareup.com/docs/oauth-api/overview",
+    "https://developer.squareup.com/docs/webhooks/step3validate",
+    "https://developer.squareup.com/reference/square/webhooks",
+    "https://developer.squareup.com/reference/square/payments-api/get-payment",
+    "https://developer.squareup.com/reference/square/bookings-api/retrieve-booking"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

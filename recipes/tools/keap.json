@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "keap",
+  "name": "Keap",
+  "job_types": {
+    "value": [
+      "crm_update"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth2 authorization code: authorize at https://accounts.infusionsoft.com/app/oauth/authorize, token at https://api.infusionsoft.com/token (from the official v1 Postman collection)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://api.infusionsoft.com/crm/rest/v1/hooks (create hook subscription)",
+          "GET https://api.infusionsoft.com/crm/rest/v1/hooks/event_keys (list hook event types)",
+          "POST https://api.infusionsoft.com/crm/rest/v1/hooks/{key}/verify"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.keap.com/postman/keap-v1.postman_collection.json"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with REST hook subscriptions, so no API key is stored. Event keys are listed by an API call rather than in the docs read, and deliveries carry no documented signature, so the recipe stays unverified.",
+  "sources": [
+    "https://developer.keap.com/docs/rest/",
+    "https://developer.keap.com/postman/keap-v1.postman_collection.json"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

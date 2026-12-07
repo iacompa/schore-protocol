@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "aircall",
+  "name": "Aircall",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth authorization code: https://dashboard.aircall.io/oauth/authorize?...&response_type=code&scope=public_api; token via POST https://api.aircall.io/v1/oauth/token",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "call.ended"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /v1/webhooks (create webhook with the user's access token)",
+          "GET /v1/calls"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "none cryptographic: each webhook has a token that Aircall attaches to every event; store it at creation and compare it on each event to verify origin",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.aircall.io/api-references",
+        "https://developer.aircall.io/docs/setup-webhooks",
+        "https://developer.aircall.io/docs/work-with-call-data"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth preferred: the user approves on Aircall's dashboard; Schore then creates its own webhook for call.ended. The webhook token is a shared value, not a payload signature. Job-type mapping (a completed call as follow_up/other) is Schore's reading.",
+  "sources": [
+    "https://developers.aircall.io/api-references",
+    "https://developer.aircall.io/docs/setup-webhooks",
+    "https://developer.aircall.io/docs/work-with-call-data"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

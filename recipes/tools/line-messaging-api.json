@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "line-messaging-api",
+  "name": "LINE Messaging API",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Channel secret of the LINE channel is the HMAC key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (LINE Platform sends an HTTPS POST request to the webhook URL)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header x-line-signature; HMAC-SHA256 over the exact raw request body using the channel secret (UTF-8)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.line.biz/en/reference/messaging-api/",
+        "https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook needs no stored token; LINE webhook events are user-side events (message, follow, postback...) and which one proves an agent's completed job is not settled by the docs read.",
+  "sources": [
+    "https://developers.line.biz/en/reference/messaging-api/",
+    "https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,48 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "sinch",
+  "name": "Sinch",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Conversation API webhook with a webhook secret set on the webhook (Sinch signs callbacks with it)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "MESSAGE_DELIVERY",
+          "MESSAGE_SUBMIT"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developers.sinch.com/docs/conversation/callbacks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Conversation API callbacks are signed with a receiver-chosen secret and carry a nonce for replay protection; no Sinch credential stored.",
+  "sources": [
+    "https://developers.sinch.com/docs/conversation/callbacks"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

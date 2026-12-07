@@ -1,0 +1,52 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "clio",
+  "name": "Clio",
+  "job_types": {
+    "value": [
+      "crm_update",
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created with a Bearer access token that has the webhooks permission plus the subscribed model's permission; Clio sends a secret in X-Hook-Secret during a handshake, confirmed by echoing it in an X-Hook-Secret response header or by PUT /api/v4/webhooks/{id}/activate",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "matter: matter_closed",
+          "contact: created / updated",
+          "task: updated",
+          "clio_payments_payment: created / updated"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /api/v4/webhooks",
+          "PUT /api/v4/webhooks/{id}/activate"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.developers.clio.com/guides/clio-manage/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with handshake secret preferred; creating it needs a Bearer token with narrow permissions. Clio only sends 'updated' when a selected field changed. Job-type mapping (matter_closed as other, contact changes as crm_update) is Schore's reading, not Clio's.",
+  "sources": [
+    "https://docs.developers.clio.com/guides/clio-manage/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

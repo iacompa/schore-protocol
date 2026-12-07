@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mailjet",
+  "name": "Mailjet",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Event callback URL set in account preferences (Event Tracking) or via the /eventcallbackurl resource; basic-auth credentials embedded in the HTTPS URL",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "sent"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {callback URL} (JSON body)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No signature documented; docs recommend HTTPS with basic authentication in the URL (https://username:password@host/path)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://dev.mailjet.com/email/guides/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "User pastes a Schore URL with Schore-issued basic-auth credentials in Mailjet's Event Tracking settings; no Mailjet API key stored. Basic auth, not a signature: label it.",
+  "sources": [
+    "https://dev.mailjet.com/email/guides/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

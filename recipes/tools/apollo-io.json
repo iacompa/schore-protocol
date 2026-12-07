@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "apollo-io",
+  "name": "Apollo.io",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 app: authorize at https://app.apollo.io/#/oauth/authorize, token at https://app.apollo.io/api/v1/oauth/token; scope opportunities_list to list deals; the authorizing user needs permission to authorize third-party apps (or Admin / Billing and Seat Manager)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.apollo.io/api/v1/opportunities/search (list all deals)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.apollo.io/docs/use-oauth-20-authorization-flow-to-access-apollo-user-information-partners.md",
+        "https://docs.apollo.io/reference/list-all-deals.md"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth preferred over the x-api-key (master key) option: the user approves on Apollo's site and the token carries only the requested scopes. No event webhooks were found in the pages read, so evidence is read by polling.",
+  "sources": [
+    "https://docs.apollo.io/",
+    "https://docs.apollo.io/docs/use-oauth-20-authorization-flow-to-access-apollo-user-information-partners.md",
+    "https://docs.apollo.io/reference/list-all-deals.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "mattermost",
+  "name": "Mattermost",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Outgoing webhook configured by a Mattermost admin/user with a channel and/or trigger words; a Token value is generated for the webhook",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "POST {webhook URL} (form-encoded or JSON body with channel_id, post_id, text, timestamp, token, trigger_word, user_id)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "No signature or HMAC; the payload carries a shared token field that the receiver compares with the webhook's Token value",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.mattermost.com/developers/integrate/webhooks/outgoing"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Outgoing webhooks need no stored Mattermost credential, but they fire only for public-channel posts and authenticate with a shared token, not a signature: weaker than an HMAC; label it.",
+  "sources": [
+    "https://docs.mattermost.com/developers/integrate/webhooks/outgoing"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

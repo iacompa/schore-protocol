@@ -1,0 +1,50 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "pennylane",
+  "name": "Pennylane",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Subscription created with POST https://app.pennylane.com/api/external/v2/webhook_subscriptions using an OAuth token (scope companies:webhook_subscriptions:all plus the event's scope, e.g. customer_invoices:readonly) or a company developer token; the response returns the secret once",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "customer_invoice.e_invoicing_status_updated (e_invoicing.status = collected)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST https://app.pennylane.com/api/external/v2/webhook_subscriptions"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "Header X-Pennylane-Signature: t=<unix seconds>,v1=<hex>; v1 = hex(HMAC-SHA256(subscription secret, t + '.' + raw request body)); constant-time compare",
+        "status": "verified"
+      },
+      "docs": [
+        "https://pennylane.readme.io/docs/authorization",
+        "https://pennylane.readme.io/docs/list-of-events",
+        "https://pennylane.readme.io/docs/quickstart"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook, set up once with an OAuth token (preferred over a developer token); Schore then keeps only the subscription secret. The event list is short: invoice payment evidence is the e-invoicing 'collected' status. Deduplicate on delivery id.",
+  "sources": [
+    "https://pennylane.readme.io/docs/authorization",
+    "https://pennylane.readme.io/docs/list-of-events",
+    "https://pennylane.readme.io/docs/quickstart",
+    "https://pennylane.readme.io/llms.txt"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

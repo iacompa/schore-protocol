@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "tawk-to",
+  "name": "tawk.to",
+  "job_types": {
+    "value": [
+      "other"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Webhook created in the tawk.to dashboard (Admin section) with a URL, chosen events and a secret key; JSON POST",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "chat:end",
+          "chat:transcript_created",
+          "ticket:create"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.tawk.to/webhooks/"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook is the only server-side method on the developer portal page read; no OAuth or REST API was documented there.",
+  "sources": [
+    "https://developer.tawk.to/webhooks/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

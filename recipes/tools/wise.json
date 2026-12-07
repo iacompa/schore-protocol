@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "wise",
+  "name": "Wise",
+  "job_types": {
+    "value": [
+      "payment"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": "X-Signature-SHA256 header: Base64-encoded RSA signature over the SHA256 digest of the message body, verified with Wise's published production or sandbox public key (keys printed in the event-handling guide); X-Test-Notification: true marks test messages; X-Delivery-Id is a unique delivery UUID",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.wise.com/guides/developer/webhooks/event-handling",
+        "https://docs.wise.com/api-reference/webhook-event"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook preferred: Wise signs with its own RSA key, so Schore holds no Wise credential to verify. transfers#state-change fires on every transfer status update; the status meaning 'sent' and the subscription setup were not verified.",
+  "sources": [
+    "https://docs.wise.com/guides/developer/webhooks/event-handling",
+    "https://docs.wise.com/api-reference/webhook-event"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

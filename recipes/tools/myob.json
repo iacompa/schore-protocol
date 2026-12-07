@@ -1,0 +1,45 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "myob",
+  "name": "MYOB",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0: user signs in at https://secure.myob.com/oauth2/account/authorize; token exchange and refresh POST https://secure.myob.com/oauth2/v1/authorize; space-separated scopes (example 'sme-company-settings sme-sales')",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "GET /{cf_uri}/Sale/Invoice"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developer.myob.com/api/myob-business-api/api-overview/authentication/",
+        "https://developer.myob.com/api/myob-business-api/v2/sale/invoice/"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth pull. No webhooks were found in the pages read. Invoice Status values are Open, Closed, Credit, but the docs read do not say that Closed means paid, so the completion rule is left open.",
+  "sources": [
+    "https://developer.myob.com/api/myob-business-api/api-overview/authentication/",
+    "https://developer.myob.com/api/myob-business-api/v2/sale/invoice/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

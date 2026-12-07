@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "brex",
+  "name": "Brex",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook registered with POST /v1/webhooks (URL + event_types) using a Brex bearer token; signing secret(s) fetched with GET /v1/webhooks/secrets (two during rotation). One endpoint per customer/client_id", "status": "verified" },
+      "completion_events": { "value": ["TRANSFER_PROCESSED", "TRANSFER_FAILED"], "status": "verified" },
+      "endpoints": { "value": ["POST /v1/webhooks", "GET /v1/webhooks/secrets"], "status": "verified" },
+      "signature": { "value": "Headers Webhook-Id, Webhook-Timestamp, Webhook-Signature (base64, space-delimited, version-prefixed e.g. v1,); HMAC-SHA256 with the base64-decoded secret over webhook_id + '.' + webhook_timestamp + '.' + raw request body", "status": "verified" },
+      "docs": ["https://developer.brex.com/guides/webhooks"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed webhook preferred. Registration and secret retrieval need a dashboard user token (scoped, revocable); the user should run them once and Schore keeps only the signing secret. A partner authentication guide exists but was not read for this recipe.",
+  "sources": ["https://developer.brex.com/guides/webhooks", "https://developer.brex.com/guides/authentication", "https://developer.brex.com/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

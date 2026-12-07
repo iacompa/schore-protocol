@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "invoice-ninja",
+  "name": "Invoice Ninja",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": { "value": "Header X-API-TOKEN (plus X-Requested-With: XMLHttpRequest)", "status": "verified" },
+      "completion_events": { "value": ["invoice status_id = 4 (STATUS_PAID)"], "status": "verified" },
+      "endpoints": { "value": ["GET https://invoicing.co/api/v1/invoices/{id}"], "status": "verified" },
+      "signature": { "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)", "status": "verified" },
+      "docs": ["https://api-docs.invoicing.co/"]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Stored API token (higher risk; read-only scoping not documented). The API reference lists webhook endpoints (/api/v1/webhooks with event_id, target_url) but documents no event names or signature scheme, so webhooks are not offered. No OAuth for third parties found.",
+  "sources": ["https://api-docs.invoicing.co/"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

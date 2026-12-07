@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "chargebee",
+  "name": "Chargebee",
+  "job_types": { "value": ["payment"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhook endpoints set up in the Chargebee console; the URL may be protected by basic authentication ('My webhook URL is protected by basic authentication')", "status": "verified" },
+      "completion_events": { "value": ["payment_succeeded", "invoice_generated"], "status": "verified" },
+      "endpoints": { "value": ["GET https://{site}.chargebee.com/api/v2/events/{event-id} (retrieve an event to confirm)"], "status": "verified" },
+      "signature": { "value": "No payload signature documented: optional HTTP basic authentication on the webhook URL, and published webhook source IP addresses per region (US, EU, AU)", "status": "verified" },
+      "docs": ["https://apidocs.chargebee.com/docs/api/webhooks", "https://apidocs.chargebee.com/docs/api/events", "https://apidocs.chargebee.com/docs/api/events/event-types", "https://apidocs.chargebee.com/docs/api/events/retrieve-an-event"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Webhook with Schore-issued basic-auth credentials, set up in Chargebee's console. Basic auth and source IPs are weaker than a signature; the retrieve-an-event call can confirm an event, but its authentication was not read.",
+  "sources": ["https://apidocs.chargebee.com/docs/api/webhooks", "https://apidocs.chargebee.com/docs/api/events", "https://apidocs.chargebee.com/docs/api/events/event-types", "https://apidocs.chargebee.com/docs/api/events/retrieve-an-event"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

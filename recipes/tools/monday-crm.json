@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "monday-crm",
+  "name": "monday CRM",
+  "job_types": { "value": ["crm_update"], "status": "verified" },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": { "value": "monday app: webhook created with an integration app token through the GraphQL mutation create_webhook(board_id, url, event, config); the receiver must echo the challenge field on the first POST", "status": "verified" },
+      "completion_events": { "value": ["change_status_column_value", "change_column_value", "create_item", "item_moved_to_specific_group"], "status": "verified" },
+      "endpoints": { "value": ["POST {monday GraphQL API} (mutation create_webhook)"], "status": "verified" },
+      "signature": { "value": "JWT in the Authorization header, verified against the app's Signing Secret; present only when the webhook was created with an integration app token (signing algorithm not named on the page)", "status": "verified" },
+      "docs": ["https://developer.monday.com/api-reference/reference/webhooks"]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "App-created webhooks are the only ones the docs say are signed (JWT checked with the app's signing secret), so the connection goes through a monday app rather than a personal API token. A status-column change marks a deal won only if the board is set up that way.",
+  "sources": ["https://developer.monday.com/api-reference/reference/webhooks"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

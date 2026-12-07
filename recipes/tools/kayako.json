@@ -1,0 +1,64 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "kayako",
+  "name": "Kayako",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": null,
+        "status": "unverified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.kayako.com/api/v1/reference/introduction/"
+      ]
+    },
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "Basic HTTP authentication: base64 username:password in the Authorization header",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": null,
+        "status": "unverified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://developer.kayako.com/api/v1/reference/introduction/"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "Prefer OAuth 2.0 over Basic credentials (Basic sends a user password). No webhook is mentioned in the API introduction; which case/activity reads prove a resolved case was not settled.",
+  "sources": [
+    "https://developer.kayako.com/api/v1/reference/",
+    "https://developer.kayako.com/api/v1/reference/introduction/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

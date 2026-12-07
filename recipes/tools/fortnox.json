@@ -1,0 +1,49 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "fortnox",
+  "name": "Fortnox",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "oauth",
+      "auth": {
+        "value": "OAuth 2.0 authorization code: https://apps.fortnox.se/oauth-v1/auth with client_id, response_type=code, state, scope (e.g. invoice, customer)",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://api.fortnox.se/3/invoices/{DocumentNumber}"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://www.fortnox.se/developer/authorization/get-authorization-code",
+        "https://www.fortnox.se/developer/guides-and-good-to-know/scopes",
+        "https://apps.fortnox.se/apidocs"
+      ]
+    }
+  ],
+  "preferred_method": "oauth",
+  "preference_note": "OAuth with the narrow invoice scope. Fortnox documents no webhooks; it has a WebSocket stream (wss://ws.fortnox.se/topics-v1, e.g. invoicepayment-bookkeep-v1), but a pollable REST API exists, so stream is not listed. Which invoice field proves 'paid' was not stated in the pages read.",
+  "sources": [
+    "https://www.fortnox.se/developer",
+    "https://www.fortnox.se/developer/authorization/get-authorization-code",
+    "https://www.fortnox.se/developer/guides-and-good-to-know/scopes",
+    "https://www.fortnox.se/developer/guides-and-good-to-know/websockets",
+    "https://apps.fortnox.se/apidocs"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

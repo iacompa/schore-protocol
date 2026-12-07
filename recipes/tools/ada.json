@@ -1,0 +1,46 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "ada",
+  "name": "Ada",
+  "job_types": {
+    "value": null,
+    "status": "unverified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Endpoint added in the Ada dashboard (Config > PLATFORM > Webhooks > Add Endpoint) with selected event types; each endpoint has a unique signing secret",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "v1.conversation.ended"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [],
+        "status": "verified"
+      },
+      "signature": {
+        "value": null,
+        "status": "unverified"
+      },
+      "docs": [
+        "https://docs.ada.cx/reference/webhooks/overview.md"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Dashboard-created webhook with a per-endpoint signing secret; no Ada API key needed. Schore's JOB_TYPES have no support category, so job type is 'other' (unverified).",
+  "sources": [
+    "https://docs.ada.cx/",
+    "https://docs.ada.cx/llms.txt",
+    "https://docs.ada.cx/reference/webhooks/llms.txt",
+    "https://docs.ada.cx/reference/webhooks/overview.md"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}

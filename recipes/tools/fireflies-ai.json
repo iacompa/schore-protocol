@@ -1,0 +1,22 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "fireflies-ai",
+  "name": "Fireflies.ai",
+  "job_types": { "value": ["other"], "status": "verified" },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": { "value": "Webhooks V2 configured on the Fireflies setup page (app.fireflies.ai/integrations/api/webhook): endpoint URL, optional signing secret, event subscriptions; 'Send Test Event' available", "status": "verified" },
+      "completion_events": { "value": ["meeting.transcribed", "meeting.summarized"], "status": "verified" },
+      "endpoints": { "value": [], "status": "verified" },
+      "signature": { "value": "Header X-Hub-Signature: 'sha256=' + hex(HMAC-SHA256(raw request body, signing secret)); compare timing-safe. Signing secret is optional at setup, so Schore must require one", "status": "verified" },
+      "docs": ["https://docs.fireflies.ai/graphql-api/webhooks-v2"]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "Signed Webhooks V2 preferred. The GraphQL API uses a stored personal API key as a Bearer token (no OAuth in the pages read), so it is not offered. Resends after notes change carry reprocessed_at and must not double-count.",
+  "sources": ["https://docs.fireflies.ai/graphql-api/webhooks-v2", "https://docs.fireflies.ai/fundamentals/authorization", "https://docs.fireflies.ai/llms.txt"],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}

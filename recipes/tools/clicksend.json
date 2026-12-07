@@ -1,0 +1,47 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "clicksend",
+  "name": "ClickSend",
+  "job_types": {
+    "value": [
+      "follow_up"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "api_key",
+      "auth": {
+        "value": "HTTP Basic auth: username = ClickSend username, password = ClickSend API key",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": null,
+        "status": "unverified"
+      },
+      "endpoints": {
+        "value": [
+          "GET https://rest.clicksend.com/v3/sms/receipts"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "n/a (pull method: Schore calls the API over HTTPS; nothing inbound to verify)",
+        "status": "verified"
+      },
+      "docs": [
+        "https://developers.clicksend.com/docs/messaging/sms/other/view-sms-receipts",
+        "https://developers.clicksend.com/test-api-postman/"
+      ]
+    }
+  ],
+  "preferred_method": "api_key",
+  "preference_note": "Polling with a stored key is the only verifiable path found: ClickSend can push receipts to a webhook URL, but no signature or authentication for pushed receipts was found in the docs read. Label the stored-key risk. Delivered status taken from an example receipt; the full status list was not read.",
+  "sources": [
+    "https://developers.clicksend.com/docs/messaging/sms/other/view-sms-receipts",
+    "https://developers.clicksend.com/test-api-postman/"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "unverified"
+}
