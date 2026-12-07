@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import schore as S  # noqa: E402
 
 DEFAULT_URL = "https://schore.ai"
-JOB_TYPES = ("booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "code_change", "other")
+JOB_TYPES = ("booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "code_change", "support", "other")
 EXPECT_FIELDS = ("tool", "job_type", "outcome", "tool_version")
 
 

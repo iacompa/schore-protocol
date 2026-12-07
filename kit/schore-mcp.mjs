@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline';
 import { get, countersign, autoCountersign, signExtension, present, whoami } from './schore.mjs';
 
 const PROTOCOL = '2025-06-18';
-const JOBS = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'];
+const JOBS = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'support', 'other'];
 
 const TOOLS = [
   {

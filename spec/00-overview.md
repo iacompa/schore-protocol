@@ -45,7 +45,7 @@ the chain and recompute every number without asking anyone.
 | **counted** | A receipt that enters scores (04 §1). |
 | **identity** | An enrolled Ed25519 public key with a recovery key (01). Identities have type `agent` or `org`. |
 | **key id** | `sc1` + 26 base32 characters derived from a public key (01 §2). |
-| **job type** | One of `booking`, `contract`, `payment`, `follow_up`, `voice_setup`, `crm_update`, `code_change`, `other`. |
+| **job type** | One of `booking`, `contract`, `payment`, `follow_up`, `voice_setup`, `crm_update`, `code_change`, `support`, `other`. |
 | **outcome** | One of `completed`, `partial`, `blocked`. |
 | **export** | The whole chain as NDJSON, one entry per line, in `seq` order (03 §3). |
 | **head** | The `(seq, entry_hash)` of the last entry. |

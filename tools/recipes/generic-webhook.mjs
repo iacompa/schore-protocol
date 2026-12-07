@@ -12,7 +12,7 @@ export const MAX_BODY_BYTES = 65536;
 export const BODY_FIELDS = ['event_id', 'type', 'job_type', 'occurred_at', 'test', 'duration_sec', 'work_id'];
 const WORK_ID = /^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{7}$/; // the kit work-ID format, spec 11 §6.1
 const TYPES = ['job.completed', 'job.failed', 'test'];
-const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'];
+const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'support', 'other'];
 
 export function sign(secret, timestamp, rawBody) {
   return createHmac('sha256', Buffer.from(secret, 'utf8')).update(`${timestamp}.`).update(Buffer.from(rawBody)).digest('hex');

@@ -6519,6 +6519,18 @@
   },
   {
    "tool": "sample-v2-booking",
+   "job": "support",
+   "rated": false,
+   "status": "not yet rated",
+   "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
+   "min_cohort": 20,
+   "as_of": "2026-09-01T00:00:00Z",
+   "entry_url": "https://schore.ai/tools/sample-v2-booking"
+  },
+  {
+   "tool": "sample-v2-booking",
    "job": "other",
    "rated": false,
    "status": "not yet rated",
@@ -6604,6 +6616,18 @@
   {
    "tool": "unknown-tool",
    "job": "code_change",
+   "rated": false,
+   "status": "unknown tool",
+   "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
+   "min_cohort": 20,
+   "as_of": "2026-09-01T00:00:00Z",
+   "entry_url": null
+  },
+  {
+   "tool": "unknown-tool",
+   "job": "support",
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,

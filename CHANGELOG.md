@@ -7,6 +7,17 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: job type `support` and draft profile `support/v1` (drift row 67, owner decision)
+
+- `support/v1` (draft, 3-day wait, a starting choice to check on real jobs): `completed` =
+  the ticket or conversation the job handled was resolved in the tool within the wait and
+  not reopened before it ended; `partial` = a reply was sent but it was not resolved at the
+  end of the wait (or was reopened); `blocked` = no reply was sent within the wait.
+- Spec 00, 02 §3.4, 04, 05; schemas (`defs` jobType; recipe and engagement `maxItems` 9);
+  reference core, replay, recompute, Python reference, kits, generic webhook job types,
+  paper ("Seven v1 profiles"). Formula entries unchanged: `support` reads tier 1 like any
+  type a formula entry does not list. The support tools' recipes are not remapped here.
+
 ### 2026-12-07: stored user keys are a last resort (drift row 62, owner decision)
 
 - Spec 12 §1 item 4 and §10.1 item 3, recipes README method 3: a stored key is shown only

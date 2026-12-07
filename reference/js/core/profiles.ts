@@ -53,6 +53,14 @@ export const PROFILES: Record<string, Profile> = {
     partial: null,
     blocked: 'It was closed without merging, or not merged within the wait.',
   },
+  // Draft, owner decision 2026-12-07 (drift row 67): support tickets and conversations. The 3-day wait is a starting
+  // choice to be checked on real jobs. Resolved means the tool's own resolved or closed state.
+  'support/v1': {
+    job_type: 'support', status: 'draft', wait_minutes: 3 * 24 * 60,
+    completed: 'The ticket or conversation the job handled was resolved in the tool within the wait and was not reopened before the wait ended.',
+    partial: 'A reply was sent within the wait, but the ticket or conversation was not resolved at the end of the wait (or was reopened).',
+    blocked: 'No reply was sent within the wait.',
+  },
 };
 
 export const PROFILE_RE = /^[a-z_]{1,24}\/v[0-9]{1,3}$/;

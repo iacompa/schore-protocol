@@ -460,7 +460,7 @@ export function tenure(L: Ledger, id: string, jobs: Job[], asOf: string): Tenure
 const ratingLabel = (f: Formula, n: number): 'not yet rated' | 'early' | 'established' => (n < f.min_cohort ? 'not yet rated' : n < f.early_below ? 'early' : 'established');
 /** Fixed display names per job type, used in specializations and gaps texts. */
 export const JOB_TYPE_NAMES: Record<JobType, string> = {
-  booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', code_change: 'Code change', other: 'Other',
+  booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', code_change: 'Code change', support: 'Support', other: 'Other',
 };
 /** "Rated: Booking — 12,000 jobs" (em dash, comma thousands) when the job type is rated (jobs = started), else null. */
 export const specialization = (f: Formula, job: JobType, started: number) => (started >= f.min_cohort ? `Rated: ${JOB_TYPE_NAMES[job]} \u2014 ${fmtInt(started)} jobs` : null);

@@ -42,7 +42,7 @@
     "job_types": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 8,
+      "maxItems": 9,
       "items": {
         "$ref": "../defs.schema.json#/$defs/jobType"
       }

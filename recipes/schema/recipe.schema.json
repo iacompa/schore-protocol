@@ -18,7 +18,7 @@
         "value": {
           "anyOf": [
             { "type": "null" },
-            { "type": "array", "minItems": 1, "maxItems": 8, "items": { "enum": ["booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "code_change", "other"] } }
+            { "type": "array", "minItems": 1, "maxItems": 9, "items": { "enum": ["booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "code_change", "support", "other"] } }
           ]
         },
         "status": { "$ref": "#/$defs/fieldStatus" }

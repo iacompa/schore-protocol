@@ -599,6 +599,11 @@ def scenario_a():
     check("A8 code_change (not in the formula's difficulty_tier) weighs tier 1: 3 x 10 + 15 = 45 tenths",
           R0.weighted_points_tenths(jobs) == 45, R0.weighted_points_tenths(jobs))
     check("A8 display name: code_change -> Code change", C.title_job_type("code_change") == "Code change")
+    jobs_s = [{"job_type": "support", "outcome": "completed"}] * 2 + [{"job_type": "support", "outcome": "partial"}]
+    check("A8 support (row 67, not in the formula's difficulty_tier) is tier 1 and has the draft profile support/v1",
+          R0.weighted_points_tenths(jobs_s) == R0.weighted_points_tenths([{"job_type": "other", "outcome": o["outcome"]} for o in jobs_s])
+          and C.PROFILES.get("support/v1") == "support" and "support" in C.JOB_TYPES, R0.weighted_points_tenths(jobs_s))
+    check("A8 display name: support -> Support", C.title_job_type("support") == "Support")
     check("A8 negative control: below min_cohort there is no specialization",
           Rc.figures(s1, AS_OF_A)["by_type"][0]["specialization"] is None
           and Rc.figures(s1, AS_OF_A)["by_type"][0]["label"] == "not yet rated")

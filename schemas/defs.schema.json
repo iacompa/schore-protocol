@@ -63,6 +63,7 @@
         "voice_setup",
         "crm_update",
         "code_change",
+        "support",
         "other"
       ]
     },

@@ -5,7 +5,7 @@ import { PROFILE_RE } from './profiles.ts';
 
 type Check = (v: unknown, path: string) => string | null;
 
-export const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'] as const;
+export const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'support', 'other'] as const;
 /**
  * The job types every formula body's difficulty_tier lists (the v1 set). A job type added later (code_change,
  * draft, 2026-12-07) is not in a formula body, so every published formula entry stays valid; it reads tier 1.

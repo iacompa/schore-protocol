@@ -18,7 +18,7 @@
     "body": {
       "event_id": "Required. 1-128 characters from A-Z a-z 0-9 . _ : -. Unique per event at the sender; it is the idempotency key. It is inside the body, so it is covered by the signature.",
       "type": "Required. 'job.completed', 'job.failed' or 'test'.",
-      "job_type": "Required unless type is 'test'. One of booking, contract, payment, follow_up, voice_setup, crm_update, code_change, other.",
+      "job_type": "Required unless type is 'test'. One of booking, contract, payment, follow_up, voice_setup, crm_update, code_change, support, other.",
       "occurred_at": "Required. RFC 3339 time the job finished at the tool.",
       "test": "Required boolean; true exactly when type is 'test'. A test event proves the connection and never becomes evidence or a receipt.",
       "duration_sec": "Optional integer 0-604800.",
