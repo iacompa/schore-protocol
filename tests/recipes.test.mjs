@@ -217,4 +217,9 @@ test('generic signed webhook: SAMPLE vector, replay window, rotation, idempotenc
   const t = signed({ event_id: 'evt_SAMPLE_test', type: 'test', occurred_at: '2026-12-07T10:00:00Z', test: true });
   assert.equal(t.ok, true);
   assert.equal(t.event.test, true);
+  // row 65: an optional private work ID in the kit format only (spec 11 §6.1); never required
+  assert.equal(signed({ ...base, work_id: 'BK77TQ7' }).ok, true, 'kit-format work ID accepted');
+  for (const bad of ['BK-77', 'bk77tq7', 'BK77TQ70', 'BK77TQO', 7, null]) assert.equal(signed({ ...base, work_id: bad }).status, 400, `work_id ${JSON.stringify(bad)} refused`);
+  assert.equal(signed(base).ok, true, 'work ID not required');
+  assert.match(g.request.body.work_id, /^Optional\./);
 });

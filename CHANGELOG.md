@@ -7,6 +7,14 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: optional private work ID in the generic signed webhook (drift row 65, owner decision)
+
+- `recipes/generic-signed-webhook.json`, spec 12 §10.2 item 2 and the reference verifier
+  `tools/recipes/generic-webhook.mjs`: the body may carry `work_id`, the agent's private
+  work ID in the kit format only (spec 11 §6.1); any other value is refused (400). It ties
+  tool-confirmed evidence to one job in the sender's private workspace, never reaches the
+  ledger and is never required.
+
 ### 2026-12-07: the pre-lapse warning and quiet hours (drift row 69, owner decision)
 
 - Spec 11 §5 item 4 and the kit: quiet hours hold the one pre-lapse warning only when they

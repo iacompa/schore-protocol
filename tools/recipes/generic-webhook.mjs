@@ -9,7 +9,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const REPLAY_WINDOW_SEC = 300;
 export const MAX_BODY_BYTES = 65536;
-export const BODY_FIELDS = ['event_id', 'type', 'job_type', 'occurred_at', 'test', 'duration_sec'];
+export const BODY_FIELDS = ['event_id', 'type', 'job_type', 'occurred_at', 'test', 'duration_sec', 'work_id'];
+const WORK_ID = /^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{7}$/; // the kit work-ID format, spec 11 §6.1
 const TYPES = ['job.completed', 'job.failed', 'test'];
 const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'];
 
@@ -44,5 +45,6 @@ export function verify({ headers, rawBody, secrets, now = Math.floor(Date.now() 
   if (event.type !== 'test' && !JOB_TYPES.includes(event.job_type)) return { ok: false, status: 400, reason: 'job_type' };
   if (typeof event.occurred_at !== 'string' || Number.isNaN(Date.parse(event.occurred_at))) return { ok: false, status: 400, reason: 'occurred_at' };
   if (event.duration_sec !== undefined && !(Number.isInteger(event.duration_sec) && event.duration_sec >= 0 && event.duration_sec <= 604800)) return { ok: false, status: 400, reason: 'duration_sec' };
+  if (event.work_id !== undefined && !(typeof event.work_id === 'string' && WORK_ID.test(event.work_id))) return { ok: false, status: 400, reason: 'work_id' };
   return { ok: true, event, duplicate: !!seen(event.event_id) };
 }

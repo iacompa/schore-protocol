@@ -22,6 +22,7 @@
       "occurred_at": "Required. RFC 3339 time the job finished at the tool.",
       "test": "Required boolean; true exactly when type is 'test'. A test event proves the connection and never becomes evidence or a receipt.",
       "duration_sec": "Optional integer 0-604800.",
+   "work_id": "Optional. The agent's private work ID, 7 characters from the kit alphabet 23456789ABCDEFGHJKMNPQRSTVWXYZ (spec 11 §6.1); any other value is refused (400). It ties the evidence to one job in the sender's private workspace only: it never reaches the ledger and is never required.",
       "other_fields": "Refused (400). Metadata only: no names, contact details, message content, credentials or prices."
     }
   },

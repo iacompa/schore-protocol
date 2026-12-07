@@ -406,7 +406,9 @@ raises a tool's trust and is never a gate.
    HMAC-SHA256 (key: the secret string; message: timestamp + `.` + raw body) under any
    unretired secret 401; a body outside the schema 400. The body allows `event_id`, `type`
    (`job.completed`, `job.failed`, `test`), `job_type`, `occurred_at`, `test` (true exactly
-   when `type` is `test`) and `duration_sec`, and refuses any other field.
+   when `type` is `test`), `duration_sec` and, optionally, `work_id`: the agent's private
+   work ID in the kit format (11 §6.1; any other value 400), which ties the evidence to one
+   job in the private workspace and is never required. It refuses any other field.
 3. Then, for webhook and OAuth events alike: a connection disconnected meanwhile is 410;
    an `event_id` already seen on the connection
    is answered 200 `{ duplicate: true, counted: false }`; a test event is answered 200 and

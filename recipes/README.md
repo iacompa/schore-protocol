@@ -106,5 +106,7 @@ catalog needs a catalog entry first.
 custom or internal tools: HMAC-SHA256 over `timestamp + "." + raw body` with the secret
 Schore issues, a 300-second replay window, the event id inside the signed body as the
 idempotency key, test events that never become receipts, and secret rotation with a 24-hour
-overlap. `tools/recipes/generic-webhook.mjs` is a reference signer and verifier; the test
-suite checks it against the SAMPLE vector.
+overlap. The body may carry the agent's private work ID (kit format, spec 11 §6.1); it ties
+the evidence to one job in the sender's private workspace, never reaches the ledger and is
+never required. `tools/recipes/generic-webhook.mjs` is a reference signer and verifier; the
+test suite checks it against the SAMPLE vector.
