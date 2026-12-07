@@ -312,7 +312,7 @@ export function validateBody(kind: string, body: unknown): string | null {
 
 /** Private context accepted alongside some public entries; never exported or served. */
 export const PRIVATE: Record<string, Check> = {
-  receipt: obj({ workspace: str(/^[A-Za-z0-9_-]{8,64}$/, 'salted workspace pseudonym'), reviews_enabled: bool, errors: obj({ count: int(0, 100000), recoverable: int(0, 100000) }) }),
+  receipt: obj({ workspace: str(/^[A-Za-z0-9_-]{8,64}$/, 'salted workspace pseudonym'), reviews_enabled: bool, errors: nullable(obj({ count: int(0, 100000), recoverable: int(0, 100000) })) }), // errors null = not reported by the source (draft)
   payment: obj({ amount_minor: int(1, 1_000_000_000_00), currency: oneOf(['USD', 'EUR', 'GBP', 'CAD', 'AUD']), workspace: str(/^[A-Za-z0-9_-]{8,64}$/, 'salted workspace pseudonym') }),
   subscription: obj({ webhook_url: (v, p) => (typeof v === 'string' && /^https?:\/\/[^\s]{1,300}$/.test(v) ? null : `${p}: expected http(s) URL`) }),
 };

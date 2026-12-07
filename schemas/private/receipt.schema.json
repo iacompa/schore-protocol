@@ -20,24 +20,32 @@
       "type": "boolean"
     },
     "errors": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "count",
-        "recoverable"
-      ],
-      "properties": {
-        "count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100000
+      "description": "The job's error counts, or null when the source system does not report them (\"not reported\", draft). Never an invented zero.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "recoverable"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "recoverable": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          }
         },
-        "recoverable": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100000
+        {
+          "type": "null"
         }
-      }
+      ]
     }
   }
 }

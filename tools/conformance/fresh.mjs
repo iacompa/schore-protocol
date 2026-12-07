@@ -117,7 +117,7 @@ export function freshLedger() {
     n++;
     const body = {
       v: 1, receipt_id: `fresh-${tag}-r${n}`, source_id: sources[si].source_id, agent: a.w.id, tool: tool.id, tool_version: '1.0', job_type: tool.job,
-      outcome: pick(['completed', 'completed', 'completed', 'completed', 'partial', 'blocked']), duration_sec: 5 + randomInt(600), tool_calls: randomInt(40),
+      outcome: pick(['completed', 'completed', 'completed', 'completed', 'partial', 'blocked']), duration_sec: 5 + randomInt(600), tool_calls: randomInt(6) === 0 ? null : randomInt(40),
       tokens: randomInt(3) === 0 ? null : 100 + randomInt(4000), runtime: { software: 'fresh-runtime', software_version: null, model: randomInt(2) ? 'fresh-model' : null },
       proof: `fresh-${tag}-p${n}`, finished_at: iso(t - (10 + randomInt(50)) * 1000), source: 'production', task_id: null,
       terms: { profile: `${tool.job}/v1`, countersign_days: 1 + randomInt(30) },

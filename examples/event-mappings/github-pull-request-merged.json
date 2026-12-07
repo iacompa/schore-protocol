@@ -10,7 +10,7 @@
   },
   "fields_from_the_source": {
     "duration_sec": "the source's own measure of the agent's session; merged_at - created_at would include time the pull request waited for people, so it is not used",
-    "receipt_id, proof, agent, tool_calls": "as for workflow runs",
+    "receipt_id, proof, agent, tool_calls": "as for workflow runs. This mapping is for a source that counts the agent's tool calls itself; a source that only sees GitHub's webhook (the staging relay, spec 12 §11) sends tool_calls null, \"not reported\" (spec 02 §3)",
     "runtime": "the agent software, version and model as the agent or source reports them, null where not reported (spec 02 §3.1)"
   },
   "fields_dropped": {

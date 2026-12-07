@@ -894,6 +894,9 @@ export function forensics(L: Ledger, opts: ForensicsFilters = {}, asOf: string =
   const failed = (r: Receipt) => L.outcome(r) !== 'completed';
   // Average tool calls over the receipts that report them (tool_calls null = not reported, draft); null when fewer
   // than `min` (or none) report them. With every receipt reporting, this is the earlier plain average, unchanged.
+  // `reporting` is that count, published beside each average so a figure from few jobs shows how few. The
+  // not-completed average needs at least 5 receipts that REPORT tool calls (not merely 5 not-completed receipts).
+  const reporting = (x: Receipt[]) => x.filter((r) => r.body.tool_calls !== null).length;
   const avgCalls = (x: Receipt[], min: number) => {
     const m = x.filter((r) => r.body.tool_calls !== null);
     return m.length < min ? null : fmtTenths(avgTenths(m.reduce((a, r) => a + (r.body.tool_calls ?? 0), 0), m.length));
@@ -903,7 +906,7 @@ export function forensics(L: Ledger, opts: ForensicsFilters = {}, asOf: string =
   const count = (x: Receipt[], o: 'partial' | 'blocked') => rt(x)[o];
 
   // 1) Per job type, across tools (the original view).
-  const patterns: { job_type: JobType; jobs: number; blocked_pct: number; partial_pct: number; tool_calls_completed: string | null; tool_calls_not_completed: string | null; slow_share_pct: number }[] = [];
+  const patterns: { job_type: JobType; jobs: number; blocked_pct: number; partial_pct: number; tool_calls_completed: string | null; tool_calls_completed_jobs: number; tool_calls_not_completed: string | null; tool_calls_not_completed_jobs: number; slow_share_pct: number }[] = [];
   for (const j of JOB_TYPES) {
     const x = rs.filter((r) => r.body.job_type === j);
     if (x.length < f.min_cohort) continue;
@@ -917,7 +920,9 @@ export function forensics(L: Ledger, opts: ForensicsFilters = {}, asOf: string =
       blocked_pct: pct(r.blocked, r.started),
       partial_pct: pct(r.partial, r.started),
       tool_calls_completed: avgCalls(done, 0),
+      tool_calls_completed_jobs: reporting(done),
       tool_calls_not_completed: avgCalls(notDone, 5),
+      tool_calls_not_completed_jobs: reporting(notDone),
       slow_share_pct: pct(x.filter((r) => r.body.duration_sec > 2 * median).length, x.length),
     });
   }

@@ -3,7 +3,7 @@ Python reference against vectors/tool-calls-null.json (a SAMPLE chain and the fi
 
 Usage:  python3 reference/python/test_tool_calls_null.py
 
-  L  the chain verifies (hash links, signatures) and holds 8 receipts with tool_calls null.
+  L  the chain verifies (hash links, signatures) and holds 12 receipts with tool_calls null.
   R  recomputed here: every job type's verified_jobs, avg_tool_calls, tool_calls_measured_jobs, avg_tokens,
      tokens_measured_jobs, avg_seconds, completion_pct and score agree with the JS figures.
   N  negative control: counting a null as 0 (the old rule) changes booking's average from 7.5 to 6.3.
@@ -32,8 +32,8 @@ with open(os.path.join(HERE, "..", "..", "vectors", "tool-calls-null.json"), enc
 entries = X["entries"]
 _, problems = S.verify_chain(entries)
 check("L chain verifies", not problems, problems[:3])
-check("L 8 receipts have tool_calls null",
-      sum(1 for e in entries if e["kind"] == "receipt" and e["body"]["tool_calls"] is None) == 8)
+check("L 12 receipts have tool_calls null",
+      sum(1 for e in entries if e["kind"] == "receipt" and e["body"]["tool_calls"] is None) == 12)
 
 L = C.Ledger(entries)
 jobs, _ = L.tool_card(X["expected"]["tool"], C.ts_ms(X["as_of"]))

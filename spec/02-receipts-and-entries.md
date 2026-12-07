@@ -460,7 +460,7 @@ the note as untrusted text.
 
    | Kind | Private context (schema `schemas/private/<kind>.schema.json`) |
    |---|---|
-   | `receipt` | `workspace` (a salted pseudonym of the business, never its name), `reviews_enabled`, `errors` (`count`, `recoverable`) |
+   | `receipt` | `workspace` (a salted pseudonym of the business, never its name), `reviews_enabled`, `errors` (`count`, `recoverable`), or `errors: null` when the source system does not report errors ("not reported", draft; never an invented zero) |
    | `payment` | `amount_minor` (integer, minor currency units), `currency`, `workspace` |
    | `subscription` | `webhook_url` where recall notices are delivered |
 

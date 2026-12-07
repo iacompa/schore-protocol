@@ -5,6 +5,8 @@
 //   booking    12 receipts: 7 completed (2 of them with tool_calls null), 2 partial, 3 blocked (all reported)
 //   follow_up   6 receipts, every one with tool_calls null: avg_tool_calls is null, tool_calls_measured_jobs 0
 //   payment     6 receipts, every one reported: the control, a plain average as before
+//   contract   11 receipts: 5 completed (reported), 6 blocked of which only 2 report tool calls, so the
+//              not-completed average needs 5 reporting jobs and is null (count 2), though 6 did not complete
 // SAMPLE DATA: every key is derived from a public label (sampleKey, labels prefixed "tcn:"), every name
 // and number is invented, and the formula is formula v1 with min_cohort 5 and early_below 10 so the
 // sample stays small (SAMPLE settings, not proposals).
@@ -85,6 +87,8 @@ export function build() {
   for (const c of [10, 11, 12]) job('booking', 'blocked', c);
   for (let i = 0; i < 6; i++) job('follow_up', 'completed', null);
   for (const c of [2, 3, 4, 5, 6, 8]) job('payment', 'completed', c);
+  for (const c of [2, 2, 3, 3, 4]) job('contract', 'completed', c);
+  for (const c of [5, 6, null, null, null, null]) job('contract', 'blocked', c);
 
   const card = VW.toolCard(L, TOOL, AS_OF);
   const patterns = VW.forensics(L, {}, AS_OF).patterns;

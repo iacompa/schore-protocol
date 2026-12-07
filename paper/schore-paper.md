@@ -384,7 +384,7 @@ A receipt body has exactly these fields; any other field is refused
 | `job_type` | `booking`, `contract`, `payment`, `follow_up`, `voice_setup`, `crm_update`, `code_change`, `support`, `other` | Kind of work |
 | `outcome` | `completed`, `partial`, `blocked` | As measured by the source |
 | `duration_sec` | integer 0–604,800 | Agent working time |
-| `tool_calls` | integer 0–100,000 | Calls made |
+| `tool_calls` | integer 0–100,000 or `null` | Calls made; `null` means *not reported* by the source (draft), never zero |
 | `tokens` | integer or `null` | `null` means *not measured*, never zero |
 | `runtime` | `{software, software_version, model}` | Agent software and model, as reported by the agent client to the source. Not independently verified. |
 | `proof` | opaque reference | Pointer to the source's event, resolvable only inside the source |

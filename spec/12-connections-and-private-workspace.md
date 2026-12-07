@@ -484,9 +484,9 @@ ledger.
    `blocked` when closed unmerged, `duration_sec` from `started_at` to `merged_at` or
    `closed_at`, `finished_at` that time, `tool_calls` null and `tokens` null (GitHub
    reports neither: "not reported", 02 §3), `runtime.software` `not-reported`, and the
-   start's terms. **Held:** until the owner answers the open questions in item 5 (author
-   and self-merge) and on the private error counts (02 §8, which have no "not reported"
-   value), the relay runs every check above and then signs and posts no receipt; it answers
+   start's terms; its private context carries `errors` null (GitHub reports no error
+   counts: "not reported", 02 §8). **Held:** until the owner's answers on item 5 (author
+   and self-merge) are built, the relay runs every check above and then signs and posts no receipt; it answers
    `counted: false` with the reason that the receipt is held.
 5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
    receipt. A start not signed right after the pull request was opened (from 1 minute

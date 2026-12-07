@@ -371,8 +371,9 @@ class Ledger:
             "verified_jobs": n,
             "rated": rated,
             # READING: §3 says every field below `rated` except
-            # tokens_measured_jobs and sources is null when not rated, but the
-            # `label` rule itself says "not yet rated". The label rule is used.
+            # tokens_measured_jobs, tool_calls_measured_jobs and sources is null
+            # when not rated, but the `label` rule itself says "not yet rated".
+            # The label rule is used.
             "label": self.label(n),
             "tokens_measured_jobs": m,
             "tool_calls_measured_jobs": len(calls),

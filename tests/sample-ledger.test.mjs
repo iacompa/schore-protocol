@@ -32,7 +32,7 @@ test('the chain verifies: every hash link, signature and signer role; head match
   assert.equal(S.seq, X.head.seq);
 });
 
-const fields = ['verified_jobs', 'score', 'completion_pct', 'completion_range', 'sources', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs'];
+const fields = ['verified_jobs', 'score', 'completion_pct', 'completion_range', 'sources', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'tool_calls_measured_jobs'];
 function compare(mine) {
   let checked = 0;
   const bad = [];

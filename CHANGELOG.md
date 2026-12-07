@@ -20,9 +20,20 @@ Stability: what may and may not change within protocol version `v1` is stated in
 - New SAMPLE vector `vectors/tool-calls-null.json` (generator
   `vectors/generate-tool-calls-null.mjs`), checked by the JS core, the recompute tool and the
   Python reference (`reference/python/test_tool_calls_null.py`).
-- Recompute and the conformance harness compare `tool_calls_measured_jobs`.
-- Spec 12 §11: the GitHub receipt would carry `tool_calls` null; receipts stay held until
-  the owner answers the open questions there (author, self-merge, private error counts).
+- Recompute and the conformance harness compare `tool_calls_measured_jobs`; the harness's
+  random chains now include receipts with `tool_calls` null.
+- Failure patterns publish `tool_calls_completed_jobs` and `tool_calls_not_completed_jobs`,
+  the count of receipts that report tool calls behind each average. The not-completed
+  average needs at least 5 such receipts (before: 5 not-completed receipts, all reporting).
+- Governance: a (draft) change under spec 10 §1 item 5 (the draft clause). It breaks no
+  existing entry, field list or hash. **Third-party verifiers:** a verifier built on the
+  earlier schema will refuse chains with `tool_calls` null or private `errors` null; update
+  to the current schemas.
+- Spec 02 §8 (same draft, owner decision): a receipt's private `errors` may be `null`, "not
+  reported", never an invented zero. Private receipt schema and both cores accept it; no
+  published figure reads `errors`, so no output changes.
+- Spec 12 §11: the GitHub receipt would carry `tool_calls` null and private `errors` null;
+  receipts stay held until the owner's answers on author and self-merge are built.
 
 ### 2026-12-07: GitHub merges as receipts on staging (owner decisions, steps 4 and 6)
 
