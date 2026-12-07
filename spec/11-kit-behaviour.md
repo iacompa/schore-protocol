@@ -191,10 +191,11 @@ The one notification that is not a milestone. Its purpose is that nobody earns a
 3. The warning is due when deadline − lead ≤ now < deadline, the job is not closed, and
    no warning was given for it. It is given **exactly once** per job, and the kit records
    that. After the deadline no warning is given: it would no longer be advance warning.
-4. Quiet hours hold it only when the quiet window ends before the deadline; it is then
-   given at the first step after quiet hours. When the deadline falls inside the quiet
-   window (or quiet hours end exactly at the deadline), it is given at the next step, even
-   in quiet hours, and may come hours before the deadline. A kit acts only when the agent
+4. Quiet hours hold it only when the quiet window ends at least 1 hour before the deadline
+   (the owner's starting value, 2026-12-07); it is then given at the first step after quiet
+   hours. Otherwise (quiet hours end less than 1 hour before the deadline, at it, or after
+   it) it is given at the next step, even in quiet hours, and may come hours before the
+   deadline. A kit acts only when the agent
    takes a step, so no exact time is promised (owner decision 2026-12-07): a held warning
    may come only minutes before the deadline, and if the agent takes no step between the
    end of quiet hours and the deadline, no warning is given. Mute does not hold it.

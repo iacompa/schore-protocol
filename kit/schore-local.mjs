@@ -99,6 +99,15 @@ export function isHeld(settings, now) {
   return quietEndsAt(s, t) !== null; // one definition of the quiet window (also used by the pre-lapse hold)
 }
 
+/** Owner decision 2026-12-07 (row 69): quiet hours hold the pre-lapse warning only if they end at least this long before the deadline. */
+export const PRELAPSE_QUIET_SPARE_MS = 3_600_000;
+/** True when quiet hours hold a pre-lapse warning now: the containing quiet window ends at or before `deadline` minus one hour.
+ *  Otherwise the warning goes out at this step, even inside quiet hours. Mute does not hold it. */
+export function quietHoldsPrelapse(settings, now, deadline) {
+  const end = quietEndsAt(normalizeSettings(settings), new Date(now).getTime());
+  return end !== null && end <= new Date(deadline).getTime() - PRELAPSE_QUIET_SPARE_MS;
+}
+
 // ------------------------------------------------------------------ snapshots (spec 11 §3.1)
 // The milestone function reads a small normalized snapshot, built from public reads by the
 // functions below. Unknown or missing figures are null, and a null never crosses a mark.
@@ -450,8 +459,7 @@ export function prelapseStep(prev, { settings = {}, now = new Date() } = {}) {
     const d = Date.parse(j.deadline), s0 = Date.parse(j.started_at);
     if (t >= d || t < d - leadMs(cfg.prelapse_lead_hours, d - s0)) continue;
     if (!cfg.prelapse) { j.warned = true; continue; } // off: counts as the one warning, nothing shown
-    const quietEnd = quietEndsAt(cfg, t);
-    if (quietEnd !== null && quietEnd < d) continue; // held: quiet hours end before the deadline
+    if (quietHoldsPrelapse(cfg, t, d)) continue; // held: quiet hours end at least 1 hour before the deadline
     j.warned = true; // one warning, persisted
     const hours = Math.floor((d - t) / 3_600_000); // under an hour left says so (honest numbers, never rounded up)
     const what = `${j.job_type ? `The ${typeWord(j.job_type)} job` : 'The job'} started ${j.started_at.slice(0, 10)}${j.work_id ? ` (work ID ${j.work_id})` : ''}`;

@@ -49,6 +49,14 @@ Stability: what may and may not change within protocol version `v1` is stated in
   tool-confirmed evidence to one job in the sender's private workspace, never reaches the
   ledger and is never required.
 
+### 2026-12-07: pre-lapse hold needs 1 hour to spare (drift row 69 follow-up, owner decision)
+
+- Quiet hours hold the pre-lapse warning only if they end at least 1 hour before the deadline
+  (a starting value); otherwise it is given at the next step, even in quiet hours (spec 11 §5
+  item 4). Both kits: `quietHoldsPrelapse` / `quiet_holds_prelapse`. Vectors `local-v1.json`:
+  boundary cases at exactly 1 hour (held) and 59 minutes (given); the earlier first case
+  (5 minutes of spare) now expects the warning at once.
+
 ### 2026-12-07: the pre-lapse warning and quiet hours (drift row 69, owner decision)
 
 - Spec 11 §5 item 4 and the kit: quiet hours hold the one pre-lapse warning only when they

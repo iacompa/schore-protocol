@@ -128,6 +128,17 @@ def is_held(settings, now):
     return quiet_ends_at(s, t) is not None  # one definition of the quiet window (also used by the pre-lapse hold)
 
 
+# Owner decision 2026-12-07 (row 69): quiet hours hold the pre-lapse warning only if they end at least this long before the deadline.
+PRELAPSE_QUIET_SPARE_MS = 3_600_000
+
+
+def quiet_holds_prelapse(settings, now, deadline):
+    """True when quiet hours hold a pre-lapse warning now: the quiet window ends at or before deadline minus one hour.
+    Otherwise the warning goes out at this step, even inside quiet hours. Mute does not hold it."""
+    end = quiet_ends_at(normalize_settings(settings), _ms(now))
+    return end is not None and end <= _ms(deadline) - PRELAPSE_QUIET_SPARE_MS
+
+
 # --------------------------------------------------------------------------- snapshots
 
 def _trajectory_facts(t):
@@ -513,9 +524,8 @@ def prelapse_step(prev, settings=None, now=None):
         if not cfg["prelapse"]:
             j["warned"] = True  # off: counts as the one warning, nothing shown
             continue
-        quiet_end = quiet_ends_at(cfg, t)
-        if quiet_end is not None and quiet_end < d:
-            continue  # held: quiet hours end before the deadline (owner decision, drift row 69); mute never holds it
+        if quiet_holds_prelapse(cfg, t, d):
+            continue  # held: quiet hours end at least 1 hour before the deadline (owner decision, drift row 69); mute never holds it
         j["warned"] = True
         hours = (d - t) // 3_600_000
         what = "%s started %s%s" % ("The %s job" % _type_word(j["job_type"]) if j["job_type"] else "The job", j["started_at"][:10],
