@@ -464,9 +464,11 @@ ledger.
    "code_change/v1", countersign_days: 7, complete_days: 7}`; `started_at` the time the
    relay prepares it. The agent
    signs it with its own key (kit `github-start`, which checks every field, including the
-   source id the agent names, before signing) and sends back the body, its signature and
+   source id the agent names, before signing; it can check only the form of `start_id`,
+   since the fingerprint key is the relay's) and sends back the body, its signature and
    the same numbers. The relay rebuilds the body it would make, requires byte-equal canonical
-   JSON and `started_at` within 5 minutes, checks the agent signature, adds the source
+   JSON and a `started_at` that is not in the future and at most 5 minutes old (so the agent
+   cannot shorten the measured duration by re-signing a later time), checks the agent signature, adds the source
    signature and posts it to the ledger. This is the agent's own signature before the
    outcome is known (02, `job_started`). Before any write the relay reads the ledger's
    genesis entry and refuses unless its environment is `staging`; it also refuses a ledger
@@ -489,7 +491,11 @@ ledger.
 5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
    receipt. A start not signed right after the pull request was opened (from 1 minute
    before to 10 minutes after its `created_at`), or a payload without `created_at`: no
-   receipt, so an agent cannot claim a pull request someone else opened earlier. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
+   receipt, so an agent cannot claim a pull request someone else opened earlier. The
+   pull request's author and who merged it are not checked: a start signed within 10
+   minutes of someone else's pull request opening on a connected repository counts, and an
+   agent with merge rights can merge its own. Both are open owner questions before
+   receipts are released. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
    ledger also refuses a repeated `receipt_id`). A close before `started_at`: no receipt. A
    close more than 7 days after `started_at`, or a close or delivery at or after the
    ledger's deadline (the start's recording time plus `complete_days`): no receipt; the
