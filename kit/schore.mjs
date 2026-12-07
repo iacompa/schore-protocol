@@ -409,6 +409,18 @@ export async function get(path) {
   return type.includes('json') ? res.json() : res.text();
 }
 
+/**
+ * What the ledger says about a tool for one job type (spec 07 §3), in one GET. No key needed.
+ * `rated: false` means fewer verified jobs than the minimum cohort, which is not a bad score.
+ * @param {string} tool @param {string} jobType
+ */
+export async function check(tool, jobType) {
+  const res = await fetch(`${baseUrl()}/v1/check?tool=${encodeURIComponent(tool)}&job=${encodeURIComponent(jobType)}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(`${res.status}: ${data.error || res.statusText}`); e.status = res.status; e.data = data; throw e; }
+  return data;
+}
+
 export function enrollBody(cfg = loadConfig()) {
   return { v: 1, agent_key: cfg.public_key, recovery_key: cfg.recovery_public_key, label: cfg.label, type: cfg.type, store: { kind: STORES[cfg.birth_store].exportable ? 'exportable' : 'one_way', name: cfg.birth_store }, no_reset_ack: true, enrolled_at: isoNow() };
 }
@@ -557,6 +569,7 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
                                     adopt an identity whose key file was made elsewhere (website, other machine)
   export --to <file> [--role working|recovery]      write the key as a portable schore-key/v1 file
   enroll                            send public keys + proofs to the ledger
+  check <tool> <job_type>           what the ledger says about a tool for a job type (no key needed)
   whoami                            show public identity facts
   countersign <receipt_hash> [--disagree] [--ratings u,e,r] [--note "..."]
   countersign <receipt_hash> --auto --expect-tool <id> [--expect-job <type>] [--expect-outcome <o>]
@@ -600,6 +613,7 @@ export async function cli(argv) {
     case 'export': return out(exportKey({ to: a.to, role: a.role || 'working' })), 0;
     case 'enroll': return out(await enroll()), 0;
     case 'whoami': return out(whoami()), 0;
+    case 'check': return out(await check(arg, a._[2])), 0;
     case 'countersign':
       if (a.auto) return out(await autoCountersign(arg, { tool: a['expect-tool'], job_type: a['expect-job'], outcome: a['expect-outcome'] })), 0;
       return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;

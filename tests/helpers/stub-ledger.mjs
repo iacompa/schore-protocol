@@ -32,7 +32,7 @@ export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_E
       if (!(s.length === 1 && sigBy(s, 'source', source.pub, 'receipt', b))) return [400, 'source signature does not verify'];
       if (!ids.has(b.agent)) return [400, 'agent is not enrolled'];
       const h = (++n).toString(16).padStart(64, '0');
-      receipts.set(h, { agent: b.agent, countersigned: false });
+      receipts.set(h, { agent: b.agent, countersigned: false, body: b });
       return [201, { kind: 'receipt', entry_hash: h }];
     },
     countersign: (b, s) => {
@@ -83,6 +83,11 @@ export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_E
       return send(200, { valid: true, agent: b.agent, label: i.label });
     }
     if (url.pathname === '/v1/check') return send(200, EXPECTED.checks.find((c) => c.tool === url.searchParams.get('tool') && c.job === url.searchParams.get('job')) ?? { tool: url.searchParams.get('tool'), job: url.searchParams.get('job'), rated: false, status: 'unknown tool' });
+    const en = /^\/v1\/entries\/([0-9a-f]{64})$/.exec(url.pathname);
+    if (en) {
+      const r = receipts.get(en[1]);
+      return r ? send(200, { kind: 'receipt', body: r.body, countersign: r.countersigned ? { agree: true } : null, countersign_deadline: null }) : send(404, { error: 'no entry with this hash' });
+    }
     if (url.pathname === '/v1/feed.md') return send(200, '# Schore feed (stub, SAMPLE DATA)\n', 'text/markdown');
     if (url.pathname === '/v1/export') return send(200, exportText(), 'application/x-ndjson');
     const a = /^\/v1\/agents\/(sc1[a-z2-7]{26})\.json$/.exec(url.pathname);
