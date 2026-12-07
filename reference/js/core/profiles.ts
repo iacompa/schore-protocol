@@ -54,12 +54,14 @@ export const PROFILES: Record<string, Profile> = {
     blocked: 'It was closed without merging, or not merged within the wait.',
   },
   // Draft, owner decision 2026-12-07 (drift row 67): support tickets and conversations. The 3-day wait is a starting
-  // choice to be checked on real jobs. Resolved means the tool's own resolved or closed state.
+  // choice to be checked on real jobs. A reply is a public message to the customer from the business's side: not an
+  // internal note, not an automatic acknowledgement, not the customer's own message. Resolved is the tool's solved or
+  // closed state, read at the end of the wait; waiting-on-customer states (pending, snoozed) are not resolved.
   'support/v1': {
     job_type: 'support', status: 'draft', wait_minutes: 3 * 24 * 60,
-    completed: 'The ticket or conversation the job handled was resolved in the tool within the wait and was not reopened before the wait ended.',
-    partial: 'A reply was sent within the wait, but the ticket or conversation was not resolved at the end of the wait (or was reopened).',
-    blocked: 'No reply was sent within the wait.',
+    completed: 'A reply was sent to the customer, and the ticket or conversation the job handled is in the tool\'s resolved state at the end of the wait.',
+    partial: 'A reply was sent to the customer, but the ticket or conversation is not resolved at the end of the wait.',
+    blocked: 'No reply was sent to the customer within the wait, whether or not the ticket was closed.',
   },
 };
 

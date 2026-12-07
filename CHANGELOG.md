@@ -10,9 +10,12 @@ Stability: what may and may not change within protocol version `v1` is stated in
 ### 2026-12-07: job type `support` and draft profile `support/v1` (drift row 67, owner decision)
 
 - `support/v1` (draft, 3-day wait, a starting choice to check on real jobs): `completed` =
-  the ticket or conversation the job handled was resolved in the tool within the wait and
-  not reopened before it ended; `partial` = a reply was sent but it was not resolved at the
-  end of the wait (or was reopened); `blocked` = no reply was sent within the wait.
+  a reply was sent to the customer and the ticket or conversation is in the tool's resolved
+  state at the end of the wait; `partial` = a reply was sent but it is not resolved then;
+  `blocked` = no reply within the wait, even if the ticket was closed. Spec 02 §3.4 defines
+  "reply" (public, from the business's side; no internal notes or automatic
+  acknowledgements) and "resolved" (solved or closed, read at the end of the wait; pending
+  or snoozed is not resolved).
 - Spec 00, 02 §3.4, 04, 05; schemas (`defs` jobType; recipe and engagement `maxItems` 9);
   reference core, replay, recompute, Python reference, kits, generic webhook job types,
   paper ("Seven v1 profiles"). Formula entries unchanged: `support` reads tier 1 like any
