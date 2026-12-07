@@ -388,7 +388,8 @@ raises a tool's trust and is never a gate.
 2. **Webhook.** The service issues a URL and a signing secret (`sws1_` followed by 43
    base64url characters, shown once, stored encrypted). For a listed tool this is offered
    only when its recipe's webhook signature scheme is verified and is one this build can
-   check; the only such scheme is `schore-generic-webhook/v1`. A tool with no recipe uses
+   check; the schemes this build checks are `schore-generic-webhook/v1` and
+   `github-hmac-sha256` (GitHub's `X-Hub-Signature-256`). A tool with no recipe uses
    the generic signed webhook under a name it gives.
 3. **The user's API key** (recipe method 3): a last resort only (owner decision
    2026-12-07). It is not shown for a tool whose recipe offers OAuth or a webhook, and a
@@ -423,7 +424,8 @@ raises a tool's trust and is never a gate.
    this order: disconnected (410), then not live (409), then the seen-id check, then the
    rest. An event refused with 409 is not marked seen, so the sender's retry after the
    connection goes live is processed and counts once.
-4. Evidence is private workspace data (§5). It never writes to a ledger.
+4. Evidence is private workspace data (§5). It never writes to a ledger. The one exception
+   is the staging-only GitHub relay (§11), which is a registered source and writes as one.
 
 ### 10.3 Rotation, disconnect and silence
 
@@ -434,6 +436,60 @@ raises a tool's trust and is never a gate.
 3. A live connection is silent for N days when its last event (else the time it went live)
    is more than N days ago. The agent may file a `connection_flag` only for a connection
    the service itself finds silent (§7.3).
+
+## 11. GitHub merges on staging (draft, staging only)
+
+Owner decisions 2026-12-07: the receipt source is a **staging operator source** (a source the
+staging operator registers for the tool id `github`, with a key the owner makes and keeps),
+and the agent is named by **signing a job start for the pull request**. Every entry this path
+makes is test data on a staging ledger; the relay refuses to run against the production
+ledger.
+
+1. **Connection.** The account owner issues a webhook for `github` (§10.1 item 2) and adds
+   it to a repository with the event "Pull requests". GitHub's `ping` makes it live (§10.2).
+2. **Fingerprint.** For a pull request, `start_id` is `ghpr1.` followed by the first 40
+   lowercase hex characters of `HMAC-SHA256(k_c, "<repository id>\n<pull request number>")`,
+   both as decimal integers. `k_c` is `HKDF-SHA256(relay key, salt = connection id, info =
+   "schore/github-pr-fingerprint/v1")`, 32 bytes. The relay key is a 32-byte server secret
+   the owner enters; `k_c` is derived, not stored. Without `k_c` the fingerprint cannot be
+   matched to a repository or pull request, however small the numbers.
+3. **The agent's start.** Right after opening the pull request, the agent (with its
+   workspace credential, §6) asks the relay for a `job_started` v1 body for the connection,
+   its own key id, the repository id and the pull request number. The relay refuses unless
+   the connection is the caller's own live GitHub connection and the key is an agent key
+   linked to the caller's account. The body is: `start_id` the fingerprint; `source_id` the
+   staging source; `tool` `github`; `job_type` `code_change`; `counterparty` the source's
+   `cp_` pseudonym of the account (02 §9.1 item 4; counterparty key `HKDF(relay key, info
+   "schore/counterparty/v1")`, business id the account id); `terms` `{profile:
+   "code_change/v1", countersign_days: 7, complete_days: 7}`; `started_at` now. The agent
+   signs it with its own key (kit `github-start`) and sends back the body, its signature and
+   the same numbers. The relay rebuilds the body it would make, requires byte-equal canonical
+   JSON and `started_at` within 5 minutes, checks the agent signature, adds the source
+   signature and posts it to the ledger. This is the agent's own signature before the
+   outcome is known (02, `job_started`).
+4. **The outcome.** A verified `pull_request` delivery with action `closed` (§10.2) gives the
+   relay, in memory only, the repository id, the pull request number and `merged`. It
+   computes the fingerprint, finds that source's start with that `start_id` on the ledger,
+   and posts one receipt v2: `receipt_id` and `proof` the event id (a hash of the signed
+   repository id, pull request id and merged flag), `outcome` `completed` when merged and
+   `blocked` when closed unmerged, `duration_sec` from `started_at` to `merged_at` or
+   `closed_at`, `finished_at` that time, `tool_calls` 0, `tokens` null, `runtime.software`
+   `not-reported` (GitHub reports none of these), and the start's terms.
+5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
+   receipt. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
+   ledger also refuses a repeated `receipt_id`). A close before `started_at`: no receipt. A
+   close more than 7 days after `started_at`: no receipt; the ledger lapses the job at the
+   end of `complete_days`. A delivery whose signature does not verify never reaches the
+   relay.
+6. **Public and private.** Public: the start and the receipt above. Never public, never
+   stored: repository and pull request names, numbers, titles, branches, logins. The private
+   `workspace` pseudonym uses a key separate from the counterparty key (02 §8).
+7. **Limits of this draft.** The relay finds the start by reading the ledger's public
+   export (a linear scan, acceptable on staging only; production needs an indexed read). A
+   pull request not merged within 7 days lapses rather than receiving a `blocked` receipt. The
+   key derivation replaces a stored per-connection key because the accounts schema (migration
+   0002) has no column for one; rotating the relay key changes every later fingerprint and
+   pseudonym.
 
 ## Rationale (non-normative)
 

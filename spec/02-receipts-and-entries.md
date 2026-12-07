@@ -192,6 +192,13 @@ and `signed_at`. It adds the agent's view; it never edits the receipt.
    reply is `blocked`. A reopen after the wait ends does not change the receipt. A source
    that cannot read the state at the end of the wait cannot report this profile.
 
+   For `code_change/v1` (draft): the job is one pull request (or merge request); the start
+   names it only by a one-way fingerprint the source can recompute from the tool's signed
+   event (for GitHub, 12 §11). **Merged** is the tool's merged state with its merge time;
+   the wait runs from `started_at`, and `complete_days` equals the wait, so a pull request
+   not merged or closed within it lapses. A close or merge before `started_at` is not
+   reported. A revert after the merge does not change the receipt.
+
    Job types without a profile (`voice_setup`, `other`) cannot have receipts until one
    is published.
 5. **Agreeing the terms before the job.** An agent MAY include `terms` in its

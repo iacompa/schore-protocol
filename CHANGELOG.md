@@ -7,6 +7,19 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: GitHub merges as receipts on staging (owner decisions, steps 4 and 6)
+
+- Spec 12 §11 (draft, staging only): a staging operator source for the tool id `github`; the
+  agent signs a `job_started` for its pull request right after opening it, with `start_id`
+  a one-way fingerprint (`ghpr1.` + HMAC of the repository id and pull request number under
+  a per-connection key); on GitHub's signed close event the relay posts one receipt v2
+  (`completed` when merged, `blocked` when closed unmerged). Spec 02 §3.4: what
+  `code_change/v1` means by the job, merged, and the wait.
+- Spec 12 §10.1 now names `github-hmac-sha256` among the schemes this build checks.
+- Kit: `github-start --accounts <url> --connection <id> --repo-id <n> --pr <n>` (workspace
+  credential from `SCHORE_WORKSPACE_TOKEN` only). It signs only a `code_change/v1` start for
+  `github` that names its own key.
+
 ### 2026-12-07: job type `support` and draft profile `support/v1` (drift row 67, owner decision)
 
 - `support/v1` (draft, 3-day wait, a starting choice to check on real jobs): `completed` =

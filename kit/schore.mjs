@@ -547,6 +547,38 @@ export function present({ audience, challenge, terms }) {
   return { ...p, signature: signAs('working', 'presentation', p, cfg) };
 }
 
+/**
+ * GitHub live path (staging; spec 12 §11): right after opening a pull request, sign a job start for it.
+ * The accounts service prepares the body (its start_id is a one-way fingerprint of the repository id and
+ * pull request number, keyed per connection); the kit checks it names this agent, GitHub and code_change,
+ * signs it with the working key, and sends it back. The workspace credential comes from the environment
+ * (SCHORE_WORKSPACE_TOKEN), never from an argument.
+ */
+export async function githubStart({ accounts, connection, repo_id, pr }) {
+  const cfg = loadConfig();
+  const token = process.env.SCHORE_WORKSPACE_TOKEN;
+  if (!token) throw new Error('set SCHORE_WORKSPACE_TOKEN (the workspace credential); it is never taken as an argument');
+  const base = String(accounts || process.env.SCHORE_ACCOUNTS_URL || '').replace(/\/$/, '');
+  if (!/^https?:\/\//.test(base)) throw new Error('--accounts <url> (or SCHORE_ACCOUNTS_URL) is required');
+  const repository_id = Number(repo_id), pull_number = Number(pr);
+  if (!Number.isSafeInteger(repository_id) || repository_id < 1 || !Number.isSafeInteger(pull_number) || pull_number < 1) throw new Error('--repo-id and --pr must be positive integers');
+  const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+  if (process.env.SCHORE_ACCOUNTS_BYPASS) headers['x-vercel-protection-bypass'] = process.env.SCHORE_ACCOUNTS_BYPASS;
+  const call = async (payload) => {
+    const res = await fetch(base + '/api/github/start', { method: 'POST', headers, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(`${res.status}: ${data.message || data.error || res.statusText}`); e.status = res.status; throw e; }
+    return data;
+  };
+  const ask = { connection, repository_id, pull_number };
+  const { body } = await call({ ...ask, agent: cfg.key_id });
+  // Sign only the start this command is for.
+  const want = { v: 1, agent: cfg.key_id, tool: 'github', job_type: 'code_change' };
+  for (const [k, v] of Object.entries(want)) if (!body || body[k] !== v) throw new Error(`refusing to sign: the prepared start has ${k} ${JSON.stringify(body?.[k])}, expected ${JSON.stringify(v)}`);
+  if (body.terms?.profile !== 'code_change/v1' || !/^ghpr1\.[0-9a-f]{40}$/.test(body.start_id)) throw new Error('refusing to sign: not a code_change/v1 start with a pull request fingerprint');
+  return call({ ...ask, body, signature: sigObj('working', 'agent', 'job_started', body, cfg) });
+}
+
 /** The ledger's refusal for a retirement that names a successor without its signature (spec 01 §6). */
 export const RETIREMENT_NEEDS_SUCCESSOR = "a retirement that names a successor needs the successor's own signature";
 
@@ -1414,6 +1446,8 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
   extend <receipt_hash> --source <source_id> --days <n>   sign your half of a window extension (give it to the source)
   present --audience <who> --challenge <nonce> [--profile <id> --countersign-days <n>]
                                                     signed proof for a business (/v1/verify), optionally accepting the job's terms
+  github-start --accounts <url> --connection <id> --repo-id <n> --pr <n>   right after opening a pull request: sign its job start
+                                    (staging; env SCHORE_WORKSPACE_TOKEN, optional SCHORE_ACCOUNTS_BYPASS)
   retire --reason compromised|lost|rotated          retire with no successor (signed with the RECOVERY key)
   retire --proposal <file> --reason <r>             retire in favour of a successor that signed accept-succession
   accept-succession --retired <key_id> --reason compromised|lost|rotated
@@ -1486,6 +1520,7 @@ export async function cli(argv) {
       if (a.auto) return out(await autoCountersign(arg, { tool: a['expect-tool'], job_type: a['expect-job'], outcome: a['expect-outcome'] })), 0;
       return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;
     case 'extend': return out(signExtension({ receipt: arg, source_id: a.source, add_days: a.days })), 0;
+    case 'github-start': return out(await githubStart({ accounts: a.accounts, connection: a.connection, repo_id: a['repo-id'], pr: a.pr })), 0;
     case 'present': return out(present({ audience: a.audience, challenge: a.challenge, terms: a.profile ? { profile: a.profile, countersign_days: Number(a['countersign-days'] ?? 7) } : undefined })), 0;
     case 'retire': return out(await retire({ successor: typeof a.successor === 'string' ? a.successor : null, reason: typeof a.reason === 'string' ? a.reason : undefined, proposal: typeof a.proposal === 'string' ? JSON.parse(readFileSync(a.proposal === '-' ? 0 : a.proposal, 'utf8')) : undefined })), 0;
     case 'accept-succession': return out(acceptSuccession({ retired: a.retired, reason: a.reason })), 0;
