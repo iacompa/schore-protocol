@@ -1320,7 +1320,7 @@ Stated plainly, in rough order of importance.
    `evidence_ref`.
 9. **Outcome semantics are drafts, applied by sources.** Every receipt names the
    completion profile it was judged by (§5.4), so two sources mean the same thing by
-   `completed` under the same profile. But the five v1 profiles have not been compared
+   `completed` under the same profile. But the seven v1 profiles have not been compared
    with human review on real jobs, each source still maps its own events onto a
    profile, and job types without a profile (`voice_setup`, `other`) cannot have
    receipts yet.
