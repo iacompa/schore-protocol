@@ -120,9 +120,12 @@ and then submits receipts through the normal write API. No operator action is in
 1. One source per domain. A source key is used for one registration only. `source_id`
    MUST be free.
 2. Tool ids. (a) An id that another source already reports on is refused. (b) An id of the
-   tool catalog is accepted only when the proven domain is the host of that catalog
-   entry's homepage (a leading `www.` removed), or a subdomain or parent domain of it.
-   (c) Any other id MUST equal, or begin with followed by `-`, `.` or `_`, a label of the
+   tool catalog is accepted only when the proven domain is exactly that catalog entry's
+   homepage host, its `www.` twin, or the homepage host's registrable apex (and its `www.`
+   twin) — never any other subdomain, and never an apex that is a shared-hosting suffix
+   (the reference ledger keeps that list). (c) An id that begins with a catalog id followed
+   by `-`, `.` or `_` (a look-alike) is accepted only under rule (b) for that catalog entry.
+   (d) Any other id MUST equal, or begin with followed by `-`, `.` or `_`, a label of the
    domain that has 3 or more characters and is not the top-level label. For
    `yourtool.example` (SAMPLE): `yourtool`, `yourtool-calendar`. Each failure is a 409.
 3. Lifetimes: `connect_id` 48 hours, `proof` 1 hour. An expired token is refused with 410;

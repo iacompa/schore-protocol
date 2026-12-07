@@ -7,6 +7,49 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: chains of work, claims, completion basis, engagements, formula v3 (draft)
+
+Staging draft. Formula v3 is published and not switched on anywhere; under formula v1 and
+v2 every number is computed as before. In `vectors/sample-ledger-expected.json` the only
+values removed are the 61 `recent[].finished_at` fields of the agent read (the time stays on
+the entry read); `vectors/sample-ledger.ndjson` is unchanged.
+
+- **Receipt v3 and job start v2** (spec 02 §3.7, §3.8): every job names a completion basis
+  (`measured`, `deliverable`, `attested`) and an optional goal category; a receipt may carry
+  a chain of work (originator, signed hiring links, responsible party, worker). Default
+  entry reads carry a fixed-size chain summary; `?detail=chain` returns the links.
+- **New entry kinds** (spec 02 §9.5 to §9.7): `claim_filed`, `claim_resolved`, `engagement`,
+  `engagement_state`, `period_summary`, with JSON schemas. `source_registered` v2 carries a
+  qualification (operator or self-serve path, probation terms).
+- **Records** (spec 05 §9, §10): a client record and a selection record for every identity;
+  pair history, which is context only and changes no figure.
+- **Claims** (spec 06 §7): kinds, standing, panels, and their effect under formula v3.
+- **Formula v3** (spec 04 §12): claimant credibility, basis weight (attested 500,000 ppm),
+  claim effect, parameters. New vectors `vectors/formula-v3-vectors.json` and
+  `vectors/sample-ledger-v3.ndjson`; Python check `reference/python/test_formula_v3.py`.
+- **Review fixes, same day:** credibility uses a neutral prior,
+  `max(floor_ppm, floor((U + prior) · 1 000 000 / (U + N + 2 · prior)))` with `prior` 1 and
+  `floor_ppm` 200,000, so no history gives 500,000 (was `prior` 3, which gave 1,000,000);
+  one claim per receipt and claimant, ever; an attested job counts only after the
+  worker's agreeing countersign; a period summary lists exactly the pair's counted jobs
+  of the period, and a pair cannot hold two overlapping engagements on one job type;
+  every party of a chain is distinct and `responsible` is `links[0].hired`; a party named
+  only as `hired` earns no selection record or pair history; an appealed dispute reads its
+  first-round result until the appeal and no result from then until round 2 resolves; a tool id owned by a self-serve source is refused for any other source.
+
+### 2026-12-07: kit behaviour and connection recipes (draft)
+
+- **New document `spec/11-kit-behaviour.md`** (draft): milestone notes with hard anti-spam
+  rules, pair suggestions, the one pre-lapse warning, private work IDs and log, and
+  tool-use notes, all computed by the agent's own kit from public reads. Thresholds are
+  versioned as `KIT_THRESHOLDS` v1. Reference kits `kit/schore-local.mjs` and
+  `kit/python/schore_local.py` with shared vectors `kit/vectors/local-v1.json`.
+- **Connection recipes** (`recipes/`): the recipe format and JSON schema, the catalog ids,
+  the generic signed webhook, and 176 recipe files written from each vendor's official
+  documentation, 75 of them with every field verified. Tools: `tools/recipes/validate.mjs`,
+  `lookup.mjs`, `report.mjs`. A recipe says how a tool's events can feed the ledger; it is
+  not a statement that the tool supports Schore.
+
 ### 2026-12-07: spec 12, source connection and the private workspace (draft)
 
 - **New document `spec/12-connections-and-private-workspace.md`** (draft), written from
