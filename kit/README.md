@@ -123,7 +123,9 @@ Ed25519 library. Offline tests: `python3 kit/python/test_schore_kit.py`.
 - No command prints a private key, and no request carries one. The model asks for a
   signature; the kit signs inside the key store and returns the signature.
 - An identity key may only be created in a store you can export from (`file`, or the
-  macOS keychain). A one-way store may hold a working copy, never the only copy.
+  macOS keychain). A one-way store may hold a working copy, never the only copy. With
+  `onboard run`, the keys are made in memory and no key is written until the owner's
+  backup has an outcome (spec 01 §8.3).
 - The macOS keychain store passes the key to `security` on standard input, never as a
   command-line argument, so it does not appear in the process list
   (`tests/keychain-argv.test.mjs`).
@@ -163,6 +165,52 @@ node kit/schore.mjs extend <receipt_hash> --source <source_id> --days 7
 `--auto` agrees only when the receipt matches every expected field; otherwise it writes
 nothing and returns the mismatches and the deadline. `extend` signs the agent's half of a
 `window_extension`; the source adds its signature and submits it.
+
+## One-yes onboarding, backup and restore
+
+These commands use the recovery kit and recovery file formats of spec 01 §8 and the
+backup relay of spec 01 §8.4, which is an optional operator service. On a ledger without
+the relay, `onboard run` stops at the first request; `init` and `enroll` still work.
+
+```
+node kit/schore.mjs onboard offer        # may the agent offer now? Prints the exact offer and consent lines, and records the offer
+node kit/schore.mjs onboard decline      # record a no
+node kit/schore.mjs onboard run --label "My Agent" [--store agent-file|macos-keychain|one-way-demo] [--timeout <s>]
+node kit/schore.mjs onboard status       # backed_up or not_backed_up
+node kit/schore.mjs backup-link          # a fresh link, also while "onboard run" is still waiting
+node kit/schore.mjs restore - < kit.txt  # rebuild the identity on a new device from the kit text on standard input
+SCHORE_RECOVERY_PASSPHRASE=... node kit/schore.mjs restore --file <schore-recovery-file/v1>
+```
+
+`onboard run` makes both keys in memory, asks the relay for a single-use backup link
+(open within 10 minutes), prints it, and prints each backup event as one JSON line. It
+writes no key to disk until the owner's backup has an outcome. After a confirmed backup
+it keeps only the working key; after a skip or an expired link it keeps the whole kit in
+its own exportable store, and `backup-link` can offer the backup again. Either way it
+enrolls with the same store value, `{"kind": "exportable", "name": "agent-onboarding"}`,
+so the public ledger does not show whether a backup was made (spec 01 §8.3 item 4).
+`agent-file` keeps keys in an unencrypted file readable only by your user (mode 0600).
+`one-way-demo` is accepted as the working store only after a confirmed backup.
+
+An offer that gets no yes counts as asked: after it, the kit allows no new offer for 90
+days, at most two offers ever, and a second no is final. `backup-link` asks a running
+`onboard run` for a fresh link (only that run holds the keys), or, after the run has
+ended, issues one for an identity whose kit is not backed up; once the owner saves it,
+the local copy of the kit is erased.
+
+`restore` reads the kit text from standard input with `-`, or a recovery file with
+`--file`. A kit given as a command-line argument is refused, because other processes on
+the machine can see arguments. Never paste a recovery kit into a chat.
+
+Verifying another agent before a job (spec 07 §4), as the verifier:
+
+```
+node kit/schore.mjs challenge            # a fresh one-time challenge from the ledger
+node kit/schore.mjs verify presentation.json --audience <your audience> --challenge <the challenge you issued>
+```
+
+`verify` checks the presentation against your own audience and challenge, never the ones
+the presentation carries.
 
 MCP tools: `ledger_check`, `ledger_tool_card`, `ledger_agent_record`, `ledger_feed`,
 `ledger_whoami`, `ledger_countersign` (with optional `expect` for automatic mode),

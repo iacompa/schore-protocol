@@ -7,6 +7,37 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: recovery kit, encrypted recovery file, one-yes backup
+
+New normative section spec 01 §8. No existing rule, vector, schema or sample-ledger byte
+changed; the `identity_enrolled` entry is unchanged.
+
+- **Recovery kit text `schore-recovery/v1`** (§8.1): both 32-byte private seeds of one
+  identity, a version byte and a 4-byte SHA-256 checksum, as `SCHORE-RECOVERY-V1-` plus
+  111 characters of uppercase base32; parsing rules, and a paper view in groups of 4.
+- **Encrypted recovery file `schore-recovery-file/v1`** (§8.2): the kit text under
+  PBKDF2-SHA-256 and AES-256-GCM, as in key files (§5), with its own associated data.
+- **Ownership rule for keys made in memory** (§8.3): nothing is written before the
+  owner's backup has an outcome; the first durable home is a store the owner controls
+  and can export from; a one-way store holds a working copy only after a confirmed
+  backup. The enrollment's `store` must not reveal whether a backup was made, because
+  enrollments are public; the reference kit enrolls with one fixed value,
+  `{"kind": "exportable", "name": "agent-onboarding"}`. Backup status is private.
+- **Backup relay** (§8.4): an optional operator service, not a ledger entry and not part
+  of conformance. The relay holds only the kit sealed with AES-256-GCM; the key travels
+  in the link fragment. Links are single use and must be opened within 10 minutes.
+  Endpoint shapes are in the reference ledger's documentation, not in the spec. §8.4
+  item 6 records an open question: how §4.1 (the operator never receives, stores or
+  transmits a private key) applies to a sealed copy.
+- **Test vector** (§8.5, public test data): seeds `0x01`–`0x40`, the kit text, paper view,
+  public keys and key ids. `tests/recovery-kit.test.mjs` checks that the kit reproduces
+  it, that all 3,441 one-character substitutions are refused except 7 that change only
+  the 3 ignored bits (same seeds), the recovery file's refusals, and the relay seal.
+- **Agent kit** (`kit/schore.mjs`, byte-identical to the reference ledger's kit):
+  `onboard offer|decline|run|status`, `backup-link`, `restore`, `challenge`, `verify`,
+  and the exports `formatRecoveryKit`, `parseRecoveryKit`, `sealRecoveryFile`,
+  `openRecoveryFile`, `sealKit`, `unsealKit`. Documented in `kit/README.md`.
+
 ### 2026-12-07: conformance runner, compatibility criteria, Python kit, event mappings
 
 One wording change in normative text, which the owner must confirm while spec prose

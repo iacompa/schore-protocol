@@ -145,6 +145,147 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
 3. A membership changes no figure. Each member's receipts stay on the member's own
    record, during and after the membership.
 
+## 8. Recovery kit and the one-yes backup
+
+This section defines two text formats that carry an identity's private keys to a store
+its owner controls, states how the ownership rule of §4.4 applies when an agent makes its
+keys this way, and describes an optional operator relay. Neither format is a ledger
+entry, and the `identity_enrolled` entry is unchanged (§3.2). Whether an owner backed up
+a recovery kit is private by design and never appears on a ledger (§8.3 item 4).
+
+### 8.1 Recovery kit text `schore-recovery/v1`
+
+1. A recovery kit holds the two 32-byte Ed25519 private seeds (RFC 8032 §5.1.5) of one
+   identity: the working seed and the recovery seed. Public keys and key ids are derived
+   from the seeds as in §1 and §2.
+2. Bytes, 69 in all: `0x01 || working_seed || recovery_seed || checksum`, where
+   `checksum` is the first 4 bytes of SHA-256 over the first 65 bytes.
+3. Text: `"SCHORE-RECOVERY-V1-" + base32(bytes)`, where `base32` is RFC 4648 base32 with the
+   uppercase alphabet `ABCDEFGHIJKLMNOPQRSTUVWXYZ234567` and no padding. The text has 111
+   characters after the prefix, 130 in all. The last character carries 3 bits beyond the
+   69 bytes; a writer sets them to zero. This is the canonical text: the form that is
+   copied, saved as a password, encrypted (§8.2) and sealed (§8.4).
+4. A reader MUST, in order: convert the text to uppercase; remove all whitespace; require
+   the prefix; remove every `-` after the prefix; base32-decode the rest, refusing any
+   character outside the alphabet; require exactly 69 bytes, a first byte of `0x01` and a
+   matching checksum. The 3 bits beyond the 69 bytes are ignored. Every refusal SHOULD
+   produce one and the same plain message saying the kit has a typo or is incomplete.
+5. Paper view: the 111 characters after the prefix in groups of 4, separated by single
+   spaces (27 groups of 4 and one of 3), shown after the prefix. Item 4 reads it back
+   unchanged.
+6. A recovery kit is private key material. §4.2 applies to it in full. Software SHOULD
+   read a kit from standard input or a file, not from a command-line argument, which
+   other processes on the machine can see.
+
+### 8.2 Encrypted recovery file `schore-recovery-file/v1`
+
+1. Contents: one UTF-8 JSON object with exactly the fields `format`
+   (`"schore-recovery-file/v1"`), `key_id` (the key id of the kit's working key), `kdf`,
+   `cipher`, `ciphertext` and `warning`, where `kdf`, `cipher`, `ciphertext` and `warning`
+   have the form and meaning they have in a key file (§5.1).
+2. Writing: the plaintext is the UTF-8 encoding of the canonical kit text (§8.1 item 3).
+   The key is derived as in §5.2 steps 2 and 3. The cipher is as in §5.2 step 5, with
+   associated data the UTF-8 encoding of
+   `"schore-recovery-file/v1:" + canonical({format, key_id})`. Software that creates a
+   recovery file SHOULD refuse a passphrase shorter than 12 characters.
+3. Opening: a reader MUST, in order: refuse any other `format`; refuse a `kdf` other than
+   PBKDF2 with SHA-256, a `cipher` other than AES-GCM, `kdf.iterations` below 600,000 or
+   above 10,000,000, a salt other than 16 bytes, an IV other than 12 bytes, or a
+   ciphertext of 16 bytes or fewer; decrypt with the associated data of item 2 (a wrong
+   passphrase, an edited header and a damaged file all fail here); read the plaintext as
+   in §8.1 item 4; and refuse unless the key id of the working key equals `key_id`.
+
+### 8.3 Ownership rule for keys made in memory
+
+1. Agent software MAY generate both key pairs in process memory and write neither to
+   durable storage until its owner's backup has an outcome.
+2. The first durable home of an identity's keys MUST be a store its owner controls and
+   can export from (§4.4). When the owner confirms that the recovery kit is saved in such
+   a store (a password manager, or an encrypted file of §8.2), that store is the first
+   durable home.
+3. When the owner skips the backup, or it does not complete, the agent software keeps
+   the kit in an exportable store of its own, which is then the first durable home. A
+   paper copy alone does not count as a confirmed backup.
+4. The enrollment's `store` MUST NOT reveal whether a backup was made or what its
+   outcome was, because `identity_enrolled` bodies are public. Software following this
+   section SHOULD enroll with one fixed value whatever the outcome; the reference kit uses
+   `{"kind": "exportable", "name": "agent-onboarding"}`. Backup status is private by
+   design: it is known to the agent software, the owner and, when a relay is used, the
+   relay operator (§8.4 item 5), and it is never published.
+5. A one-way store MAY hold the working key only after a confirmed backup, and then only
+   as a working copy (§4.4). Without a confirmed backup the software MUST use an
+   exportable store instead.
+6. After a confirmed backup the agent software SHOULD erase its own copy of the recovery
+   seed, so that the recovery key exists only where the owner saved it.
+7. `store` remains a statement by the key holder. A ledger cannot see where a key is
+   kept; it checks only what §3.4 lists.
+
+### 8.4 Backup relay (optional operator service)
+
+1. An operator MAY run a relay that carries a sealed recovery kit from an agent to its
+   owner's browser once. The relay is not part of the protocol's entry formats or of
+   conformance (08): it appends no entry, and nothing about a backup appears in any
+   ledger read. An agent MAY hand the kit to its owner by any other means that respects
+   §4.2.
+2. Seal: `K` is 32 random bytes and `iv` 12 random bytes. AES-256-GCM encrypts the UTF-8
+   canonical kit text under `K` and `iv` with associated data the UTF-8 encoding of
+   `"schore-backup/v1:" + <working key id>`. The sealed value is
+   `base64url(iv || ciphertext || tag)` without padding, at most 1,024 characters.
+3. The relay receives the sealed value and never `K`. `K` travels only in the fragment of
+   the backup link (`/backup#<token>.<base64url(K)>`); browsers do not send a fragment to
+   any server, and the backup page removes it from the address bar when it loads. The
+   relay erases the sealed value when the link is opened, replaced or expires.
+4. A link works once and MUST be opened within 10 minutes of issue. Until it is opened,
+   whoever holds the link can read the kit, including any software that reads the
+   conversation where the agent posts it; a later open by the owner is then refused as
+   already used. The single use and the 10-minute limit bound that exposure; they do not
+   remove it.
+5. The relay records, per link, only: issued; opened, with a device class; one outcome
+   (`saved`, `copy-confirmed` or `skipped`); and expired, with a reason. These records
+   carry no key material, are readable only by the agent holding the onboarding id, and
+   never appear in a ledger read.
+6. §4.1 forbids an operator to receive, store or transmit a private key. The relay
+   handles a private key only in sealed form, under a key it never receives. Whether
+   that reading of §4.1 holds is open for the maintainers to decide (10 §2).
+7. The reference ledger's relay endpoints, all outside the ledger's entry formats:
+   `POST /v1/onboarding` (signed as kind `onboarding_start` by both keys, with the
+   signing message of 02 §2), `POST /v1/onboarding/{id}/links` (kind `onboarding_link`,
+   working key), `GET /v1/onboarding/{id}/events`, and the backup page's own
+   `POST /v1/backup/open` and `POST /v1/backup/event`. Request and response shapes,
+   events and refusals are documented on the reference ledger's `/docs/onboarding` page,
+   not here.
+
+### 8.5 Test vector
+
+This vector is public test data. Never use these seeds for anything real.
+
+| Item | Value |
+|---|---|
+| working seed | bytes `0x01` to `0x20` |
+| recovery seed | bytes `0x21` to `0x40` |
+| checksum (hex) | `feda156c` |
+| working public key | `ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ` |
+| working key id | `sc1mw3am46w5weex4a4fqrc3avnub` |
+| recovery public key | `5_FioQvsVZr-oZXk3OhLaVaNXSywlj60RsBoXisX8vA` |
+| recovery key id | `sc1zfc4x4vfmaqaefa6f645c4cu23` |
+
+Canonical kit text:
+
+```
+SCHORE-RECOVERY-V1-AEAQEAYEAUDAOCAJBIFQYDIOB4IBCEQTCQKRMFYYDENBWHA5DYPSAIJCEMSCKJRHFAUSUKZMFUXC6MBRGIZTINJWG44DSOR3HQ6T4P2A73NBK3A
+```
+
+Paper view, after the prefix:
+
+```
+AEAQ EAYE AUDA OCAJ BIFQ YDIO B4IB CEQT CQKR MFYY DENB WHA5 DYPS AIJC EMSC KJRH FAUS UKZM FUXC 6MBR GIZT INJW G44D SOR3 HQ6T 4P2A 73NB K3A
+```
+
+Of the 3,441 texts that differ from the canonical text in one character after the prefix,
+a reader following §8.1 item 4 refuses all but 7. Those 7 change only the last
+character's 3 ignored bits and decode to the same seeds. Conformance:
+`tests/recovery-kit.test.mjs`.
+
 ## Rationale (non-normative)
 
 The working/recovery split exists because keys leak. A thief of the working key can sign
