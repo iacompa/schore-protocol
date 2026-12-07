@@ -1944,6 +1944,234 @@
      "expect_texts": []
     }
    ]
+  },
+  {
+   "name": "quiet hours end before the deadline: held, then given after they end (under an hour left)",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T07:05:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-08T23:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 0,
+     "expect_texts": []
+    },
+    {
+     "now": "2026-12-09T06:59:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 0,
+     "expect_texts": []
+    },
+    {
+     "now": "2026-12-09T07:03:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T07:05:00Z, less than an hour from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    },
+    {
+     "now": "2026-12-09T07:04:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 0,
+     "expect_texts": []
+    }
+   ]
+  },
+  {
+   "name": "deadline inside the quiet window: given at the next step, even in quiet hours",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T05:00:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-08T23:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T05:00:00Z, about 6 hours from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    },
+    {
+     "now": "2026-12-09T01:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 0,
+     "expect_texts": []
+    }
+   ]
+  },
+  {
+   "name": "deadline exactly when quiet hours end: not held",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T07:00:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-08T23:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T07:00:00Z, about 8 hours from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quiet hours with a UTC offset (UTC-5): held, then given",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T12:30:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-09T04:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      },
+      "utc_offset_min": -300
+     },
+     "expect_warnings": 0,
+     "expect_texts": []
+    },
+    {
+     "now": "2026-12-09T12:10:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      },
+      "utc_offset_min": -300
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T12:30:00Z, less than an hour from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mute never holds the warning",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T12:00:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-08T12:00:00Z",
+     "settings": {
+      "mute_until": "2027-01-01T00:00:00Z"
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T12:00:00Z, about 24 hours from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quiet hours with start equal to end hold nothing",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T12:00:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-08T12:00:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "07:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T12:00:00Z, about 24 hours from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    }
+   ]
   }
  ],
  "work_ids": {

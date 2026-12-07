@@ -102,22 +102,30 @@ def normalize_settings(s=None):
     return out
 
 
-def is_held(settings, now):
+def quiet_ends_at(settings, now):
+    """When the quiet window that contains `now` ends (ms since epoch), or None outside quiet hours. Spec 11 §5."""
     s = normalize_settings(settings)
-    t = _ms(now)
-    if s["mute_until"] and t < _ms(s["mute_until"]):
-        return True
     q = s["quiet_hours"]
     if not q:
-        return False
+        return None
+    t = _ms(now)
     m = ((t // 60000) + s["utc_offset_min"]) % 1440
 
     def hm(x):
         return int(x[:2]) * 60 + int(x[3:])
     a, b = hm(q["start"]), hm(q["end"])
-    if a == b:
-        return False
-    return a <= m < b if a < b else (m >= a or m < b)
+    inside = a != b and (a <= m < b if a < b else (m >= a or m < b))
+    if not inside:
+        return None
+    return ((t // 60000) + (b - m) % 1440) * 60000
+
+
+def is_held(settings, now):
+    s = normalize_settings(settings)
+    t = _ms(now)
+    if s["mute_until"] and t < _ms(s["mute_until"]):
+        return True
+    return quiet_ends_at(s, t) is not None  # one definition of the quiet window (also used by the pre-lapse hold)
 
 
 # --------------------------------------------------------------------------- snapshots
@@ -502,16 +510,20 @@ def prelapse_step(prev, settings=None, now=None):
         d, s0 = _ms(j["deadline"]), _ms(j["started_at"])
         if t >= d or t < d - lead_ms(cfg["prelapse_lead_hours"], d - s0):
             continue
-        j["warned"] = True
         if not cfg["prelapse"]:
+            j["warned"] = True  # off: counts as the one warning, nothing shown
             continue
-        hours = max(1, (d - t) // 3_600_000)
+        quiet_end = quiet_ends_at(cfg, t)
+        if quiet_end is not None and quiet_end < d:
+            continue  # held: quiet hours end before the deadline (owner decision, drift row 69); mute never holds it
+        j["warned"] = True
+        hours = (d - t) // 3_600_000
         what = "%s started %s%s" % ("The %s job" % _type_word(j["job_type"]) if j["job_type"] else "The job", j["started_at"][:10],
                                     " (work ID %s)" % j["work_id"] if j["work_id"] else "")
         dl = j["deadline"][:-5] + "Z" if j["deadline"].endswith("Z") and j["deadline"][-5] == "." else j["deadline"]
         warnings.append({"start": h, "deadline": j["deadline"],
-                         "text": "Heads-up: %s must be closed by %s, about %d hour%s from now. If it is not closed by then it will be recorded as lapsed (abandoned)." % (
-                             what, dl, hours, "s" if hours > 1 else "")})
+                         "text": "Heads-up: %s must be closed by %s, %s from now. If it is not closed by then it will be recorded as lapsed (abandoned)." % (
+                             what, dl, "less than an hour" if hours < 1 else "about %d hour%s" % (hours, "s" if hours > 1 else ""))})
     return {"warnings": warnings, "state": st}
 
 

@@ -12,7 +12,10 @@ Stability: what may and may not change within protocol version `v1` is stated in
 - Spec 11 §5 item 4 and the kit: quiet hours hold the one pre-lapse warning only when they
   end before the deadline; otherwise it is given at the agent's next step, even in quiet
   hours (never late, possibly hours early; a kit acts only at steps, so no exact time is
-  promised). Mute does not hold it. New kit export `quietEndsAt`.
+  promised). Mute does not hold it. New kit export `quietEndsAt` (Python `quiet_ends_at`);
+  `isHeld` now uses it. The Python kit follows the same rule; six new shared vectors in
+  `kit/vectors/local-v1.json` cover it. With under an hour left the text says "less than
+  an hour" (it said "about 1 hour").
 
 ### 2026-12-07: job type `code_change` and draft profile `code_change/v1` (owner decision)
 

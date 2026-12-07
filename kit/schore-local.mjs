@@ -96,12 +96,7 @@ export function isHeld(settings, now) {
   const s = normalizeSettings(settings);
   const t = new Date(now).getTime();
   if (s.mute_until && t < Date.parse(s.mute_until)) return true;
-  if (!s.quiet_hours) return false;
-  const m = (((Math.floor(t / 60_000) + s.utc_offset_min) % 1440) + 1440) % 1440;
-  const hm = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
-  const a = hm(s.quiet_hours.start), b = hm(s.quiet_hours.end);
-  if (a === b) return false;
-  return a < b ? m >= a && m < b : m >= a || m < b;
+  return quietEndsAt(s, t) !== null; // one definition of the quiet window (also used by the pre-lapse hold)
 }
 
 // ------------------------------------------------------------------ snapshots (spec 11 §3.1)
@@ -458,9 +453,9 @@ export function prelapseStep(prev, { settings = {}, now = new Date() } = {}) {
     const quietEnd = quietEndsAt(cfg, t);
     if (quietEnd !== null && quietEnd < d) continue; // held: quiet hours end before the deadline
     j.warned = true; // one warning, persisted
-    const hours = Math.max(1, Math.floor((d - t) / 3_600_000));
+    const hours = Math.floor((d - t) / 3_600_000); // under an hour left says so (honest numbers, never rounded up)
     const what = `${j.job_type ? `The ${typeWord(j.job_type)} job` : 'The job'} started ${j.started_at.slice(0, 10)}${j.work_id ? ` (work ID ${j.work_id})` : ''}`;
-    warnings.push({ start: h, deadline: j.deadline, text: `Heads-up: ${what} must be closed by ${j.deadline.replace(/\.\d{3}Z$/, 'Z')}, about ${hours} hour${hours > 1 ? 's' : ''} from now. If it is not closed by then it will be recorded as lapsed (abandoned).` });
+    warnings.push({ start: h, deadline: j.deadline, text: `Heads-up: ${what} must be closed by ${j.deadline.replace(/\.\d{3}Z$/, 'Z')}, ${hours < 1 ? 'less than an hour' : `about ${hours} hour${hours > 1 ? 's' : ''}`} from now. If it is not closed by then it will be recorded as lapsed (abandoned).` });
   }
   return { warnings, state: st };
 }

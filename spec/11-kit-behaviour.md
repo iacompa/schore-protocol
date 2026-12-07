@@ -193,12 +193,15 @@ The one notification that is not a milestone. Its purpose is that nobody earns a
    that. After the deadline no warning is given: it would no longer be advance warning.
 4. Quiet hours hold it only when the quiet window ends before the deadline; it is then
    given at the first step after quiet hours. When the deadline falls inside the quiet
-   window, it is given at the next step, even in quiet hours: it is never late, though it
-   may come hours before the deadline. A kit acts only when the agent takes a step, so no
-   exact time is promised (owner decision 2026-12-07). Mute does not hold it.
+   window (or quiet hours end exactly at the deadline), it is given at the next step, even
+   in quiet hours, and may come hours before the deadline. A kit acts only when the agent
+   takes a step, so no exact time is promised (owner decision 2026-12-07): a held warning
+   may come only minutes before the deadline, and if the agent takes no step between the
+   end of quiet hours and the deadline, no warning is given. Mute does not hold it.
    `prelapse: false` turns it off; the job still counts as warned.
 5. The text names the job type, the start date, the party's private work ID when it has
-   one, and the deadline, and says "lapsed (abandoned)".
+   one, and the deadline, gives the time left in whole hours ("about N hours", rounded
+   down) or "less than an hour", and says "lapsed (abandoned)".
 
 ## 6. Private work IDs and the private work log
 
