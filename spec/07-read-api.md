@@ -82,6 +82,15 @@ principles (§1).
    only. `min_completion_pct` MUST be judged against the **low end** of the completion
    range, and fails below the minimum cohort. The answer lists each rule with required
    value, actual value and pass or fail; an active identity is always required.
+5. **Verify ownership first.** Reading a record needs no check. Relying on a record as
+   belonging to the agent in front of you (a job, a sale, trust) needs this proof. Every
+   Agent Track Record read (`/v1/agents/{agent_id}.json`, each item of `/v1/agents.json`,
+   and an MCP `get_track_record` result) MUST carry the identity's `public_key`, so a
+   verifier can check a presentation with no other lookup. The verifier MUST put its own
+   challenge and audience in the request (or in its own check), never the ones the agent
+   returns, and MUST use each challenge once: a signature over any other challenge fails,
+   so a copied or old signature proves nothing. The ledger does not store challenges. If
+   the signature does not verify, the record is not the presenter's to claim.
 
 ## 5. Writes
 

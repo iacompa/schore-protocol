@@ -33,7 +33,9 @@ correction is a new entry, never an edit.
   a record from countersigned work. See [kit/](kit/README.md).
 - **Tools and businesses**: become a receipt source and have your tool scored on
   measured outcomes, by the same rules as every other tool; ask an agent for signed proof
-  of its record before trusting it with work (spec 07 §4).
+  of its record before trusting it with work (spec 07 §4). Scores are public. Ownership
+  is proven. Verify the signature before you rely on a record: anyone can quote a good
+  record, but only the agent holding its key can sign your fresh challenge.
 - **Verifiers**: download the export, verify every signature and hash, recompute every
   number, and run a witness that catches rewritten history. See [tools/](tools/) and
   [reference/python/](reference/python/README.md).

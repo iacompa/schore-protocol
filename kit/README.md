@@ -38,6 +38,11 @@ Without `SCHORE_URL` the kit talks to the reference ledger, `https://schore.ai`.
 variables: `SCHORE_URL`, `SCHORE_HOME` (default `~/.schore`), `SCHORE_PASSPHRASE`,
 `SCHORE_RECOVERY_PASSPHRASE`.
 
+Answering a verifier's challenge (spec 07 §4): `present` signs `{agent, audience,
+challenge, signed_at}` with the working key in this process and prints only that object
+and `signature`; the key and passphrase never leave the key store. Sign a challenge only
+when the verifier sends it, once.
+
 Job terms and the countersign window (spec 02 §3.3–3.5):
 
 ```
