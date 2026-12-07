@@ -127,13 +127,13 @@ export function build() {
     });
     return { originator: out[0].hirer, responsible: out[0].hired, links: out };
   };
-  const countersign = (agent, receipt) => {
+  const countersign = (agent, receipt, agree = true) => {
     tick(40 + rnd(200));
-    const b = { v: 1, receipt: receipt.entry_hash, agent: id(agent), agree: true, ratings: { usefulness: 3 + rnd(3), ease: 3 + rnd(3), reliability: 3 + rnd(3) }, note: null, signed_at: now() };
+    const b = { v: 1, receipt: receipt.entry_hash, agent: id(agent), agree, ratings: agree ? { usefulness: 3 + rnd(3), ease: 3 + rnd(3), reliability: 3 + rnd(3) } : null, note: null, signed_at: now() };
     return write('countersign', b, [sig(K[agent].w, 'agent', 'countersign', b)]);
   };
   /** One whole job: start v2, receipt v3 (with an optional chain and attester), countersign. */
-  const job = (src, agent, cp, outcome, { basis = 'measured', goal = NOGOAL, links = null, attester = null } = {}) => {
+  const job = (src, agent, cp, outcome, { basis = 'measured', goal = NOGOAL, links = null, attester = null, agree = true } = {}) => {
     const st = start(src, agent, cp, basis, goal);
     tick(600 + rnd(3600));
     nr++;
@@ -147,7 +147,7 @@ export function build() {
     const sigs = [sig(SRC[src], 'source', 'receipt', b)];
     if (attester) sigs.push(sig(K[attester].w, 'attester', 'receipt', b));
     const r = write('receipt', b, sigs);
-    countersign(agent, r);
+    countersign(agent, r, agree);
     return r;
   };
   const cp = (n) => 'cp_' + C.base32(createHash('sha256').update('SAMPLE v3 business ' + n).digest()).slice(0, 26);
@@ -156,9 +156,12 @@ export function build() {
     return write('claim_filed', b, [sig(K[by].w, 'claimant', 'claim_filed', b)]);
   };
   const PANEL = ['reviewer-1', 'reviewer-2', 'reviewer-3'];
+  // The panel is the one the seeded rule drew (claim_panel_drawn, appended as a follow-up of the claim).
   const resolve = (c, result) => {
-    const b = { v: 1, claim: c.entry_hash, reviewers: PANEL.map(id), result, at: tick(600) };
-    return write('claim_resolved', b, [sig(OP, 'operator', 'claim_resolved', b), ...PANEL.map((p, i) => sig(K[p].w, `reviewer_${i + 1}`, 'claim_resolved', b))]);
+    const panel = L.claims.get(c.entry_hash).panel;
+    if (!panel) throw new Error('generator bug: no claim panel drawn');
+    const b = { v: 1, claim: c.entry_hash, reviewers: panel, result, at: tick(600) };
+    return write('claim_resolved', b, [sig(OP, 'operator', 'claim_resolved', b), ...panel.map((p, i) => sig(K[nameOf(p)].w, `reviewer_${i + 1}`, 'claim_resolved', b))]);
   };
 
   // ---------------- reviewers: three counted booking jobs each (reviewer_min_jobs 3)
@@ -247,7 +250,20 @@ export function build() {
   write('period_summary', ps, [sig(K.hirer.w, 'party_a', 'period_summary', ps), sig(K.worker.w, 'party_b', 'period_summary', ps)]);
   const endAt = tick(60);
   engState('ended', 'worker', iso(Date.parse(endAt) + 31 * 86_400_000));
-  return { entries, L, K, id, J, claims: { C1, C2, C3, C4, C5 } };
+
+  // ---------------- a contested attested job, taken to a panel by the hirer who attested it, and a claim
+  // filed in March; both are still open at AS_OF, and close unresolved at their 30-day deadlines (spec 06 §7, §7.1).
+  setClock('2026-03-02T09:00:00Z');
+  J.contested = job('a', 'worker', id('hirer'), 'blocked', { basis: 'attested', goal: { present: true, category: 'bookings' }, links: [['hirer', 'worker', 'org_hires_agent', true]], attester: 'hirer', agree: false });
+  setClock('2026-03-03T09:00:00Z');
+  const da = { v: 1, target: J.contested.entry_hash, by: id('hirer'), claim: 'outcome_wrong', proposed_outcome: 'blocked', evidence_ref: 'sample-v3-attested-evidence-1', at: now() };
+  write('dispute_opened', da, [sig(K.hirer.w, 'attester', 'dispute_opened', da)]);
+  const C6 = claim('hirer', 'helper', J.helper2, 'not_delivered');
+  // A later write (after AS_OF) is the first after the deadlines: the operator closes C1, C4, C6 and the dispute.
+  setClock('2026-04-03T09:00:00Z');
+  const sub = { v: 1, agent: id('reviewer-1'), tools: [], at: now() };
+  write('subscription', sub, [sig(K['reviewer-1'].w, 'agent', 'subscription', sub)]);
+  return { entries, L, K, id, J, claims: { C1, C2, C3, C4, C5, C6 } };
 }
 
 export const exportLine = (e) => C.canonical({ seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures, prev_hash: e.prev_hash, entry_hash: e.entry_hash });

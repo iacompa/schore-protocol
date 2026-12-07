@@ -284,7 +284,7 @@ The org read (`/v1/orgs/{id}`, 07) carries `client_record` for an enrolled ident
 | `paid` | jobs given whose receipt has a `payment` recorded at or before `as_of` and not refunded |
 | `paid_on_time` | of those, payments with `paid_at` at most `payment_on_time_days` after the job's outcome time; `null` before formula v3 |
 | `payment_on_time_days` | the formula's value (04 §12.4); `null` before formula v3 |
-| `claims_against` | `{ open, upheld, not_upheld, weighted_ppm }` over claims filed against it by `as_of` (org-targeted claims on its jobs); `weighted_ppm` is the sum of their weights (04 §12.3), `null` before formula v3 |
+| `claims_against` | `{ open, upheld, not_upheld, unresolved, weighted_ppm }` over claims filed against it by `as_of` (org-targeted claims on its jobs; `unresolved` = closed at the 30-day deadline, 06 §7 item 5); `weighted_ppm` is the sum of their weights (04 §12.3), `null` before formula v3 |
 | `claims_filed` | `{ upheld, not_upheld }`: its resolved claims and disputes (04 §12.1 item 1) |
 | `credibility_ppm` | 04 §12.1; `null` before formula v3 |
 | `trajectory` | 04 §10.2 over the jobs it gave |

@@ -51,6 +51,9 @@
         "checkpoint",
         "claim_filed",
         "claim_resolved",
+        "claim_panel_drawn",
+        "claim_expired",
+        "dispute_expired",
         "engagement",
         "engagement_state",
         "period_summary"
@@ -627,6 +630,63 @@
           },
           "signatures": {
             "maxItems": 16
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "claim_panel_drawn"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/claim_panel_drawn.schema.json"
+          },
+          "signatures": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "claim_expired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/claim_expired.schema.json"
+          },
+          "signatures": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dispute_expired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/dispute_expired.schema.json"
+          },
+          "signatures": {
+            "maxItems": 1
           }
         }
       }

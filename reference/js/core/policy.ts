@@ -207,7 +207,7 @@ function computeFigures(L: Ledger, id: string, r: PolicyRule, asOf: string, ten:
       const d = L.disputes.get(h)!;
       if (d.status !== 'resolved' || !d.result) continue;
       const res = d.result.result;
-      if (j.receipt ? (d.byRole === 'source' && (res === 'correct' || res === 'remove')) || (d.byRole === 'agent' && res === 'uphold')
+      if (j.receipt ? (d.byRole !== 'agent' && (res === 'correct' || res === 'remove')) || (d.byRole === 'agent' && res === 'uphold')
         : d.byRole === 'agent' && res === 'uphold') against++; // a source excusing a lapse never counts against the agent
     }
   // Countersign reliability over production receipts in scope (all time).

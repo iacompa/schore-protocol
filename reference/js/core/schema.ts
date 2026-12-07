@@ -278,6 +278,10 @@ export const BODY: Record<string, Check> = {
   claim_filed: obj({ v: lit(1), target: hash, by: keyId, against: keyId, claim: oneOf([...AGENT_CLAIMS, ...ORG_CLAIMS]), evidence_ref: ref, at: iso }),
   // A panel's decision on a claim: every listed reviewer and the operator sign the same body.
   claim_resolved: obj({ v: lit(1), claim: hash, reviewers: arr(keyId, 15, 1), result: oneOf(['upheld', 'not_upheld']), at: iso }),
+  // Operator follow-ups (spec 06 §7, §7.1): the seeded claim-panel draw, and the 30-day deadlines.
+  claim_panel_drawn: obj({ v: lit(1), claim: hash, reviewers: arr(keyId, 15, 1), seed: hash, at: iso }),
+  claim_expired: obj({ v: lit(1), claim: hash, at: iso }),
+  dispute_expired: obj({ v: lit(1), dispute: hash, round: int(1, 2), at: iso }),
   engagement: obj({
     v: lit(1), engagement_id: ref, parties: arr(keyId, 2, 2), pair_kind: oneOf(PAIR_KINDS), job_types: arr(oneOf(JOB_TYPES), JOB_TYPES.length, 1),
     cadence: oneOf(ENGAGEMENT_CADENCES), notice_days: int(0, 365), basis: oneOf(BASES), start: iso, at: iso,

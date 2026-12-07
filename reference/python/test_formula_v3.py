@@ -116,7 +116,7 @@ def recompute(entries, as_of, floor_override=None):
     floor = cred["floor_ppm"] if floor_override is None else floor_override
     assert cred["window"] == "all", "this check reads window all only"
     claims, results, disputes = {}, {}, {}
-    receipts, ratings, lapses, starts = {}, {}, {}, {}
+    receipts, ratings, lapses, starts, agreed = {}, {}, {}, {}, set()
     for e in entries:
         k, b, h = e["kind"], e["body"], e["entry_hash"]
         if k == "claim_filed":
@@ -133,15 +133,22 @@ def recompute(entries, as_of, floor_override=None):
             receipts[h] = b
         elif k == "countersign" and b["agree"]:
             ratings[b["receipt"]] = b["ratings"]
+            agreed.add(b["receipt"])
         elif k == "job_started":
             starts[h] = b
         elif k == "job_lapsed":
             lapses[h] = b
+    # 06 §7 items 4-5: a panel's result recorded by as_of (always before the deadline); else, from the
+    # claim's at + 30 days on, closed unresolved (counts in neither, weighs nothing); else open (None).
+    def result(h):
+        if h in results:
+            return results[h]
+        return "unresolved" if C.ts_ms(as_of) >= C.ts_ms(claims[h]["at"]) + 30 * C.DAY_MS else None
     tally = {}
     for h, c in claims.items():
-        if h in results:
+        if result(h) in ("upheld", "not_upheld"):
             t = tally.setdefault(c["by"], [0, 0])
-            t[0 if results[h] == "upheld" else 1] += 1
+            t[0 if result(h) == "upheld" else 1] += 1
     for d in disputes.values():
         if d["result"] is not None:
             t = tally.setdefault(d["by"], [0, 0])
@@ -154,13 +161,15 @@ def recompute(entries, as_of, floor_override=None):
         for h, c in claims.items():
             if c["target"] != rh or c["claim"] not in ("agent_failed", "not_delivered") or c["against"] != receipts[rh]["agent"] or c["at"] > as_of:
                 continue
-            r = results.get(h)
-            w = max(w, M if r == "upheld" else 0 if r == "not_upheld" else credibility(c["by"]))
+            r = result(h)
+            w = max(w, M if r == "upheld" else 0 if r in ("not_upheld", "unresolved") else credibility(c["by"]))
         return w
     rows = []
     for h, b in receipts.items():
         if b["source"] != "production":
             continue
+        if b["terms"]["basis"] == "attested" and h not in agreed:
+            continue  # 02 §3.7 item 4: an attested job counts only on the worker's agreeing countersign
         rows.append({"job": h, "agent": b["agent"], "outcome": b["outcome"], "basis": b["terms"]["basis"], "ratings": ratings.get(h),
                      "at_ms": C.ts_ms(b["finished_at"]), "claim_w_ppm": claim_w(h)})
     for h, b in lapses.items():
@@ -180,6 +189,20 @@ def score_v3(F, rows, as_of_ms, use_basis=True):
         num += w * claim_adjusted(F, r["outcome"], r["ratings"], r["claim_w_ppm"])
         den += w
     return None if den == 0 else C.round_half_up(50 * num, M * den)
+
+
+def score_exact(F, rows, as_of_ms, use_basis=True):
+    """score_v3 before rounding, as an exact fraction (a control that cannot be hidden by rounding)."""
+    import fractions
+    table, unit = F["decay_table_ppm"], F["decay_unit_days"]
+    num = den = 0
+    for r in rows:
+        age = max(0, (as_of_ms - r["at_ms"]) // C.DAY_MS)
+        wj = basis_weighted(M, F["basis_weight_ppm"][r["basis"]]) if use_basis else M
+        w = table[min(age // unit, len(table) - 1)] * wj
+        num += w * claim_adjusted(F, r["outcome"], r["ratings"], r["claim_w_ppm"])
+        den += w
+    return None if den == 0 else fractions.Fraction(50 * num, M * den)
 
 
 def fmt(t):
@@ -257,10 +280,19 @@ def main():
     check("an edited link no longer matches its signatures", bool(link_problems(forged)[0]))
     if scored:
         p = scored[0]
-        no_basis = fmt(score_v3(F3, [r for r in rows if r["agent"] == p], as_of_ms, use_basis=False))
-        check("leaving the basis weight out changes the score (%s vs %s)" % (no_basis, X["ledger"]["scores"][p]), no_basis != X["ledger"]["scores"][p])
-        no_claim = fmt(score_v3(F3, [dict(r, claim_w_ppm=0) for r in rows if r["agent"] == p], as_of_ms))
-        check("leaving the claim effect out changes the score (%s vs %s)" % (no_claim, X["ledger"]["scores"][p]), no_claim != X["ledger"]["scores"][p])
+        # Negative controls at a snapshot while the worker's claim C1 is still open (filed 2026-02-12;
+        # by AS_OF it has closed unresolved and weighs nothing), on the exact score before rounding.
+        snap_at = "2026-02-20T00:00:00Z"
+        _, _, _, rows_s = recompute(entries, snap_at)
+        mine = [r for r in rows_s if r["agent"] == p and r["at_ms"] <= C.ts_ms(snap_at)]
+        full = score_exact(F3, mine, C.ts_ms(snap_at))
+        no_basis = score_exact(F3, mine, C.ts_ms(snap_at), use_basis=False)
+        check("leaving the basis weight out changes the exact score (%s vs %s)" % (no_basis, full), no_basis != full)
+        no_claim = score_exact(F3, [dict(r, claim_w_ppm=0) for r in mine], C.ts_ms(snap_at))
+        check("leaving the claim effect out changes the exact score (%s vs %s)" % (no_claim, full), no_claim != full)
+        check("… and at AS_OF the closed-unresolved claim C1 has no effect (the deadline rule)",
+              score_exact(F3, [dict(r, claim_w_ppm=0) for r in rows if r["agent"] == p], as_of_ms)
+              == score_exact(F3, [r for r in rows if r["agent"] == p], as_of_ms))
 
     failed = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed" % (len(RESULTS), len(failed)))

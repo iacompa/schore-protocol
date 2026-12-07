@@ -80,6 +80,9 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `checkpoint` | A signed statement of the chain head (03 §4). | `body/checkpoint` |
 | `claim_filed` | (draft) A claim about one receipt by a party on its chain of work (§9.5, 06 §7). | `body/claim_filed` |
 | `claim_resolved` | (draft) A panel's decision on a claim (06 §7). | `body/claim_resolved` |
+| `claim_panel_drawn` | (draft) Operator follow-up: the claim panel drawn by the seeded rule (06 §7 item 3). | `body/claim_panel_drawn` |
+| `claim_expired` | (draft) Operator follow-up: a claim closed unresolved at its 30-day deadline (06 §7 item 5). | `body/claim_expired` |
+| `dispute_expired` | (draft) Operator follow-up: a dispute on an attested receipt closed unresolved at its 30-day deadline (06 §7.1). | `body/dispute_expired` |
 | `engagement` | (draft) A standing working relationship between two identities (§9.6). | `body/engagement` |
 | `engagement_state` | (draft) An engagement paused, resumed or ended (§9.6). | `body/engagement_state` |
 | `period_summary` | (draft) The jobs of one period of an engagement, with counts that recompute (§9.7). | `body/period_summary` |
@@ -325,7 +328,7 @@ before it, except the genesis itself.
 | `review_decision` | the dispute is not in review for that `round`; the reviewer is not on its panel or has already decided; `corrected_outcome` is set for a decision other than `correct`, or missing for `correct`; the reviewer is not active |
 | `appeal` | the dispute is not resolved; it was already appealed; `by` is not a party (the target's agent, active, or its source's key id) |
 | `panel_drawn` | the dispute is not awaiting a panel for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
-| `dispute_resolved` | the dispute is not in review for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
+| `dispute_resolved` | the dispute is not in review for that `round`; for a dispute on an attested receipt (draft, 06 §7.1), `at` is at or after the round's 30-day deadline or more than 10 minutes from when the entry is recorded; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `exposure` | `key` is not an enrolled identity |
 | `checkpoint` | `seq`, `entries` and `head_hash` do not name the current head (03 §4) |
 | `recall_notice` | a recall already exists for the same `tool`, `job_type` and `version`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
@@ -340,7 +343,8 @@ before it, except the genesis itself.
 | `receipt` (`"v": 3`, draft) | every rule above for a receipt; §3.7 items 1, 4 and 5; any rule of §3.8 items 2, 4 and 5 |
 | `source_registered` (`"v": 2`, draft) | every rule above; §5.1 items 2 and 3 |
 | `claim_filed` (draft) | the target is not a receipt, or is a `ledger_test` run; `by` equals `against`; the standing rules of 06 §7 item 2 fail; `by` already has an open claim on the same target; `by` is not active or `against` is not enrolled; `at` is more than 10 minutes from the time the entry is recorded |
-| `claim_resolved` (draft) | the claim does not exist or is already resolved; the reviewers break 06 §7 item 3; `at` precedes the claim's `at`, or is more than 10 minutes from the time the entry is recorded |
+| `claim_panel_drawn`, `claim_expired`, `dispute_expired` (draft) | the claim or dispute is not open (a claim panel: the claim already has one; a dispute: not in that `round`, or its target is not an attested receipt); an expiry before its 30-day deadline, or a claim panel drawn at or after it; an `at` more than 10 minutes from when the entry is recorded; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
+| `claim_resolved` (draft) | the claim does not exist or is already resolved; no panel is drawn, or `reviewers` is not exactly the drawn panel in drawn order (06 §7 items 3-4); `at` is at or after the claim's deadline (06 §7 item 5); the reviewers break 06 §7 item 3; `at` precedes the claim's `at`, or is more than 10 minutes from the time the entry is recorded |
 | `engagement` (draft) | the two parties are equal, not enrolled or not active; `pair_kind` does not match their identity types; `job_types` repeats a type; the pair already has an engagement with this `engagement_id`; `at` is more than 10 minutes from the time the entry is recorded |
 | `engagement_state` (draft) | any rule of §9.6 items 3–5 fails |
 | `period_summary` (draft) | any rule of §9.7 item 2 fails |
@@ -376,7 +380,8 @@ before it, except the genesis itself.
 | `receipt`, `payment`, `refund` | `source` → the registered key of `body.source_id` |
 | `countersign`, `subscription` | `agent` → key of `body.agent` |
 | `flag` | `agent` → key of `body.by` |
-| `dispute_opened`, `appeal` | `agent` → key of the target's agent, or `source` → key of the target's source, whichever `body.by` names (for a `job_lapsed`, the agent and source of its start) |
+| `dispute_opened`, `appeal` | `agent` → key of the target's agent, or `source` → key of the target's source, whichever `body.by` names (for a `job_lapsed`, the agent and source of its start); on an attested receipt (draft) also `attester` → key of the last chain link's `hirer`, when `body.by` names it (06 §7.1) |
+| `claim_panel_drawn`, `claim_expired`, `dispute_expired` (draft) | `operator` → operator key |
 | `review_decision` | `reviewer` → key of `body.reviewer` |
 | `handoff` | `from` → key of `body.from`, and `to` → key of `body.to` |
 | `window_extension` | `agent` → key of `body.agent`, and `source` → the registered key of `body.source_id` |
@@ -387,7 +392,7 @@ before it, except the genesis itself.
 | `membership_end` | `party` → key of `body.by` |
 | `receipt` v3 with basis `attested` (draft) | `source` → the registered key of `body.source_id`, and `attester` → key of the last chain link's `hirer` (§3.7 item 4) |
 | `claim_filed` (draft) | `claimant` → key of `body.by` |
-| `claim_resolved` (draft) | `operator` → operator key, and `reviewer_1` … `reviewer_n` → keys of `body.reviewers`, in list order (06 §7 item 3) |
+| `claim_resolved` (draft) | `operator` → operator key, and `reviewer_1` … `reviewer_n` → keys of `body.reviewers`, in list order (06 §7 item 4) |
 | `engagement`, `period_summary` (draft) | `party_a` → key of `body.parties[0]` (of the engagement), and `party_b` → key of `body.parties[1]` |
 | `engagement_state` (draft) | with `by` `null`: `party_a` and `party_b` as for `engagement`; with `by` a party: `party` → key of `body.by` (§9.6 item 4) |
 | `presentation` (not in the chain) | the agent's working key (07 §4) |
@@ -633,9 +638,13 @@ a job with an implicit start.
    reference (`ref`) that resolves only in the claimant's own systems.
 2. A `claim_resolved` body is `{ v: 1, claim, reviewers, result, at }`, with `reviewers` a list of
    1–15 key ids and `result` `upheld` or `not_upheld`.
-3. Standing, panels and effects are in 06 §7. Neither body carries text: the closed schema keeps
+3. Operator follow-ups: `claim_panel_drawn` is `{ v: 1, claim, reviewers, seed, at }` (`seed` = the
+   claim's entry hash); `claim_expired` is `{ v: 1, claim, at }`; `dispute_expired` is
+   `{ v: 1, dispute, round, at }`. Each is computed by the rules of 06 §7 and §7.1 and re-derived
+   like every follow-up (03 §1.5).
+4. Standing, panels, deadlines and effects are in 06 §7. Neither body carries text: the closed schema keeps
    the claim to its category and its evidence reference.
-4. A party files at most one claim per receipt: the ledger MUST refuse a `claim_filed` when the
+5. A party files at most one claim per receipt: the ledger MUST refuse a `claim_filed` when the
    same `by` already filed one on the same `target`, open or resolved. A resolved claim cannot be
    filed again; a party that disagrees with the result has no second claim on that receipt.
 

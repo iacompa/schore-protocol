@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/dispute_expired.schema.json",
+  "title": "Entry body: dispute_expired",
+  "description": "Operator follow-up (spec 06 §7.1 item 2): a dispute on an attested receipt not resolved within 30 days of the start of its current round closes as unresolved. Signed by the operator only. Rules not expressible here: the dispute is open in that round, its target is an attested receipt, and at is at or after the deadline. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "dispute",
+    "round",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "dispute": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

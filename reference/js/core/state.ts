@@ -64,9 +64,10 @@ export interface Receipt {
   handoffFrom?: string;
 }
 export interface Dispute {
-  hash: string; target: string; by: string; byRole: 'agent' | 'source'; claim: string; proposed: Outcome | null; evidence_ref: string; at: string;
+  hash: string; target: string; by: string; byRole: 'agent' | 'source' | 'attester'; claim: string; proposed: Outcome | null; evidence_ref: string; at: string;
   round: number; panel: string[] | null; decisions: Map<string, { hash: string; decision: string; corrected: Outcome | null }>;
-  status: 'awaiting_panel' | 'in_review' | 'resolved';
+  /** expired: a dispute on an attested receipt closed unresolved at its 30-day deadline (spec 06 §7.1). */
+  status: 'awaiting_panel' | 'in_review' | 'resolved' | 'expired';
   result?: { result: string; corrected: Outcome | null; hash: string; round: number };
   history: { round: number; panel: string[]; result: string; corrected: Outcome | null; hash: string }[];
   appealed: boolean; priorReviewers: Set<string>;
@@ -128,7 +129,10 @@ export interface Claim {
   hash: string; target: string; by: string; against: string; claim: string; at: string;
   /** agent: against the worker (agent_failed, not_delivered); org: against a hirer (hirer_non_payment, hirer_blocked_work). */
   side: 'agent' | 'org';
-  resolved?: { result: 'upheld' | 'not_upheld'; at: string; hash: string };
+  /** unresolved: closed by `claim_expired` at the 30-day deadline (spec 06 §7 item 5). */
+  resolved?: { result: 'upheld' | 'not_upheld' | 'unresolved'; at: string; hash: string };
+  /** The panel drawn by the public seeded rule (`claim_panel_drawn`), once drawn. */
+  panel?: string[];
 }
 /** An engagement: a signed container for an ongoing pair relationship (spec 05 §10). */
 export interface Engagement {
@@ -269,6 +273,8 @@ export class Ledger {
       const lastV2 = this.lastDispute(r.disputes);
       const open = !!lastV2 && lastV2.status !== 'resolved';
       if (lastV2?.status === 'resolved' && lastV2.result?.result === 'remove') return false;
+      // A contested attested job that reached its deadline unresolved is not counted (spec 06 §7.1).
+      if (lastV2?.status === 'expired') return false;
       return !!r.countersign || !!r.lapsed || open;
     }
     if (!r.countersign && !r.lapsed) return false;
@@ -284,12 +290,13 @@ export class Ledger {
     return !!this.sources.get(r.body.source_id)?.tools.find((t) => t.id === r.body.tool)?.first_party;
   }
   /** Human-readable standing of a receipt. */
-  standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'corrected' | 'removed' | 'after_exposure' {
+  standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'unresolved' | 'corrected' | 'removed' | 'after_exposure' {
     // Exposure first: a receipt finished at or after its key's exposure can never count,
     // so it is never shown as awaiting countersign.
     if (this.receiptAfterExposure(r) && !this.counted(r)) return 'after_exposure';
     if (!r.countersign && !r.lapsed) return 'awaiting_countersign';
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
+    if (last?.status === 'expired') return 'unresolved';
     if (last && last.status !== 'resolved') return 'contested';
     if (last?.result?.result === 'remove') return 'removed';
     if (r.countersign && !r.countersign.agree && !last?.result) return 'contested';
@@ -364,6 +371,11 @@ export class Ledger {
         // Formula v1: contested receipts are not counted (unchanged); an attested receipt without agreement never counts.
         const standing = this.standing(r);
         state = attestedPending ? (!r.countersign && !r.lapsed ? 'open' : 'not_counted') : this.counted(r) ? 'terminal' : standing === 'awaiting_countersign' ? 'open' : 'not_counted';
+      } else if (r.body.v === 3 && r.body.terms.basis === 'attested' && this.lastDispute(r.disputes)?.status === 'expired') {
+        // v2+: a dispute on this attested receipt closed unresolved at the 30-day deadline (spec 06 §7.1), whether or
+        // not the worker had agreed: never counted, labelled unresolved.
+        state = 'not_counted';
+        contested = true;
       } else if (attestedPending && this.lastDispute(r.disputes)?.status !== 'resolved' && !this.receiptAfterExposure(r)) {
         // v2+: open (no outcome, in no rate) until the worker agrees or a dispute about the receipt resolves.
         state = 'open';
@@ -607,6 +619,7 @@ export class Ledger {
         if (t.kind === 'receipt' && !(RECEIPT_CLAIMS as readonly string[]).includes(b.claim)) return `claim ${b.claim} is only for a lapsed (abandoned) job`;
         if (t.kind === 'lapse' && !(LAPSE_CLAIMS as readonly string[]).includes(b.claim)) return `a lapse dispute claims ${LAPSE_CLAIMS.join(' or ')}`;
         const last = this.lastDispute(t.disputes);
+        if (last?.status === 'expired') return 'a dispute on this receipt closed unresolved at its deadline; no further dispute may be opened';
         if (last && last.status !== 'resolved') return t.kind === 'receipt' ? 'receipt already has an open dispute' : 'lapse already has an open dispute';
         const src = this.sources.get(t.source_id)!;
         if (b.by === t.agent) {
@@ -614,6 +627,12 @@ export class Ledger {
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
+        // A contested attested job: the hirer who attested it may also take it to a panel (spec 06 §7.1).
+        const att = t.kind === 'receipt' ? this.attesterOf(this.receipts.get(b.target)!) : null;
+        if (att && b.by === att) {
+          const i = active(b.by, 'attester');
+          return typeof i === 'string' ? i : [{ role: 'attester', pub: i.pub }];
+        }
         return t.kind === 'receipt' ? 'standing to dispute: only the agent on the receipt or its source system (anyone else may flag)' : 'standing to dispute: only the agent on the start or its source system (anyone else may flag)';
       }
       case 'review_decision': {
@@ -636,6 +655,12 @@ export class Ledger {
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
+        // The hirer who attested an attested receipt is a party too (spec 06 §7.1).
+        const att = t.kind === 'receipt' ? this.attesterOf(this.receipts.get(d.target)!) : null;
+        if (att && b.by === att) {
+          const i = active(b.by, 'attester');
+          return typeof i === 'string' ? i : [{ role: 'attester', pub: i.pub }];
+        }
         return 'only a party to the dispute may appeal';
       }
       case 'countersign_lapsed': {
@@ -663,6 +688,29 @@ export class Ledger {
         if (typeof i === 'string') return i;
         return [{ role: 'agent', pub: i.pub }, { role: 'source', pub: this.sources.get(r.body.source_id)!.pub }];
       }
+      case 'claim_panel_drawn': {
+        const c = this.claims.get(b.claim);
+        if (!c || c.resolved) return 'claim is not open';
+        if (c.panel) return 'claim already has a panel';
+        if (b.at >= claimDeadline(c)) return 'the claim\'s 30-day deadline has passed';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
+      case 'claim_expired': {
+        const c = this.claims.get(b.claim);
+        if (!c || c.resolved) return 'claim is not open';
+        if (b.at < claimDeadline(c)) return 'a claim closes unresolved only at its 30-day deadline';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
+      case 'dispute_expired': {
+        const d = this.disputes.get(b.dispute);
+        if (!d || d.status === 'resolved' || d.status === 'expired' || d.round !== b.round) return 'dispute is not open in that round';
+        if (!this.disputeExpires(d)) return 'only a dispute on an attested receipt has a deadline';
+        if (b.at < this.disputeDeadline(d)) return 'a dispute closes unresolved only at its 30-day deadline';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
       case 'panel_drawn': case 'dispute_resolved': case 'recall_notice': case 'exposure': case 'checkpoint':
         if (kind === 'panel_drawn') {
           const d = this.disputes.get(b.dispute);
@@ -671,6 +719,11 @@ export class Ledger {
         if (kind === 'dispute_resolved') {
           const d = this.disputes.get(b.dispute);
           if (!d || d.status !== 'in_review' || d.round !== b.round) return 'dispute is not in review';
+          // A dispute with a deadline (attested receipt) is resolved only before it, at the time it is recorded.
+          if (this.disputeExpires(d)) {
+            if (b.at >= this.disputeDeadline(d)) return 'the dispute\'s 30-day deadline has passed';
+          if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+          }
         }
         if (kind === 'exposure' && !this.identities.has(b.key)) return 'unknown key';
         if (kind === 'checkpoint' && (b.seq !== this.head.seq || b.head_hash !== this.head.hash || b.entries !== this.head.seq))
@@ -749,6 +802,9 @@ export class Ledger {
         if (c.resolved) return 'claim already resolved';
         const f = this.formula;
         if (!f) return 'ledger has no formula yet';
+        if (!c.panel) return 'a claim is resolved only by its drawn panel, and none is drawn yet';
+        if (b.reviewers.length !== c.panel.length || b.reviewers.some((x: string, k: number) => x !== c.panel![k])) return 'reviewers must be the drawn panel, in drawn order';
+        if (b.at >= claimDeadline(c)) return 'the claim\'s 30-day deadline has passed; it closes unresolved';
         if (b.reviewers.length !== f.panel_size) return `a claim panel has ${f.panel_size} reviewers`;
         if (new Set(b.reviewers).size !== b.reviewers.length) return 'reviewers must be distinct';
         const r = this.receipts.get(c.target)!;
@@ -1020,7 +1076,7 @@ export class Ledger {
         const t = this.disputeTarget(b.target)!;
         t.disputes.push(e.entry_hash);
         this.disputes.set(e.entry_hash, {
-          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === t.agent ? 'agent' : 'source', claim: b.claim, proposed: b.proposed_outcome,
+          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === t.agent ? 'agent' : b.by === this.sources.get(t.source_id)!.keyId ? 'source' : 'attester', claim: b.claim, proposed: b.proposed_outcome,
           evidence_ref: b.evidence_ref, at: b.at, round: 1, panel: null, decisions: new Map(), status: 'awaiting_panel', history: [], appealed: false, priorReviewers: new Set(),
         });
         break;
@@ -1123,6 +1179,15 @@ export class Ledger {
       case 'claim_resolved':
         this.claims.get(b.claim)!.resolved = { result: b.result, at: b.at, hash: e.entry_hash };
         break;
+      case 'claim_panel_drawn':
+        this.claims.get(b.claim)!.panel = b.reviewers;
+        break;
+      case 'claim_expired':
+        this.claims.get(b.claim)!.resolved = { result: 'unresolved', at: b.at, hash: e.entry_hash };
+        break;
+      case 'dispute_expired':
+        this.disputes.get(b.dispute)!.status = 'expired';
+        break;
       case 'engagement':
         this.engagements.set(e.entry_hash, { hash: e.entry_hash, body: { engagement_id: b.engagement_id, parties: b.parties, pair_kind: b.pair_kind, job_types: b.job_types, cadence: b.cadence, notice_days: b.notice_days, basis: b.basis, start: b.start, at: b.at }, state: 'active', states: [], periods: [] });
         this.engagementOrder.push(e.entry_hash);
@@ -1158,15 +1223,62 @@ export class Ledger {
 
   eligibleReviewers(d: Dispute): string[] {
     const t = this.disputeTarget(d.target)!;
+    // On an attested receipt no party of its chain may review (spec 06 §7.1); otherwise none is excluded here.
+    const rec = this.receipts.get(d.target);
+    const chain = rec && this.attesterOf(rec) ? this.chainParties(rec) : new Set<string>();
     const out: string[] = [];
     for (const i of this.identities.values()) {
       if (i.type !== 'agent' || i.status !== 'active') continue;
-      if (i.id === t.agent || d.priorReviewers.has(i.id)) continue;
+      if (i.id === t.agent || i.id === d.by || d.priorReviewers.has(i.id) || chain.has(i.id)) continue;
       if (this.jobsInCategory(i.id, t.job_type) >= this.formula!.reviewer_min_jobs) out.push(i.id);
+    }
+    return out;
+  }
+  /** The hirer who attested an attested receipt (its chain's last link), else null (spec 02 §3.7 item 4). */
+  attesterOf(r: Receipt): string | null {
+    if (r.body.v !== 3 || r.body.terms.basis !== 'attested' || !r.body.chain?.links?.length) return null;
+    return r.body.chain.links[r.body.chain.links.length - 1].hirer;
+  }
+  /** Every party of a receipt's chain of work (originator, responsible, each link's hirer and hired). */
+  chainParties(r: Receipt | undefined): Set<string> {
+    const out = new Set<string>();
+    const ch = r && r.body.v === 3 ? r.body.chain : null;
+    if (!ch) return out;
+    out.add(ch.originator); out.add(ch.responsible);
+    for (const l of ch.links ?? []) { out.add(l.hirer); out.add(l.hired); }
+    return out;
+  }
+  /** True for a dispute on an attested receipt: it has a 30-day deadline per round (spec 06 §7.1). */
+  disputeExpires(d: Dispute): boolean {
+    const r = this.receipts.get(d.target);
+    return !!r && this.attesterOf(r) !== null;
+  }
+  /** The start of the dispute's current round plus 30 days. */
+  disputeDeadline(d: Dispute): string {
+    return plusDaysIso(d.round === 2 && d.appealAt ? d.appealAt : d.at, REVIEW_DEADLINE_DAYS);
+  }
+  /**
+   * Eligible claim reviewers (spec 06 §7 item 3): active agent identities, not a party to the claim
+   * (claimant, the party claimed against, the worker, the receipt's source, any party of its chain),
+   * with at least reviewer_min_jobs counted jobs of the receipt's job type. Enrollment order.
+   */
+  eligibleClaimReviewers(c: Claim): string[] {
+    const r = this.receipts.get(c.target)!;
+    const parties = this.chainParties(r);
+    for (const x of [c.by, c.against, r.body.agent, this.sources.get(r.body.source_id)!.keyId]) parties.add(x);
+    const out: string[] = [];
+    for (const i of this.identities.values()) {
+      if (i.type !== 'agent' || i.status !== 'active' || parties.has(i.id)) continue;
+      if (this.jobsInCategory(i.id, r.body.job_type) >= this.formula!.reviewer_min_jobs) out.push(i.id);
     }
     return out;
   }
 }
 
 export const OUTCOME_ORDER = OUTCOMES;
+/** Claims, and disputes on attested receipts, close unresolved after this many days (owner decision 2026-12-07). */
+export const REVIEW_DEADLINE_DAYS = 30;
+const plusDaysIso = (t: string, days: number) => isoAt(Date.parse(t) + days * DAY_MS);
+/** A claim's deadline: its `at` plus 30 days (spec 06 §7 item 5). */
+export const claimDeadline = (c: { at: string }) => plusDaysIso(c.at, REVIEW_DEADLINE_DAYS);
 export const bodyKey = (kind: string, body: unknown) => kind + ':' + canonical(body);

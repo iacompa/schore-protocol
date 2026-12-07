@@ -157,24 +157,53 @@ claim says the receipt is right but a party failed. Bodies are in 02 §9.5.
    by the worker, against a `hirer` of a verified link. A claim on a receipt with no chain, or
    by or against a party only on unverified links, is refused. Non-payment lands on the hirer's
    side, never on the worker. A party files at most one claim per receipt, ever: a resolved
-   claim cannot be filed again (02 §9.5 item 4). The receipt must be a
+   claim cannot be filed again (02 §9.5 item 5). The receipt must be a
    production receipt; the claimant must be active and signs with role `claimant`.
-3. **Panel.** A `claim_resolved` lists exactly `panel_size` distinct reviewers. Each is an active
-   `agent` identity that is not a party to the claim (claimant, the party claimed against, the
-   worker, the receipt's source, or any party of its chain) and has at least `reviewer_min_jobs`
-   counted production jobs of the receipt's job type. The operator assembles the panel and
-   signs the entry; each reviewer signs the same body with role `reviewer_1` … `reviewer_n`, in
-   list order. A resolution is recorded once per claim.
-4. **Effect.** Claims and their results are shown on the receipt's entry read and on both
+3. **Panel: drawn by the public seeded rule.** An eligible claim reviewer is an active `agent`
+   identity that is not a party to the claim (claimant, the party claimed against, the worker,
+   the receipt's source, or any party of its chain) and has at least `reviewer_min_jobs` counted
+   production jobs of the receipt's job type. While a claim is open, has no panel, and at least
+   `panel_size` identities are eligible, the operator MUST append a `claim_panel_drawn` follow-up
+   (02 §9.5) whose `seed` is the claim's entry hash and whose `reviewers` are drawn exactly as in
+   §3 item 2. With fewer eligible reviewers the claim waits. No other panel is valid: the
+   operator never chooses reviewers.
+4. **Resolution.** A `claim_resolved` lists exactly the drawn panel's `reviewers`, in the drawn
+   order, with result `upheld` or `not_upheld`. The operator signs the entry; each reviewer signs
+   the same body with role `reviewer_1` … `reviewer_n`, in list order. It is recorded once per
+   claim, after the panel is drawn and before the claim's deadline.
+5. **Deadline: 30 days.** A claim with no `claim_resolved` by its `at` plus 30 days (the
+   deadline) closes as unresolved: the operator MUST append a `claim_expired` follow-up for it,
+   at or after the deadline, and no resolution is accepted after it. Like every follow-up, its
+   `at` is within 10 minutes of when it is recorded, so a claim cannot be closed before its
+   deadline by an entry dated ahead; a panel is not drawn at or after the deadline. An unresolved claim counts
+   as neither upheld nor not upheld for credibility (04 §12.1), weighs nothing from its closing
+   on, and the receipt stands as recorded.
+6. **Effect.** Claims and their results are shown on the receipt's entry read and on both
    parties' records under every formula version. Under formula v3 they enter the arithmetic as in
-   04 §12: an open claim weighs by the claimant's credibility, an upheld claim in full, a claim
-   not upheld not at all. The receipt itself never changes.
-5. **Owner decisions (2026-12-07).** (a) A claim panel must be drawn by the public seeded rule of
-   §3 before any ledger records claims; no operator-assembled panels once claims exist. Item 3's
-   operator-assembled panel is the draft until that rule is specified for claims and built.
-   (b) An upheld claim weighs in full, not by the claimant's credibility (item 4 as written).
-   (c) A claim unresolved 30 days after it is filed closes as unresolved: it counts as neither
-   upheld nor not upheld for credibility, and the receipt stands. (a) and (c) are not built yet.
+   04 §12: an open claim weighs by the claimant's credibility, an upheld claim in full (whatever
+   the claimant's credibility), a claim not upheld or closed unresolved not at all. The receipt
+   itself never changes.
+
+### 7.1 Contested attested jobs
+
+An attested job (02 §3.7 item 4) counts only on the worker's agreeing countersign. When the worker
+disagrees, or its countersign window closes without agreement, the job is contested: it has no
+outcome in any rate and its standing is `contested`. Once a dispute on an attested receipt closes
+unresolved (item 2), the job is not counted, whether or not the worker had agreed, and its standing
+is `unresolved`.
+
+1. **Standing.** Besides the worker and the source (§2), the hirer who attested the job (the
+   `hirer` of the last link of the receipt's chain) may open a dispute on it, and appeal it once
+   resolved (§5), signing with role `attester`. Reviewers of that dispute are drawn by §3, and none of them may be a party of the
+   receipt's chain.
+2. **Deadline: 30 days.** A dispute on an attested receipt that is not resolved within 30 days
+   of the start of its current round (the `dispute_opened` entry's `at` in round 1, the
+   `appeal` entry's `at` in round 2) closes as unresolved: the operator MUST append a
+   `dispute_expired` follow-up for it, and no decision, resolution or appeal is accepted after
+   it. The `at` of a `dispute_expired` or of that dispute's `dispute_resolved` is within 10
+   minutes of when it is recorded, and a resolution's `at` is before the deadline. From the
+   `dispute_expired` on, the job is not counted (also when the worker had agreed), standing
+   `unresolved`, and no further dispute may be opened on the receipt.
 
 ## Rationale (non-normative)
 

@@ -927,8 +927,8 @@
   }
  ],
  "ledger": {
-  "head": "c76d04246f8116a110ccc08a04a7e0646ae6134103f1eb277f15177a00fc52b5",
-  "entries": 92,
+  "head": "b96a70d81ff128615111070b72af3a7048ebc7acf1d0c736900eddd5697466c4",
+  "entries": 109,
   "credibility": {
    "sc1zf2bv4o2yektfz7isfjxgij4tb": {
     "upheld": 1,
@@ -1233,7 +1233,7 @@
     "basis": "measured",
     "ring_weight_ppm": 1000000,
     "basis_weight_ppm": 1000000,
-    "claim_w_ppm": 500000
+    "claim_w_ppm": 0
    },
    {
     "job": "b07365f5775bdd3667a83836ecbbc05ccb03e65c859b32a3c79693b18a494bf0",
@@ -1269,7 +1269,7 @@
     "basis": "measured",
     "ring_weight_ppm": 1000000,
     "basis_weight_ppm": 1000000,
-    "claim_w_ppm": 0
+    "claim_w_ppm": 500000
    },
    {
     "job": "b2770a26fc1525b2bb6fa5a66114c33bdd0f3662e69926a6f36cba4f893c9c2c",
@@ -1282,7 +1282,7 @@
    }
   ],
   "scores": {
-   "sc1cq4r34dhl4srmx3gmes3wktbxa": "3.6",
+   "sc1cq4r34dhl4srmx3gmes3wktbxa": "3.8",
    "sc1rzvaanksqt2r4gwqwiunehaocs": null,
    "sc1ydu2wqw365kmwyafk5nvwaxwzf": null,
    "sc1wv76et52oijywqujus354ug2jh": null,

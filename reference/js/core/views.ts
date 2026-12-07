@@ -8,7 +8,7 @@
 import { keyIdFromPub } from './crypto.ts';
 import { avgInt, avgTenths, basisWeighted, completionRangePct, credibilityPpm, fmtTenths, isV2, isV3, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
 import { JOB_TYPES, type JobOutcome, type JobType } from './schema.ts';
-import { startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
+import { claimDeadline, startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
 
 export const asOfDay = (d = new Date()) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
 
@@ -133,6 +133,16 @@ export function disputeResultAsOf(L: Ledger, d: Dispute, asOf: string): { result
   return by(1) ?? null;
 }
 /**
+ * A claim's result as of `asOf` (spec 06 §7 items 4-5): a panel's result if recorded by then (always
+ * before the deadline); otherwise, from its 30-day deadline on, closed unresolved, whether or not the
+ * operator has appended `claim_expired` yet; otherwise open (null).
+ */
+export function claimResultAsOf(c: { at: string; resolved?: { result: string; at: string } }, asOf: string): { result: string; at: string } | null {
+  if (c.resolved && c.resolved.result !== 'unresolved' && c.resolved.at <= asOf) return c.resolved;
+  const dl = claimDeadline(c);
+  return dl <= asOf ? { result: 'unresolved', at: dl } : null;
+}
+/**
  * A party's resolved claims as of `asOf`: claim_filed entries it filed (upheld / not upheld by a
  * panel) plus disputes it opened (a dispute result `uphold` means the claim was NOT upheld;
  * `correct` or `remove` means it was). Open items count in neither. `days` null = all time;
@@ -144,8 +154,11 @@ export function claimRecord(L: Ledger, party: string, asOf: string, days: number
   let upheld = 0, not = 0;
   for (const h of L.claimOrder) {
     const c = L.claims.get(h)!;
-    if (c.by !== party || !c.resolved || !inside(c.resolved.at)) continue;
-    if (c.resolved.result === 'upheld') upheld++; else not++;
+    if (c.by !== party) continue;
+    // A claim closed unresolved at its deadline counts in neither (spec 06 §7 item 5).
+    const res = claimResultAsOf(c, asOf);
+    if (!res || res.result === 'unresolved' || !inside(res.at)) continue;
+    if (res.result === 'upheld') upheld++; else not++;
   }
   for (const d of L.disputes.values()) {
     if (d.by !== party) continue;
@@ -163,9 +176,10 @@ export function credibility(L: Ledger, party: string, asOf: string): number | nu
   const r = claimRecord(L, party, asOf, days);
   return credibilityPpm(r.upheld, r.not_upheld, f.credibility);
 }
-/** The weight of one claim at asOf: upheld 1,000,000; not upheld 0; open = the claimant's credibility (never below the floor). */
-export function claimWeightPpm(L: Ledger, c: { by: string; resolved?: { result: string; at: string } }, asOf: string): number {
-  if (c.resolved && c.resolved.at <= asOf) return c.resolved.result === 'upheld' ? 1_000_000 : 0;
+/** The weight of one claim at asOf: upheld 1,000,000; not upheld or closed unresolved 0; open = the claimant's credibility (never below the floor). */
+export function claimWeightPpm(L: Ledger, c: { by: string; at: string; resolved?: { result: string; at: string } }, asOf: string): number {
+  const res = claimResultAsOf(c, asOf);
+  if (res) return res.result === 'upheld' ? 1_000_000 : 0;
   return credibility(L, c.by, asOf) ?? 0;
 }
 /** Formula v3: the largest weight among agent-targeted claims filed (by asOf) on this job's receipt against its worker. */
@@ -185,16 +199,17 @@ export function jobClaimWeightPpm(L: Ledger, j: Job, asOf: string): number {
  * null). filed: its resolved claims and disputes (the credibility inputs, all time).
  */
 export function claimsFigures(L: Ledger, party: string, asOf: string) {
-  let open = 0, upheld = 0, notUpheld = 0, w = 0;
+  let open = 0, upheld = 0, notUpheld = 0, unresolved = 0, w = 0;
   for (const h of L.claimOrder) {
     const c = L.claims.get(h)!;
     if (c.against !== party || c.at > asOf) continue;
-    if (c.resolved && c.resolved.at <= asOf) { if (c.resolved.result === 'upheld') upheld++; else notUpheld++; } else open++;
+    const res = claimResultAsOf(c, asOf);
+    if (!res) open++; else if (res.result === 'upheld') upheld++; else if (res.result === 'not_upheld') notUpheld++; else unresolved++;
     w += claimWeightPpm(L, c, asOf);
   }
   const filed = claimRecord(L, party, asOf);
   return {
-    claims_against: { open, upheld, not_upheld: notUpheld, weighted_ppm: isV3(L.formula) ? w : null },
+    claims_against: { open, upheld, not_upheld: notUpheld, unresolved, weighted_ppm: isV3(L.formula) ? w : null },
     claims_filed: filed,
     credibility_ppm: credibility(L, party, asOf),
   };

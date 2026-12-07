@@ -567,7 +567,10 @@ worker's score. Under formula v1 and v2 claims and bases are shown, never scored
    `dispute_resolved` is at or before `as_of` (06 §4). A claim resolved `upheld` counts in
    `U`; `not_upheld` counts in `N`. A dispute resolved `uphold` (the entry stands) counts in
    `N` for the party that opened it; `correct` or `remove` counts in `U`. Open claims and open
-   disputes count in neither. Disputes are read as of `as_of`: a dispute appealed at or before
+   disputes count in neither, and so does a claim closed unresolved: a claim with no
+   `claim_resolved` by its deadline (its `at` plus 30 days, 06 §7 item 5) is closed from that
+   instant in every read as of that time or later, whether or not `claim_expired` is recorded yet, and
+   weighs 0 (§12.3). Disputes are read as of `as_of`: a dispute appealed at or before
    `as_of` whose round 2 is not resolved by `as_of` is open and counts in neither; after its
    round 2 resolves, the round-2 result counts (06 §5).
 2. With `credibility.window` `all` every resolution counts; with `long` or `short`, only

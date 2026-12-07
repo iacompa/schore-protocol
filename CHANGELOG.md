@@ -7,6 +7,37 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: seeded claim panels, 30-day deadlines, contested attested jobs (drift rows 58, 74, 75)
+
+Owner decisions, draft in place (formula v3 and claims are on no running ledger).
+
+- **Claim panels are drawn, never picked** (06 §7 item 3). New operator follow-up
+  `claim_panel_drawn` `{v, claim, reviewers, seed, at}`: the seeded rule of 06 §3 with
+  seed = the claim's entry hash, over active agents that are not a party to the claim and have
+  `reviewer_min_jobs` counted jobs of the job type. A `claim_resolved` MUST list exactly the drawn
+  panel, in drawn order.
+- **Claims close after 30 days** (06 §7 item 5). New follow-up `claim_expired` `{v, claim, at}`
+  at or after the claim's `at` + 30 days; no resolution is accepted from the deadline on. A claim
+  closed unresolved counts in neither U nor N and weighs 0; reads as of any time after the deadline
+  show it closed (04 §12.1). `claims_against` gains `unresolved` on agent and org reads (05), so the
+  v1 and v2 expected files gain `"unresolved": 0` and nothing else.
+- **Contested attested jobs** (06 §7.1). The hirer who attested a receipt may dispute and appeal
+  it (role `attester`); no party of its chain sits on the panel. A dispute on an attested receipt
+  not resolved within 30 days of its round's start closes unresolved: new follow-up
+  `dispute_expired` `{v, dispute, round, at}`; the job stays not counted, standing `unresolved`.
+- Schemas for the three bodies, `entry.schema.json`, spec 02, 03, 04, 05, 06 and appendix A
+  updated. `vectors/sample-ledger-v3.ndjson` and `formula-v3-vectors.json` regenerated (SAMPLE):
+  every resolved claim is resolved by its drawn panel (three of the six close unresolved), and the sample adds a contested attested job, an
+  attester's dispute, a March claim and the three closing follow-ups. The Python formula v3 check
+  applies the deadline and attested-agreement rules; its two negative controls now run at a
+  February snapshot on the exact score (at AS_OF the claim they relied on has closed).
+- **Follow-ups are dated when recorded.** The `at` of `claim_panel_drawn`, `claim_expired`,
+  `dispute_expired`, and of `dispute_resolved` on an attested receipt, must be within 10 minutes of
+  when the entry is recorded; a claim panel is not drawn, and an attested dispute not resolved, at or
+  after the deadline. So the operator cannot close a claim or dispute early by dating an entry ahead.
+  An attested receipt whose dispute closed unresolved is not counted in any read, also when the
+  worker had agreed; a further dispute on it is refused with its own message.
+
 ### 2026-12-07: a successor signs its own succession (drift row 84)
 
 Owner decision. A `retirement` that names a `successor` MUST also be signed by that successor

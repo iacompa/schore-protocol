@@ -4,9 +4,14 @@
 import { canonical, sha256hex } from './crypto.ts';
 import { pct, scoreTenths } from './formula.ts';
 import type { JobType, Outcome } from './schema.ts';
-import { OUTCOME_ORDER, countersignDeadline, jobDeadline, windowDays, type Ledger } from './state.ts';
+import { OUTCOME_ORDER, claimDeadline, countersignDeadline, jobDeadline, windowDays, type Ledger } from './state.ts';
 
 export interface FollowUp { kind: string; body: Record<string, unknown> }
+
+/** The public seeded draw (spec 06 §3 item 2): sort eligible ids by SHA-256(seed + ":" + id) hex, take the first n. */
+export function drawPanel(seed: string, eligible: string[], n: number): string[] {
+  return eligible.map((id) => ({ id, k: sha256hex(seed + ':' + id) })).sort((a, b) => (a.k < b.k ? -1 : 1)).slice(0, n).map((x) => x.id);
+}
 
 export function followUps(L: Ledger, now: string): FollowUp[] {
   const f = L.formula;
@@ -31,12 +36,17 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
   for (const d of L.disputes.values()) {
     // The target is a receipt or a job lapse; panel weights use its job type either way.
     const t = L.disputeTarget(d.target)!;
+    if (d.status === 'expired') continue;
+    // A dispute on an attested receipt unresolved 30 days into its round closes as unresolved (spec 06 §7.1).
+    if (d.status !== 'resolved' && L.disputeExpires(d) && now >= L.disputeDeadline(d)) {
+      out.push({ kind: 'dispute_expired', body: { v: 1, dispute: d.hash, round: d.round, at: now } });
+      continue;
+    }
     if (d.status === 'awaiting_panel') {
       const elig = L.eligibleReviewers(d);
       if (elig.length >= f.panel_size) {
         const seed = d.round === 1 ? d.hash : sha256hex(d.hash + ':round:' + d.round);
-        const reviewers = elig.map((id) => ({ id, k: sha256hex(seed + ':' + id) })).sort((a, b) => (a.k < b.k ? -1 : 1)).slice(0, f.panel_size).map((x) => x.id);
-        out.push({ kind: 'panel_drawn', body: { v: 1, dispute: d.hash, round: d.round, reviewers, seed, at: now } });
+        out.push({ kind: 'panel_drawn', body: { v: 1, dispute: d.hash, round: d.round, reviewers: drawPanel(seed, elig, f.panel_size), seed, at: now } });
       }
     } else if (d.status === 'in_review' && d.panel) {
       const weights = d.panel.map((p) => L.reviewerWeightPpm(p, t.job_type));
@@ -80,6 +90,22 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
     }
   }
 
+  // Claims (spec 06 §7): a 30-day deadline, and a panel drawn by the same public seeded rule as disputes.
+  for (const h of L.claimOrder) {
+    const c = L.claims.get(h)!;
+    if (c.resolved) continue;
+    if (now >= claimDeadline(c)) {
+      out.push({ kind: 'claim_expired', body: { v: 1, claim: c.hash, at: now } });
+      continue;
+    }
+    if (c.panel) continue;
+    const elig = L.eligibleClaimReviewers(c);
+    if (elig.length >= f.panel_size) {
+      const seed = c.hash;
+      out.push({ kind: 'claim_panel_drawn', body: { v: 1, claim: c.hash, reviewers: drawPanel(seed, elig, f.panel_size), seed, at: now } });
+    }
+  }
+
   // Recall scan: the newest tool version against the one before it, per job type.
   const groups = new Map<string, Map<string, { first: number; items: { outcome: Outcome; ratings: any; finished_at: string }[] }>>();
   for (const r of L.countedReceipts((x) => x.body.source === 'production' && x.body.tool_version !== null)) {
@@ -112,7 +138,7 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
 }
 
 /** Entries the operator appends on its own; every reader can re-derive each one (spec 03 §3.4). */
-export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed', 'job_lapsed']);
+export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed', 'job_lapsed', 'dispute_expired', 'claim_panel_drawn', 'claim_expired']);
 
 /**
  * Is this operator follow-up exactly one the rules compute from the state just before it?

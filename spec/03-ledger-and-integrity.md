@@ -14,7 +14,8 @@ Status: draft, normative. Keywords as in 00 §1.
    valid at its position.
 5. **Follow-ups.** After accepting a write, the operator computes the follow-up entries
    (lapses (abandoned) of started jobs, 02 §9.2; countersign lapses, 02 §3.3; panel
-   draws, resolutions and recall notices, 06) against the new state and MUST append them,
+   draws, resolutions and recall notices, 06; and, in the draft, dispute deadlines on attested
+   receipts, claim-panel draws and claim deadlines, 06 §7) against the new state and MUST append them,
    signed with the operator key, before accepting the next write. It appends them one at a
    time: compute, append the first, recompute, and repeat until none is due. Lapses
    (abandoned) are computed first, oldest start (lowest `seq`) first, then countersign

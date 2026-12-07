@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/claim_expired.schema.json",
+  "title": "Entry body: claim_expired",
+  "description": "Operator follow-up (spec 06 §7 item 5): a claim with no resolution by its at plus 30 days closes as unresolved. Signed by the operator only. Rules not expressible here: the claim is open and at is at or after its deadline. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "claim",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "claim": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

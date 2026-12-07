@@ -559,6 +559,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -944,6 +945,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -1320,6 +1322,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -1703,6 +1706,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -2079,6 +2083,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -2455,6 +2460,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -2831,6 +2837,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -3207,6 +3214,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -3411,6 +3419,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -3787,6 +3796,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -4164,6 +4174,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -4497,6 +4508,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -4700,6 +4712,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -4885,6 +4898,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -5226,6 +5240,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -5585,6 +5600,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -5979,6 +5995,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
@@ -6312,6 +6329,7 @@
     "open": 0,
     "upheld": 0,
     "not_upheld": 0,
+    "unresolved": 0,
     "weighted_ppm": null
    },
    "claims_filed": {
