@@ -1,0 +1,136 @@
+{
+  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
+  "platform_event": "GitLab webhook, object_kind pipeline",
+  "fields_used": {
+    "object_attributes.status": "success -> completed, failed -> blocked (candidate); canceled, skipped, manual and other values undecided, see README; running, pending, created produce no receipt yet",
+    "object_attributes.duration": "duration_sec",
+    "object_attributes.finished_at": "finished_at, converted to YYYY-MM-DDTHH:MM:SSZ in UTC"
+  },
+  "fields_from_the_source": {
+    "receipt_id, proof, agent, tool_calls": "as for GitHub workflow runs",
+    "runtime": "the agent software, version and model as the agent or source reports them, null where not reported (spec 02 §3.1)"
+  },
+  "fields_dropped": {
+    "user.name, user.username, user.email, user.avatar_url": "name and contact a person (spec 02 §7.1 items 1-2)",
+    "commit.message, commit.title": "content (item 3)",
+    "commit.author.name, commit.author.email": "a person's name and contact (items 1-2)",
+    "object_attributes.ref": "branch or tag name: free text (items 1, 3)",
+    "object_attributes.url, commit.url, project.web_url, project.path_with_namespace": "locate a possibly private project (item 7)"
+  },
+  "samples": [
+    {
+      "event": {
+        "object_kind": "pipeline",
+        "object_attributes": {
+          "status": "success",
+          "duration": 412,
+          "finished_at": "2026-11-30 12:06:52 UTC",
+          "ref": "SAMPLE-DROPPED",
+          "url": "SAMPLE-DROPPED"
+        },
+        "user": {
+          "name": "SAMPLE-DROPPED",
+          "username": "SAMPLE-DROPPED",
+          "email": "SAMPLE-DROPPED",
+          "avatar_url": "SAMPLE-DROPPED"
+        },
+        "commit": {
+          "message": "SAMPLE-DROPPED",
+          "title": "SAMPLE-DROPPED",
+          "url": "SAMPLE-DROPPED",
+          "author": {
+            "name": "SAMPLE-DROPPED",
+            "email": "SAMPLE-DROPPED"
+          }
+        },
+        "project": {
+          "web_url": "SAMPLE-DROPPED",
+          "path_with_namespace": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-pipeline-0001",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-ci",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "completed",
+        "duration_sec": 412,
+        "tool_calls": 17,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-pipeline-proof-0001",
+        "finished_at": "2026-11-30T12:06:52Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    },
+    {
+      "event": {
+        "object_kind": "pipeline",
+        "object_attributes": {
+          "status": "failed",
+          "duration": 75,
+          "finished_at": "2026-11-30 13:01:15 UTC",
+          "ref": "SAMPLE-DROPPED",
+          "url": "SAMPLE-DROPPED"
+        },
+        "user": {
+          "name": "SAMPLE-DROPPED",
+          "username": "SAMPLE-DROPPED",
+          "email": "SAMPLE-DROPPED",
+          "avatar_url": "SAMPLE-DROPPED"
+        },
+        "commit": {
+          "message": "SAMPLE-DROPPED",
+          "title": "SAMPLE-DROPPED",
+          "url": "SAMPLE-DROPPED",
+          "author": {
+            "name": "SAMPLE-DROPPED",
+            "email": "SAMPLE-DROPPED"
+          }
+        },
+        "project": {
+          "web_url": "SAMPLE-DROPPED",
+          "path_with_namespace": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-pipeline-0002",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-ci",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "blocked",
+        "duration_sec": 75,
+        "tool_calls": 5,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-pipeline-proof-0002",
+        "finished_at": "2026-11-30T13:01:15Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    }
+  ]
+}

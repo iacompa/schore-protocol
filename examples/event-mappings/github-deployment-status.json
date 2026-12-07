@@ -1,0 +1,119 @@
+{
+  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
+  "platform_event": "GitHub webhook deployment_status, action created",
+  "fields_used": {
+    "deployment_status.state": "success -> completed, failure or error -> blocked (candidate); pending, queued, in_progress produce no receipt yet",
+    "deployment_status.created_at": "finished_at"
+  },
+  "fields_from_the_source": {
+    "duration_sec": "the source's own measure from the start of the deployment job",
+    "receipt_id, proof, agent, tool_calls": "as for workflow runs",
+    "runtime": "the agent software, version and model as the agent or source reports them, null where not reported (spec 02 §3.1)"
+  },
+  "fields_dropped": {
+    "sender.login, deployment_status.creator.login": "name a person (spec 02 §7.1 items 1-2)",
+    "deployment_status.description": "free text (item 3)",
+    "deployment_status.environment": "free text chosen by the repository owner (item 3)",
+    "deployment_status.target_url, deployment_status.environment_url, deployment_status.log_url, repository.full_name": "locate private systems and logs (item 7)"
+  },
+  "samples": [
+    {
+      "event": {
+        "action": "created",
+        "sender": {
+          "login": "SAMPLE-DROPPED"
+        },
+        "deployment_status": {
+          "state": "success",
+          "created_at": "2026-11-30T17:05:00Z",
+          "creator": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "description": "SAMPLE-DROPPED",
+          "environment": "SAMPLE-DROPPED",
+          "target_url": "SAMPLE-DROPPED",
+          "environment_url": "SAMPLE-DROPPED",
+          "log_url": "SAMPLE-DROPPED"
+        },
+        "repository": {
+          "full_name": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-deploy-0001",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-deploy",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "completed",
+        "duration_sec": 310,
+        "tool_calls": 9,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-deploy-proof-0001",
+        "finished_at": "2026-11-30T17:05:00Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    },
+    {
+      "event": {
+        "action": "created",
+        "sender": {
+          "login": "SAMPLE-DROPPED"
+        },
+        "deployment_status": {
+          "state": "failure",
+          "created_at": "2026-11-30T18:02:00Z",
+          "creator": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "description": "SAMPLE-DROPPED",
+          "environment": "SAMPLE-DROPPED",
+          "target_url": "SAMPLE-DROPPED",
+          "environment_url": "SAMPLE-DROPPED",
+          "log_url": "SAMPLE-DROPPED"
+        },
+        "repository": {
+          "full_name": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-deploy-0002",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-deploy",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "blocked",
+        "duration_sec": 120,
+        "tool_calls": 4,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-deploy-proof-0002",
+        "finished_at": "2026-11-30T18:02:00Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    }
+  ]
+}

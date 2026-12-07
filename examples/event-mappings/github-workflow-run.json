@@ -1,0 +1,143 @@
+{
+  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
+  "platform_event": "GitHub webhook workflow_run, action completed",
+  "fields_used": {
+    "workflow_run.status": "only completed runs produce a receipt",
+    "workflow_run.conclusion": "outcome: success -> completed, failure -> blocked (candidate; every other value undecided, see README)",
+    "workflow_run.run_started_at, workflow_run.updated_at": "duration_sec = updated_at - run_started_at; finished_at = updated_at"
+  },
+  "fields_from_the_source": {
+    "receipt_id, proof": "the source's own opaque ids for the job, not the platform's run id or URL",
+    "agent": "the key id from the agent's presentation before the job (spec 07 §4), never the event's actor",
+    "tool_calls": "counted by the source from the agent's own API calls in the session; the event has no such field",
+    "runtime": "the agent software, version and model as the agent or source reports them, null where not reported (spec 02 §3.1)"
+  },
+  "fields_dropped": {
+    "sender.login, workflow_run.actor.login, workflow_run.triggering_actor.login": "name a person (spec 02 §7.1 items 1-2)",
+    "workflow_run.head_commit.message": "content (item 3)",
+    "workflow_run.head_commit.author.name, workflow_run.head_commit.author.email": "a person's name and contact (items 1-2)",
+    "workflow_run.head_branch": "free text that may carry a name or a ticket title (items 1, 3)",
+    "workflow_run.name": "free text chosen by the repository owner (item 3)",
+    "workflow_run.html_url, repository.full_name": "locate a possibly private repository (item 7)"
+  },
+  "samples": [
+    {
+      "event": {
+        "action": "completed",
+        "sender": {
+          "login": "SAMPLE-DROPPED"
+        },
+        "workflow_run": {
+          "status": "completed",
+          "conclusion": "success",
+          "run_started_at": "2026-11-30T10:00:00Z",
+          "updated_at": "2026-11-30T10:04:12Z",
+          "name": "SAMPLE-DROPPED",
+          "head_branch": "SAMPLE-DROPPED",
+          "html_url": "SAMPLE-DROPPED",
+          "actor": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "triggering_actor": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "head_commit": {
+            "message": "SAMPLE-DROPPED",
+            "author": {
+              "name": "SAMPLE-DROPPED",
+              "email": "SAMPLE-DROPPED"
+            }
+          }
+        },
+        "repository": {
+          "full_name": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-ci-0001",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-ci",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "completed",
+        "duration_sec": 252,
+        "tool_calls": 14,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-ci-proof-0001",
+        "finished_at": "2026-11-30T10:04:12Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    },
+    {
+      "event": {
+        "action": "completed",
+        "sender": {
+          "login": "SAMPLE-DROPPED"
+        },
+        "workflow_run": {
+          "status": "completed",
+          "conclusion": "failure",
+          "run_started_at": "2026-11-30T11:00:00Z",
+          "updated_at": "2026-11-30T11:01:30Z",
+          "name": "SAMPLE-DROPPED",
+          "head_branch": "SAMPLE-DROPPED",
+          "html_url": "SAMPLE-DROPPED",
+          "actor": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "triggering_actor": {
+            "login": "SAMPLE-DROPPED"
+          },
+          "head_commit": {
+            "message": "SAMPLE-DROPPED",
+            "author": {
+              "name": "SAMPLE-DROPPED",
+              "email": "SAMPLE-DROPPED"
+            }
+          }
+        },
+        "repository": {
+          "full_name": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-ci-0002",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-ci",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "blocked",
+        "duration_sec": 90,
+        "tool_calls": 6,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-ci-proof-0002",
+        "finished_at": "2026-11-30T11:01:30Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    }
+  ]
+}

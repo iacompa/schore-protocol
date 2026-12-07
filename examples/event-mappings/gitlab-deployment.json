@@ -1,0 +1,117 @@
+{
+  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
+  "platform_event": "GitLab webhook, object_kind deployment",
+  "fields_used": {
+    "status": "success -> completed, failed -> blocked (candidate); canceled and blocked undecided, see README; running produces no receipt yet",
+    "status_changed_at": "finished_at, converted to UTC"
+  },
+  "fields_from_the_source": {
+    "duration_sec": "the source's own measure from the start of the deployment job",
+    "receipt_id, proof, agent, tool_calls": "as for GitHub workflow runs",
+    "runtime": "the agent software, version and model as the agent or source reports them, null where not reported (spec 02 §3.1)"
+  },
+  "fields_dropped": {
+    "user.name, user.username, user.email, user_url": "name and contact a person (spec 02 §7.1 items 1-2)",
+    "commit_title": "content (item 3)",
+    "environment, environment_slug": "free text chosen by the project owner (item 3)",
+    "deployable_url, commit_url, environment_external_url, project.web_url": "locate private systems (item 7)"
+  },
+  "samples": [
+    {
+      "event": {
+        "object_kind": "deployment",
+        "status": "success",
+        "status_changed_at": "2026-11-30 19:10:03 +0000",
+        "user": {
+          "name": "SAMPLE-DROPPED",
+          "username": "SAMPLE-DROPPED",
+          "email": "SAMPLE-DROPPED"
+        },
+        "user_url": "SAMPLE-DROPPED",
+        "commit_title": "SAMPLE-DROPPED",
+        "environment": "SAMPLE-DROPPED",
+        "environment_slug": "SAMPLE-DROPPED",
+        "deployable_url": "SAMPLE-DROPPED",
+        "commit_url": "SAMPLE-DROPPED",
+        "environment_external_url": "SAMPLE-DROPPED",
+        "project": {
+          "web_url": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-gldeploy-0001",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-deploy",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "completed",
+        "duration_sec": 280,
+        "tool_calls": 8,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-gldeploy-proof-0001",
+        "finished_at": "2026-11-30T19:10:03Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    },
+    {
+      "event": {
+        "object_kind": "deployment",
+        "status": "failed",
+        "status_changed_at": "2026-11-30 20:00:41 +0000",
+        "user": {
+          "name": "SAMPLE-DROPPED",
+          "username": "SAMPLE-DROPPED",
+          "email": "SAMPLE-DROPPED"
+        },
+        "user_url": "SAMPLE-DROPPED",
+        "commit_title": "SAMPLE-DROPPED",
+        "environment": "SAMPLE-DROPPED",
+        "environment_slug": "SAMPLE-DROPPED",
+        "deployable_url": "SAMPLE-DROPPED",
+        "commit_url": "SAMPLE-DROPPED",
+        "environment_external_url": "SAMPLE-DROPPED",
+        "project": {
+          "web_url": "SAMPLE-DROPPED"
+        }
+      },
+      "receipt_body": {
+        "v": 1,
+        "receipt_id": "sample-gldeploy-0002",
+        "source_id": "sample-dev-source",
+        "agent": "sc17t6vostdpkofp46ieojv7bowww",
+        "tool": "sample-deploy",
+        "tool_version": null,
+        "job_type": "other",
+        "outcome": "blocked",
+        "duration_sec": 95,
+        "tool_calls": 3,
+        "tokens": null,
+        "runtime": {
+          "software": "sample-runtime",
+          "software_version": null,
+          "model": null
+        },
+        "proof": "sample-gldeploy-proof-0002",
+        "finished_at": "2026-11-30T20:00:41Z",
+        "source": "production",
+        "task_id": null,
+        "terms": {
+          "profile": "other/v1",
+          "countersign_days": 7
+        }
+      }
+    }
+  ]
+}
