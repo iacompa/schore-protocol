@@ -1,11 +1,11 @@
 {
-  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
+  "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. The receipts use the job type code_change and its draft completion profile code_change/v1 (spec 02 §3.4; owner decision 2026-12-07): merged within 7 days -> completed; closed without merging, or not merged within the wait -> blocked. See examples/event-mappings/README.md.",
   "platform_event": "GitLab webhook, object_kind merge_request, object_attributes.action merge",
   "event_selectors": [
     "object_kind"
   ],
   "fields_used": {
-    "object_attributes.action, object_attributes.state": "action merge with state merged -> completed (candidate); action close -> blocked (candidate)",
+    "object_attributes.action, object_attributes.state": "action merge with state merged -> completed (code_change/v1); action close -> blocked (code_change/v1)",
     "object_attributes.merged_at, object_attributes.updated_at": "finished_at = merged_at, converted to UTC; for a close, updated_at"
   },
   "fields_from_the_source": {
@@ -57,7 +57,7 @@
         "agent": "sc17t6vostdpkofp46ieojv7bowww",
         "tool": "sample-code-host",
         "tool_version": null,
-        "job_type": "other",
+        "job_type": "code_change",
         "outcome": "completed",
         "duration_sec": 1500,
         "tool_calls": 33,
@@ -72,7 +72,7 @@
         "source": "production",
         "task_id": null,
         "terms": {
-          "profile": "other/v1",
+          "profile": "code_change/v1",
           "countersign_days": 7
         }
       }

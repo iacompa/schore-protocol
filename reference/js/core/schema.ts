@@ -5,7 +5,12 @@ import { PROFILE_RE } from './profiles.ts';
 
 type Check = (v: unknown, path: string) => string | null;
 
-export const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'] as const;
+export const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'] as const;
+/**
+ * The job types every formula body's difficulty_tier lists (the v1 set). A job type added later (code_change,
+ * draft, 2026-12-07) is not in a formula body, so every published formula entry stays valid; it reads tier 1.
+ */
+export const FORMULA_JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 export const OUTCOMES = ['completed', 'partial', 'blocked'] as const;
 export type Outcome = (typeof OUTCOMES)[number];
@@ -142,7 +147,7 @@ const formulaFields = (outcome_milli: Check) => ({
   outcome_weight_milli: int(0, 1000), rating_weight_milli: int(0, 1000),
   decay_unit_days: int(1, 365), decay_table_ppm: arr(int(0, 1_000_000), 600),
   min_cohort: int(1, 100000), early_below: int(1, 1000000),
-  difficulty_tier: obj(Object.fromEntries(JOB_TYPES.map((j) => [j, int(1, 3)]))),
+  difficulty_tier: obj(Object.fromEntries(FORMULA_JOB_TYPES.map((j) => [j, int(1, 3)]))),
   tier_weight_tenths: obj({ t1: int(1, 100), t2: int(1, 100), t3: int(1, 100) }),
   reviewer_min_jobs: int(1, 1000000), reviewer_full_weight_jobs: int(1, 1000000), panel_size: int(1, 15),
   recall_min_jobs: int(1, 100000), recall_score_drop_tenths: int(1, 50), recall_completion_drop_pct: int(1, 100),

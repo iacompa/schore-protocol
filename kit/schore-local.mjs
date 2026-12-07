@@ -44,7 +44,7 @@ export const KIT_THRESHOLDS = Object.freeze({
 
 const T = KIT_THRESHOLDS;
 const DAY_MS = 86_400_000;
-const JOB_TYPE_WORDS = { booking: 'booking', contract: 'contract', payment: 'payment', follow_up: 'follow-up', voice_setup: 'voice setup', crm_update: 'CRM update', other: 'other' };
+const JOB_TYPE_WORDS = { booking: 'booking', contract: 'contract', payment: 'payment', follow_up: 'follow-up', voice_setup: 'voice setup', crm_update: 'CRM update', code_change: 'code change', other: 'other' };
 const typeWord = (t) => JOB_TYPE_WORDS[t] ?? String(t);
 const fmtInt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const short = (id) => (typeof id === 'string' && id.length > 14 ? id.slice(0, 10) + '…' : String(id));

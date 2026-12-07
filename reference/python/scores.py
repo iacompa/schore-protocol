@@ -34,7 +34,7 @@ import schore as S  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_EXPORT = os.path.normpath(os.path.join(HERE, "..", "..", "vectors", "sample-ledger.ndjson"))
 DEFAULT_EXPECTED = os.path.normpath(os.path.join(HERE, "..", "..", "vectors", "sample-ledger-expected.json"))
-JOB_TYPES = ["booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "other"]
+JOB_TYPES = ["booking", "contract", "payment", "follow_up", "voice_setup", "crm_update", "code_change", "other"]
 
 # ---------------------------------------------------------------------------
 # integer helpers (spec/04-scoring.md preamble)
@@ -101,7 +101,7 @@ def iso(ms):
 
 # spec/02 §3.4: published completion profiles, profile id -> the job type it is for.
 PROFILES = {"booking/v1": "booking", "crm_update/v1": "crm_update", "follow_up/v1": "follow_up",
-            "payment/v1": "payment", "contract/v1": "contract"}
+            "payment/v1": "payment", "contract/v1": "contract", "code_change/v1": "code_change"}
 # spec/02 §3.3: countersign window limits.
 WINDOW_MIN_DAYS, WINDOW_MAX_DAYS = 1, 30
 MAX_EXTENSIONS, MAX_TOTAL_DAYS = 2, 60
@@ -494,7 +494,7 @@ TRAJECTORY_LABELS = ("improving", "steady", "declining", "stale")
 
 # Fixed display names, used in specializations and gaps texts (spec/05 §7).
 DISPLAY = {"booking": "Booking", "contract": "Contract", "payment": "Payment", "follow_up": "Follow-up",
-           "voice_setup": "Voice setup", "crm_update": "CRM update", "other": "Other"}
+           "voice_setup": "Voice setup", "crm_update": "CRM update", "code_change": "Code change", "other": "Other"}
 
 
 def title_job_type(jt):
@@ -751,7 +751,7 @@ class Reputation:
         """spec/04 §6.2 with the ring weight (spec/04 §10.4): round_half_up(sum over completed jobs of
         tier_weight_tenths x weight_ppm, 1e6), in tenths; weighted_points is this / 10."""
         tw, tier = self.F["tier_weight_tenths"], self.F["difficulty_tier"]
-        total = sum(tw["t%d" % tier[j["job_type"]]] * self.weight_ppm(j) for j in jobs if j["outcome"] == "completed")
+        total = sum(tw["t%d" % tier.get(j["job_type"], 1)] * self.weight_ppm(j) for j in jobs if j["outcome"] == "completed")
         return round_half_up(total, 1_000_000)
 
     # -- trajectory (spec/04 §10.2) --

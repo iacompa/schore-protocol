@@ -174,6 +174,7 @@ The kit command `check-statement` verifies a statement offline (kit/README.md).
    | `follow_up` | Follow-up |
    | `voice_setup` | Voice setup |
    | `crm_update` | CRM update |
+   | `code_change` | Code change |
    | `other` | Other |
 
    Gap texts (§8) use the same display names. Example (SAMPLE): `Rated: Booking — 120 jobs`.

@@ -189,7 +189,7 @@ rows use only jobs with a receipt, because a lapse has no `tool_version`.
 
 **Job types on a card:** those with at least one counted production receipt (under v2: at
 least one terminal production job) for the tool, in this fixed order: `booking`, `contract`, `payment`, `follow_up`, `voice_setup`,
-`crm_update`, `other`.
+`crm_update`, `code_change`, `other`.
 
 **Versions:** a card's per-version rows cover all counted production receipts of the
 tool with that `tool_version`, job types together. A receipt with `tool_version: null`
@@ -331,7 +331,7 @@ Compares a tool version against a baseline version, task by task, over counted
    | `decay_table_ppm` | 61 entries from 1,000,000, halving every 180 days | §4 |
    | `min_cohort` | 20 | §3, §6, §7, 06 |
    | `early_below` | 100 | §3 |
-   | `difficulty_tier` | booking 2, contract 3, payment 3, follow_up 1, voice_setup 2, crm_update 1, other 1 | §6 |
+   | `difficulty_tier` | booking 2, contract 3, payment 3, follow_up 1, voice_setup 2, crm_update 1, other 1 (a job type the formula entry does not list, such as `code_change`, is tier 1) | §6 |
    | `tier_weight_tenths` | t1 10, t2 15, t3 20 | §6.2 |
    | `reviewer_min_jobs`, `reviewer_full_weight_jobs` | 100, 500 | 06 §3 |
    | `panel_size` | 3 | 06 §3 |

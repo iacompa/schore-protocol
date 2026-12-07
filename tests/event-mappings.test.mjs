@@ -1,6 +1,7 @@
 // examples/event-mappings (SAMPLE DATA): every sample receipt body is schema-valid, no
-// dropped event value reaches a receipt, and the sample profile is not a published one,
-// so a ledger refuses these receipts (spec 02 §3.4). The README says so; this holds it.
+// dropped event value reaches a receipt; merges use the draft code_change/v1 profile, and
+// the CI-run and deployment samples use an unpublished profile, so a ledger refuses those
+// (spec 02 §3.4). The README says so; this holds it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -101,11 +102,24 @@ test('negative control: the schema refuses a receipt that carries event content'
   assert.ok(validate('body/receipt.schema.json', b).length > 0);
 });
 
-test('no v1 job type fits: the sample profile is unpublished, and "other" has no profile', { skip: !process.features.typescript && 'needs Node that runs .ts' }, async () => {
+const MERGES = ['github-pull-request-merged.json', 'gitlab-merge-request-merged.json'];
+
+test('merges use code_change/v1 (draft); CI runs and deployments stay unpublished, and "other" has no profile', { skip: !process.features.typescript && 'needs Node that runs .ts' }, async () => {
   const { PROFILES, profileFor } = await import('../reference/js/core/profiles.ts');
+  let merges = 0;
   for (const f of files) for (const s of load(f).samples) {
-    assert.equal(s.receipt_body.job_type, 'other');
-    assert.equal(PROFILES[s.receipt_body.terms.profile], undefined, `${f}: ${s.receipt_body.terms.profile} must not be published`);
+    const b = s.receipt_body;
+    if (MERGES.some((m) => f.endsWith(m))) {
+      merges++;
+      assert.deepEqual([b.job_type, b.terms.profile, PROFILES[b.terms.profile]?.job_type, PROFILES[b.terms.profile]?.status], ['code_change', 'code_change/v1', 'code_change', 'draft'], f);
+      // the profile's rule decides the outcome: merged -> completed, closed unmerged -> blocked
+      assert.ok(['completed', 'blocked'].includes(b.outcome), f);
+    } else {
+      assert.equal(b.job_type, 'other');
+      assert.equal(PROFILES[b.terms.profile], undefined, `${f}: ${b.terms.profile} must not be published`);
+    }
   }
+  assert.equal(merges, 3); // control: GitHub merged + closed, GitLab merged
   assert.equal(profileFor('other'), null);
+  assert.equal(profileFor('code_change'), 'code_change/v1');
 });

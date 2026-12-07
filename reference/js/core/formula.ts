@@ -1,6 +1,6 @@
 // The public, versioned scoring formula. All arithmetic is integer (BigInt where
 // products can grow), so any implementation in any language gets the same number.
-import { JOB_TYPES, type Basis, type JobOutcome, type JobType, type Outcome } from './schema.ts';
+import { FORMULA_JOB_TYPES, type Basis, type JobOutcome, type JobType, type Outcome } from './schema.ts';
 
 export interface Formula {
   v: 1 | 2 | 3;
@@ -15,7 +15,7 @@ export interface Formula {
   decay_table_ppm: number[];
   min_cohort: number;
   early_below: number;
-  difficulty_tier: Record<JobType, number>;
+  difficulty_tier: Partial<Record<JobType, number>>;
   tier_weight_tenths: { t1: number; t2: number; t3: number };
   reviewer_min_jobs: number;
   reviewer_full_weight_jobs: number;
@@ -65,7 +65,7 @@ export function formulaV1(effectiveAt: string): Formula {
     outcome_weight_milli: 700, rating_weight_milli: 300,
     decay_unit_days: 30, decay_table_ppm: table,
     min_cohort: 20, early_below: 100,
-    difficulty_tier: Object.fromEntries(JOB_TYPES.map((j) => [j, ({ booking: 2, voice_setup: 2, contract: 3, payment: 3 } as Record<string, number>)[j] ?? 1])) as Record<JobType, number>,
+    difficulty_tier: Object.fromEntries(FORMULA_JOB_TYPES.map((j) => [j, ({ booking: 2, voice_setup: 2, contract: 3, payment: 3 } as Record<string, number>)[j] ?? 1])) as Partial<Record<JobType, number>>,
     tier_weight_tenths: { t1: 10, t2: 15, t3: 20 },
     reviewer_min_jobs: 100, reviewer_full_weight_jobs: 500, panel_size: 3,
     recall_min_jobs: 10, recall_score_drop_tenths: 10, recall_completion_drop_pct: 20,
@@ -209,7 +209,7 @@ export function completionRangePct(k: number, n: number): { low: number; high: n
 }
 
 export function tierWeightTenths(f: Formula, job: JobType): number {
-  const t = f.difficulty_tier[job];
+  const t = f.difficulty_tier[job] ?? 1; // a job type newer than the formula body reads tier 1
   return t === 3 ? f.tier_weight_tenths.t3 : t === 2 ? f.tier_weight_tenths.t2 : f.tier_weight_tenths.t1;
 }
 

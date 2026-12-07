@@ -7,6 +7,27 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: job type `code_change` and draft profile `code_change/v1` (owner decision)
+
+- New job type `code_change` (spec 00, schemas `defs.schema.json` and the recipe schema,
+  reference JS, Python, kit, recompute). Display name "Code change" (spec 05 §7).
+- New draft completion profile `code_change/v1` (spec 02 §3.4): the pull request or merge
+  request the job opened or updated was merged within 7 days = `completed`; closed
+  without merging, or not merged within the wait = `blocked`. CI runs and deployments are
+  not covered and still have no profile.
+- Formula entries are unchanged: `difficulty_tier` keeps the original seven job types, and
+  a job type a formula entry does not list is tier 1 (spec 04).
+- The GitHub and GitLab merge samples in `examples/event-mappings/` now use
+  `code_change/v1`; the CI-run, pipeline and deployment samples still use the unpublished
+  `other/v1`.
+- A job type the formula entry does not list counts as tier 1 in every implementation:
+  the recompute tool and the Python reference used to fail on such a job (NaN, KeyError);
+  tests now hold the tier-1 weight in the reference core, the recompute tool and Python.
+- `engagement` `job_types` may list up to 8 types (`maxItems` 8, as the code allows); the
+  generic signed webhook accepts `job_type` `code_change`.
+- `vectors/sample-ledger-v2-expected.json` gains two check rows (`code_change` for one
+  SAMPLE tool and for the unknown tool); every other figure is byte-identical.
+
 ### 2026-12-07: seeded claim panels, 30-day deadlines, contested attested jobs (drift rows 58, 74, 75)
 
 Owner decisions, draft in place (formula v3 and claims are on no running ledger).

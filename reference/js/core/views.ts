@@ -460,7 +460,7 @@ export function tenure(L: Ledger, id: string, jobs: Job[], asOf: string): Tenure
 const ratingLabel = (f: Formula, n: number): 'not yet rated' | 'early' | 'established' => (n < f.min_cohort ? 'not yet rated' : n < f.early_below ? 'early' : 'established');
 /** Fixed display names per job type, used in specializations and gaps texts. */
 export const JOB_TYPE_NAMES: Record<JobType, string> = {
-  booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', other: 'Other',
+  booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', code_change: 'Code change', other: 'Other',
 };
 /** "Rated: Booking — 12,000 jobs" (em dash, comma thousands) when the job type is rated (jobs = started), else null. */
 export const specialization = (f: Formula, job: JobType, started: number) => (started >= f.min_cohort ? `Rated: ${JOB_TYPE_NAMES[job]} \u2014 ${fmtInt(started)} jobs` : null);
@@ -653,7 +653,7 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     const x = jobs.filter((r) => r.job_type === j);
     const r = rates(x, f.min_cohort);
     return {
-      job_type: j, verified_jobs: x.length, completed: r.completed, sources: new Set(x.map((y) => y.source_id)).size, difficulty_tier: f.difficulty_tier[j],
+      job_type: j, verified_jobs: x.length, completed: r.completed, sources: new Set(x.map((y) => y.source_id)).size, difficulty_tier: f.difficulty_tier[j] ?? 1,
       label: ratingLabel(f, x.length), specialization: specialization(f, j, x.length),
       completion_pct: r.completion_pct,
       lapsed_abandoned: v2 ? r.lapsed_abandoned : null, lapsed_abandoned_pct: v2 ? r.lapsed_abandoned_pct : null,

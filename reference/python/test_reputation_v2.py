@@ -590,6 +590,15 @@ def scenario_a():
           bt["specialization"] == "Rated: Booking \u2014 10 jobs" and bt["label"] == "early", bt["specialization"])
     check("A8 display names: follow_up -> Follow-up, crm_update -> CRM update",
           (C.title_job_type("follow_up"), C.title_job_type("crm_update")) == ("Follow-up", "CRM update"))
+    # ---- a job type the formula entry does not list (code_change) is tier 1 ----
+    R0 = C.Reputation.__new__(C.Reputation)
+    R0.F = {"tier_weight_tenths": {"t1": 10, "t2": 15, "t3": 20}, "difficulty_tier": {"booking": 2}}
+    R0.weight_ppm = lambda j: 1_000_000
+    jobs = [{"job_type": "code_change", "outcome": "completed"}] * 3 + [{"job_type": "code_change", "outcome": "blocked"},
+                                                                        {"job_type": "booking", "outcome": "completed"}]
+    check("A8 code_change (not in the formula's difficulty_tier) weighs tier 1: 3 x 10 + 15 = 45 tenths",
+          R0.weighted_points_tenths(jobs) == 45, R0.weighted_points_tenths(jobs))
+    check("A8 display name: code_change -> Code change", C.title_job_type("code_change") == "Code change")
     check("A8 negative control: below min_cohort there is no specialization",
           Rc.figures(s1, AS_OF_A)["by_type"][0]["specialization"] is None
           and Rc.figures(s1, AS_OF_A)["by_type"][0]["label"] == "not yet rated")

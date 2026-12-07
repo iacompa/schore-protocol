@@ -11,7 +11,7 @@ export const REPLAY_WINDOW_SEC = 300;
 export const MAX_BODY_BYTES = 65536;
 export const BODY_FIELDS = ['event_id', 'type', 'job_type', 'occurred_at', 'test', 'duration_sec'];
 const TYPES = ['job.completed', 'job.failed', 'test'];
-const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'];
+const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'];
 
 export function sign(secret, timestamp, rawBody) {
   return createHmac('sha256', Buffer.from(secret, 'utf8')).update(`${timestamp}.`).update(Buffer.from(rawBody)).digest('hex');

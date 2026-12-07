@@ -381,7 +381,7 @@ A receipt body has exactly these fields; any other field is refused
 | `agent` | key id `sc1…` | The agent that did the job |
 | `tool` | slug | Tool used; the source must be registered for it |
 | `tool_version` | version string or `null` | Pins scores to a release |
-| `job_type` | `booking`, `contract`, `payment`, `follow_up`, `voice_setup`, `crm_update`, `other` | Kind of work |
+| `job_type` | `booking`, `contract`, `payment`, `follow_up`, `voice_setup`, `crm_update`, `code_change`, `other` | Kind of work |
 | `outcome` | `completed`, `partial`, `blocked` | As measured by the source |
 | `duration_sec` | integer 0–604,800 | Agent working time |
 | `tool_calls` | integer 0–100,000 | Calls made |
@@ -403,8 +403,9 @@ in the state machine and by a unique database column [`server/store.ts` `dedupeF
 work: a booking exists the moment it is made, an invoice is only worth something once it
 is paid. A completion profile states, for one job type and version, what the source
 records as `completed`, `partial` and `blocked`, and how long it waits after the agent
-finishes for the outcome event [`core/profiles.ts`]. Five v1 profiles exist
-(`booking/v1`, `crm_update/v1`, `follow_up/v1`, `payment/v1`, `contract/v1`); all are
+finishes for the outcome event [`core/profiles.ts`]. Six v1 profiles exist
+(`booking/v1`, `crm_update/v1`, `follow_up/v1`, `payment/v1`, `contract/v1`,
+`code_change/v1`); all are
 drafts, to be compared with human review on real jobs before they are final. A profile
 never changes once published; a changed rule is a new version. Because every receipt
 names its profile, the rule a job was judged by can always be read. An agent may sign the

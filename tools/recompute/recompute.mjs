@@ -61,14 +61,14 @@ const FOLLOW_UP_KINDS = new Set(['job_lapsed', 'countersign_lapsed', 'panel_draw
 export const KEYID_RE = /^sc1[a-z2-7]{26}$/;
 export const CP_RE = /^cp_[a-z2-7]{26}$/;
 /** Job types in the fixed display order of spec/04 §3. */
-export const JOB_ORDER = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'];
+export const JOB_ORDER = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'code_change', 'other'];
 /** Protocol constant (display label only, never a formula input). */
 export const NEW_IDENTITY_DAYS = 90;
 const RECEIPT_CLAIMS = new Set(['outcome_wrong', 'not_my_job', 'measurement_wrong']);
 /** Formula v2 adds the lapsed outcome, windows, trajectory and the ring discount. */
 export const isV2 = (F) => !!F && F.v >= 2;
 // Published completion profiles (spec/02 §3.4): profile id -> the job type it is for.
-export const PROFILES = { 'booking/v1': 'booking', 'crm_update/v1': 'crm_update', 'follow_up/v1': 'follow_up', 'payment/v1': 'payment', 'contract/v1': 'contract' };
+export const PROFILES = { 'booking/v1': 'booking', 'crm_update/v1': 'crm_update', 'follow_up/v1': 'follow_up', 'payment/v1': 'payment', 'contract/v1': 'contract', 'code_change/v1': 'code_change' };
 // Countersign window limits (spec/02 §3.3).
 export const WINDOW = { max_extensions: 2, max_total_days: 60, skew_ms: 10 * 60_000 };
 const DAY = 86400000;
@@ -697,7 +697,7 @@ export function compute(S, asOf) {
 
 // ---------- the reputation records ----------
 /** Fixed display names per job type. */
-export const JOB_DISPLAY = { booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', other: 'Other' };
+export const JOB_DISPLAY = { booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', code_change: 'Code change', other: 'Other' };
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 /** `Rated: <Display> — <n> jobs` (em dash U+2014, comma thousands). */
 export const specialization = (job, n) => `Rated: ${JOB_DISPLAY[job] ?? job} \u2014 ${thousands(n)} jobs`;
@@ -749,11 +749,11 @@ export function records(S, asOf) {
   for (const [id] of S.ids) {
     const own = term.filter((j) => j.agent === id);
     // weighted_points (spec/04 §6.2) with each completed job weighed by weight_ppm, in tenths.
-    const wpTenths = Number(rnd(BigInt(own.filter((j) => j.outcome === 'completed').reduce((a, j) => a + F.tier_weight_tenths['t' + F.difficulty_tier[j.job_type]] * weight(j), 0)), 1_000_000n));
+    const wpTenths = Number(rnd(BigInt(own.filter((j) => j.outcome === 'completed').reduce((a, j) => a + F.tier_weight_tenths['t' + (F.difficulty_tier[j.job_type] ?? 1)] * weight(j), 0)), 1_000_000n));
     const by_type = JOB_ORDER.filter((t) => own.some((j) => j.job_type === t)).map((t) => {
       const js = own.filter((j) => j.job_type === t), n = js.length;
       return {
-        job_type: t, verified_jobs: n, completed: count(js, 'completed'), sources: new Set(js.map((j) => j.source_id)).size, difficulty_tier: F.difficulty_tier[t],
+        job_type: t, verified_jobs: n, completed: count(js, 'completed'), sources: new Set(js.map((j) => j.source_id)).size, difficulty_tier: F.difficulty_tier[t] ?? 1,
         label: label(n), specialization: n >= F.min_cohort ? specialization(t, n) : null,
         windows: windows(js), trajectory: v2 ? trajectory(F, js, asOf) : null,
       };

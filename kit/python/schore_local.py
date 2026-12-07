@@ -43,7 +43,7 @@ KIT_THRESHOLDS = {
 T = KIT_THRESHOLDS
 DAY_MS = 86_400_000
 JOB_TYPE_WORDS = {"booking": "booking", "contract": "contract", "payment": "payment", "follow_up": "follow-up",
-                  "voice_setup": "voice setup", "crm_update": "CRM update", "other": "other"}
+                  "voice_setup": "voice setup", "crm_update": "CRM update", "code_change": "code change", "other": "other"}
 TRAJ = ("improving", "steady", "declining", "stale")
 COUNTING = ("lifetime", "age", "given", "paid", "claims", "pair_period", "pair_age")
 ORDER = ["first_job", "rated", "established", "trajectory", "policy", "lifetime", "age", "backup",

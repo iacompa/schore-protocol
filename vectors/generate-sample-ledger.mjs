@@ -52,6 +52,7 @@ let rs = 0x5c40e;
 const rnd = (n) => { rs ^= rs << 13; rs >>>= 0; rs ^= rs >>> 17; rs ^= rs << 5; rs >>>= 0; return rs % n; };
 
 // ---------------------------------------------------------------- formula v1 (spec/04-scoring.md §9)
+// The original seven, deliberately: the v1 SAMPLE ledger predates code_change and stays byte-identical.
 const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'];
 const OUTCOME_ORDER = ['completed', 'partial', 'blocked'];
 const formulaBody = (effective_at) => ({

@@ -45,6 +45,14 @@ export const PROFILES: Record<string, Profile> = {
     partial: 'The contract was viewed or questioned but not signed within the wait.',
     blocked: 'The contract was declined, or nothing happened within the wait.',
   },
+  // Draft, owner decision 2026-12-07 (code hosts; examples/event-mappings/github-pull-request-merged.json).
+  // Pull-request merges only: CI runs and deployments are not covered by this profile.
+  'code_change/v1': {
+    job_type: 'code_change', status: 'draft', wait_minutes: 7 * 24 * 60,
+    completed: 'The pull request (or merge request) the job opened or updated was merged within the wait.',
+    partial: null,
+    blocked: 'It was closed without merging, or not merged within the wait.',
+  },
 };
 
 export const PROFILE_RE = /^[a-z_]{1,24}\/v[0-9]{1,3}$/;

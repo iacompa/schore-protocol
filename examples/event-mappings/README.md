@@ -39,28 +39,27 @@ Field names were checked on 2026-12-07 against the platforms' published webhook 
 documentation. Platforms change their payloads; check the current documentation before
 building on them.
 
-## No v1 job type fits this work
+## Merges have a job type; CI runs and deployments do not
 
-The v1 job types are `booking`, `contract`, `payment`, `follow_up`, `voice_setup`,
-`crm_update` and `other` (spec 00 §3). Five have a completion profile; `voice_setup`
-and `other` have none (spec 02 §3.4 item 4). None describes a CI run, a merge or a
-deployment. `other` is the closest type, and it has no profile, so a ledger refuses
-every receipt for it (spec 02 §3.4 items 2 and 4).
+Merges of a pull request or merge request use the job type `code_change` and its draft
+completion profile `code_change/v1` (spec 02 §3.4, owner decision 2026-12-07): merged
+within 7 days is `completed`; closed without merging, or not merged within the wait, is
+`blocked`. The two merge files use it.
 
-The sample bodies therefore use `job_type: "other"` and the profile name `other/v1`
-only so that the schema check can run. **`other/v1` is not a published profile; a
-ledger refuses these receipts.** `tests/event-mappings.test.mjs` checks both: every
-sample body validates against `schemas/body/receipt.schema.json`, and its profile is
-not among the published ones.
+No job type covers a CI run or a deployment. `other` is the closest type, and it has no
+profile, so a ledger refuses every receipt for it (spec 02 §3.4 items 2 and 4). The
+workflow-run, pipeline and deployment samples therefore use `job_type: "other"` and the
+profile name `other/v1` only so that the schema check can run. **`other/v1` is not a
+published profile; a ledger refuses these receipts.** `tests/event-mappings.test.mjs`
+checks both: every sample body validates against `schemas/body/receipt.schema.json`,
+the merge samples name `code_change/v1`, and the others name no published profile.
 
-Receipts for this work need a spec proposal (spec 10 §2): a job type, or a decision to
-use an existing one, and a completion profile that states what counts as `completed`,
-`partial` and `blocked`, and how long the source waits for the outcome. The outcome
-mappings in these files (success to `completed`, failure to `blocked`) are candidates
-for such a proposal, not rules. Values they leave undecided include GitHub's
-`cancelled`, `timed_out`, `neutral`, `skipped`, `stale` and `action_required`
-conclusions, GitLab's `canceled`, `skipped`, `manual` and `blocked` statuses, and
-whether a pull request closed without merging is `blocked` or no receipt at all.
+Receipts for CI runs and deployments need a spec proposal (spec 10 §2): a job type, or
+a decision to use an existing one, and a completion profile. The outcome mappings in
+those files (success to `completed`, failure to `blocked`) are candidates for such a
+proposal, not rules. Values they leave undecided include GitHub's `cancelled`,
+`timed_out`, `neutral`, `skipped`, `stale` and `action_required` conclusions, and
+GitLab's `canceled`, `skipped`, `manual` and `blocked` statuses.
 
 ## Other gaps a proposal would have to close
 

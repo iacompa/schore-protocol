@@ -182,6 +182,7 @@ and `signed_at`. It adds the agent's view; it never edits the receipt.
    | `follow_up/v1` | 15 minutes | the message was delivered within the wait | (none) | it bounced or failed, or no delivery within the wait |
    | `payment/v1` | 7 days | the invoice was paid or the payment succeeded within the wait | the invoice was sent but not paid within the wait | the payment failed, or no invoice was sent |
    | `contract/v1` | 14 days | the contract was signed within the wait | it was viewed or questioned but not signed within the wait | it was declined, or nothing happened within the wait |
+   | `code_change/v1` | 7 days | the pull request (or merge request) the job opened or updated was merged within the wait | (none) | it was closed without merging, or not merged within the wait |
 
    Job types without a profile (`voice_setup`, `other`) cannot have receipts until one
    is published.
