@@ -17,6 +17,8 @@ A Track Record for an enrolled identity MUST contain:
 2. **Work figures** as defined in 04 §6: `verified_jobs`, `rated`, `label_quality`,
    `completion_pct`, `completion_range`, `score`, `sources`, `by_type`, `summary_line`,
    `weighted_points`, with `min_cohort`, `early_below`, `as_of` and `formula_version`.
+   `avg_seconds_completed` and `avg_tokens_completed` (averages over completed jobs) are
+   `null` while `rated` is false, like every other aggregate below `min_cohort`.
 3. **Statement line** (§2).
 4. **Not counted:** the number of the agent's production receipts that do not count
    (04 §1), so a reader can see that they exist.

@@ -205,8 +205,9 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     sources: { count: new Set(rs.map((r) => r.body.source_id)).size, ids: [...new Set(rs.map((r) => r.body.source_id))].sort() },
     summary_line: summaryLine(byType, f.min_cohort),
     weighted_points: rs.reduce((a, r) => a + (L.outcome(r) === 'completed' ? tierWeightTenths(f, r.body.job_type) : 0), 0) / 10,
-    avg_seconds_completed: avgInt(done.reduce((a, r) => a + r.body.duration_sec, 0), done.length),
-    avg_tokens_completed: avgInt(done.filter((r) => r.body.tokens !== null).reduce((a, r) => a + (r.body.tokens ?? 0), 0), done.filter((r) => r.body.tokens !== null).length),
+    // Averages are aggregates: none below the minimum cohort (spec 05 §1.2).
+    avg_seconds_completed: rated ? avgInt(done.reduce((a, r) => a + r.body.duration_sec, 0), done.length) : null,
+    avg_tokens_completed: !rated ? null : avgInt(done.filter((r) => r.body.tokens !== null).reduce((a, r) => a + (r.body.tokens ?? 0), 0), done.filter((r) => r.body.tokens !== null).length),
     lifetime: {
       tokens: withTokens.length ? withTokens.reduce((a, r) => a + (r.body.tokens ?? 0), 0) : null,
       jobs_with_tokens: withTokens.length,
