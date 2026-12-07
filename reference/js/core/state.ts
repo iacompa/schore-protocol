@@ -70,6 +70,8 @@ export interface Dispute {
   result?: { result: string; corrected: Outcome | null; hash: string; round: number };
   history: { round: number; panel: string[]; result: string; corrected: Outcome | null; hash: string }[];
   appealed: boolean; priorReviewers: Set<string>;
+  /** The appeal's `at`, when appealed (as-of reads: the dispute is open again from then until round 2 resolves). */
+  appealAt?: string;
 }
 
 /** A job_started entry: the job counts from here (spec: started means counted). */
@@ -151,10 +153,14 @@ export function chainLinkMessage(r: { receipt_id: string; source_id: string; job
 const RELATION_TYPES: Record<string, [string, string]> = {
   org_hires_org: ['org', 'org'], org_hires_agent: ['org', 'agent'], org_assigns_member: ['org', 'agent'], agent_hires_agent: ['agent', 'agent'],
 };
-/** Every party that sits on a verified link of a chain (hirers and hired). */
+/**
+ * The parties a chain binds: the hirer of every verified link (each signed its link). A party named
+ * only as `hired` signed nothing on the receipt, so it is not bound, unless it is the worker (who
+ * signed the start and countersigns) or itself the hirer of the next verified link.
+ */
 export const verifiedParties = (c: Chain | null | undefined): Set<string> => {
   const out = new Set<string>();
-  for (const l of c?.links ?? []) if (l.verified) { out.add(l.hirer); out.add(l.hired); }
+  for (const l of c?.links ?? []) if (l.verified) out.add(l.hirer);
   return out;
 };
 /** Hirers of verified links. */
@@ -346,12 +352,19 @@ export class Ledger {
     const fromReceipt = (r: Receipt, st: Start | null): Job => {
       let state: Job['state'];
       let contested = false;
+      // Attested basis (spec 02 §3.7): the completion statement needs the worker's AGREEING countersign.
+      // Until it exists the job has no outcome; a disagreement (or a lapsed window) leaves it contested.
+      const attestedPending = r.body.v === 3 && r.body.terms.basis === 'attested' && !r.countersign?.agree;
       // A test-run receipt never counts and is never open (open is production only), at every moment.
       if (r.body.source !== 'production') state = 'not_counted';
       else if (!v2) {
-        // Formula v1: contested receipts are not counted (unchanged).
+        // Formula v1: contested receipts are not counted (unchanged); an attested receipt without agreement never counts.
         const standing = this.standing(r);
-        state = this.counted(r) ? 'terminal' : standing === 'awaiting_countersign' ? 'open' : 'not_counted';
+        state = attestedPending ? (!r.countersign && !r.lapsed ? 'open' : 'not_counted') : this.counted(r) ? 'terminal' : standing === 'awaiting_countersign' ? 'open' : 'not_counted';
+      } else if (attestedPending && this.lastDispute(r.disputes)?.status !== 'resolved' && !this.receiptAfterExposure(r)) {
+        // v2+: open (no outcome, in no rate) until the worker agrees or a dispute about the receipt resolves.
+        state = 'open';
+        contested = !!r.countersign || !!r.lapsed;
       } else {
         // Formula v2: contested work counts as recorded until a dispute is resolved.
         const last = this.lastDispute(r.disputes);
@@ -398,6 +411,23 @@ export class Ledger {
     return rows.sort((a, b) => a.seq - b.seq);
   }
 
+  /**
+   * The entry hashes (receipt, or job_lapsed) of the counted production jobs between both parties
+   * (each is the worker, an identity counterparty of the start, or the hirer of a verified chain
+   * link) of the given job types whose outcome time is in [from, to), in chain order (spec 02 §9.7).
+   */
+  pairJobsIn(parties: string[], jobTypes: string[], from: string, to: string): string[] {
+    const out: string[] = [];
+    for (const j of this.jobs()) {
+      if (j.state !== 'terminal' || !j.production || !jobTypes.includes(j.job_type) || j.at! < from || j.at! >= to) continue;
+      const on = verifiedParties(j.receipt && j.receipt.body.v === 3 ? j.receipt.body.chain : null);
+      on.add(j.agent);
+      if (j.counterparty && j.counterparty.startsWith('sc1')) on.add(j.counterparty);
+      if (parties.every((p) => on.has(p))) out.push(j.receipt ? j.receipt.hash : j.lapse!.hash);
+    }
+    return out;
+  }
+
   currentMembership(org: string, member: string) {
     return this.memberships.find((m) => m.org === org && m.member === member && !m.end);
   }
@@ -426,6 +456,11 @@ export class Ledger {
         if (b.v === 2 && b.qualification.path === 'self_serve') {
           for (const x of this.sources.values()) if (x.qualification?.domain === b.qualification.domain) return `domain ${b.qualification.domain} already has a self-serve source`;
           for (const t of b.tools) if (this.tools.has(t.id)) return `tool ${t.id} is already reported by another source; a self-serve source registers new tool ids only`;
+        }
+        // A tool id a self-serve source registered belongs to that source alone, whatever path the newcomer takes.
+        for (const t of b.tools) {
+          const owner = this.tools.get(t.id)?.sources.map((id) => this.sources.get(id)!).find((x) => x.qualification?.path === 'self_serve');
+          if (owner) return `tool ${t.id} belongs to the self-serve source ${owner.id}; no other source may report on it`;
         }
         const o = op();
         return typeof o === 'string' ? o : [...o, { role: 'source', pub: b.source_key }];
@@ -693,7 +728,8 @@ export class Ledger {
           if (b.by !== r.body.agent) return 'an org-targeted claim is filed by the worker named on the receipt';
           if (!hirers.has(b.against)) return 'an org-targeted claim is against a hirer on a verified link of the receipt\'s chain (never the worker)';
         }
-        for (const h of this.claimOrder) { const x = this.claims.get(h)!; if (x.target === b.target && x.by === b.by && !x.resolved) return 'this party already has an open claim on this receipt'; }
+        // One claim per party per receipt, ever: a resolved claim cannot be re-filed (an appeal path is not built).
+        for (const h of this.claimOrder) { const x = this.claims.get(h)!; if (x.target === b.target && x.by === b.by) return x.resolved ? 'this party already filed a claim on this receipt and it was resolved; a claim cannot be re-filed' : 'this party already has an open claim on this receipt'; }
         if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'claim `at` must be within 10 minutes of when it is recorded';
         const i = active(b.by, 'claimant');
         if (typeof i === 'string') return i;
@@ -740,6 +776,15 @@ export class Ledger {
         if (kinds !== want) return `pair_kind ${b.pair_kind} does not match the parties (${a.type} and ${c.type})`;
         if (new Set(b.job_types).size !== b.job_types.length) return 'job_types must be distinct';
         if (this.dedupe.has(`e:${[pa, pb].sort().join('|')}:${b.engagement_id}`)) return 'duplicate engagement_id for this pair';
+        // One engagement per pair and job type at a time, so a job can sit in only one engagement's summaries.
+        for (const h of this.engagementOrder) {
+          const g = this.engagements.get(h)!;
+          if (!(g.body.parties.includes(pa) && g.body.parties.includes(pb))) continue;
+          const end = g.states.find((x) => x.state === 'ended');
+          if (end && end.effective_at <= b.start) continue;
+          const shared = (b.job_types as JobType[]).filter((t) => g.body.job_types.includes(t));
+          if (shared.length) return `the pair already has an engagement covering ${shared.join(', ')} over these dates (${g.body.engagement_id}); end it first`;
+        }
         if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'engagement `at` must be within 10 minutes of when it is recorded';
         return [{ role: 'party_a', pub: a.pub }, { role: 'party_b', pub: c.pub }];
       }
@@ -795,6 +840,11 @@ export class Ledger {
           else n[r!.body.outcome]++;
         }
         if (canonical(n) !== canonical(b.counts)) return `counts do not recompute from the referenced entries: expected ${canonical(n)}`;
+        // The summary lists exactly the pair's counted jobs of the engagement's job types that ended in [from, to): none left out.
+        const due = this.pairJobsIn(g.body.parties, g.body.job_types, b.from, b.to);
+        const listed = new Set(b.jobs as string[]);
+        const missing = due.filter((h) => !listed.has(h));
+        if (missing.length || due.length !== listed.size) return `the summary must list exactly the pair's counted jobs of the period: ${missing.length ? `missing ${missing.join(', ')}` : 'it lists a job that is not counted'}`;
         if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'summary `at` must be within 10 minutes of when it is recorded';
         const [pa, pb] = g.body.parties;
         return [{ role: 'party_a', pub: this.identities.get(pa)!.pub }, { role: 'party_b', pub: this.identities.get(pb)!.pub }];
@@ -837,7 +887,11 @@ export class Ledger {
       if (k + 1 < L.length && l.hired !== L[k + 1].hirer) return `chain link ${k}: its hired party must be the next link's hirer`;
     }
     if (L[L.length - 1].hired !== b.agent) return 'chain: the last link\'s hired party must be the worker (the receipt\'s agent)';
-    if (c.responsible === c.originator || !L.some((l) => l.hired === c.responsible)) return 'chain: responsible must be a hired party of the chain, not the originator';
+    // No loops: the originator, every party in between and the worker are all different parties.
+    const seq = [L[0].hirer, ...L.map((l) => l.hired)];
+    if (new Set(seq).size !== seq.length) return 'chain: every party (originator, each hirer and hired, the worker) must be different; a chain may not loop back';
+    // The responsible party is the one the originator contracted with: the first link's hired party.
+    if (c.responsible !== L[0].hired) return 'chain: responsible must be the first link\'s hired party (the party the originator contracted with)';
     for (let k = 0; k < L.length; k++) {
       const l = L[k];
       const [ht, dt] = RELATION_TYPES[l.relation];
@@ -996,6 +1050,7 @@ export class Ledger {
       case 'appeal': {
         const d = this.disputes.get(b.dispute)!;
         d.appealed = true;
+        d.appealAt = b.at;
         for (const p of d.panel ?? []) d.priorReviewers.add(p);
         d.round = 2;
         d.panel = null;

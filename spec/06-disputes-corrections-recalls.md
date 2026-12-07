@@ -121,6 +121,8 @@ view of a receipt or a lapse MUST show its disputes and their results.
    the receipt, or the lapse (abandoned), counts as recorded and is shown as contested
    (04 §1.1 item 3).
 3. A round-2 resolution is final within the protocol.
+4. Every read as of a time `T` uses the dispute as it stood at `T`: the round-1 result before
+   the appeal, open from the appeal until round 2 resolves, the round-2 result after.
 
 ## 6. Recall notices
 
@@ -154,7 +156,8 @@ claim says the receipt is right but a party failed. Bodies are in 02 §9.5.
    receipt's chain, against the receipt's `agent` (the worker). An org-targeted claim is filed
    by the worker, against a `hirer` of a verified link. A claim on a receipt with no chain, or
    by or against a party only on unverified links, is refused. Non-payment lands on the hirer's
-   side, never on the worker. A party may have one open claim per receipt. The receipt must be a
+   side, never on the worker. A party files at most one claim per receipt, ever: a resolved
+   claim cannot be filed again (02 §9.5 item 4). The receipt must be a
    production receipt; the claimant must be active and signs with role `claimant`.
 3. **Panel.** A `claim_resolved` lists exactly `panel_size` distinct reviewers. Each is an active
    `agent` identity that is not a party to the claim (claimant, the party claimed against, the

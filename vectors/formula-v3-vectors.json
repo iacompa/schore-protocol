@@ -8,7 +8,7 @@
    "attested": 500000
   },
   "credibility": {
-   "prior": 3,
+   "prior": 1,
    "floor_ppm": 200000,
    "window": "all"
   },
@@ -25,212 +25,212 @@
   {
    "upheld": 0,
    "not_upheld": 0,
-   "prior": 3,
+   "prior": 1,
    "floor_ppm": 200000,
-   "credibility_ppm": 1000000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 0,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 1000000
+   "credibility_ppm": 500000
   },
   {
    "upheld": 0,
    "not_upheld": 0,
    "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 1000000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 1,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 750000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 1,
-   "prior": 3,
    "floor_ppm": 1,
-   "credibility_ppm": 750000
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 500000
   },
   {
    "upheld": 0,
    "not_upheld": 1,
    "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 333333
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 333333
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1,
+   "prior": 3,
    "floor_ppm": 100000,
+   "credibility_ppm": 428571
+  },
+  {
+   "upheld": 1,
+   "not_upheld": 1,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 1,
+   "not_upheld": 1,
+   "prior": 1,
+   "floor_ppm": 1,
    "credibility_ppm": 500000
   },
   {
    "upheld": 1,
    "not_upheld": 1,
    "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 800000
-  },
-  {
-   "upheld": 1,
-   "not_upheld": 1,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 800000
-  },
-  {
-   "upheld": 1,
-   "not_upheld": 1,
-   "prior": 1,
    "floor_ppm": 100000,
-   "credibility_ppm": 666666
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 2,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 600000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 2,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 600000
+   "credibility_ppm": 500000
   },
   {
    "upheld": 0,
    "not_upheld": 2,
    "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 333333
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 12,
-   "prior": 3,
    "floor_ppm": 200000,
-   "credibility_ppm": 200000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 12,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 200000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 12,
-   "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 100000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 13,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 200000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 13,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 187500
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 13,
-   "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 100000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 1000,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 200000
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 1000,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 2991
-  },
-  {
-   "upheld": 0,
-   "not_upheld": 1000,
-   "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 100000
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 0,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 1000000
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 0,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 1000000
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 0,
-   "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 1000000
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 5,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 615384
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 5,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 615384
-  },
-  {
-   "upheld": 5,
-   "not_upheld": 5,
-   "prior": 1,
-   "floor_ppm": 100000,
-   "credibility_ppm": 545454
-  },
-  {
-   "upheld": 2,
-   "not_upheld": 9,
-   "prior": 3,
-   "floor_ppm": 200000,
-   "credibility_ppm": 357142
-  },
-  {
-   "upheld": 2,
-   "not_upheld": 9,
-   "prior": 3,
-   "floor_ppm": 1,
-   "credibility_ppm": 357142
-  },
-  {
-   "upheld": 2,
-   "not_upheld": 9,
-   "prior": 1,
-   "floor_ppm": 100000,
    "credibility_ppm": 250000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 2,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 250000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 2,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 375000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 71428
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 166666
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 66666
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 157894
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 998
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 100000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 857142
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 857142
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 727272
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 1,
+   "floor_ppm": 200000,
+   "credibility_ppm": 230769
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 1,
+   "floor_ppm": 1,
+   "credibility_ppm": 230769
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 3,
+   "floor_ppm": 100000,
+   "credibility_ppm": 294117
   }
  ],
  "basis_cases": [
@@ -927,53 +927,190 @@
   }
  ],
  "ledger": {
-  "head": "2fbdea6804f2aba62f9b48e8af077199a94b240d9b0483249656015aa73ec833",
-  "entries": 86,
+  "head": "c76d04246f8116a110ccc08a04a7e0646ae6134103f1eb277f15177a00fc52b5",
+  "entries": 92,
   "credibility": {
    "sc1zf2bv4o2yektfz7isfjxgij4tb": {
     "upheld": 1,
     "not_upheld": 1,
-    "credibility_ppm": 800000
+    "credibility_ppm": 500000
    },
    "sc1zgsbkl2bslgbjzhd5bevvkrjfx": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    },
    "sc1cq4r34dhl4srmx3gmes3wktbxa": {
     "upheld": 0,
     "not_upheld": 2,
-    "credibility_ppm": 600000
+    "credibility_ppm": 250000
    },
    "sc1rzvaanksqt2r4gwqwiunehaocs": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    },
    "sc1ydu2wqw365kmwyafk5nvwaxwzf": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    },
    "sc1wv76et52oijywqujus354ug2jh": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    },
    "sc1dfnkbacmh5fdq7yydqvondsqzs": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    },
    "sc1gf3mrj3fuf522d4smtwkyacejz": {
     "upheld": 0,
     "not_upheld": 0,
-    "credibility_ppm": 1000000
+    "credibility_ppm": 500000
    }
   },
+  "credibility_at": [
+   {
+    "as_of": "2026-02-14T12:00:00Z",
+    "parties": {
+     "sc1zf2bv4o2yektfz7isfjxgij4tb": {
+      "upheld": 1,
+      "not_upheld": 1,
+      "credibility_ppm": 500000
+     },
+     "sc1zgsbkl2bslgbjzhd5bevvkrjfx": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1cq4r34dhl4srmx3gmes3wktbxa": {
+      "upheld": 0,
+      "not_upheld": 2,
+      "credibility_ppm": 250000
+     },
+     "sc1rzvaanksqt2r4gwqwiunehaocs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1ydu2wqw365kmwyafk5nvwaxwzf": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1wv76et52oijywqujus354ug2jh": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1dfnkbacmh5fdq7yydqvondsqzs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1gf3mrj3fuf522d4smtwkyacejz": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     }
+    }
+   },
+   {
+    "as_of": "2026-02-18T00:00:00Z",
+    "parties": {
+     "sc1zf2bv4o2yektfz7isfjxgij4tb": {
+      "upheld": 1,
+      "not_upheld": 1,
+      "credibility_ppm": 500000
+     },
+     "sc1zgsbkl2bslgbjzhd5bevvkrjfx": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1cq4r34dhl4srmx3gmes3wktbxa": {
+      "upheld": 0,
+      "not_upheld": 3,
+      "credibility_ppm": 200000
+     },
+     "sc1rzvaanksqt2r4gwqwiunehaocs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1ydu2wqw365kmwyafk5nvwaxwzf": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1wv76et52oijywqujus354ug2jh": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1dfnkbacmh5fdq7yydqvondsqzs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1gf3mrj3fuf522d4smtwkyacejz": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     }
+    }
+   },
+   {
+    "as_of": "2026-02-21T00:00:00Z",
+    "parties": {
+     "sc1zf2bv4o2yektfz7isfjxgij4tb": {
+      "upheld": 1,
+      "not_upheld": 1,
+      "credibility_ppm": 500000
+     },
+     "sc1zgsbkl2bslgbjzhd5bevvkrjfx": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1cq4r34dhl4srmx3gmes3wktbxa": {
+      "upheld": 0,
+      "not_upheld": 2,
+      "credibility_ppm": 250000
+     },
+     "sc1rzvaanksqt2r4gwqwiunehaocs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1ydu2wqw365kmwyafk5nvwaxwzf": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1wv76et52oijywqujus354ug2jh": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1dfnkbacmh5fdq7yydqvondsqzs": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     },
+     "sc1gf3mrj3fuf522d4smtwkyacejz": {
+      "upheld": 0,
+      "not_upheld": 0,
+      "credibility_ppm": 500000
+     }
+    }
+   }
+  ],
   "jobs": [
    {
-    "job": "6e9a827ff1e3a3995d346c06ed911531b6353ace65aa414c9ddc28626e5af7f6",
+    "job": "64b6e8cca5fb509651f6ad7be629c19f582a254b75fa30b3324984f2b5a1a25a",
     "agent": "sc1wv76et52oijywqujus354ug2jh",
     "outcome": "completed",
     "basis": "measured",
@@ -982,7 +1119,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "637851d2262878e419d78b564b92f630159c503285170ad2e8110ca11e4b673d",
+    "job": "b3bc7c515a8a87d9ed8c61f440f7eb5785a39f76582b3ebb61c73f230d5079ae",
     "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
     "outcome": "completed",
     "basis": "measured",
@@ -991,7 +1128,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "10b96ac61324eb49ca8ee4079f417a9c85b676be723a3fc323fd42f4deb1d013",
+    "job": "8d1f2021e59e8ac2d03730b402b9115da37b8407d0cf307e623ad157cb66a6d4",
     "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
     "outcome": "completed",
     "basis": "measured",
@@ -1000,7 +1137,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "54296e2484d235758163f99ea1e60168a0b57c2814a5ee6d188328d3c71c0f66",
+    "job": "02c5452ccf40a5866edde72143b410ef6420140b0c23ea61d88ef91e50fcf6f1",
     "agent": "sc1wv76et52oijywqujus354ug2jh",
     "outcome": "completed",
     "basis": "measured",
@@ -1009,7 +1146,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "25d30d2af62bca8f5aa2f6de0c2382581b316f2e9429bb6a838aa3e9f134205f",
+    "job": "1bd06b9bfb028cfa1700d95766d84f9e4a65cba31410d11da8a2323b0cc39a84",
     "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
     "outcome": "completed",
     "basis": "measured",
@@ -1018,7 +1155,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "a07e455b012af15ddd5b66373a714263700ffa2d797836edf361f195b2ae2614",
+    "job": "cb20e35818aafda06eca1ee16fcc6752dd82c8c25f421127ce66328937efbd2b",
     "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
     "outcome": "completed",
     "basis": "measured",
@@ -1027,7 +1164,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "02ef6a51bcf23ab641b9831ba4b841d0b34f83b9dabc3d0b82e46fffc6f643a0",
+    "job": "577f119acae2a4266fb7e1a39d2ecdb83208549e2edb08048aa8bb0d16b22500",
     "agent": "sc1wv76et52oijywqujus354ug2jh",
     "outcome": "completed",
     "basis": "measured",
@@ -1036,7 +1173,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "0567ad9f2d3d952b214830e0048f67ce3d7226fc3934b4b4df9932c8c27eeff6",
+    "job": "5dff53b477f3362e88d04612a18f77f7384ae646d45442665185d75459a2ed31",
     "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
     "outcome": "completed",
     "basis": "measured",
@@ -1045,7 +1182,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "9cb4c410c1d1de5a9e49ca2924455395f3c67d24ffbec3f3141ff67fa7ccd134",
+    "job": "a4c9b8d31e4b647049741f9a259377152de7179c1ac167a36b1dc4cd14933479",
     "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
     "outcome": "completed",
     "basis": "measured",
@@ -1054,7 +1191,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "cba921e98aab24011edc4bfe9c85d156f394886071c019655aa29f134a222057",
+    "job": "d94385723a7cbdd0f22deed67a8eaef415fad830fd0f8e6d45971815361b6db9",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1063,7 +1200,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "9ba53c0bd5327609c99c2659e3d3be9892eb310ded73ae1ba298794fbee06d1e",
+    "job": "3b6d837b614f14c20847f39eb88f160f3015ffe9c45aa2784a042bd005f16cc4",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "deliverable",
@@ -1072,7 +1209,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "34f02bc80177f4bacfc706f50be6b7ad0185d894a82fbd1052e32edca7d0c847",
+    "job": "bd47d412364b122e2e7381ae788ecdd9c2dcc4f4d6a40df1cdb2dde7aa4745fd",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "attested",
@@ -1081,7 +1218,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "7ec5350f904f9be8b88d01337db51689e1083f7c51c0654f5fa897fda17914e7",
+    "job": "ce3fa07880791d3dbea4d87b6cefd593424ceb68524afc4c7aa275914cfa3f92",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1090,16 +1227,16 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "2a95dcf4ce4775e09515e7875445ce072c6d3dec7647a14773a4438df57112fd",
+    "job": "1cb1c9b1b594f845b0be079c9415b2cd4a743d493ecc7609851af5889738ea93",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "partial",
     "basis": "measured",
     "ring_weight_ppm": 1000000,
     "basis_weight_ppm": 1000000,
-    "claim_w_ppm": 800000
+    "claim_w_ppm": 500000
    },
    {
-    "job": "6ec6806179efe3afeb98f98c2caa1b20f0fa8d97d1fa592b6de9bcd39fa838f5",
+    "job": "b07365f5775bdd3667a83836ecbbc05ccb03e65c859b32a3c79693b18a494bf0",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1108,7 +1245,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "9b50fdd1abd33d81cff27d05275d61cdd51995a673d5edc5677b40fcc569bd97",
+    "job": "0855eacd066072ff6f5e27ab654e5e6f0c5211eeeab98d1dacfa65bd7e983242",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1117,7 +1254,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "0e1475360bd031a515291fe91469ab9991872f593bc875aaf9c74a29f1f7f06c",
+    "job": "ef0def28b69f1999184492f9d040e3c1acfce51bb4eff74b5433e1cfb858665f",
     "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
     "outcome": "completed",
     "basis": "measured",
@@ -1126,7 +1263,7 @@
     "claim_w_ppm": 1000000
    },
    {
-    "job": "0ce86eaf85dc21c5b444947ee732719a4db1be8b61df414cfc8cd6063f9eb18f",
+    "job": "1951271e91b4ca48d3d9878abdb6b2b99871bd4bbd30dfb709c8d1185c8f4729",
     "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
     "outcome": "completed",
     "basis": "measured",
@@ -1135,7 +1272,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "e75c4a20c411d072eb27952edb9b868e29b50cfdb011f0da1666e6dc8aadab51",
+    "job": "b2770a26fc1525b2bb6fa5a66114c33bdd0f3662e69926a6f36cba4f893c9c2c",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "lapsed",
     "basis": "measured",
@@ -1145,7 +1282,7 @@
    }
   ],
   "scores": {
-   "sc1cq4r34dhl4srmx3gmes3wktbxa": "3.5",
+   "sc1cq4r34dhl4srmx3gmes3wktbxa": "3.6",
    "sc1rzvaanksqt2r4gwqwiunehaocs": null,
    "sc1ydu2wqw365kmwyafk5nvwaxwzf": null,
    "sc1wv76et52oijywqujus354ug2jh": null,

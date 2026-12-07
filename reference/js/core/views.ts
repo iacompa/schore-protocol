@@ -8,7 +8,7 @@
 import { keyIdFromPub } from './crypto.ts';
 import { avgInt, avgTenths, basisWeighted, completionRangePct, credibilityPpm, fmtTenths, isV2, isV3, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
 import { JOB_TYPES, type JobOutcome, type JobType } from './schema.ts';
-import { startOf, verifiedHirers, verifiedParties, type Chain, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
+import { startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
 
 export const asOfDay = (d = new Date()) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
 
@@ -121,6 +121,18 @@ const score = (L: Ledger, jobs: Job[], asOf: string) => fmtTenths(scoreTenths(L.
 
 const resolvedAt = (L: Ledger, entryHash: string) => L.byHash.get(entryHash)!.body.at as string;
 /**
+ * A dispute's result as of `asOf`, from entries dated at or before it only: round 2's result if it
+ * is resolved by then; open if it was appealed by then (06 §5 item 2); else round 1's result if
+ * resolved by then; else open (null).
+ */
+export function disputeResultAsOf(L: Ledger, d: Dispute, asOf: string): { result: string; hash: string } | null {
+  const by = (round: number) => d.history.find((x) => x.round === round && resolvedAt(L, x.hash) <= asOf);
+  const r2 = by(2);
+  if (r2) return r2;
+  if (d.appealAt !== undefined && d.appealAt <= asOf) return null;
+  return by(1) ?? null;
+}
+/**
  * A party's resolved claims as of `asOf`: claim_filed entries it filed (upheld / not upheld by a
  * panel) plus disputes it opened (a dispute result `uphold` means the claim was NOT upheld;
  * `correct` or `remove` means it was). Open items count in neither. `days` null = all time;
@@ -136,8 +148,10 @@ export function claimRecord(L: Ledger, party: string, asOf: string, days: number
     if (c.resolved.result === 'upheld') upheld++; else not++;
   }
   for (const d of L.disputes.values()) {
-    if (d.by !== party || d.status !== 'resolved' || !d.result || !inside(resolvedAt(L, d.result.hash))) continue;
-    if (d.result.result === 'uphold') not++; else upheld++;
+    if (d.by !== party) continue;
+    const r = disputeResultAsOf(L, d, asOf);
+    if (!r || !inside(resolvedAt(L, r.hash))) continue;
+    if (r.result === 'uphold') not++; else upheld++;
   }
   return { upheld, not_upheld: not };
 }
@@ -196,7 +210,7 @@ export const chainOf = (r: Receipt | undefined): Chain | null => (r && r.body.v 
  */
 export function selection(L: Ledger, party: string) {
   const f = L.formula!;
-  const xs = countedJobs(L, (j) => j.production && verifiedHirers(chainOf(j.receipt)).has(party));
+  const xs = countedJobs(L, (j) => j.production && j.agent !== party && verifiedHirers(chainOf(j.receipt)).has(party));
   const r = rates(xs, f.min_cohort);
   return { delegated: r.started, completed: r.completed, completion_pct: r.completion_pct };
 }

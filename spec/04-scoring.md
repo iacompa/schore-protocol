@@ -567,18 +567,22 @@ worker's score. Under formula v1 and v2 claims and bases are shown, never scored
    `dispute_resolved` is at or before `as_of` (06 §4). A claim resolved `upheld` counts in
    `U`; `not_upheld` counts in `N`. A dispute resolved `uphold` (the entry stands) counts in
    `N` for the party that opened it; `correct` or `remove` counts in `U`. Open claims and open
-   disputes count in neither.
+   disputes count in neither. Disputes are read as of `as_of`: a dispute appealed at or before
+   `as_of` whose round 2 is not resolved by `as_of` is open and counts in neither; after its
+   round 2 resolves, the round-2 result counts (06 §5).
 2. With `credibility.window` `all` every resolution counts; with `long` or `short`, only
    resolutions with `at` in (`as_of` − `window_long_days` or `window_short_days`, `as_of`].
 3. The credibility of party P, in parts per million, is
 
    ```
-   c_ppm = max(floor_ppm, floor((U + prior) · 1 000 000 / (U + N + prior)))
+   c_ppm = max(floor_ppm, floor((U + prior) · 1 000 000 / (U + N + 2 · prior)))
    ```
 
-   A party with no resolved claims has 1,000,000. Each claim not upheld lowers it, but never
-   below `floor_ppm`: with `prior` 3 and `floor_ppm` 200,000, 12 not-upheld claims and none upheld
-   give 3/15 = 200,000, and 13 give 3/16 = 187,500, which the floor raises to 200,000.
+   The prior is neutral: `prior` imagined upheld and `prior` imagined not upheld. A party with no
+   resolved claims has 500,000 (with `prior` 1, 1/2). Each claim upheld raises it and each claim
+   not upheld lowers it, but never below `floor_ppm`: with `prior` 1 and `floor_ppm` 200,000, one
+   upheld claim gives 2/3 = 666,666; 1, 2 and 3 not-upheld claims and none upheld give 333,333,
+   250,000 and 1/5 = 200,000; 4 give 1/6 = 166,666, which the floor raises to 200,000.
 
 ### 12.2 Basis weight
 
@@ -617,7 +621,7 @@ windows are unchanged: the basis weighs the score only.
 | Parameter | v3 value | Used in |
 |---|---|---|
 | `basis_weight_ppm` | measured 1,000,000, deliverable 1,000,000, attested 500,000 | §12.2 |
-| `credibility` | `{ prior: 3, floor_ppm: 200000, window: "all" }` | §12.1 |
+| `credibility` | `{ prior: 1, floor_ppm: 200000, window: "all" }` | §12.1 |
 | `payment_on_time_days` | 30 | 05 §9.2 |
 
 All other v3 values equal the v2 values (§9 item 2). These are starting parameters, not measured

@@ -7,8 +7,8 @@
 //   probation), job_started v2 and receipt v3 with all three completion bases, chains of work
 //   (one link, two links through an agency, an agent hiring an agent, an unverified link to a
 //   counterparty pseudonym), an attested completion signed by the hirer, claims on both sides
-//   (open, upheld, not upheld), a dispute whose outcome stands (it lowers the opener's
-//   credibility), an engagement paused, resumed, summarized for one period (with a lapsed job)
+//   (open, upheld, not upheld), two disputes whose outcome stands (each lowers the opener's
+//   credibility), one of them then appealed (open again from the appeal), an engagement paused, resumed, summarized for one period (with a lapsed job)
 //   and ended by one party on notice.
 //
 // SAMPLE DATA. Every key is derived from a public label (sampleKey in
@@ -213,31 +213,34 @@ export function build() {
   const C5 = claim('worker', 'hirer', J.direct, 'hirer_blocked_work');
   resolve(C5, 'not_upheld');
 
-  // ---------------- a dispute by the worker whose outcome stands (counts as not upheld for the opener)
+  // ---------------- two disputes by the worker whose outcome stands (each counts as not upheld for the opener);
+  // the second is then appealed, which reopens it: as of a later date it counts in neither (06 §5 item 2).
+  const disputeUpheld = (target, ev) => {
+    const body = { v: 1, target: target.entry_hash, by: id('worker'), claim: 'outcome_wrong', proposed_outcome: 'completed', evidence_ref: ev, at: now() };
+    const d = write('dispute_opened', body, [sig(K.worker.w, 'agent', 'dispute_opened', body)]);
+    const drawn = entries.find((e) => e.kind === 'panel_drawn' && e.body.dispute === d.entry_hash);
+    if (!drawn) throw new Error('generator bug: no panel drawn');
+    for (const rv of drawn.body.reviewers) {
+      if (L.disputes.get(d.entry_hash).status === 'resolved') break; // a majority already decided
+      const b = { v: 1, dispute: d.entry_hash, round: 1, reviewer: rv, decision: 'uphold', corrected_outcome: null, at: tick(120) };
+      write('review_decision', b, [sig(K[nameOf(rv)].w, 'reviewer', 'review_decision', b)]);
+    }
+    return d;
+  };
   setClock('2026-02-14T09:00:00Z');
-  const dOpen = { v: 1, target: J.partial.entry_hash, by: id('worker'), claim: 'outcome_wrong', proposed_outcome: 'completed', evidence_ref: 'sample-v3-dispute-evidence-1', at: now() };
-  const d = write('dispute_opened', dOpen, [sig(K.worker.w, 'agent', 'dispute_opened', dOpen)]);
-  const drawn = entries.find((e) => e.kind === 'panel_drawn' && e.body.dispute === d.entry_hash);
-  if (!drawn) throw new Error('generator bug: no panel drawn');
-  for (const rv of drawn.body.reviewers) {
-    if (L.disputes.get(d.entry_hash).status === 'resolved') break; // a majority already decided
-    const b = { v: 1, dispute: d.entry_hash, round: 1, reviewer: rv, decision: 'uphold', corrected_outcome: null, at: tick(120) };
-    write('review_decision', b, [sig(K[nameOf(rv)].w, 'reviewer', 'review_decision', b)]);
-  }
+  disputeUpheld(J.partial, 'sample-v3-dispute-evidence-1');
+  setClock('2026-02-15T09:00:00Z');
+  const d2 = disputeUpheld(J.subcontract, 'sample-v3-dispute-evidence-2');
+  // Appealed on 2026-02-20: round 2 waits for a panel (every eligible reviewer sat on round 1).
+  setClock('2026-02-20T09:00:00Z');
+  const ap = { v: 1, dispute: d2.entry_hash, by: id('worker'), evidence_ref: 'sample-v3-appeal-evidence-1', at: now() };
+  write('appeal', ap, [sig(K.worker.w, 'agent', 'appeal', ap)]);
 
   // ---------------- period 1 summarized, then the worker ends the engagement on notice
   setClock('2026-03-01T09:00:00Z');
-  const ids = new Set([id('hirer'), id('worker')]);
-  const inPeriod = [...L.jobs()].filter((j) => j.agent === id('worker') && j.state === 'terminal' && j.at >= engBody.start && j.at < '2026-03-01T00:00:00Z');
-  const periodJobs = [];
-  for (const j of inPeriod) {
-    const h = j.receipt ? j.receipt.hash : j.lapse.hash;
-    const r = j.receipt ? L.byHash.get(h) : null;
-    const on = ST.verifiedParties(r && r.body.v === 3 ? r.body.chain : null);
-    on.add(j.agent);
-    if (j.counterparty && j.counterparty.startsWith('sc1')) on.add(j.counterparty);
-    if ([...ids].every((p) => on.has(p))) periodJobs.push({ h, outcome: j.receipt ? j.outcome : 'lapsed' });
-  }
+  // Exactly the pair's counted jobs of the period (spec 02 §9.7): the core's own list.
+  const periodJobs = L.pairJobsIn(engBody.parties, engBody.job_types, engBody.start, '2026-03-01T00:00:00Z')
+    .map((h) => ({ h, outcome: L.receipts.has(h) ? [...L.jobs()].find((j) => j.receipt?.hash === h).outcome : 'lapsed' }));
   const counts = { jobs: periodJobs.length, completed: 0, partial: 0, blocked: 0, lapsed_abandoned: 0 };
   for (const x of periodJobs) counts[x.outcome === 'lapsed' ? 'lapsed_abandoned' : x.outcome]++;
   const ps = { v: 1, engagement: eng.entry_hash, period: 1, from: engBody.start, to: '2026-03-01T00:00:00Z', jobs: periodJobs.map((x) => x.h), counts, outcome: 'partly_met', at: tick(60) };
@@ -258,7 +261,7 @@ export function vectors() {
   const f = L.formula;
   const credCases = [];
   for (const [u, n] of [[0, 0], [0, 1], [1, 1], [0, 2], [0, 12], [0, 13], [0, 1000], [5, 0], [5, 5], [2, 9]]) {
-    for (const c of [f.credibility, { prior: 3, floor_ppm: 1 }, { prior: 1, floor_ppm: 100_000 }]) credCases.push({ upheld: u, not_upheld: n, prior: c.prior, floor_ppm: c.floor_ppm, credibility_ppm: FO.credibilityPpm(u, n, c) });
+    for (const c of [f.credibility, { prior: 1, floor_ppm: 1 }, { prior: 3, floor_ppm: 100_000 }]) credCases.push({ upheld: u, not_upheld: n, prior: c.prior, floor_ppm: c.floor_ppm, credibility_ppm: FO.credibilityPpm(u, n, c) });
   }
   const basisCases = [];
   for (const w of [1_000_000, 250_000, 333_333, 0]) for (const b of [1_000_000, 500_000, 333_333, 0]) basisCases.push({ weight_ppm: w, basis_ppm: b, weighted_ppm: FO.basisWeighted(w, b) });
@@ -270,6 +273,8 @@ export function vectors() {
   }
   const parties = [...L.identities.keys()];
   const credibility = Object.fromEntries(parties.map((p) => [p, { ...VW.claimRecord(L, p, AS_OF), credibility_ppm: VW.credibility(L, p, AS_OF) }]));
+  // As-of reads around the appeal: before it the appealed dispute counts as not upheld, after it in neither.
+  const credibility_at = ['2026-02-14T12:00:00Z', '2026-02-18T00:00:00Z', '2026-02-21T00:00:00Z'].map((t) => ({ as_of: t, parties: Object.fromEntries(parties.map((p) => [p, { ...VW.claimRecord(L, p, t), credibility_ppm: VW.credibility(L, p, t) }])) }));
   const jobs = [];
   for (const j of L.jobs()) {
     if (j.state !== 'terminal' || !j.production) continue;
@@ -284,7 +289,7 @@ export function vectors() {
     about: 'SAMPLE figures of formula v3 (DRAFT; no running ledger uses it), computed by the JS reference core from vectors/sample-ledger-v3.ndjson at as_of, plus pure-function cases. Recomputed independently by reference/python/test_formula_v3.py. Spec 04 §12.',
     as_of: AS_OF, formula: { basis_weight_ppm: f.basis_weight_ppm, credibility: f.credibility, outcome_milli: f.outcome_milli, outcome_weight_milli: f.outcome_weight_milli, rating_weight_milli: f.rating_weight_milli },
     credibility_cases: credCases, basis_cases: basisCases, claim_cases: claimCases,
-    ledger: { head: L.head.hash, entries: L.head.seq, credibility, jobs, scores },
+    ledger: { head: L.head.hash, entries: L.head.seq, credibility, credibility_at, jobs, scores },
   };
 }
 

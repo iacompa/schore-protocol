@@ -222,7 +222,11 @@ not make a score independent (04 §8).
    refuses both.
 4. **Attested.** A receipt v3 with basis `attested` MUST carry a chain (§3.8), and MUST carry
    a second signature with role `attester` by the working key of the last link's `hirer`,
-   which MUST be an active enrolled identity. Without it the receipt is refused.
+   which MUST be an active enrolled identity. Without it the receipt is refused. An attested
+   job counts as completed (or with any recorded outcome) only once the worker has countersigned
+   it agreeing (§9.2). Until then it is open; when the worker's countersign disagrees, or the
+   countersign window lapses without one, it stays open and is shown as contested until a
+   dispute on it is resolved (06 §2). Under formula v1 such a receipt does not count.
 5. `start` in a receipt v3 is the entry hash of the `job_started` it closes, or `null`. Under a
    formula with body `v` 2 or later a production receipt v3 with `start` `null` is refused
    (refusal text `under formula v2 or later a receipt v3 must close a job_started (start may be
@@ -246,7 +250,10 @@ not make a score independent (04 §8).
 2. **Shape.** The ledger MUST refuse a receipt v3 whose chain breaks any of these:
    `links[0].hirer` is `originator`; in each link `hirer` differs from `hired`; each link's
    `hired` is the next link's `hirer`; the last link's `hired` is the receipt's `agent`;
-   `responsible` is the `hired` party of some link and is not `originator`. When a party of a
+   `responsible` is `links[0].hired` (the party the originator contracted with); and every party
+   of the chain (the originator, each link's `hired`, and so the worker) is different from every
+   other, so a chain never loops back to a party already on it (refusal text begins
+   `chain: every party`). When a party of a
    link is an enrolled identity, its type MUST match the relation (`org_hires_org`: org, org;
    `org_hires_agent` and `org_assigns_member`: org, agent; `agent_hires_agent`: agent, agent).
 3. **Link message.** The hirer and the source sign the UTF-8 bytes of
@@ -268,7 +275,10 @@ not make a score independent (04 §8).
    asserted, unverified link: it is shown, and it gives no party any standing or record weight.
 6. **Credit.** The worker (`agent`) earns the outcome exactly as without a chain. A hirer on a
    verified link earns only a selection-record figure: the outcomes of work it delegated
-   (05 §9.1). No party's own work figures ever include the worker's job.
+   (05 §9.1). No party's own work figures ever include the worker's job. A party named only as a
+   link's `hired` (and not as the hirer of a verified link or as the worker) signed nothing on
+   the receipt: it earns no selection record, and the job is not between it and anyone for pair
+   history or period summaries (05 §10.2).
 7. **Reads.** An entry read carries a fixed-size chain summary
    `{ originator, responsible, worker, links, verified_links }` (link counts) and omits the
    links from the body it shows, saying so with `body_complete: false`; the full links are
@@ -348,6 +358,8 @@ before it, except the genesis itself.
 3. For `path` `self_serve` the ledger MUST also refuse the body when a registered source already
    has the same `domain` (one self-serve source per proven domain), or when any of its tool ids
    is already reported by another source (a self-serve source registers new tool ids only).
+   For any path the ledger MUST refuse a body naming a tool id already registered to a self-serve
+   source: a self-serve source's tool ids are reported by that source alone.
    Both rules are functions of the chain, so a replay decides them exactly as the writer did.
 4. **New source.** Until `approved_at + probation_days`, every read of the source and of its
    receipts carries `source_status: { new_source: true, probation_until }` and the words
@@ -623,6 +635,9 @@ a job with an implicit start.
    1–15 key ids and `result` `upheld` or `not_upheld`.
 3. Standing, panels and effects are in 06 §7. Neither body carries text: the closed schema keeps
    the claim to its category and its evidence reference.
+4. A party files at most one claim per receipt: the ledger MUST refuse a `claim_filed` when the
+   same `by` already filed one on the same `target`, open or resolved. A resolved claim cannot be
+   filed again; a party that disagrees with the result has no second claim on that receipt.
 
 ### 9.6 Engagements (draft)
 
@@ -646,7 +661,11 @@ a job with an implicit start.
    alone signs (role `party`), and it may only set `ended`, with `effective_at` at least
    `notice_days` days after `at` (refusal text begins `ending alone needs notice`).
 5. `by` names no other key: the ledger MUST refuse a `by` that is not one of the two parties.
-6. An engagement never completes or fails. Ending it creates no lapse: each job inside it ends
+6. The ledger MUST refuse an `engagement` for a pair that already has an engagement sharing at
+   least one job type, unless that engagement has ended with `effective_at` at or before the new
+   `start` (refusal text contains `end it first`). A job is therefore inside at most one
+   engagement of its pair.
+7. An engagement never completes or fails. Ending it creates no lapse: each job inside it ends
    under its own completion window (§9.2).
 
 ### 9.7 Period summary (draft)
@@ -663,9 +682,11 @@ a job with an implicit start.
    previous summary's `to` (or the engagement's `start`); `to` is after the time the entry is
    recorded, or after the engagement's `ended` `effective_at`; `jobs` repeats an entry; an entry
    of `jobs` is not a receipt or a `job_lapsed`, is a `ledger_test` run, is not between the two
-   parties (both are among the worker, an identity counterparty of the start, and the parties
-   on verified chain links), is of a job type outside the engagement's `job_types`, or ended
-   outside [`from`, `to`); `counts` differs from the counts of the listed entries (each receipt
+   parties (05 §10.2), is of a job type outside the engagement's `job_types`, or ended
+   outside [`from`, `to`); `jobs` is not exactly the set of the pair's counted production jobs of
+   the engagement's job types that ended in [`from`, `to`) as the chain stands when the entry is
+   recorded (nothing missing, nothing extra; refusal text begins `the summary must list exactly
+   the pair's counted jobs of the period`); `counts` differs from the counts of the listed entries (each receipt
    by its outcome, each lapse as `lapsed_abandoned`; refusal text begins
    `counts do not recompute from the referenced entries`); or `at` is more than 10 minutes from
    the time the entry is recorded.

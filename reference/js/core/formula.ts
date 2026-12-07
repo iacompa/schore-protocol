@@ -98,19 +98,20 @@ export function formulaV3(effectiveAt: string): FormulaV3 {
   return {
     ...v2, v: 3, version: 3,
     basis_weight_ppm: { measured: 1_000_000, deliverable: 1_000_000, attested: 500_000 },
-    credibility: { prior: 3, floor_ppm: 200_000, window: 'all' },
+    credibility: { prior: 1, floor_ppm: 200_000, window: 'all' },
     payment_on_time_days: 30,
   };
 }
 
 /**
- * Credibility of a party in millionths (spec 04 §12): its resolved claims, `upheld` (U) and
- * `notUpheld` (N), smoothed by `prior` claims counted as upheld, never below the floor:
- *   c_ppm = max(floor_ppm, floor((U + prior) · 1,000,000 / (U + N + prior)))
- * With no resolved claims it is 1,000,000. Open claims count in neither U nor N.
+ * Credibility of a party in millionths (spec 04 §12.1): its resolved claims, `upheld` (U) and
+ * `notUpheld` (N), smoothed by a NEUTRAL prior of `prior` claims on each side, never below the floor:
+ *   c_ppm = max(floor_ppm, floor((U + prior) · 1,000,000 / (U + N + 2·prior)))
+ * With no resolved claims (and prior 1) it is 500,000: a claimant with no history weighs half,
+ * not as much as a panel's upheld result. Open claims count in neither U nor N.
  */
 export function credibilityPpm(upheld: number, notUpheld: number, c: { prior: number; floor_ppm: number }): number {
-  const v = Number((BigInt(upheld + c.prior) * 1_000_000n) / BigInt(upheld + notUpheld + c.prior));
+  const v = Number((BigInt(upheld + c.prior) * 1_000_000n) / BigInt(upheld + notUpheld + 2 * c.prior));
   return Math.max(c.floor_ppm, v);
 }
 

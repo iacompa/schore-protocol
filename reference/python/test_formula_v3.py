@@ -38,8 +38,8 @@ def check(name, ok, detail=""):
 
 # ---------------------------------------------------------------- spec 04 §12, as written there
 def credibility_ppm(upheld, not_upheld, prior, floor_ppm):
-    """§12.1: max(floor, floor((U + prior) * 1e6 / (U + N + prior)))."""
-    return max(floor_ppm, (upheld + prior) * M // (upheld + not_upheld + prior))
+    """§12.1: max(floor, floor((U + prior) * 1e6 / (U + N + 2 * prior))), a neutral prior."""
+    return max(floor_ppm, (upheld + prior) * M // (upheld + not_upheld + 2 * prior))
 
 
 def basis_weighted(weight_ppm, basis_ppm):
@@ -127,6 +127,8 @@ def recompute(entries, as_of, floor_override=None):
             disputes[h] = {"by": b["by"], "result": None}
         elif k == "dispute_resolved" and b["at"] <= as_of:
             disputes[b["dispute"]]["result"] = b["result"]
+        elif k == "appeal" and b["at"] <= as_of:
+            disputes[b["dispute"]]["result"] = None  # 06 §5 item 2: open again until round 2 resolves
         elif k == "receipt":
             receipts[h] = b
         elif k == "countersign" and b["agree"]:
@@ -195,10 +197,10 @@ def main():
     bad = [c for c in X["claim_cases"] if quality_micro(F, c["outcome"], c["ratings"]) != c["quality_micro"]
            or claim_adjusted(F, c["outcome"], c["ratings"], c["claim_w_ppm"]) != c["adjusted_micro"]]
     check("claim effect: %d cases agree (q and q')" % len(X["claim_cases"]), not bad, bad[:2])
-    check("hand: 0 upheld, 13 not upheld, prior 3 -> 187,500 below the 200,000 floor -> 200,000",
-          credibility_ppm(0, 13, 3, 200_000) == 200_000 and credibility_ppm(0, 13, 3, 1) == 187_500)
-    check("hand: no resolved claims -> 1,000,000; 1 upheld 1 not -> 4/5 = 800,000",
-          credibility_ppm(0, 0, 3, 200_000) == M and credibility_ppm(1, 1, 3, 200_000) == 800_000)
+    check("hand: 0 upheld, 4 not upheld, prior 1 -> 1/6 = 166,666 below the 200,000 floor -> 200,000",
+          credibility_ppm(0, 4, 1, 200_000) == 200_000 and credibility_ppm(0, 4, 1, 1) == 166_666)
+    check("hand: no resolved claims -> 500,000 (neutral); 1 upheld 1 not -> 2/4 = 500,000; 1 upheld -> 666,666",
+          credibility_ppm(0, 0, 1, 200_000) == 500_000 and credibility_ppm(1, 1, 1, 200_000) == 500_000 and credibility_ppm(1, 0, 1, 200_000) == 666_666)
     check("hand: upheld claim on an unrated completed job -> q' = blocked quality 0; w 0 -> q unchanged",
           claim_adjusted(F, "completed", None, M) == 0 and claim_adjusted(F, "completed", None, 0) == 1_000_000)
 
@@ -215,7 +217,13 @@ def main():
     want = X["ledger"]["credibility"]
     got = {p: {"upheld": tally.get(p, [0, 0])[0], "not_upheld": tally.get(p, [0, 0])[1], "credibility_ppm": credibility(p)} for p in want}
     check("credibility of all %d identities agrees" % len(want), got == want, [(p, got[p], want[p]) for p in want if got[p] != want[p]][:2])
-    check("the chain has a party below full credibility (the figure is exercised)", any(v["credibility_ppm"] < M for v in want.values()))
+    check("the chain has a party below the neutral 500,000 (the figure is exercised)", any(v["credibility_ppm"] < 500_000 for v in want.values()))
+    for snap in X["ledger"]["credibility_at"]:
+        _, tally_t, cred_t, _ = recompute(entries, snap["as_of"])
+        got_t = {p: {"upheld": tally_t.get(p, [0, 0])[0], "not_upheld": tally_t.get(p, [0, 0])[1], "credibility_ppm": cred_t(p)} for p in snap["parties"]}
+        check("as of %s (around the appeal): credibility of every identity agrees" % snap["as_of"], got_t == snap["parties"])
+    nu = [max(v["not_upheld"] for v in snap["parties"].values()) for snap in X["ledger"]["credibility_at"]]
+    check("the appeal reopens the dispute: not-upheld count rises then falls back (%s)" % nu, len(nu) == 3 and nu[1] > nu[0] and nu[2] < nu[1])
     js = {j["job"]: j for j in X["ledger"]["jobs"]}
     mine = {r["job"]: r for r in rows}
     check("the same %d counted jobs" % len(js), set(js) == set(mine), sorted(set(js) ^ set(mine))[:2])
@@ -233,7 +241,10 @@ def main():
     check("at least one score is compared", len(scored) >= 1)
 
     print("N  negative controls")
-    check("credibility_ppm(0, 1000) is 2,991 with floor 1 and 200,000 with the floor", credibility_ppm(0, 1000, 3, 1) == 2_991 and credibility_ppm(0, 1000, 3, 200_000) == 200_000)
+    check("credibility_ppm(0, 1000) is 998 with floor 1 and 200,000 with the floor", credibility_ppm(0, 1000, 1, 1) == 998 and credibility_ppm(0, 1000, 1, 200_000) == 200_000)
+    last = X["ledger"]["credibility_at"][-1]
+    _, tally_na, _, _ = recompute([e for e in entries if e["kind"] != "appeal"], last["as_of"])
+    check("ignoring the appeal would disagree with the as-of figure after it", any(tally_na.get(p, [0, 0])[1] != v["not_upheld"] for p, v in last["parties"].items()))
     flipped = copy.deepcopy(entries)
     cr = next(e for e in flipped if e["kind"] == "claim_resolved" and e["body"]["result"] == "not_upheld")
     cr["body"]["result"] = "upheld"

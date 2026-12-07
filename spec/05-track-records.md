@@ -307,7 +307,8 @@ between them) and `trajectory` (04 §10.2 over those jobs).
 ### 10.2 Between
 
 A job is between A and B when both are among its worker, an identity counterparty of its
-start, and the parties on verified links of its chain (02 §3.8). The same rule decides which
+start, and the hirers of verified links of its chain (02 §3.8). A party named only as a link's
+`hired` signed nothing and is not counted. The same rule decides which
 jobs a period summary may list (02 §9.7).
 
 ### 10.3 No effect on scores
