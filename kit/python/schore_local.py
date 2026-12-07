@@ -164,7 +164,7 @@ def pair_facts(read):
     pc = _int_or_none(read.get("periods_completed"))
     return {"age_days": _int_or_none(read.get("age_days")),
             "periods_completed": pc if pc is not None else 0,
-            "engagement": read.get("engagement") is True or read.get("engagement_active") is True or (pc or 0) > 0 or bool(read.get("engagement_id")),
+            "engagement": (isinstance(read.get("engagements"), list) and len(read["engagements"]) > 0) or (pc or 0) > 0,
             "shared_jobs": jobs,
             "completion_pct": (completed * 100) // jobs if completed_known and jobs > 0 else None,
             "trajectory": _traj_label(jt)}

@@ -1644,6 +1644,40 @@
    ]
   },
   {
+   "name": "signed engagement, no period yet: no formalize suggestion",
+   "pair": "sc1samplepairaaaaaaaaaaaaaaaa",
+   "steps": [
+    {
+     "pair": {
+      "age_days": 75,
+      "periods_completed": 0,
+      "engagement": true,
+      "shared_jobs": 12,
+      "completion_pct": 91,
+      "trajectory": null
+     },
+     "now": "2026-12-07T12:00:00Z",
+     "settings": {},
+     "expect_kind": null,
+     "expect_text": null
+    },
+    {
+     "pair": {
+      "age_days": 75,
+      "periods_completed": 0,
+      "engagement": false,
+      "shared_jobs": 12,
+      "completion_pct": 91,
+      "trajectory": null
+     },
+     "now": "2026-12-07T12:00:00Z",
+     "settings": {},
+     "expect_kind": "formalize_engagement",
+     "expect_text": "You and sc1samplep… have 12 verified jobs together over 75 days (91% completed). Want me to draft an engagement for the two of you to sign? Nothing happens without your yes."
+    }
+   ]
+  },
+  {
    "name": "pair declining",
    "pair": "sc1samplepairaaaaaaaaaaaaaaaa",
    "steps": [
@@ -2149,6 +2183,78 @@
     "engagement": true,
     "shared_jobs": 8,
     "completion_pct": null,
+    "trajectory": null
+   }
+  },
+  {
+   "kind": "pair",
+   "read": {
+    "pair": [
+     "sc1a",
+     "sc1b"
+    ],
+    "as_of": "2026-12-07T12:00:00Z",
+    "pair_since": "2026-09-01T00:00:00Z",
+    "age_days": 97,
+    "engagements": [
+     {
+      "entry": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "engagement_id": "eng-sample-1",
+      "pair_kind": "agent_org",
+      "cadence": "monthly",
+      "basis": "measured",
+      "start": "2026-10-01T00:00:00Z",
+      "state": "active",
+      "ended_at": null
+     }
+    ],
+    "periods_completed": 0,
+    "continuity": {
+     "present": 0,
+     "gaps": []
+    },
+    "jobs_by_type": [
+     {
+      "job_type": "booking",
+      "jobs": 12,
+      "completed": 11
+     }
+    ],
+    "trajectory": {
+     "label": "steady"
+    },
+    "note": "SAMPLE"
+   },
+   "expect": {
+    "age_days": 97,
+    "periods_completed": 0,
+    "engagement": true,
+    "shared_jobs": 12,
+    "completion_pct": 91,
+    "trajectory": "steady"
+   }
+  },
+  {
+   "kind": "pair",
+   "read": {
+    "age_days": 97,
+    "engagements": [],
+    "engagement": true,
+    "periods_completed": 0,
+    "jobs_by_type": [
+     {
+      "job_type": "booking",
+      "jobs": 12,
+      "completed": 11
+     }
+    ]
+   },
+   "expect": {
+    "age_days": 97,
+    "periods_completed": 0,
+    "engagement": false,
+    "shared_jobs": 12,
+    "completion_pct": 91,
     "trajectory": null
    }
   }

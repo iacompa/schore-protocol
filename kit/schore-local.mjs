@@ -154,8 +154,8 @@ function trajectoryFacts(t) {
 }
 
 /**
- * Pair history (GET /v1/pairs/{a}/{b}, contract §4): pair_since, age_days, periods_completed,
- * continuity, jobs_by_type, joint trajectory. Accepts jobs_by_type as rows or as a map.
+ * Pair history (GET /v1/pairs/{a}/{b}): pair_since, age_days, engagements[], periods_completed,
+ * continuity, jobs_by_type, trajectory (the joint trajectory). Accepts jobs_by_type as rows or as a map.
  */
 export function pairFacts(read) {
   if (!read || typeof read !== 'object') return null;
@@ -173,7 +173,8 @@ export function pairFacts(read) {
   return {
     age_days: intOrNull(read.age_days),
     periods_completed: intOrNull(read.periods_completed) ?? 0,
-    engagement: read.engagement === true || read.engagement_active === true || (intOrNull(read.periods_completed) ?? 0) > 0 || !!read.engagement_id,
+    // spec 11 §4.1: an engagement exists when the read's `engagements` list is non-empty or a period was completed.
+    engagement: (Array.isArray(read.engagements) && read.engagements.length > 0) || (intOrNull(read.periods_completed) ?? 0) > 0,
     shared_jobs: jobs,
     completion_pct: completedKnown && jobs > 0 ? Math.floor((completed * 100) / jobs) : null,
     trajectory: trajLabel(jt),
