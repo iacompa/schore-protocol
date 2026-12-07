@@ -197,7 +197,8 @@ and `signed_at`. It adds the agent's view; it never edits the receipt.
    event (for GitHub, 12 §11). **Merged** is the tool's merged state with its merge time;
    the wait runs from `started_at`, and `complete_days` equals the wait, so a pull request
    not merged or closed within it lapses. A close or merge before `started_at` is not
-   reported. A revert after the merge does not change the receipt.
+   reported. The first close decides: a pull request closed and later reopened keeps the
+   `blocked` outcome. A revert after the merge does not change the receipt.
 
    Job types without a profile (`voice_setup`, `other`) cannot have receipts until one
    is published.

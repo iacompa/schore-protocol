@@ -456,40 +456,60 @@ ledger.
 3. **The agent's start.** Right after opening the pull request, the agent (with its
    workspace credential, §6) asks the relay for a `job_started` v1 body for the connection,
    its own key id, the repository id and the pull request number. The relay refuses unless
-   the connection is the caller's own live GitHub connection and the key is an agent key
-   linked to the caller's account. The body is: `start_id` the fingerprint; `source_id` the
+   the connection is the caller's own live GitHub webhook connection and the key is an
+   agent key linked to the caller's account. The body is: `start_id` the fingerprint; `source_id` the
    staging source; `tool` `github`; `job_type` `code_change`; `counterparty` the source's
    `cp_` pseudonym of the account (02 §9.1 item 4; counterparty key `HKDF(relay key, info
    "schore/counterparty/v1")`, business id the account id); `terms` `{profile:
-   "code_change/v1", countersign_days: 7, complete_days: 7}`; `started_at` now. The agent
-   signs it with its own key (kit `github-start`) and sends back the body, its signature and
+   "code_change/v1", countersign_days: 7, complete_days: 7}`; `started_at` the time the
+   relay prepares it. The agent
+   signs it with its own key (kit `github-start`, which checks every field, including the
+   source id the agent names, before signing) and sends back the body, its signature and
    the same numbers. The relay rebuilds the body it would make, requires byte-equal canonical
    JSON and `started_at` within 5 minutes, checks the agent signature, adds the source
    signature and posts it to the ledger. This is the agent's own signature before the
-   outcome is known (02, `job_started`).
+   outcome is known (02, `job_started`). Before any write the relay reads the ledger's
+   genesis entry and refuses unless its environment is `staging`; it also refuses a ledger
+   URL on the production domain or any subdomain of it.
 4. **The outcome.** A verified `pull_request` delivery with action `closed` (§10.2) gives the
-   relay, in memory only, the repository id, the pull request number and `merged`. It
-   computes the fingerprint, finds that source's start with that `start_id` on the ledger,
-   and posts one receipt v2: `receipt_id` and `proof` the event id (a hash of the signed
-   repository id, pull request id and merged flag), `outcome` `completed` when merged and
+   relay, in memory only, the repository id, the pull request number, its `created_at` and
+   `merged`. It computes the fingerprint, finds that source's start with that `start_id` on
+   the ledger, and posts one receipt v2: `receipt_id` and `proof` both `ghrc1.` + the first
+   40 hex of `HMAC-SHA256(k_r, event id)`, with `k_r = HKDF-SHA256(relay key, salt =
+   connection id, info = "schore/github-receipt-id/v1")` (the event id itself, an unkeyed
+   hash of the signed repository id, pull request id and merged flag, could be recomputed
+   from public ids, so it is never published), `outcome` `completed` when merged and
    `blocked` when closed unmerged, `duration_sec` from `started_at` to `merged_at` or
-   `closed_at`, `finished_at` that time, `tool_calls` 0, `tokens` null, `runtime.software`
-   `not-reported` (GitHub reports none of these), and the start's terms.
+   `closed_at`, `finished_at` that time, `tokens` null, `runtime.software` `not-reported`,
+   and the start's terms. GitHub reports no tool-call count, and `tool_calls` has no
+   "not reported" value yet (02 §3 requires an integer; 0 would be an invented fact).
+   **Held:** until the owner-approved draft that lets `tool_calls` be null lands (owner
+   decision 2026-12-07), the relay runs every check above and then signs and posts no
+   receipt; it answers `counted: false` with the reason that the receipt is held.
 5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
-   receipt. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
+   receipt. A start not signed right after the pull request was opened (from 1 minute
+   before to 10 minutes after its `created_at`), or a payload without `created_at`: no
+   receipt, so an agent cannot claim a pull request someone else opened earlier. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
    ledger also refuses a repeated `receipt_id`). A close before `started_at`: no receipt. A
-   close more than 7 days after `started_at`: no receipt; the ledger lapses the job at the
-   end of `complete_days`. A delivery whose signature does not verify never reaches the
+   close more than 7 days after `started_at`, or a close or delivery at or after the
+   ledger's deadline (the start's recording time plus `complete_days`): no receipt; the
+   ledger lapses the job. A manual redelivery retries only before that deadline. The first
+   close decides: a pull request closed, then reopened and merged, keeps its `blocked`
+   receipt. A delivery whose signature does not verify never reaches the
    relay.
 6. **Public and private.** Public: the start and the receipt above. Never public, never
-   stored: repository and pull request names, numbers, titles, branches, logins. The private
+   stored: repository and pull request names, numbers, titles, branches, logins. The
+   accounts database keeps the delivery's event id (private, to count each close once),
+   which someone holding that database could match to a pull request. The private
    `workspace` pseudonym uses a key separate from the counterparty key (02 §8).
 7. **Limits of this draft.** The relay finds the start by reading the ledger's public
    export (a linear scan, acceptable on staging only; production needs an indexed read). A
    pull request not merged within 7 days lapses rather than receiving a `blocked` receipt. The
    key derivation replaces a stored per-connection key because the accounts schema (migration
    0002) has no column for one; rotating the relay key changes every later fingerprint and
-   pseudonym.
+   pseudonym, and a pull request started before the rotation then finds no start and its job
+   lapses. All ledger calls for one request share an 8-second budget (GitHub expects an
+   answer within 10 seconds).
 
 ## Rationale (non-normative)
 

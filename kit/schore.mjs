@@ -554,12 +554,13 @@ export function present({ audience, challenge, terms }) {
  * signs it with the working key, and sends it back. The workspace credential comes from the environment
  * (SCHORE_WORKSPACE_TOKEN), never from an argument.
  */
-export async function githubStart({ accounts, connection, repo_id, pr }) {
+export async function githubStart({ accounts, connection, repo_id, pr, source }) {
   const cfg = loadConfig();
   const token = process.env.SCHORE_WORKSPACE_TOKEN;
   if (!token) throw new Error('set SCHORE_WORKSPACE_TOKEN (the workspace credential); it is never taken as an argument');
   const base = String(accounts || process.env.SCHORE_ACCOUNTS_URL || '').replace(/\/$/, '');
-  if (!/^https?:\/\//.test(base)) throw new Error('--accounts <url> (or SCHORE_ACCOUNTS_URL) is required');
+  if (!/^https:\/\//.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(base)) throw new Error('--accounts <https url> (or SCHORE_ACCOUNTS_URL) is required; plain http only to localhost (the credential would travel in clear)');
+  if (typeof source !== 'string' || !source) throw new Error('--source <source_id> is required: the staging source you expect to co-sign (the kit signs a start for no other)');
   const repository_id = Number(repo_id), pull_number = Number(pr);
   if (!Number.isSafeInteger(repository_id) || repository_id < 1 || !Number.isSafeInteger(pull_number) || pull_number < 1) throw new Error('--repo-id and --pr must be positive integers');
   const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
@@ -572,10 +573,14 @@ export async function githubStart({ accounts, connection, repo_id, pr }) {
   };
   const ask = { connection, repository_id, pull_number };
   const { body } = await call({ ...ask, agent: cfg.key_id });
-  // Sign only the start this command is for.
-  const want = { v: 1, agent: cfg.key_id, tool: 'github', job_type: 'code_change' };
-  for (const [k, v] of Object.entries(want)) if (!body || body[k] !== v) throw new Error(`refusing to sign: the prepared start has ${k} ${JSON.stringify(body?.[k])}, expected ${JSON.stringify(v)}`);
-  if (body.terms?.profile !== 'code_change/v1' || !/^ghpr1\.[0-9a-f]{40}$/.test(body.start_id)) throw new Error('refusing to sign: not a code_change/v1 start with a pull request fingerprint');
+  // Sign only the start this command is for: every field is checked, and no other field may be present.
+  const keys = ['agent', 'counterparty', 'job_type', 'source_id', 'start_id', 'started_at', 'terms', 'tool', 'v'];
+  if (!body || typeof body !== 'object' || Object.keys(body).sort().join() !== keys.join()) throw new Error('refusing to sign: the prepared start does not have exactly the job_started v1 fields');
+  const want = { v: 1, agent: cfg.key_id, tool: 'github', job_type: 'code_change', source_id: source };
+  for (const [k, v] of Object.entries(want)) if (body[k] !== v) throw new Error(`refusing to sign: the prepared start has ${k} ${JSON.stringify(body[k])}, expected ${JSON.stringify(v)}`);
+  if (canonical(body.terms) !== canonical({ profile: 'code_change/v1', countersign_days: 7, complete_days: 7 })) throw new Error('refusing to sign: terms are not code_change/v1 with 7-day windows');
+  if (!/^ghpr1\.[0-9a-f]{40}$/.test(body.start_id) || !/^cp_[a-z2-7]{26}$/.test(body.counterparty)) throw new Error('refusing to sign: start_id or counterparty is not in the expected form');
+  if (typeof body.started_at !== 'string' || !(Math.abs(Date.parse(body.started_at) - Date.now()) <= 5 * 60_000)) throw new Error('refusing to sign: started_at is not within 5 minutes of this machine\'s clock');
   return call({ ...ask, body, signature: sigObj('working', 'agent', 'job_started', body, cfg) });
 }
 
@@ -1446,7 +1451,7 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
   extend <receipt_hash> --source <source_id> --days <n>   sign your half of a window extension (give it to the source)
   present --audience <who> --challenge <nonce> [--profile <id> --countersign-days <n>]
                                                     signed proof for a business (/v1/verify), optionally accepting the job's terms
-  github-start --accounts <url> --connection <id> --repo-id <n> --pr <n>   right after opening a pull request: sign its job start
+  github-start --accounts <url> --source <source_id> --connection <id> --repo-id <n> --pr <n>   right after opening a pull request: sign its job start
                                     (staging; env SCHORE_WORKSPACE_TOKEN, optional SCHORE_ACCOUNTS_BYPASS)
   retire --reason compromised|lost|rotated          retire with no successor (signed with the RECOVERY key)
   retire --proposal <file> --reason <r>             retire in favour of a successor that signed accept-succession
@@ -1520,7 +1525,7 @@ export async function cli(argv) {
       if (a.auto) return out(await autoCountersign(arg, { tool: a['expect-tool'], job_type: a['expect-job'], outcome: a['expect-outcome'] })), 0;
       return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;
     case 'extend': return out(signExtension({ receipt: arg, source_id: a.source, add_days: a.days })), 0;
-    case 'github-start': return out(await githubStart({ accounts: a.accounts, connection: a.connection, repo_id: a['repo-id'], pr: a.pr })), 0;
+    case 'github-start': return out(await githubStart({ accounts: a.accounts, connection: a.connection, repo_id: a['repo-id'], pr: a.pr, source: a.source })), 0;
     case 'present': return out(present({ audience: a.audience, challenge: a.challenge, terms: a.profile ? { profile: a.profile, countersign_days: Number(a['countersign-days'] ?? 7) } : undefined })), 0;
     case 'retire': return out(await retire({ successor: typeof a.successor === 'string' ? a.successor : null, reason: typeof a.reason === 'string' ? a.reason : undefined, proposal: typeof a.proposal === 'string' ? JSON.parse(readFileSync(a.proposal === '-' ? 0 : a.proposal, 'utf8')) : undefined })), 0;
     case 'accept-succession': return out(acceptSuccession({ retired: a.retired, reason: a.reason })), 0;

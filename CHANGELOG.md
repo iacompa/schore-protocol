@@ -13,12 +13,16 @@ Stability: what may and may not change within protocol version `v1` is stated in
   agent signs a `job_started` for its pull request right after opening it, with `start_id`
   a one-way fingerprint (`ghpr1.` + HMAC of the repository id and pull request number under
   a per-connection key); on GitHub's signed close event the relay posts one receipt v2
-  (`completed` when merged, `blocked` when closed unmerged). Spec 02 §3.4: what
+  (`completed` when merged, `blocked` when closed unmerged) whose `receipt_id` is keyed per
+  connection too. Until `tool_calls` may be null ("not reported", owner decision
+  2026-12-07, draft pending) the relay holds that receipt: it signs and posts none, rather
+  than write an invented 0. The start must be signed right after the pull request was opened; the
+  relay writes only to a ledger whose genesis says `staging`. Spec 02 §3.4: what
   `code_change/v1` means by the job, merged, and the wait.
 - Spec 12 §10.1 now names `github-hmac-sha256` among the schemes this build checks.
-- Kit: `github-start --accounts <url> --connection <id> --repo-id <n> --pr <n>` (workspace
-  credential from `SCHORE_WORKSPACE_TOKEN` only). It signs only a `code_change/v1` start for
-  `github` that names its own key.
+- Kit: `github-start --accounts <url> --source <id> --connection <id> --repo-id <n> --pr <n>`
+  (workspace credential from `SCHORE_WORKSPACE_TOKEN` only; https, or http to localhost).
+  It checks every field of the prepared start, including the named source, before signing.
 
 ### 2026-12-07: job type `support` and draft profile `support/v1` (drift row 67, owner decision)
 
