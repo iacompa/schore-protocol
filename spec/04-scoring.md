@@ -1,6 +1,11 @@
-# Schore Protocol v1.0-draft — 04. Scoring (formula v1)
+# Schore Protocol v1.0-draft — 04. Scoring (formula v1 and v2)
 
-Status: draft, normative for formula version 1. Keywords as in 00 §1.
+Status: draft, normative for formula versions 1 and 2. Keywords as in 00 §1.
+
+Which rules apply is decided by the `v` of the latest `formula_version` body (§9). Rules
+marked **(v2)** apply only under a `"v": 2` formula. Under a `"v": 1` formula every figure is
+computed exactly as before formula v2 existed (§1.1 item 8), the figures marked (v2) are
+`null`, and a v1 ledger's published numbers do not change.
 
 Every published number on a tool card, a check response or an Agent Track Record MUST be
 computed exactly as written here, from the export and the formula entry it contains. Two
@@ -15,6 +20,9 @@ All arithmetic is on integers. Divisions are one of:
 
 - `round_half_up(a, b)` for a ≥ 0, b > 0: `floor((2·a + b) / (2·b))`
 - `floor(a / b)`, and `ceil(a / b) = floor((a + b − 1) / b)`, for a ≥ 0, b > 0
+- `pct(a, n) = round_half_up(100·a, n)` for a ≥ 0, n > 0: a whole percent, used for
+  display. A pass test never compares a `pct()` value with a bar; it compares the exact
+  fraction (§11 item 5)
 
 No floating point is used, so no result depends on a language's `pow` or `sqrt`.
 Implementations MUST use 64-bit-safe or arbitrary-precision integers: sums exceed 2^53
@@ -33,7 +41,8 @@ A receipt **counts** when all of these hold:
    has ruled.
 5. The agent's key was not exposed before the job finished: if one or more `exposure`
    entries name the agent's key id, let `E` be the earliest `exposed_at`; receipts with
-   `finished_at ≥ E` do not count.
+   `finished_at ≥ E` do not count. A version 2 receipt is judged at the time its start was
+   recorded instead (§1.1 item 3), under either formula version.
 
 **Disputes and appeals.** A receipt's disputes are taken in chain order and only the
 latest matters. A dispute is resolved by its latest `dispute_resolved` entry. An `appeal`
@@ -49,6 +58,83 @@ resolution is `correct`; otherwise the outcome in the receipt body.
 
 **Production only.** Every score, rate and average in §3–§7 uses counted receipts with
 `source: "production"`. Ledger Test runs (`ledger_test`) enter only §8.
+
+**Under formula v2** the figures of §3–§6, §10 and §11 are computed over the jobs of §1.1,
+whose state rule differs from this section in two points: contested work counts as recorded
+(§1.1 item 3), and an exposure is judged at the start for a job that has one (§1.1 item 3).
+
+**"Counted" under formula v2.** Every other place that uses counted receipts follows the
+same rule under v2: reviewer eligibility and reviewer depth (06 §3 items 1 and 3), the recall
+scan (06 §6) and the Ledger Test views (§8). Under v2 a receipt counts unless it is excluded
+by an exposure (§1.1 item 3) or its latest dispute is resolved with `remove`; otherwise it
+counts when it has a countersign (agreeing or not), a countersign lapse, or an open
+dispute. Contested work therefore counts toward a reviewer's eligibility and in a recall
+scan exactly as it counts in the figures. Under v1 the rule of this section applies
+everywhere, unchanged.
+
+### 1.1 Jobs (v2)
+
+1. Under formula v2 every rate, count and score of §3–§6, §10 and §11 is computed over
+   **jobs**, not receipts. The jobs of a chain are:
+   - one job per `job_started` entry (02 §9.1), keyed by its entry hash. Its receipt, if
+     any, is the version 2 receipt whose `start` is that hash (02 §9.3); its lapse, if any,
+     is the `job_lapsed` whose `start` is that hash (02 §9.2);
+   - one **legacy job** per version 1 receipt, keyed by the receipt's entry hash, with
+     `counterparty` and `started_at` both `null`.
+2. A job's fields are `agent`, `source_id`, `tool`, `job_type` (from the start, or from the
+   legacy receipt), `counterparty`, `started_at`, `production`, `first_party` (02 §3.6),
+   `state`, `contested`, `outcome` and `at`. `production` is `true` unless the job's receipt
+   has `source: "ledger_test"`; a start with no receipt is production. A job whose receipt is
+   a Ledger Test receipt is not counted at every moment, under both formula versions: it is
+   never terminal and never open. Ledger Test runs are read from their receipts (§8).
+3. **State.** Let a receipt's or a lapse's **open dispute** be a latest dispute that is not
+   resolved (an appealed dispute is not resolved until round 2 resolves), and **E** the
+   earliest `exposed_at` of the agent's key, if any. A production job is exactly one of:
+   - **not counted** when the job has a start recorded at or after E (the start entry's
+     `recorded_at ≥ E`), or, for a job with no start (a version 1 receipt), when its
+     receipt has `finished_at ≥ E` (§1 item 5); or when its receipt's or lapse's latest
+     dispute is resolved with the result `remove` (an excused job);
+   - otherwise **open** when it is a start with neither a receipt nor a lapse, or when its
+     receipt has no countersign, no countersign lapse and no open dispute (the standing
+     *awaiting countersign*);
+   - otherwise **terminal**.
+
+   **Exposure is judged at the start.** A start recorded before E was signed by the agent
+   while the key was still its own. It stays open until a receipt closes it (02 §9.3 item 3)
+   or it lapses, and its receipt, its lapse and its open state count against the agent as
+   usual, whatever the receipt's `finished_at` or the lapse's `at`: publishing a
+   key never erases work the agent had already taken on.
+
+   **Contested work counts as recorded.** A terminal job is **contested** (`contested:
+   true`) when its receipt or lapse has an open dispute, or when its receipt has a
+   disagreeing countersign (`agree: false`) and no resolved dispute. A contested job counts
+   like any other terminal job, with the outcome the source reported, or lapsed (abandoned)
+   for a lapse. Only a resolved dispute changes it: `remove` makes it not counted, `correct`
+   gives it the corrected outcome, `uphold` leaves it as recorded (06 §2 item 9). This differs
+   from §1, where under formula v1 a contested receipt does not count (item 8).
+4. **Outcome and time.** For a job with a receipt: the outcome of §1 (the latest
+   resolution's `corrected_outcome` when that resolution is `correct`, otherwise the outcome
+   in the receipt body) and `at` = `finished_at`. For a job with a lapse: `at` = the lapse's
+   `at`; the outcome is the latest resolution's `corrected_outcome` when the latest dispute is
+   resolved with `correct`, otherwise `lapsed`, written "lapsed (abandoned)" in public text
+   (02 §9.2 item 5). An open job has outcome `null`; its `at` is the receipt's `finished_at`
+   when it has a receipt, and `null` for a start with neither a receipt nor a lapse. An open
+   job is in no window and in no count of §10 (only in `open`).
+5. **Order.** Jobs are in chain order of the entry that decides them: the receipt, else the
+   lapse, else the start.
+6. **Started.** For any set of jobs, `started` is the number of terminal production jobs in
+   it. Open and not-counted jobs never enter a rate.
+7. **Open.** `open` is published as a count, never as a rate: the number of the scope's
+   **production** jobs in the state *open*. Ledger Test jobs are never counted in `open`,
+   and neither is a start recorded at or after its key's exposure (item 3).
+8. **Under formula v1** the terminal jobs that enter any figure are exactly the counted
+   receipts of §1 (a contested receipt does not count, and a lapse with an open dispute is
+   not counted): a job decided by a lapse is never used, because a version 1 formula has no
+   value for the lapsed (abandoned) outcome. Every figure of §3–§8 is then computed
+   exactly as before formula v2 existed. The figures marked (v2) are `null`, and where a
+   reason is given it is `"needs formula v2"`. `open` is computed under both versions.
+   `contested` is defined under formula v2 only: under v1 every job has `contested: false`,
+   because a contested receipt is not counted at all.
 
 ## 2. as_of
 
@@ -82,8 +168,25 @@ Over the counted production receipts of one tool and one job type: `n` is their 
 | `score` | §4, written as a string with one decimal (e.g. `"4.3"`) |
 | `latest_note` | when rated, the `note` of the latest countersign (chain order of the receipts) that has one; otherwise `null` |
 
-**Job types on a card:** those with at least one counted production receipt for the
-tool, in this fixed order: `booking`, `contract`, `payment`, `follow_up`, `voice_setup`,
+**Under formula v2** the rows above are computed over the terminal production jobs of the
+tool and job type (§1.1), with these changes:
+
+| Field | Rule (v2) |
+|---|---|
+| `verified_jobs` | `n` = started (§1.1 item 6) |
+| `completion_pct` | `pct(k, n)`: completed ÷ started |
+| `lapsed_abandoned`, `lapsed_abandoned_pct` (v2) | `l`, the number of jobs with outcome lapsed (abandoned), and `pct(l, n)`; the rate is `null` when not rated. Both are `null` under v1 |
+| `completion_range` | §5 with `k` completed and `n` started |
+| `avg_seconds`, `avg_tool_calls`, `avg_tokens`, `tokens_measured_jobs` | over the jobs that have a receipt only: a job decided by a lapse, corrected or not, never enters an average. The divisor is the number of those receipts (for `avg_tokens`, of those with `tokens` not null) |
+| `latest_note` | over the receipts of those jobs |
+| `windows` (v2) | §10.1; `null` under v1 |
+
+A tool card also carries `open` (§1.1 item 7) for the tool, all job types together. The
+check response (07 §2) carries `lapsed_abandoned_pct` when rated (`null` under v1). Version
+rows use only jobs with a receipt, because a lapse has no `tool_version`.
+
+**Job types on a card:** those with at least one counted production receipt (under v2: at
+least one terminal production job) for the tool, in this fixed order: `booking`, `contract`, `payment`, `follow_up`, `voice_setup`,
 `crm_update`, `other`.
 
 **Versions:** a card's per-version rows cover all counted production receipts of the
@@ -103,19 +206,27 @@ shown with the job type (06 §6).
 
 ## 4. Score (0.0–5.0)
 
-For each receipt `i`:
+For each counted production receipt `i` (under formula v2: each terminal production job
+`i`, §1.1):
 
-- **Age in days:** `age = max(0, floor((as_of − finished_at) / 86 400 000 ms))`.
-- **Decay weight:** `w = decay_table_ppm[min(floor(age / decay_unit_days), len − 1)]`.
+- **Age in days:** `age = max(0, floor((as_of − at) / 86 400 000 ms))`, where `at` is the
+  receipt's `finished_at` (under v2, the job's `at`, §1.1 item 4).
+- **Decay weight:** `d = decay_table_ppm[min(floor(age / decay_unit_days), len − 1)]`.
   Implementations use the table as published in the formula entry.
-- **Outcome value:** `o = outcome_milli[outcome]`.
+- **Job weight (v2):** `p = ring_weight_ppm` when the job is a ring job (§10.4), otherwise
+  `p = 1 000 000`. Under v1, `p = 1 000 000` for every receipt.
+- **Weight:** `w = d · p`.
+- **Outcome value:** `o = outcome_milli[outcome]`. Under v2 the lapsed (abandoned) outcome
+  uses `outcome_milli.lapsed`; a lapse has no ratings.
 - **Quality, in millionths:**
   - without ratings: `q = 1000 · o`
   - with ratings: `r = round_half_up(1000 · (usefulness + ease + reliability), 15)`, then
     `q = outcome_weight_milli · o + rating_weight_milli · r`
 
 Then `score_tenths = round_half_up(50 · Σ(w·q), 1 000 000 · Σw)`, and the score is
-`score_tenths / 10` with one decimal.
+`score_tenths / 10` with one decimal. When `Σw = 0` there is no score (`null`); this happens
+under v2 only when `ring_weight_ppm` is 0 and every job is a ring job. Multiplying every `w` by the same `p` leaves the score
+unchanged, so under v1 the result equals the formula v1 score exactly.
 
 ## 5. Completion range (95%, rounded outward)
 
@@ -150,14 +261,16 @@ at most 1.0053 percentage points wider at either end.
 
 ## 6. Agent Track Record figures
 
-Over the agent's counted production receipts, all job types together:
+Over the agent's counted production receipts, all job types together (under formula v2:
+its terminal production jobs, §1.1, so `verified_jobs` is started and `completion_pct` is
+completed ÷ started; per job type "at least one receipt" reads "at least one job"):
 
 | Field | Rule |
 |---|---|
 | `verified_jobs`, `rated`, `completion_pct`, `completion_range`, `score` | as §3–§5, over all of them |
 | `label_quality` | as `label` in §3 |
 | `sources.count` | distinct `source_id` |
-| `by_type[]` | per job type with at least one receipt, in the order of §3: `verified_jobs`, `completed`, `sources` (distinct `source_id` for that type), `difficulty_tier` |
+| `by_type[]` | per job type with at least one receipt, in the order of §3: `verified_jobs`, `completed`, `sources` (distinct `source_id` for that type), `difficulty_tier`, and `label`, `specialization` and `completion_pct` (05 §7). Under v2 also `lapsed_abandoned`, `lapsed_abandoned_pct`, `windows` (§10.1) and `trajectory` (§10.2) for that job type; under v1 these four are `null` |
 | `summary_line` | §6.1 |
 | `businesses` | not recomputable from the export (05 §3); shown only when rated |
 
@@ -171,13 +284,17 @@ Up to two sentences joined by one space.
 
 Items are joined by `, `; each sentence ends with `.`. Within a sentence, more jobs come
 first and ties keep the job-type order of §3. A sentence with no items is left out. With
-no counted receipts the line is `No verified jobs yet.`. Counts use comma thousands
+no counted receipts (under v2: no terminal production jobs) the line is `No verified jobs yet.`. Counts use comma thousands
 separators (`12,000`); the range dash is U+2013 (`–`).
 
 ### 6.2 Weighted points
 
-`weighted_points` = Σ over counted completed production receipts of
-`tier_weight_tenths[t<difficulty_tier[job_type]>]`, divided by 10. It is a count of
+`weighted_points` = `round_half_up(Σ tier_weight_tenths[t<difficulty_tier[job_type]>] · p, 1 000 000)`
+over counted completed production receipts (under v2: terminal production jobs with outcome
+`completed`), divided by 10, with `p` as in §4. Under v1 every `p` is 1,000,000, so the value
+equals the plain sum of tier weights divided by 10. The value is a JSON number written as
+the shortest decimal that reads back as `t / 10`, where `t` is the rounded sum in tenths: a
+whole number has no decimal point (`153`), otherwise one decimal (`10.1`). It is a count of
 completed work adjusted for difficulty, not a score.
 
 ## 7. Receipt sources
@@ -220,10 +337,216 @@ Compares a tool version against a baseline version, task by task, over counted
    | `recall_score_drop_tenths`, `recall_completion_drop_pct` | 10, 20 | §8, 06 §6 |
    | `earnings_min_paid_jobs`, `earnings_min_businesses` | 20, 5 | not computed by readers in v1 (Appendix A) |
 
-2. `status` is `draft` or `approved`. The v1 entry in the reference vectors is `draft`.
-3. Every figure is computed with the formula that is latest at the time of computing and
+2. A `formula_version` body with `"v": 2` holds every v1 parameter, with `outcome_milli`
+   extended by `lapsed`, and these:
+
+   | Parameter | v2 value | Used in |
+   |---|---|---|
+   | `outcome_milli.lapsed` | 0 | §4 |
+   | `window_long_days` | 90 | §10.1, §10.2, §11 |
+   | `window_short_days` | 30 | §10.1, §11 |
+   | `trajectory_min_jobs` | 20 | §10.2 |
+   | `trajectory_delta_pct` | 5 | §10.2 |
+   | `ring_weight_ppm` | 250,000 | §4, §6.2, §10.4 |
+
+   All other v2 values equal the v1 values in the table of item 1. These values are
+   starting parameters, not measured findings. Once the latest formula has body `v` 2, a
+   formula with body `v` 1 is refused (02 §5): a ledger never steps back to formula v1.
+3. `status` is `draft` or `approved`. The v1 and v2 entries in the reference vectors are
+   `draft`.
+4. Every figure is computed with the formula that is latest at the time of computing and
    says so in `formula_version`. Changing any parameter means a new entry with a higher
    `version` (10 §3).
+
+## 10. Windows, trajectory, counterparties and rings (v2)
+
+`windows` (§10.1) is published for an Agent Track Record (05 §1), for each of its `by_type`
+rows, and for each job type on a tool card. `trajectory` (§10.2) is published for an Agent
+Track Record and each of its `by_type` rows; a tool card carries no trajectory. Each is
+computed over the terminal production jobs of that scope (§1.1). Under formula v1 `windows`
+and `trajectory` are `null`, and a Track Record gives the reason `"needs formula v2"`
+(§1.1 item 8).
+
+### 10.1 Windows
+
+1. A terminal job is in the D-day window when `at > as_of − D · 86 400 s`. There is no upper
+   bound. The window `all` holds every terminal job of the scope.
+2. `windows = { all: W, d90: W, d30: W }`. `d90` uses `D = window_long_days` and `d30` uses
+   `D = window_short_days` of the formula (§9 item 2). The names `d90` and `d30` are fixed;
+   the formula's values are 90 and 30.
+3. For the jobs of one window, `W` is:
+
+   | Field | Rule |
+   |---|---|
+   | `started` | the number of jobs |
+   | `completed`, `partial`, `blocked`, `lapsed_abandoned` | the number with that outcome (`lapsed_abandoned`: outcome `lapsed`) |
+   | `completion_pct` | `pct(completed, started)`; `null` when `started < min_cohort` |
+   | `lapsed_abandoned_pct` | `pct(lapsed_abandoned, started)`; `null` when `started < min_cohort` |
+   | `score` | §4 over the window's jobs, with the same `as_of`; `null` when `started < min_cohort` |
+   | `counterparties` | §10.3 |
+   | `ring_jobs` | the number of ring jobs (§10.4) |
+   | `effective_jobs` | `floor(Σ p / 1 000 000)` over the window's jobs, with `p` as in §4 |
+   | `contested` | the number of contested jobs (§1.1 item 3); they are also in every count above |
+
+### 10.2 Trajectory
+
+1. `cut = as_of − window_long_days · 86 400 s`. **recent** is the terminal jobs of the scope
+   with `at > cut`; **prior** is those with `at ≤ cut`. `rn` and `pn` are their numbers.
+   With `m = trajectory_min_jobs`: `rp = pct(completed in recent, rn)` when `rn ≥ m`,
+   otherwise `null`; `pp` likewise for prior.
+2. The label and reason:
+
+   | Case | `label` | `reason` | `delta_points` |
+   |---|---|---|---|
+   | `rn ≥ m` and `pn ≥ m` | `improving` when `rp − pp ≥ trajectory_delta_pct`; `declining` when `rp − pp ≤ −trajectory_delta_pct`; otherwise `steady` | `null` | `rp − pp` |
+   | `rn < m` and `pn ≥ m` | `stale` | `null` | `null` |
+   | `rn ≥ m` and `pn < m` | `null` | `"no earlier period to compare"` | `null` |
+   | `rn < m` and `pn < m` | `null` | `"not enough work in either period"` | `null` |
+
+   The reason is `null` whenever a label is set. The labels are exactly `improving`,
+   `steady`, `declining` and `stale`.
+3. Output: `trajectory = { label, reason, recent: { jobs: rn, completion_pct: rp },
+   prior: { jobs: pn, completion_pct: pp }, delta_points, window_days }`, with
+   `window_days = window_long_days`.
+4. The trajectory compares rounded percentages (`pct()`), as written above. It is a label
+   for reading, not a pass test; the pass tests of §11 compare exact fractions.
+
+### 10.3 Counterparties
+
+For the jobs of one window:
+
+1. `distinct` is the number of distinct non-null `counterparty` values.
+2. `top_share_pct` is `pct(c, s)`, where `s` is the number of jobs with a non-null
+   counterparty and `c` the number of jobs of the most frequent counterparty; `null` when
+   `s = 0`.
+3. `unstated` is the number of jobs with a `null` counterparty (legacy jobs).
+4. These figures are published at every size, with no `min_cohort`. They are counts. A
+   reader MUST NOT present them as a rate of an agent's quality. A counterparty pseudonym is
+   per source (02 §9.1 item 6), so one business served by two sources counts twice in
+   `distinct`.
+
+### 10.4 Ring jobs
+
+1. Every identity key id, agent and counterparty alike, is first mapped to its **lineage
+   root**: the first key of its predecessor chain (01 §6 item 6). A counterparty pseudonym
+   is its own root. For agent X, a terminal job with counterparty C is a **ring job** when X
+   and C have the same root, or when C is the key id of an enrolled identity, whatever its
+   status (active, retired or compromised), and at least one terminal production job whose
+   agent has C's root has a counterparty with X's root. Reciprocity is evaluated over all
+   the terminal production jobs of the chain the figure is computed from, not only the
+   window. Because roots are compared, rotating a key between the two legs of a ring does
+   not hide it, and a job whose counterparty is the agent's own predecessor or successor is
+   a ring job. (`C = X` cannot occur on a valid chain, because 02 §9.1 item 5 refuses such
+   a start; the branch is kept so a reader never weighs a self-commissioned job in full. A
+   job between two keys of one lineage can occur: a key may name an active identity as
+   counterparty, with its co-signature, and later retire with that identity as its
+   successor.)
+2. A ring job counts in `started`, in every rate and in `verified_jobs`. It weighs
+   `p = ring_weight_ppm` in §4, §6.2 and `effective_jobs` (§10.1).
+3. The ring weight applies wherever §4 applies, tool cards included. A job's ring status is
+   judged for the job's agent.
+4. Under formula v1 no job is a ring job.
+5. Ring detection covers only counterparties that are identity key ids. Each such
+   counterparty co-signed the start that names it (02 §9.1 item 2), so reciprocity always
+   rests on both identities' signatures, and a ring cannot be attributed to an identity that
+   did not sign. A counterparty pseudonym is never part of a ring; it rests on the honesty of
+   the registered source, which is approved and audited (02 §9.1 item 4).
+6. **Limit.** Only two-party rings are detected (X works for C and C works for X, over
+   lineages). A ring of three or more parties (X for C, C for D, D for X) is not detected
+   by this rule and is out of scope for this version.
+
+## 11. Acceptance policy check
+
+1. A check takes an agent key id, a policy and `as_of`. The policy is a published
+   `acceptance_policy` entry (02 §9.4) or an unpublished body of the same `title`, `rules`
+   and `probation`. The check returns
+
+   ```
+   { agent, as_of, formula_version,
+     policy: { published, org?, policy_id?, version?, entry?, title, example? },
+     verdict, full: [Row], probation: [Row] | null, admits }
+   Row = { job_type, criterion, required, actual, pass, note }
+   ```
+
+   For a published policy `published` is `true` and `org`, `policy_id`, `version` and
+   `entry` (its entry hash) are present. For an unpublished body `published` is `false` and
+   those four are absent. `example: true` is present only for a template (item 9). A check
+   for a key id that is not enrolled returns no result.
+2. **Scope and window.** For a rule, the scope is the agent's terminal production jobs
+   (§1.1), restricted to `job_type` unless it is `null`; the rows of a rule with
+   `job_type: null` carry `job_type` `"all job types"`. The rule's window is its
+   `completion_window`: `all`, `90d` (`D = window_long_days`) or `30d`
+   (`D = window_short_days`), with membership as in §10.1 item 1.
+
+   **Lineage.** For a rule with `accept_successors: true`, every criterion of that rule is
+   evaluated on the agent's **lineage** (01 §6 item 6): the scope is the union of the
+   terminal production jobs of this key and of every predecessor, and the countersign figure
+   and the disputes of item 4 likewise cover every key of the lineage. The age is the
+   lineage age. For a rule with `accept_successors: false` the key is judged alone, with its
+   own jobs and its own age. The record itself never merges (05 §5); only the check and gaps
+   (05 §8) read the lineage. Rotating a key therefore can never shed a record while keeping
+   its age. Under formula v1 only
+   `all` is available: every criterion that needs the `90d` or `30d` window has
+   `actual: null`, `pass: false`, and a note saying the window needs formula v2.
+3. **Rows.** Each tier (`full`, and `probation` when the policy has one) starts with the row
+   `active identity`: `job_type` `"all job types"`, `required` `true`, `actual` true when the
+   agent's status is `active`, pass when `actual` is true. A retired or
+   compromised identity therefore never gets `full` or `probation`; a linked successor is
+   checked under its own key. Then, for each rule of the tier in order, one row per
+   criterion, in this order: `min_jobs`, the completion criterion, `max_upheld_dispute_pct`,
+   `max_lapsed_pct` when the field is not `null`; `trajectory` when it is not `any`;
+   `min_countersign_pct` and `min_identity_age_days` when not `null`; `accept_successors`
+   and `owner_linked` when `true`. With `n` = started, `c` = completed and `l` = lapsed
+   (abandoned) in the rule's window:
+
+   | `criterion` | `required` | `actual` | `pass` |
+   |---|---|---|---|
+   | `min_jobs` | `min_jobs` | `n` | `actual ≥ required` |
+   | `min_completion_pct` (basis `rate`) | `min_completion_pct` | `pct(c, n)`; `null` when `n < min_cohort` | `actual` is not `null` and `100·c ≥ required·n` |
+   | `min_completion_pct (range_low)` (basis `range_low`) | `min_completion_pct` | `low` of the range of §5 with `c`, `n`; `null` when `n < min_cohort` | `actual` is not `null` and `actual ≥ required` |
+   | `max_upheld_dispute_pct` | `max_upheld_dispute_pct` | `pct(u, n)`, with `u` as in item 4; `null` when `n < min_cohort` | `actual` is not `null` and `100·u ≤ required·n` |
+   | `max_lapsed_pct` | `max_lapsed_pct` | `pct(l, n)`; `null` when `n < min_cohort`, and always `null` under formula v1 | `actual` is not `null` and `100·l ≤ required·n` |
+   | `trajectory` | `not_declining` or `improving` | the §10.2 `label` of the rule's job-type scope, all time (the rule's window does not apply); `null` under formula v1 | `improving`: `actual = improving`. `not_declining`: `actual` is `improving` or `steady`; `declining`, `stale` and `null` fail |
+   | `min_countersign_pct` | `min_countersign_pct` | `pct(cs, cs + cl)` over the agent's production receipts of the job-type scope, all time (the rule's window does not apply), counted or not, where `cs` is the number with a countersign and `cl` the number countersign lapsed; `null` when `cs + cl < min_cohort` | `actual` is not `null` and `100·cs ≥ required·(cs + cl)` |
+   | `min_identity_age_days` | `min_identity_age_days` | `lineage_age_days` when the rule's `accept_successors` is `true`, otherwise `identity_age_days` (05 §6) | `actual ≥ required` |
+   | `accept_successors` | `true` | `true` | always |
+   | `owner_linked` | `true` | `owner_linked` (05 §6) | `actual` is `true` |
+
+4. **Disputes against the agent.** `u` counts, over the agent's production jobs of the
+   rule's job-type scope whose `at` is in the rule's window, in any state (terminal or
+   not), every dispute on the job's receipt or lapse that is resolved and that went against
+   the agent. Under formula v1 only jobs with a receipt are used. A resolved dispute is
+   **against the agent** when:
+   - its target is a receipt, and it was opened by the source with result `correct` or
+     `remove`, or by the agent with result `uphold`; or
+   - its target is a `job_lapsed`, and it was opened by the agent with result `uphold`.
+   A lapse dispute opened by the source never counts against the agent (06 §2 item 9).
+5. **Exact comparison.** Every rate criterion passes or fails on the
+   exact fraction, by the integer inequality in the table, never on the rounded `actual`.
+   `actual` is `pct()`, shown for reading. Example (SAMPLE): 179 completed of 200 started has
+   `actual` 90 and fails a bar of 90, because `100·179 = 17 900 < 90·200 = 18 000`. The
+   `range_low` basis compares integers already rounded outward (§5), so it needs no exact
+   form. A figure that is `null` gives `pass: false`.
+6. **Notes.** `note` is a sentence for a reader: it states the figures behind the row and,
+   when the rounded `actual` and the exact fraction disagree, says so (for example
+   "89.5% shown as 90% does not meet a 90% bar"). The note of a completion criterion gives the
+   all-time rate and the named window's rate together. The wording of `note` is
+   informative, not normative.
+7. **Verdict.** `full` when every row of `full` passes. Otherwise `probation` when the policy
+   has a probation tier and every row of `probation` passes. Otherwise `does_not_meet`.
+   `admits` is `{ tier: "full" }`, `{ tier: "probation", allowed_profiles,
+   max_countersign_days }` (from the policy's probation tier) or `null`, respectively.
+8. **Determinism.** The result is a function of the chain, the policy and `as_of` only.
+   One implementation MUST give byte-identical results for the same inputs. Two conforming
+   implementations MUST give results that are canonically identical (02 §4) in every field
+   except `note`. An implementation SHOULD use the reference wording of `note`
+   (`reference/js/core/policy.ts`).
+9. **Templates.** An operator SHOULD serve three unpublished example policies, titled
+   "Standard service bar", "High-value work bar" and "New-agent friendly bar", each marked
+   `example: true` and labelled `EXAMPLE — copy and adjust`; the last has a probation tier.
+   Their rule values are SAMPLE starting points, not measured recommendations, and are not
+   part of the protocol.
+10. A check writes no entry and changes no figure.
 
 ## Rationale (non-normative)
 
@@ -232,3 +555,14 @@ a handful of jobs is mostly noise. Between `min_cohort` and `early_below` figure
 the label `early`. The completion range is shown next to every rate so a reader sees how
 much the evidence supports; rounding it outward means the protocol errs toward showing
 more doubt. Decay makes recent work weigh more without ever deleting old work.
+
+Formula v2 counts a job from its signed start, so completion is completed ÷ started and an
+abandoned job is an outcome, not an absence. Windows show recent work on its own instead of
+asking a reader to infer it from a decayed average; the trajectory label compares two periods
+with a fixed minimum on each side, so a few jobs cannot swing it. Counterparty figures are
+facts about the shape of the work. The ring rule discounts mutual commissioning in the
+arithmetic but never removes a job, because the job happened. On a record whose jobs are all
+ring jobs the score does not move, because equal weights cancel (§4); the
+discount shows in `weighted_points` and `effective_jobs`. On a record that mixes ring and other
+jobs the score moves toward the other jobs. Policy checks compare exact fractions because a
+bar is a promise: an agent at 89.5% has not met a 90% bar, whatever the rounded display says.

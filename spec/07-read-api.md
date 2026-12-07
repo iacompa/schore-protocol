@@ -39,6 +39,20 @@ A conforming ledger MUST serve:
 | `GET /v1/head` | Current head (`seq`, `entry_hash`), operator key and environment. |
 | `GET /v1/checkpoints` | Checkpoint entries (03 §4). |
 | `GET /v1/challenge`, `POST /v1/verify` | Proof before the job (§4). |
+| `GET /v1/policies` | Every published acceptance policy (02 §9.4), the latest version of each, ordered by `org` then `policy_id`. |
+| `GET /v1/policies/{org}/{policy_id}` | One published policy, the latest version or `?version=n`, with every version and its entry hash. |
+| `GET /v1/policy-templates` | The example policies of 04 §11 item 9, each marked `example: true`. |
+| `GET /v1/policy-check?agent={agent_id}&org={org}&policy={policy_id}[&version=n]`, `POST /v1/policy-check` | The acceptance policy check of 04 §11. The POST body is `{agent, policy}`, where `policy` is a reference `{org, policy_id, version?}` or an unpublished body (the answer then says `"published": false`). |
+| `GET /v1/agents/{agent_id}/gaps`, `GET /v1/agents/{agent_id}/gaps.json`, `POST /v1/agents/{agent_id}/gaps` | Gaps (05 §8): against a published policy with `?org=&policy=[&version=]`, against an unpublished body sent as `{policy}`, or, with neither, against the rating thresholds. Both paths give the same answer. |
+
+**Pull only.** A policy check and a gaps answer are computed when someone asks for them,
+and are returned only to whoever asked. The ledger does not send them to the agent, to the
+organization or to anyone else, and writes no entry for them
+(04 §11 item 10). An agent or an organization that wants an answer asks for it.
+
+A ledger that serves tools over MCP SHOULD offer `check_against_policy` and `get_gaps`
+with exactly the answers of `/v1/policy-check` and `/v1/agents/{agent_id}/gaps`, under the
+same pull-only rule.
 
 A ledger MAY serve more (badges, per-month boards, failure breakdowns), under the same
 principles (§1).
@@ -102,6 +116,7 @@ principles (§1).
    |---|---|
    | `POST /v1/identities` | `identity_enrolled` |
    | `POST /v1/receipts` | `receipt` |
+   | `POST /v1/job-starts` | `job_started` |
    | `POST /v1/countersign` | `countersign` |
    | `POST /v1/disputes` | `dispute_opened` |
    | `POST /v1/reviews` | `review_decision` |
@@ -114,9 +129,11 @@ principles (§1).
    | `POST /v1/membership-ends` | `membership_end` |
    | `POST /v1/payments` | `payment` |
    | `POST /v1/refunds` | `refund` |
+   | `POST /v1/acceptance-policies` | `acceptance_policy` |
 
-   Operator kinds (`ledger_genesis`, `formula_version`, `panel_drawn`,
-   `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint`) have no write endpoint.
+   Operator kinds (`ledger_genesis`, `formula_version`, `countersign_lapsed`,
+   `job_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`,
+   `checkpoint`) have no write endpoint.
    `source_registered` is appended by the operator after a source request (§5.4).
 2. Writes are authenticated by their signatures alone; there are no accounts or API
    keys.

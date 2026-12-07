@@ -1,0 +1,34 @@
+{
+  "body": {
+    "agent": "sc1pn2lh52p5i7dcg4twpahwafuzz",
+    "counterparty": "cp_m4vtftqmwbgr42dpzwahlihzey",
+    "job_type": "booking",
+    "source_id": "sample-v2-source-a",
+    "start_id": "sample-v2-s-0001",
+    "started_at": "2026-01-10T09:00:00Z",
+    "terms": {
+      "complete_days": 7,
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
+    "tool": "sample-v2-booking",
+    "v": 1
+  },
+  "entry_hash": "f81ec92cb108b8211804d5f32a35dfd82e86cc0b489fbfa993de796e8d87770d",
+  "kind": "job_started",
+  "prev_hash": "84cfb59607e4925371e9b34064d19eb879bbab1a68b8f3bdf5a466487ce8ed7b",
+  "recorded_at": "2026-01-10T09:00:46Z",
+  "seq": 394,
+  "signatures": [
+    {
+      "key": "Vq6-xzxEPMNa-NwFzg7Ypz9uRGS0UmWFLl88RpYCvag",
+      "role": "source",
+      "sig": "8Yfh5VRv59lWi6joeDBOkh5t6ROj-u4f4Rbjx6Zw0L5WTeWd_C_HphEGxt1nFXSZagb-vxv4F3hzLIxR8l6oCw"
+    },
+    {
+      "key": "bG9NXbA70oe8DQraiEEFThinFqhbPT2Q0Uy5Lw3EB7s",
+      "role": "agent",
+      "sig": "bn2jk3Bw5uex423h7SQ8UfJxCFmnh0NY-kLuwvio2WIqVXFMGwgKKw7aHdi0lYmMZtlZDDfLn8VpFPZ2FpkyCg"
+    }
+  ]
+}

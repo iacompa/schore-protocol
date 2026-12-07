@@ -2,95 +2,48 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/receipt.schema.json",
   "title": "Entry body: receipt",
-  "description": "The measured facts of one job, signed by the receipt source. Standing rule not expressible here: terms.profile is a published completion profile for job_type (spec 02 §3.4). Unknown fields are refused.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "v",
-    "receipt_id",
-    "source_id",
-    "agent",
-    "tool",
-    "tool_version",
-    "job_type",
-    "outcome",
-    "duration_sec",
-    "tool_calls",
-    "tokens",
-    "runtime",
-    "proof",
-    "finished_at",
-    "source",
-    "task_id",
-    "terms"
-  ],
-  "properties": {
-    "v": {
-      "const": 1
-    },
-    "receipt_id": {
-      "$ref": "../defs.schema.json#/$defs/ref"
-    },
-    "source_id": {
-      "$ref": "../defs.schema.json#/$defs/slug"
-    },
-    "agent": {
-      "$ref": "../defs.schema.json#/$defs/keyId"
-    },
-    "tool": {
-      "$ref": "../defs.schema.json#/$defs/slug"
-    },
-    "tool_version": {
-      "anyOf": [
-        {
-          "$ref": "../defs.schema.json#/$defs/version"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "job_type": {
-      "$ref": "../defs.schema.json#/$defs/jobType"
-    },
-    "outcome": {
-      "$ref": "../defs.schema.json#/$defs/outcome"
-    },
-    "duration_sec": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 604800
-    },
-    "tool_calls": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 100000
-    },
-    "tokens": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "runtime": {
+  "description": "The measured facts of one job, signed by the receipt source. Two body versions: v 1 (a legacy receipt with an implicit start, spec 02 §3.1) and v 2 (the same fields plus start, spec 02 §9.3). Standing rules not expressible here: terms.profile is a published completion profile for job_type (spec 02 §3.4); a v2 receipt names a job_started entry of the same agent, source, tool and job type, with equal terms, that has no receipt and no lapse. Unknown fields are refused.",
+  "oneOf": [
+    {
+      "title": "receipt v1",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "software",
-        "software_version",
-        "model"
+        "v",
+        "receipt_id",
+        "source_id",
+        "agent",
+        "tool",
+        "tool_version",
+        "job_type",
+        "outcome",
+        "duration_sec",
+        "tool_calls",
+        "tokens",
+        "runtime",
+        "proof",
+        "finished_at",
+        "source",
+        "task_id",
+        "terms"
       ],
       "properties": {
-        "software": {
+        "v": {
+          "const": 1
+        },
+        "receipt_id": {
+          "$ref": "../defs.schema.json#/$defs/ref"
+        },
+        "source_id": {
           "$ref": "../defs.schema.json#/$defs/slug"
         },
-        "software_version": {
+        "agent": {
+          "$ref": "../defs.schema.json#/$defs/keyId"
+        },
+        "tool": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "tool_version": {
           "anyOf": [
             {
               "$ref": "../defs.schema.json#/$defs/version"
@@ -100,7 +53,81 @@
             }
           ]
         },
-        "model": {
+        "job_type": {
+          "$ref": "../defs.schema.json#/$defs/jobType"
+        },
+        "outcome": {
+          "$ref": "../defs.schema.json#/$defs/outcome"
+        },
+        "duration_sec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "software",
+            "software_version",
+            "model"
+          ],
+          "properties": {
+            "software": {
+              "$ref": "../defs.schema.json#/$defs/slug"
+            },
+            "software_version": {
+              "anyOf": [
+                {
+                  "$ref": "../defs.schema.json#/$defs/version"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "$ref": "../defs.schema.json#/$defs/slug"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "proof": {
+          "$ref": "../defs.schema.json#/$defs/ref"
+        },
+        "finished_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        },
+        "source": {
+          "enum": [
+            "production",
+            "ledger_test"
+          ]
+        },
+        "task_id": {
           "anyOf": [
             {
               "$ref": "../defs.schema.json#/$defs/slug"
@@ -109,33 +136,154 @@
               "type": "null"
             }
           ]
+        },
+        "terms": {
+          "$ref": "../defs.schema.json#/$defs/terms"
         }
       }
     },
-    "proof": {
-      "$ref": "../defs.schema.json#/$defs/ref"
-    },
-    "finished_at": {
-      "$ref": "../defs.schema.json#/$defs/timestamp"
-    },
-    "source": {
-      "enum": [
-        "production",
-        "ledger_test"
-      ]
-    },
-    "task_id": {
-      "anyOf": [
-        {
+    {
+      "title": "receipt v2",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "receipt_id",
+        "source_id",
+        "agent",
+        "tool",
+        "tool_version",
+        "job_type",
+        "outcome",
+        "duration_sec",
+        "tool_calls",
+        "tokens",
+        "runtime",
+        "proof",
+        "finished_at",
+        "source",
+        "task_id",
+        "terms",
+        "start"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "receipt_id": {
+          "$ref": "../defs.schema.json#/$defs/ref"
+        },
+        "source_id": {
           "$ref": "../defs.schema.json#/$defs/slug"
         },
-        {
-          "type": "null"
+        "agent": {
+          "$ref": "../defs.schema.json#/$defs/keyId"
+        },
+        "tool": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "$ref": "../defs.schema.json#/$defs/version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "job_type": {
+          "$ref": "../defs.schema.json#/$defs/jobType"
+        },
+        "outcome": {
+          "$ref": "../defs.schema.json#/$defs/outcome"
+        },
+        "duration_sec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "software",
+            "software_version",
+            "model"
+          ],
+          "properties": {
+            "software": {
+              "$ref": "../defs.schema.json#/$defs/slug"
+            },
+            "software_version": {
+              "anyOf": [
+                {
+                  "$ref": "../defs.schema.json#/$defs/version"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "$ref": "../defs.schema.json#/$defs/slug"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "proof": {
+          "$ref": "../defs.schema.json#/$defs/ref"
+        },
+        "finished_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        },
+        "source": {
+          "enum": [
+            "production",
+            "ledger_test"
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "$ref": "../defs.schema.json#/$defs/slug"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terms": {
+          "$ref": "../defs.schema.json#/$defs/terms"
+        },
+        "start": {
+          "$ref": "../defs.schema.json#/$defs/hash",
+          "description": "Entry hash of the job_started entry this receipt closes (spec 02 §9.3)."
         }
-      ]
-    },
-    "terms": {
-      "$ref": "../defs.schema.json#/$defs/terms"
+      }
     }
-  }
+  ]
 }

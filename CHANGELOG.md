@@ -7,6 +7,61 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: Reputation layer (staging draft)
+
+Formula v2, job starts, lapses (abandoned) and acceptance policies, as a staging draft.
+Under a formula v1 chain every published number is unchanged: the regenerated
+`vectors/sample-ledger-expected.json` changes or removes no value; it gains 288 fields,
+which are the new figures (`null` under formula v1, with the reason "needs formula v2"
+where one is given) and new display fields that need no formula (`tenure`, per-type
+`label`, `specialization` and `completion_pct`, `open`). `vectors/sample-ledger.ndjson` is
+unchanged.
+
+- **New entry kinds** (spec 02 §9): `job_started` (signed by source and agent, and by the
+  counterparty when it is an identity's key id; a `cp_` pseudonym needs no third
+  signature), `job_lapsed` (an operator follow-up when a started job reaches no outcome
+  receipt in time; public text says "lapsed (abandoned)") and `acceptance_policy` (an
+  org's published, versioned bar). A version 2 `receipt` names its start; it is refused
+  once the start's completion deadline has passed, and when `finished_at` is more than 10
+  minutes after it is recorded. A retired agent's open starts can still be closed by a
+  version 2 receipt. Under formula v2 a production receipt must be version 2.
+  `dispute_opened` gains the claim `lapse_not_agent_fault`. A formula body version cannot
+  step back from 2 to 1. No mechanism can move work between identities (02 §9.3 item 5).
+- **Formula v2** (spec 04): rates over started jobs (§1.1), with contested work counted
+  as recorded until a dispute is resolved, and `open` counting production jobs only and
+  excluding an exposed key's starts; windows, trajectory, counterparties and a ring weight
+  (§10); the acceptance policy check (§11), whose rate criteria compare exact fractions,
+  never rounded percentages, and which judges a rule that accepts successors on the whole
+  lineage. Under formula v2, "counted" includes contested work everywhere the ledger uses
+  counted receipts, reviewer eligibility and the recall scan included (§1). An exposure
+  excludes a started job only when the start was recorded at or after it (§1.1 item 3).
+  Ring reciprocity is judged over lineages, so rotating a key does not hide a two-party
+  ring; rings of three or more parties are not detected (§10.4). Formula v1 stays fully
+  specified.
+- **Track Records** (spec 05): tenure with a lineage record (§6; age never adds points),
+  labels and specializations (§7), and gaps against a policy, with probation rows, or
+  against the rating thresholds (§8).
+- **Disputes** (spec 06 §2 items 5 to 9): a lapse can be disputed through the existing
+  panel process. Spec 01 §6 items 6 to 9 and §7 items 4 and 5 define lineage and owner
+  links; spec 03 §1 items 5 and 7 order and check the new follow-up.
+- **Read API** (spec 07 §2, §5): policies, policy templates, the policy check and gaps,
+  all pull only; write endpoints for `job_started` and `acceptance_policy`.
+- **Schemas**: `job_started`, `job_lapsed`, `acceptance_policy`; `receipt` and
+  `formula_version` accept versions 1 and 2; the signature role `counterparty`. SAMPLE
+  positive and negative examples in `spec/examples/reputation/`.
+- **Vectors**: `vectors/sample-ledger-v2.ndjson` (SAMPLE, 1,633 entries) and its expected
+  file, generated deterministically and replayed by the reference core.
+- **Tools**: `tools/recompute/recompute.mjs` replaced by the reference ledger's updated
+  copy, which recomputes formula v2.
+- **Tests**: `tests/reputation-vectors.test.mjs`, `tests/reputation-rules.test.mjs`,
+  `tests/reputation-schemas.test.mjs` and `tests/reputation-reattribution.test.mjs`, each
+  rule with a negative control.
+- **Open owner decisions**, recorded where they arise: spec 10 §1 item 3 (02 §1 item 4),
+  the scope and encoding of the counterparty pseudonym (02 §9.1 item 6), the term
+  "owner-linked" (01 §7 item 5), a successor's consent to a retirement (01 §6 item 9), and
+  a successor's standing to dispute its predecessor's lapses and the jobs closed after
+  its retirement (06 §2 item 7).
+
 ### 2026-12-07: recovery kit, encrypted recovery file, one-yes backup
 
 New normative section spec 01 §8. No existing rule, vector, schema or sample-ledger byte

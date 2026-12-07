@@ -1,0 +1,11 @@
+{
+  "schema": "job_lapsed",
+  "why": "complete_days is 1..30",
+  "body": {
+    "agent": "sc1zblkrv6pvbyp5r76yc4mv5sfty",
+    "at": "2026-06-07T09:52:00Z",
+    "complete_days": 31,
+    "start": "025e6c6ea54b8810d969c5864378cd3025f1d06daa56b1076f585d844f157fce",
+    "v": 1
+  }
+}

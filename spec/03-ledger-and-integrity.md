@@ -13,10 +13,12 @@ Status: draft, normative. Keywords as in 00 §1.
    all entries before it (02 §5), so the chain is gapless and every accepted entry was
    valid at its position.
 5. **Follow-ups.** After accepting a write, the operator computes the follow-up entries
-   (countersign lapses, 02 §3.3; panel draws, resolutions and recall notices, 06)
-   against the new state and MUST append them, signed with the operator key, before
-   accepting the next write. It appends them one at a time: compute, append the first,
-   recompute, and repeat until none is due. Each follow-up body carries `at`, the time it
+   (lapses (abandoned) of started jobs, 02 §9.2; countersign lapses, 02 §3.3; panel
+   draws, resolutions and recall notices, 06) against the new state and MUST append them,
+   signed with the operator key, before accepting the next write. It appends them one at a
+   time: compute, append the first, recompute, and repeat until none is due. Lapses
+   (abandoned) are computed first, oldest start (lowest `seq`) first, then countersign
+   lapses, oldest receipt first. Each follow-up body carries `at`, the time it
    was computed. The operator MAY also append due follow-ups with no triggering write
    (for example, lapses that fell due overnight).
 6. **Follow-ups are re-derived.** A replay MUST refuse a follow-up entry whose body is
@@ -24,7 +26,8 @@ Status: draft, normative. Keywords as in 00 §1.
    at that entry's own `at` time. A stacked panel, a misstated tally or an early lapse
    therefore fails replay.
 7. **Completeness.** A verifier SHOULD report follow-ups that are due at the end of the
-   chain but missing, for countersign lapses, panel draws and resolutions. Recall
+   chain but missing, for lapses (abandoned), countersign lapses, panel draws and
+   resolutions. Recall
    notices depend on when the scan runs and are excluded from this check; a recall
    notice that is present is still re-derived under item 6.
 

@@ -9,6 +9,13 @@ export const JOB_TYPES = ['booking', 'contract', 'payment', 'follow_up', 'voice_
 export type JobType = (typeof JOB_TYPES)[number];
 export const OUTCOMES = ['completed', 'partial', 'blocked'] as const;
 export type Outcome = (typeof OUTCOMES)[number];
+/**
+ * Outcomes a job can end in. `lapsed` is never written by a source: it is the outcome of a
+ * job_lapsed entry (the job's completion deadline passed with no receipt). Public text calls
+ * it "lapsed (abandoned)", never bare "lapsed".
+ */
+export const JOB_OUTCOMES = ['completed', 'partial', 'blocked', 'lapsed'] as const;
+export type JobOutcome = (typeof JOB_OUTCOMES)[number];
 export const TOOL_CATEGORIES = ['booking', 'crm', 'payments', 'voice', 'contracts', 'business-platform', 'messaging', 'other'] as const;
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,47}$/;
@@ -26,8 +33,8 @@ const int = (min: number, max: number): Check => (v, p) =>
   Number.isSafeInteger(v) && (v as number) >= min && (v as number) <= max ? null : `${p}: expected integer ${min}..${max}`;
 const bool: Check = (v, p) => (typeof v === 'boolean' ? null : `${p}: expected boolean`);
 const lit = (x: unknown): Check => (v, p) => (v === x ? null : `${p}: expected ${JSON.stringify(x)}`);
-const arr = (c: Check, max: number): Check => (v, p) => {
-  if (!Array.isArray(v) || v.length > max) return `${p}: expected array (max ${max})`;
+const arr = (c: Check, max: number, min = 0): Check => (v, p) => {
+  if (!Array.isArray(v) || v.length > max || v.length < min) return min ? `${p}: expected array (${min}..${max} items)` : `${p}: expected array (max ${max})`;
   for (let i = 0; i < v.length; i++) {
     const e = c(v[i], `${p}[${i}]`);
     if (e) return e;
@@ -65,44 +72,121 @@ export function screenNote(note: string): string | null {
 }
 const note: Check = (v, p) => (typeof v !== 'string' ? `${p}: expected string` : screenNote(v));
 
+/**
+ * Pick a body schema by its `v` field. Any `v` that is not a listed later version is checked
+ * against version 1, so a v1 body (and every error message for it) is exactly as before.
+ */
+const byVersion = (v1: Check, later: Record<number, Check>): Check => (v, p) => {
+  const ver = typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>).v : undefined;
+  return typeof ver === 'number' && later[ver] ? later[ver](v, p) : v1(v, p);
+};
+
 const ratings = obj({ usefulness: int(1, 5), ease: int(1, 5), reliability: int(1, 5) });
 /** first_party: the source owns, builds or is paid by this tool (spec 02 §3.6). */
 const tool = obj({ id: slug, name: str(NAME, 'tool name'), category: oneOf(TOOL_CATEGORIES), first_party: bool });
 /** Countersign window limits (spec 02 §3.3). */
 export const WINDOW = { default_days: 7, min_days: 1, max_days: 30, max_extensions: 2, max_total_days: 60 } as const;
 /** The job's terms, agreed before the job and fixed in the receipt (spec 02 §3.4). */
-const terms = obj({ profile: str(PROFILE_RE, 'completion profile id, e.g. booking/v1'), countersign_days: int(WINDOW.min_days, WINDOW.max_days) });
+const profileId = str(PROFILE_RE, 'completion profile id, e.g. booking/v1');
+const terms = obj({ profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days) });
+/** Days a started job has to reach an outcome receipt before it lapses (abandoned). */
+export const COMPLETE_DAYS = { min: 1, max: 30 } as const;
+/**
+ * Counterparty pseudonym: `cp_` + 26 lowercase base32 chars, the source's salted
+ * HMAC-SHA256 of its own business id. Stable per source and business, never derivable
+ * from a name.
+ */
+export const CP_RE = /^cp_[a-z2-7]{26}$/;
+const counterparty: Check = (v, p) => (typeof v === 'string' && (KEYID_RE.test(v) || CP_RE.test(v)) ? null : `${p}: expected an identity key id (sc1…) or a counterparty pseudonym (cp_…)`);
+
+const receiptV1Fields = {
+  receipt_id: ref, source_id: slug, agent: keyId, tool: slug, tool_version: nullable(str(VERSION, 'version')),
+  job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7), tool_calls: int(0, 100000),
+  tokens: nullable(int(0, 1_000_000_000)),
+  runtime: obj({ software: slug, software_version: nullable(str(VERSION, 'version')), model: nullable(slug) }),
+  proof: ref, finished_at: iso, source: oneOf(['production', 'ledger_test']), task_id: nullable(slug), terms,
+};
+
+/** v1 formula fields in their original order; `outcome_milli` differs between versions. */
+const formulaFields = (outcome_milli: Check) => ({
+  version: int(1, 1000), status: oneOf(['draft', 'approved']), effective_at: iso,
+  outcome_milli,
+  outcome_weight_milli: int(0, 1000), rating_weight_milli: int(0, 1000),
+  decay_unit_days: int(1, 365), decay_table_ppm: arr(int(0, 1_000_000), 600),
+  min_cohort: int(1, 100000), early_below: int(1, 1000000),
+  difficulty_tier: obj(Object.fromEntries(JOB_TYPES.map((j) => [j, int(1, 3)]))),
+  tier_weight_tenths: obj({ t1: int(1, 100), t2: int(1, 100), t3: int(1, 100) }),
+  reviewer_min_jobs: int(1, 1000000), reviewer_full_weight_jobs: int(1, 1000000), panel_size: int(1, 15),
+  recall_min_jobs: int(1, 100000), recall_score_drop_tenths: int(1, 50), recall_completion_drop_pct: int(1, 100),
+  earnings_min_paid_jobs: int(1, 100000), earnings_min_businesses: int(1, 100000),
+});
+
+/** One rule of an acceptance policy (see acceptance_policy below). */
+export const POLICY_WINDOWS = ['all', '90d', '30d'] as const;
+const pctOrNull = nullable(int(0, 100));
+const policyRule = obj({
+  job_type: nullable(oneOf(JOB_TYPES)), // null = all job types together
+  min_jobs: nullable(int(0, 1_000_000)),
+  min_completion_pct: pctOrNull, completion_window: oneOf(POLICY_WINDOWS), completion_basis: oneOf(['rate', 'range_low']),
+  max_upheld_dispute_pct: pctOrNull,
+  max_lapsed_pct: pctOrNull, // lapsed (abandoned) ÷ started, on completion_window
+  trajectory: oneOf(['any', 'not_declining', 'improving']),
+  min_countersign_pct: pctOrNull,
+  min_identity_age_days: nullable(int(0, 36500)),
+  accept_successors: bool,
+  owner_linked: bool,
+});
+const policyTiers = {
+  title: str(NAME, 'policy title'),
+  rules: arr(policyRule, 20, 1),
+  probation: nullable(obj({ rules: arr(policyRule, 20, 1), allowed_profiles: arr(profileId, 20, 1), max_countersign_days: int(WINDOW.min_days, WINDOW.max_days) })),
+};
+/**
+ * An unsigned policy body a reader may send to a policy check (drafts and templates): the
+ * title and tiers only. Unknown fields are refused, as everywhere else.
+ */
+export const inlinePolicy = obj(policyTiers);
+
+/** Dispute claims valid against a receipt, and against a job_lapsed entry. */
+export const RECEIPT_CLAIMS = ['outcome_wrong', 'not_my_job', 'measurement_wrong'] as const;
+export const LAPSE_CLAIMS = ['lapse_not_agent_fault'] as const;
 
 export const BODY: Record<string, Check> = {
   ledger_genesis: obj({ v: lit(1), operator_key: pubkey, name: lit('Schore'), environment: oneOf(['local-dev', 'staging', 'production']), created_at: iso }),
-  formula_version: obj({
-    v: lit(1), version: int(1, 1000), status: oneOf(['draft', 'approved']), effective_at: iso,
-    outcome_milli: obj({ completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000) }),
-    outcome_weight_milli: int(0, 1000), rating_weight_milli: int(0, 1000),
-    decay_unit_days: int(1, 365), decay_table_ppm: arr(int(0, 1_000_000), 600),
-    min_cohort: int(1, 100000), early_below: int(1, 1000000),
-    difficulty_tier: obj(Object.fromEntries(JOB_TYPES.map((j) => [j, int(1, 3)]))),
-    tier_weight_tenths: obj({ t1: int(1, 100), t2: int(1, 100), t3: int(1, 100) }),
-    reviewer_min_jobs: int(1, 1000000), reviewer_full_weight_jobs: int(1, 1000000), panel_size: int(1, 15),
-    recall_min_jobs: int(1, 100000), recall_score_drop_tenths: int(1, 50), recall_completion_drop_pct: int(1, 100),
-    earnings_min_paid_jobs: int(1, 100000), earnings_min_businesses: int(1, 100000),
-  }),
+  formula_version: byVersion(
+    obj({ v: lit(1), ...formulaFields(obj({ completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000) })) }),
+    {
+      // v2: every v1 parameter, plus the lapsed (abandoned) outcome, windows, trajectory and the ring discount.
+      2: obj({
+        v: lit(2), ...formulaFields(obj({ completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000), lapsed: int(0, 1000) })),
+        window_long_days: int(1, 3650), window_short_days: int(1, 3650),
+        trajectory_min_jobs: int(1, 100000), trajectory_delta_pct: int(1, 100),
+        ring_weight_ppm: int(0, 1_000_000),
+      }),
+    },
+  ),
   source_registered: obj({ v: lit(1), source_id: slug, name: str(NAME, 'name'), source_key: pubkey, tools: arr(tool, 50), environment: oneOf(['local-dev', 'staging', 'production']), approved_at: iso }),
   identity_enrolled: obj({
     v: lit(1), agent_key: pubkey, recovery_key: pubkey, label: str(LABEL, 'label (letters, digits, space . _ -)'),
     type: oneOf(['agent', 'org']), store: obj({ kind: oneOf(['exportable', 'one_way']), name: slug }),
     no_reset_ack: lit(true), enrolled_at: iso,
   }),
-  receipt: obj({
-    v: lit(1), receipt_id: ref, source_id: slug, agent: keyId, tool: slug, tool_version: nullable(str(VERSION, 'version')),
-    job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7), tool_calls: int(0, 100000),
-    tokens: nullable(int(0, 1_000_000_000)),
-    runtime: obj({ software: slug, software_version: nullable(str(VERSION, 'version')), model: nullable(slug) }),
-    proof: ref, finished_at: iso, source: oneOf(['production', 'ledger_test']), task_id: nullable(slug), terms,
+  // v1: a legacy receipt with an implicit start. v2: the same fields plus `start`, the hash of
+  // the job_started entry it closes.
+  receipt: byVersion(obj({ v: lit(1), ...receiptV1Fields }), { 2: obj({ v: lit(2), ...receiptV1Fields, start: hash }) }),
+  // A job counts from the moment its terms are signed: the source and the agent both sign this.
+  job_started: obj({
+    v: lit(1), start_id: ref, source_id: slug, agent: keyId, tool: slug, job_type: oneOf(JOB_TYPES), counterparty,
+    terms: obj({ profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days), complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max) }),
+    started_at: iso,
   }),
+  // Operator follow-up: the start's completion deadline passed with no outcome receipt.
+  job_lapsed: obj({ v: lit(1), start: hash, agent: keyId, complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max), at: iso }),
+  // An org's public, versioned, append-only acceptance policy.
+  acceptance_policy: obj({ v: lit(1), org: keyId, policy_id: slug, version: int(1, 100000), ...policyTiers, at: iso }),
   countersign: obj({ v: lit(1), receipt: hash, agent: keyId, agree: bool, ratings: nullable(ratings), note: nullable(note), signed_at: iso }),
   flag: obj({ v: lit(1), target: hash, by: keyId, reason: oneOf(['looks_wrong', 'possible_private_data', 'duplicate']), at: iso }),
-  dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf(['outcome_wrong', 'not_my_job', 'measurement_wrong']), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
+  dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf([...RECEIPT_CLAIMS, ...LAPSE_CLAIMS]), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
   countersign_lapsed: obj({ v: lit(1), receipt: hash, agent: keyId, window_days: int(WINDOW.min_days, WINDOW.max_total_days), at: iso }),
   window_extension: obj({ v: lit(1), receipt: hash, agent: keyId, source_id: slug, add_days: int(1, WINDOW.max_days), at: iso }),
   panel_drawn: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewers: arr(keyId, 15), seed: hash, at: iso }),

@@ -18,7 +18,7 @@ test('the generator is deterministic: it rebuilds the committed file byte for by
   assert.equal(regenerated, text);
 });
 
-test('every entry kind of spec/02 appears at least once', () => {
+test('every entry kind of spec/02 except the three job lifecycle kinds (job_started, job_lapsed, acceptance_policy, in sample-ledger-v2) appears at least once', () => {
   const kinds = new Set(entries.map((e) => e.kind));
   assert.equal(kinds.size, 24);
   assert.ok(kinds.has('window_extension'));

@@ -13,7 +13,14 @@
 // own recorded_at: a countersign at or after the deadline, an extension the rules refuse,
 // or a receipt naming an unpublished profile is a problem, and is not folded in.
 //
-//   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z]
+// Reputation layer (written from the published rules, not from server code):
+// job_started, receipt v2, job_lapsed (re-derived like countersign_lapsed), lapse disputes,
+// acceptance_policy, and formula v2 (lapsed outcome, completed ÷ started, windows,
+// trajectory, counterparty diversity, ring discount). Tenure and by_type labels need no
+// formula. Under a formula v1 the default output is exactly what it was before v2 existed;
+// the new figures are printed under formula v2, or with --records.
+//
+//   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z] [--records]
 //   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
 //   node recompute.mjs --verify-only <url|file>    chain + signatures only
 //
@@ -50,7 +57,16 @@ export function sigOk(pub, kind, body, sig) {
 export const entryHashOf = (prev, e) => sha(prev + canon({ seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures })).toString('hex');
 
 // ---------- verify chain + signatures, and fold what scores need ----------
-const FOLLOW_UP_KINDS = new Set(['countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
+const FOLLOW_UP_KINDS = new Set(['job_lapsed', 'countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
+export const KEYID_RE = /^sc1[a-z2-7]{26}$/;
+export const CP_RE = /^cp_[a-z2-7]{26}$/;
+/** Job types in the fixed display order of spec/04 §3. */
+export const JOB_ORDER = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'];
+/** Protocol constant (display label only, never a formula input). */
+export const NEW_IDENTITY_DAYS = 90;
+const RECEIPT_CLAIMS = new Set(['outcome_wrong', 'not_my_job', 'measurement_wrong']);
+/** Formula v2 adds the lapsed outcome, windows, trajectory and the ring discount. */
+export const isV2 = (F) => !!F && F.v >= 2;
 // Published completion profiles (spec/02 §3.4): profile id -> the job type it is for.
 export const PROFILES = { 'booking/v1': 'booking', 'crm_update/v1': 'crm_update', 'follow_up/v1': 'follow_up', 'payment/v1': 'payment', 'contract/v1': 'contract' };
 // Countersign window limits (spec/02 §3.3).
@@ -60,11 +76,14 @@ const DAY = 86400000;
 export const windowDays = (r) => r.terms.countersign_days + r.extensions.reduce((a, x) => a + x.add_days, 0);
 /** The instant a receipt's countersign window closes. */
 export const deadline = (r) => isoSec(Date.parse(r.recorded_at) + windowDays(r) * DAY);
-const followUpName = (f) => `${f.kind} ${f.body.receipt ? 'for receipt ' + f.body.receipt : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : ''}`;
+/** The instant a started job lapses (abandoned) without an outcome receipt. */
+export const jobDeadline = (st) => isoSec(Date.parse(st.recorded_at) + st.body.terms.complete_days * DAY);
+const followUpName = (f) => `${f.kind} ${f.body.start ? 'for start ' + f.body.start : f.body.receipt ? 'for receipt ' + f.body.receipt : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : ''}`;
 
 export function replay(entries) {
   const problems = [];
-  const S = { operator: null, formula: null, sources: new Map(), srcByKid: new Map(), ids: new Map(), receipts: new Map(), order: [], disputes: new Map(), favors: new Map(), recallKeys: new Set(), head: '0'.repeat(64), seq: 0 };
+  const S = { operator: null, formula: null, sources: new Map(), srcByKid: new Map(), ids: new Map(), receipts: new Map(), order: [], disputes: new Map(), favors: new Map(), recallKeys: new Set(), head: '0'.repeat(64), seq: 0,
+    starts: new Map(), startOrder: [], startKeys: new Set(), lapses: new Map(), lapseOrder: [], policies: new Map(), memberships: new Map(), handoffs: new Set() };
   let prev = '0'.repeat(64);
   // Completeness: after an entry and the follow-ups right after it, no lapse, panel draw or
   // resolution may still be due at that entry's recorded_at. Each is reported once.
@@ -94,6 +113,9 @@ export function replay(entries) {
       source_registered: [['operator', S.operator], ['source', b.source_key]],
       identity_enrolled: [['agent', b.agent_key], ['recovery', b.recovery_key]],
       receipt: [['source', S.sources.get(b.source_id)?.pub]],
+      // An identity named as counterparty co-signs with its working key; a cp_ pseudonym needs no signature.
+      job_started: [['source', S.sources.get(b.source_id)?.pub], ['agent', S.ids.get(b.agent)?.pub], ...(typeof b.counterparty === 'string' && KEYID_RE.test(b.counterparty) ? [['counterparty', S.ids.get(b.counterparty)?.pub]] : [])],
+      acceptance_policy: [['org', S.ids.get(b.org)?.pub]],
       countersign: [['agent', S.ids.get(b.agent)?.pub]],
       window_extension: [['agent', S.ids.get(b.agent)?.pub], ['source', S.sources.get(b.source_id)?.pub]],
       flag: [['agent', S.ids.get(b.by)?.pub]],
@@ -109,30 +131,46 @@ export function replay(entries) {
       refund: [['source', S.sources.get(b.source_id)?.pub]],
     }[e.kind] ?? [['operator', S.operator]];
     if (e.signatures.length !== need.length) problems.push(`seq ${e.seq} (${e.kind}): expected ${need.length} signature(s)`);
+    let sigBad = e.signatures.length !== need.length;
     for (const [role, pub] of need) {
       const s = e.signatures.find((x) => x.role === role);
-      if (!pub || !s || s.key !== pub || !sigOk(pub, e.kind, b, s.sig)) problems.push(`seq ${e.seq} (${e.kind}): ${role} signature missing or invalid`);
+      if (!pub || !s || s.key !== pub || !sigOk(pub, e.kind, b, s.sig)) { sigBad = true; problems.push(`seq ${e.seq} (${e.kind}): ${role} signature missing or invalid`); }
     }
     // Operator follow-ups: the body must be one the rules compute from the entries before it.
     if (isFollowUp && S.formula && !followUps(S, b.at).some((f) => f.kind === e.kind && canon(f.body) === canon(b)))
       problems.push(`seq ${e.seq} (${e.kind}): not the follow-up the rules compute at this point`);
     // Standing rules that depend on terms and the clock. A refused entry is not folded in.
+    // An entry with a missing or invalid signature is refused too: it is reported and not folded in.
     const refused = standing(S, e);
     if (refused) problems.push(`seq ${e.seq} (${e.kind}): ${refused}`);
-    if (!refused) switch (e.kind) {
+    if (!refused && !sigBad) switch (e.kind) {
       case 'ledger_genesis': S.operator = b.operator_key; break;
       case 'formula_version': S.formula = b; break;
-      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)) }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
-      case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true }); break;
-      case 'receipt': S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash); break;
+      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), tools: new Set(b.tools.map((t) => t.id)), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)) }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
+      case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true, enrolledAt: b.enrolled_at, predecessor: null, successor: null }); break;
+      case 'receipt':
+        S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash);
+        if (b.v === 2) S.starts.get(b.start).receipt = e.entry_hash;
+        break;
+      case 'job_started':
+        S.starts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, receipt: null, lapse: null });
+        S.startOrder.push(e.entry_hash); S.startKeys.add(`s:${b.source_id}:${b.start_id}`);
+        break;
+      case 'job_lapsed':
+        S.lapses.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, start: b.start, agent: b.agent, at: b.at, complete_days: b.complete_days, disputes: [] });
+        S.lapseOrder.push(e.entry_hash); S.starts.get(b.start).lapse = e.entry_hash;
+        break;
+      case 'acceptance_policy': { const k = `${b.org}/${b.policy_id}`; S.policies.set(k, [...(S.policies.get(k) ?? []), { hash: e.entry_hash, seq: e.seq, body: b }]); break; }
+      case 'membership': S.memberships.set(`${b.org}|${b.member}`, { org: b.org, member: b.member, seq: e.seq }); break;
+      case 'membership_end': S.memberships.delete(`${b.org}|${b.member}`); break;
+      case 'handoff': S.handoffs.add(b.receipt); break;
       case 'countersign': { const r = S.receipts.get(b.receipt); if (r && !r.lapsed) r.cs = b; break; }
       case 'countersign_lapsed': { const r = S.receipts.get(b.receipt); if (r && !r.cs) r.lapsed = b; break; }
       case 'window_extension': S.receipts.get(b.receipt).extensions.push(b); break;
       case 'dispute_opened': {
-        const r = S.receipts.get(b.target);
-        if (!r) { problems.push(`seq ${e.seq} (dispute_opened): target is not a receipt in this chain`); break; }
-        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: r.agent === b.by, open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null });
-        r.disputes.push(e.entry_hash);
+        const t = disputeTarget(S, b.target);
+        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: t.agent === b.by, open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null });
+        t.ref.disputes.push(e.entry_hash);
         break;
       }
       case 'panel_drawn': { const d = S.disputes.get(b.dispute); if (d) { d.panel = b.reviewers; d.status = 'in_review'; } break; }
@@ -142,8 +180,8 @@ export function replay(entries) {
         if (!d) break;
         d.open = false; d.status = 'resolved'; d.result = b.result; d.corrected = b.corrected_outcome;
         // Each reviewer's decision favored one party: the other side when upholding, the disputer otherwise.
-        const r = S.receipts.get(d.target);
-        const other = d.byAgent ? S.sources.get(r.source_id).kid : r.agent;
+        const t = disputeTarget(S, d.target);
+        const other = d.byAgent ? S.sources.get(t.source_id).kid : t.agent;
         for (const [rev, dec] of d.decisions) {
           const m = S.favors.get(rev) ?? new Map();
           const favored = dec.decision === 'uphold' ? other : d.by;
@@ -157,7 +195,13 @@ export function replay(entries) {
         if (d) { for (const p of d.panel ?? []) d.prior.add(p); d.open = true; d.status = 'awaiting_panel'; d.round = 2; d.panel = null; d.decisions = new Map(); d.result = null; d.corrected = null; }
         break;
       }
-      case 'retirement': { const i = S.ids.get(b.retired); if (i) i.active = false; break; }
+      case 'retirement': {
+        const i = S.ids.get(b.retired);
+        if (i) { i.active = false; i.successor = b.successor; }
+        const s = S.ids.get(b.successor);
+        if (s) s.predecessor = b.retired;
+        break;
+      }
       case 'exposure': { const i = S.ids.get(b.key); if (i) { if (!i.exposedAt || b.exposed_at < i.exposedAt) i.exposedAt = b.exposed_at; i.active = false; } break; }
       case 'recall_notice': S.recallKeys.add(`${b.tool}|${b.job_type}|${b.version}`); break;
     }
@@ -168,21 +212,130 @@ export function replay(entries) {
   return { S, problems };
 }
 
-/** Why the rules refuse this receipt, countersign or window_extension at its recorded_at; null if they do not. */
-function standing(S, e) {
+/**
+ * A dispute target's parties and job type: a receipt, or a job_lapsed (whose parties are its
+ * start's). Every dispute path goes through this, so lapse disputes reuse the receipt process.
+ */
+export function disputeTarget(S, hash) {
+  const r = S.receipts.get(hash);
+  if (r) return { kind: 'receipt', ref: r, agent: r.agent, source_id: r.source_id, job_type: r.job_type };
+  const l = S.lapses.get(hash);
+  if (l) { const st = S.starts.get(l.start).body; return { kind: 'lapse', ref: l, agent: st.agent, source_id: st.source_id, job_type: st.job_type }; }
+  return null;
+}
+const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+const ms = (iso) => Date.parse(iso);
+
+/** Why the rules refuse this entry at its recorded_at; null if they do not. */
+export function standing(S, e) {
   const b = e.body;
+  if (e.kind === 'formula_version') {
+    if (S.formula && isV2(S.formula) && !isV2(b)) return 'formula body version cannot step back';
+    return null;
+  }
   if (e.kind === 'receipt') {
+    // Started means counted, enforced: under formula v2 a production receipt closes a job_started.
+    if (isV2(S.formula) && b.v !== 2 && b.source === 'production') return 'under formula v2 a production receipt must close a job_started (receipt v2)';
+    if (b.v === 2 && b.source !== 'production') return 'a receipt v2\'s source must be "production"';
     const job = PROFILES[b.terms?.profile];
     if (!job) return `unknown completion profile ${b.terms?.profile}`;
     if (job !== b.job_type) return `profile ${b.terms.profile} is for ${job} jobs, not ${b.job_type}`;
     const d = b.terms.countersign_days;
     if (!Number.isInteger(d) || d < 1 || d > 30) return 'terms.countersign_days must be 1-30';
+    if (b.v === 2) {
+      // Re-attribution is impossible by construction: a receipt binds only to a start signed by the same agent key.
+      const st = S.starts.get(b.start);
+      if (!st) return 'the start does not exist';
+      for (const f of ['agent', 'source_id', 'tool', 'job_type']) if (st.body[f] !== b[f]) return `the receipt's ${f} is not the start's ${f}`;
+      if (st.receipt) return 'this job already has an outcome receipt';
+      if (st.lapse) return `job lapsed (abandoned) at ${S.lapses.get(st.lapse).at}; to contest it, dispute the lapse with evidence`;
+      // The completion window closes at the deadline, whether or not a job_lapsed was appended yet.
+      if (e.recorded_at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
+      // The agent was active when the start was recorded (job_started requires it). A later retirement
+      // does not stop it closing the job; an exposure at or before the start's recorded time does.
+      const ag = S.ids.get(b.agent);
+      if (ag?.exposedAt && st.recorded_at >= ag.exposedAt) return "the start was recorded at or after the agent's key was exposed";
+      if (ms(b.finished_at) < ms(st.body.started_at)) return 'finished_at precedes the start';
+      if (ms(b.finished_at) > ms(e.recorded_at) + WINDOW.skew_ms) return 'finished_at may be at most 10 minutes after the time the receipt is recorded';
+      if (canon(b.terms) !== canon({ profile: st.body.terms.profile, countersign_days: st.body.terms.countersign_days })) return "terms must equal the start's {profile, countersign_days}";
+    }
+    return null;
+  }
+  if (e.kind === 'job_started') {
+    const src = S.sources.get(b.source_id);
+    if (!src) return `source ${b.source_id} is not registered`;
+    if (!src.tools.has(b.tool)) return `source ${b.source_id} is not registered for tool ${b.tool}`;
+    const a = S.ids.get(b.agent);
+    if (!a || !a.active) return 'the agent is not active';
+    if (ms(b.started_at) < ms(a.enrolledAt)) return "started_at precedes the agent's enrolled_at";
+    const job = PROFILES[b.terms?.profile];
+    if (!job) return `unknown completion profile ${b.terms?.profile}`;
+    if (job !== b.job_type) return `profile ${b.terms.profile} is for ${job} jobs, not ${b.job_type}`;
+    if (!int(b.terms.countersign_days, 1, 30)) return 'terms.countersign_days must be 1-30';
+    if (!int(b.terms.complete_days, 1, 30)) return 'terms.complete_days must be 1-30';
+    if (typeof b.counterparty !== 'string' || !(KEYID_RE.test(b.counterparty) || CP_RE.test(b.counterparty))) return 'counterparty must be a key id or a cp_ pseudonym';
+    if (KEYID_RE.test(b.counterparty) && b.counterparty !== b.agent && !S.ids.get(b.counterparty)?.active) return 'a counterparty identity must be enrolled and active, and co-sign the start';
+    if (b.counterparty === b.agent) return 'counterparty may not be the agent itself';
+    if (S.startKeys.has(`s:${b.source_id}:${b.start_id}`)) return `source ${b.source_id} already has a job_started with start_id ${b.start_id}`;
+    if (Math.abs(ms(e.recorded_at) - ms(b.started_at)) > WINDOW.skew_ms) return 'started_at must be within 10 minutes of when it is recorded';
+    return null;
+  }
+  if (e.kind === 'job_lapsed') {
+    const st = S.starts.get(b.start);
+    if (!st) return 'the start does not exist';
+    if (b.agent !== st.body.agent) return "a lapse must name the start's agent";
+    if (st.receipt) return 'the job already has an outcome receipt';
+    if (st.lapse) return 'the job is already lapsed (abandoned)';
+    if (b.complete_days !== st.body.terms.complete_days) return "complete_days is not the start's terms";
+    if (b.at < jobDeadline(st)) return `at is before the job's deadline ${jobDeadline(st)}`;
+    if (Math.abs(ms(e.recorded_at) - ms(b.at)) > WINDOW.skew_ms) return 'job_lapsed `at` must be within 10 minutes of when it is recorded';
+    return null;
+  }
+  if (e.kind === 'dispute_opened') {
+    const t = disputeTarget(S, b.target);
+    if (!t) return 'target is not a receipt or a job_lapsed in this chain';
+    if (t.kind === 'lapse' && b.claim !== 'lapse_not_agent_fault') return 'a lapse can be disputed only with claim lapse_not_agent_fault';
+    if (t.kind === 'receipt' && !RECEIPT_CLAIMS.has(b.claim)) return `claim ${b.claim} is not valid for a receipt`;
+    const last = t.ref.disputes.length ? S.disputes.get(t.ref.disputes[t.ref.disputes.length - 1]) : null;
+    if (last && last.open) return "the target's latest dispute is not resolved";
+    const byAgent = b.by === t.agent && S.ids.get(b.by)?.active;
+    const bySource = b.by === S.sources.get(t.source_id)?.kid;
+    if (!byAgent && !bySource) return `by must be the ${t.kind === 'lapse' ? "start's" : "receipt's"} agent (active) or its source`;
+    return null;
+  }
+  if (e.kind === 'handoff') {
+    if (S.starts.has(b.receipt)) return 'a handoff names a receipt; a start can never be handed off';
+    const r = S.receipts.get(b.receipt);
+    if (!r) return 'the receipt does not exist';
+    if (r.agent !== b.to) return "the receipt does not belong to `to`";
+    if (b.from === b.to) return '`from` equals `to`';
+    if (S.handoffs.has(b.receipt)) return 'the receipt already has a handoff';
+    return null;
+  }
+  if (e.kind === 'acceptance_policy') {
+    const o = S.ids.get(b.org);
+    if (!o || !o.active || o.type !== 'org') return 'org must be an active identity of type org';
+    const list = S.policies.get(`${b.org}/${b.policy_id}`) ?? [];
+    const want = list.length ? list[list.length - 1].body.version + 1 : 1;
+    if (b.version !== want) return `version must be ${want} for ${b.org}/${b.policy_id}`;
+    if (!Array.isArray(b.rules) || b.rules.length < 1 || b.rules.length > 20) return 'rules must hold 1-20 rules';
+    if (b.probation !== null) {
+      const p = b.probation;
+      if (!p || !Array.isArray(p.rules) || p.rules.length < 1 || p.rules.length > 20) return 'probation.rules must hold 1-20 rules';
+      if (!Array.isArray(p.allowed_profiles) || p.allowed_profiles.length < 1 || p.allowed_profiles.length > 20) return 'probation.allowed_profiles must hold 1-20 profiles';
+      for (const id of p.allowed_profiles) if (!PROFILES[id]) return `unknown completion profile ${id}`;
+      if (!int(p.max_countersign_days, 1, 30)) return 'probation.max_countersign_days must be 1-30';
+    }
     return null;
   }
   if (e.kind === 'countersign') {
     const r = S.receipts.get(b.receipt);
     if (!r) return 'receipt not found';
-    if (r.lapsed) return "the receipt's countersign window already lapsed";
+    if (r.lapsed) return 'the receipt is already countersign lapsed';
+    // Only an active key may countersign. A retired key cannot, so its receipt becomes countersign lapsed.
+    const signer = S.ids.get(b.agent);
+    if (signer?.exposedAt) return `key ${b.agent} is compromised and accepts no new entries`;
+    if (signer && !signer.active) return `key ${b.agent} is retired and accepts no new entries`;
     if (e.recorded_at >= deadline(r)) return `recorded at or after the countersign deadline ${deadline(r)}`;
     return null;
   }
@@ -220,13 +373,19 @@ export function followUps(S, now) {
   const F = S.formula;
   if (!F || !S.operator) return [];
   const out = [];
+  // Lapsed (abandoned) jobs first, oldest start first.
+  for (const h of S.startOrder) {
+    const st = S.starts.get(h);
+    if (!st.receipt && !st.lapse && now >= jobDeadline(st))
+      out.push({ kind: 'job_lapsed', body: { v: 1, start: h, agent: st.body.agent, complete_days: st.body.terms.complete_days, at: now } });
+  }
   for (const h of S.order) {
     const r = S.receipts.get(h);
     if (!r.cs && !r.lapsed && now >= deadline(r))
       out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: h, agent: r.agent, window_days: windowDays(r), at: now } });
   }
   for (const d of S.disputes.values()) {
-    const r = S.receipts.get(d.target);
+    const r = disputeTarget(S, d.target);
     if (d.status === 'awaiting_panel') {
       const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.active && id !== r.agent && !d.prior.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
       if (elig.length < F.panel_size) continue;
@@ -284,15 +443,36 @@ export function followUps(S, now) {
   return out;
 }
 
+/**
+ * The time an exposure is judged against. A job anchored by a job_started is judged by the time the
+ * start was recorded: work started before exposed_at counts, whatever happens after. A receipt with
+ * no start (v1) is judged by its finished_at.
+ */
+function exposureAnchor(S, r) {
+  const st = r.v === 2 ? S.starts.get(r.start) : null;
+  return st ? st.recorded_at : r.finished_at;
+}
+const exposedAtOrBefore = (S, agent, at) => { const i = S.ids.get(agent); return !!i?.exposedAt && at >= i.exposedAt; };
+
 function counted(S, r) {
   if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it, unrated
   const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
+  if (isV2(S.formula)) {
+    // Formula v2: contested work counts as recorded. Only a resolved remove, or exposure, takes it out.
+    if (d && !d.open && d.result === 'remove') return false;
+    return !exposedAtOrBefore(S, r.agent, exposureAnchor(S, r));
+  }
   if (d && d.open) return false;
   if (d && d.result === 'remove') return false;
   if (r.cs && !r.cs.agree && !(d && d.result)) return false;
-  const i = S.ids.get(r.agent);
-  if (i?.exposedAt && r.finished_at >= i.exposedAt) return false;
+  if (exposedAtOrBefore(S, r.agent, exposureAnchor(S, r))) return false;
   return true;
+}
+/** Contested: an open latest dispute, or a disagreeing countersign that no resolved dispute has ruled on. */
+function contested(S, x) {
+  const d = x.disputes.length ? S.disputes.get(x.disputes[x.disputes.length - 1]) : null;
+  if (d && d.open) return true;
+  return !!(x.cs && !x.cs.agree && !(d && d.result));
 }
 /** The receipt's source declared it owns, builds or is paid by the receipt's tool (spec/02 §3.6). */
 const firstParty = (S, r) => !!S.sources.get(r.source_id)?.firstParty.has(r.tool);
@@ -307,7 +487,9 @@ export function score(F, items, asOf) {
   let num = 0n, den = 0n;
   for (const it of items) {
     const age = Math.max(0, Math.floor((Date.parse(asOf) - Date.parse(it.finished_at)) / 86400000));
-    const w = BigInt(F.decay_table_ppm[Math.min(Math.floor(age / F.decay_unit_days), F.decay_table_ppm.length - 1)]);
+    const decay = BigInt(F.decay_table_ppm[Math.min(Math.floor(age / F.decay_unit_days), F.decay_table_ppm.length - 1)]);
+    // Formula v2: w = decay × weight_ppm (a ring job weighs ring_weight_ppm). Without a weight, w = decay, as in v1.
+    const w = it.weight_ppm === undefined ? decay : decay * BigInt(it.weight_ppm);
     const o = BigInt(F.outcome_milli[it.outcome]);
     let q = 1000n * o;
     if (it.ratings) {
@@ -318,6 +500,8 @@ export function score(F, items, asOf) {
   }
   return den === 0n ? null : Number(rnd(50n * num, den * 1000000n));
 }
+/** The largest value of an iterable, by a loop: no argument spread, so any number of values works. */
+const largest = (values) => { let m = 0; for (const v of values) if (v > m) m = v; return m; };
 const pct = (p, n) => (n === 0 ? 0 : Number(rnd(BigInt(p) * 100n, BigInt(n))));
 const avg = (s, n) => (n === 0 ? null : Number(rnd(BigInt(s), BigInt(n))));
 const tenths = (t) => (t === null ? null : (t / 10).toFixed(1));
@@ -337,9 +521,134 @@ export function range(k, n) {
   return { low: c - t <= 0n ? 0 : Number((100n * (c - t)) / d), high: Number(hi > 100n ? 100n : hi) };
 }
 
+// ---------- jobs: one normalized row per job ----------
+/**
+ * Every job in chain order (by the seq of the entry that decided its state). A legacy v1
+ * receipt is a job keyed by its receipt hash with counterparty and started_at null.
+ * state: 'terminal' (counts), 'open' (a start with no outcome yet, or any receipt awaiting
+ * countersign) or 'not_counted' (contested, removed, after exposure, an excused lapse, …).
+ */
+export function jobs(S) {
+  const out = [];
+  // A job whose start was recorded at or after the agent key's earliest exposed_at never counts;
+  // a receipt with no start is judged by its finished_at instead.
+  const afterExposure = (r) => exposedAtOrBefore(S, r.agent, exposureAnchor(S, r));
+  const lastDispute = (x) => (x.disputes.length ? S.disputes.get(x.disputes[x.disputes.length - 1]) : null);
+  const fromReceipt = (r, st) => {
+    // A test-run receipt never counts and is never open. An open job has no outcome yet.
+    const state = r.source !== 'production' ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
+    return {
+    key: st ? st.hash : r.hash, agent: r.agent, source_id: r.source_id, tool: r.tool, job_type: r.job_type,
+    counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,
+    // Anything that can still become terminal is open: a production receipt awaiting countersign,
+    // unless it finished at or after its agent's key was exposed: that can never count (checked first).
+    state,
+    // contested is defined under formula v2 only.
+    outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: isV2(S.formula) && contested(S, r),
+    production: r.source === 'production', first_party: firstParty(S, r), seq: r.seq,
+  }; };
+  for (const h of S.order) { const r = S.receipts.get(h); if (r.v !== 2) out.push(fromReceipt(r, null)); }
+  for (const h of S.startOrder) {
+    const st = S.starts.get(h), b = st.body;
+    if (st.receipt) { out.push(fromReceipt(S.receipts.get(st.receipt), st)); continue; }
+    const base = { contested: false, key: h, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, receipt: null, ratings: null, production: true, first_party: !!S.sources.get(b.source_id)?.firstParty.has(b.tool) };
+    // A start with no outcome is open, unless it was recorded at or after its agent's key was exposed: that can never count.
+    const startExposed = exposedAtOrBefore(S, b.agent, st.recorded_at);
+    if (!st.lapse) { out.push({ ...base, state: startExposed ? 'not_counted' : 'open', outcome: null, at: null, lapse: null, seq: st.seq }); continue; }
+    const l = S.lapses.get(st.lapse), d = lastDispute(l);
+    // Under v2 an open lapse dispute leaves the lapse counted as recorded, flagged contested; under v1 lapses never count.
+    const excluded = (d && !d.open && d.result === 'remove') || (d && d.open && !isV2(S.formula)) || startExposed;
+    out.push({ ...base, contested: isV2(S.formula) && !!(d && d.open), state: excluded ? 'not_counted' : 'terminal', outcome: d && d.result === 'correct' && d.corrected ? d.corrected : 'lapsed', at: l.at, lapse: l, seq: l.seq });
+  }
+  return out.sort((a, b) => a.seq - b.seq);
+}
+
+/** The terminal production jobs every figure is computed from. Under formula v1 lapses do not exist in the arithmetic. */
+export function terminalJobs(S, all = jobs(S)) {
+  const v2 = isV2(S.formula);
+  return all.filter((j) => j.state === 'terminal' && j.production && (v2 || !j.lapse));
+}
+
+/**
+ * Ring jobs: for agent X, a terminal job with counterparty C is a ring job when
+ * C === X, or C is an enrolled identity and some terminal job of agent C has counterparty X
+ * (all time, as of the record). Only terminal production jobs count.
+ */
+export function ringTest(S, all = jobs(S)) {
+  // Every identity key is mapped to its lineage root (the first key of its predecessor chain), on both
+  // sides, so rotating a key between the two legs of a ring does not hide it.
+  const roots = new Map();
+  const root = (k) => {
+    if (roots.has(k)) return roots.get(k);
+    let cur = k;
+    const seen = new Set([k]);
+    for (let p = S.ids.get(cur)?.predecessor; p && !seen.has(p); p = S.ids.get(cur)?.predecessor) { seen.add(p); cur = p; }
+    roots.set(k, cur);
+    return cur;
+  };
+  const cps = new Map();
+  for (const j of all) if (j.state === 'terminal' && j.production && j.counterparty) {
+    const a = root(j.agent);
+    if (!cps.has(a)) cps.set(a, new Set());
+    cps.get(a).add(root(j.counterparty));
+  }
+  return (j) => {
+    if (!j.counterparty) return false;
+    const a = root(j.agent), c = root(j.counterparty);
+    return c === a || (S.ids.has(j.counterparty) && !!cps.get(c)?.has(a));
+  };
+}
+
+// ---------- rates, windows, trajectory ----------
+const items = (js, weight) => js.map((j) => ({ outcome: j.outcome, ratings: j.ratings, finished_at: j.at, ...(weight ? { weight_ppm: weight(j) } : {}) }));
+const count = (js, o) => js.filter((j) => j.outcome === o).length;
+export const inWindow = (js, asOf, days) => (days === null ? js : js.filter((j) => ms(j.at) > ms(asOf) - days * DAY));
+
+/** One window's figures W. `weight` gives each job's weight_ppm. */
+export function windowFigures(F, js, asOf, weight, isRing) {
+  const n = js.length, rated = n >= F.min_cohort;
+  const completed = count(js, 'completed'), lapsed = count(js, 'lapsed');
+  const byCp = new Map();
+  for (const j of js) if (j.counterparty) byCp.set(j.counterparty, (byCp.get(j.counterparty) ?? 0) + 1);
+  const stated = [...byCp.values()].reduce((a, x) => a + x, 0);
+  const sumPpm = js.reduce((a, j) => a + weight(j), 0);
+  return {
+    started: n, completed, partial: count(js, 'partial'), blocked: count(js, 'blocked'), lapsed_abandoned: lapsed,
+    contested: js.filter((j) => j.contested).length,
+    completion_pct: rated ? pct(completed, n) : null,
+    lapsed_abandoned_pct: rated ? pct(lapsed, n) : null,
+    score: rated ? tenths(score(F, items(js, weight), asOf)) : null,
+    counterparties: { distinct: byCp.size, top_share_pct: stated === 0 ? null : pct(largest(byCp.values()), stated), unstated: js.filter((j) => !j.counterparty).length },
+    ring_jobs: js.filter(isRing).length,
+    effective_jobs: Math.floor(sumPpm / 1_000_000),
+  };
+}
+
+/** Trajectory: the recent window_long_days against everything before. */
+export function trajectory(F, js, asOf) {
+  const cut = ms(asOf) - F.window_long_days * DAY;
+  const recent = js.filter((j) => ms(j.at) > cut), prior = js.filter((j) => ms(j.at) <= cut);
+  const min = F.trajectory_min_jobs, rn = recent.length, pn = prior.length;
+  const rp = rn >= min ? pct(count(recent, 'completed'), rn) : null, pp = pn >= min ? pct(count(prior, 'completed'), pn) : null;
+  let label = null, reason = null, delta = null;
+  if (rn >= min && pn >= min) {
+    delta = rp - pp;
+    label = delta >= F.trajectory_delta_pct ? 'improving' : delta <= -F.trajectory_delta_pct ? 'declining' : 'steady';
+  } else if (pn >= min) label = 'stale';
+  else if (rn >= min) reason = 'no earlier period to compare';
+  else reason = 'not enough work in either period';
+  return { label, reason, recent: { jobs: rn, completion_pct: rp }, prior: { jobs: pn, completion_pct: pp }, delta_points: delta, window_days: F.window_long_days };
+}
+
 export function compute(S, asOf) {
   const F = S.formula;
-  const prodCounted = S.order.map((h) => S.receipts.get(h)).filter((r) => r.source === 'production' && counted(S, r));
+  const v2 = isV2(F);
+  const all = jobs(S);
+  const prodCounted = terminalJobs(S, all);
+  const isRing = ringTest(S, all);
+  // Under v2 a ring job weighs ring_weight_ppm in the score average; under v1 there is no weight.
+  const weight = v2 ? (j) => (isRing(j) ? F.ring_weight_ppm : 1_000_000) : null;
+  const scoreOf = (rs) => tenths(score(F, items(rs, weight), asOf));
   const groups = new Map();
   for (const r of prodCounted) {
     const k = r.tool + '|' + r.job_type;
@@ -349,36 +658,119 @@ export function compute(S, asOf) {
   for (const [k, rs] of groups) {
     const [tool, job] = k.split('|');
     const n = rs.length, rated = n >= F.min_cohort;
-    const tok = rs.filter((r) => r.tokens !== null);
+    // Averages use receipts only: lapses and corrected lapses carry no duration, calls or tokens.
+    const recs = rs.filter((j) => j.receipt).map((j) => j.receipt);
+    const tok = recs.filter((r) => r.tokens !== null);
+    const completed = count(rs, 'completed');
     tools[tool] ??= {};
     tools[tool][job] = {
       verified_jobs: n,
-      score: rated ? tenths(score(F, rs.map((r) => ({ outcome: outcomeOf(S, r), ratings: r.cs?.ratings ?? null, finished_at: r.finished_at })), asOf)) : null,
-      completion_pct: rated ? pct(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
-      completion_range: rated ? range(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
+      score: rated ? scoreOf(rs) : null,
+      completion_pct: rated ? pct(completed, n) : null,
+      completion_range: rated ? range(completed, n) : null,
       sources: new Set(rs.map((r) => r.source_id)).size,
       // spec/04 §3: first-party receipts (spec/02 §3.6) count, but do not make a score independent.
-      first_party_jobs: rs.filter((r) => firstParty(S, r)).length,
-      independent: rs.filter((r) => !firstParty(S, r)).length >= F.min_cohort,
-      avg_seconds: rated ? avg(rs.reduce((a, r) => a + r.duration_sec, 0), n) : null,
-      avg_tool_calls: rated ? tenths(Number(rnd(BigInt(rs.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(n)))) : null,
+      first_party_jobs: rs.filter((r) => r.first_party).length,
+      independent: rs.filter((r) => !r.first_party).length >= F.min_cohort,
+      avg_seconds: rated && recs.length ? avg(recs.reduce((a, r) => a + r.duration_sec, 0), recs.length) : null,
+      avg_tool_calls: rated && recs.length ? tenths(Number(rnd(BigInt(recs.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(recs.length)))) : null,
       avg_tokens: rated && tok.length ? avg(tok.reduce((a, r) => a + r.tokens, 0), tok.length) : null,
       tokens_measured_jobs: tok.length,
     };
   }
   const agents = {};
-  for (const [id, i] of S.ids) {
+  for (const [id] of S.ids) {
     const rs = prodCounted.filter((r) => r.agent === id);
     const rated = rs.length >= F.min_cohort;
+    const completed = count(rs, 'completed');
     agents[id] = {
       verified_jobs: rs.length,
-      completion_pct: rated ? pct(rs.filter((r) => outcomeOf(S, r) === 'completed').length, rs.length) : null,
-      completion_range: rated ? range(rs.filter((r) => outcomeOf(S, r) === 'completed').length, rs.length) : null,
+      completion_pct: rated ? pct(completed, rs.length) : null,
+      completion_range: rated ? range(completed, rs.length) : null,
       sources: new Set(rs.map((r) => r.source_id)).size,
-      score: rated ? tenths(score(F, rs.map((r) => ({ outcome: outcomeOf(S, r), ratings: r.cs?.ratings ?? null, finished_at: r.finished_at })), asOf)) : null,
+      score: rated ? scoreOf(rs) : null,
     };
   }
   return { as_of: asOf, formula_version: F.version, tools, agents };
+}
+
+// ---------- the reputation records ----------
+/** Fixed display names per job type. */
+export const JOB_DISPLAY = { booking: 'Booking', contract: 'Contract', payment: 'Payment', follow_up: 'Follow-up', voice_setup: 'Voice setup', crm_update: 'CRM update', other: 'Other' };
+const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/** `Rated: <Display> — <n> jobs` (em dash U+2014, comma thousands). */
+export const specialization = (job, n) => `Rated: ${JOB_DISPLAY[job] ?? job} \u2014 ${thousands(n)} jobs`;
+const ageDays = (asOf, iso) => Math.max(0, Math.floor((ms(asOf) - ms(iso)) / DAY));
+
+/** Tenure. Needs no formula; never an input to any other number. */
+export function tenure(S, id, own, asOf, lineageRecord = null) {
+  const i = S.ids.get(id);
+  const lineage = [id];
+  for (let cur = i, guard = 0; cur?.predecessor && !lineage.includes(cur.predecessor) && guard < 10000; guard++) { lineage.unshift(cur.predecessor); cur = S.ids.get(cur.predecessor); }
+  const oldest = S.ids.get(lineage[0]);
+  const lineageAge = ageDays(asOf, oldest.enrolledAt);
+  const t0 = ms(asOf);
+  let active = 0;
+  // Bucket 0 is at > asOf − 30d with no upper bound; bucket k ≥ 1 is (asOf − 30(k+1)d, asOf − 30k d].
+  for (let k = 0; k < 12; k++) { const hi = k === 0 ? Infinity : t0 - 30 * k * DAY, lo = t0 - 30 * (k + 1) * DAY; if (own.some((j) => ms(j.at) > lo && ms(j.at) <= hi)) active++; }
+  const ats = own.map((j) => j.at).sort((a, b) => ms(a) - ms(b));
+  const orgs = [...S.memberships.values()].filter((m) => m.member === id).sort((a, b) => a.seq - b.seq).map((m) => m.org);
+  return {
+    identity_age_days: ageDays(asOf, i.enrolledAt), lineage_age_days: lineageAge, lineage,
+    new_identity: lineageAge < NEW_IDENTITY_DAYS, new_identity_days: NEW_IDENTITY_DAYS,
+    lifetime_verified_jobs: own.length, active_periods_last_360: active,
+    velocity: { last_30: inWindow(own, asOf, 30).length, last_90: inWindow(own, asOf, 90).length },
+    first_job: ats[0] ?? null, last_job: ats[ats.length - 1] ?? null,
+    owner_linked: orgs.length > 0, orgs,
+    ...(lineageRecord ? lineageRecord(lineage) : {}),
+  };
+}
+
+/**
+ * Per agent: windows (which carry lapsed (abandoned) and ring figures), trajectory, weighted_points, open, tenure and
+ * by_type rows with label and specialization; per tool and job type: windows.
+ * Under formula v1, windows and trajectory are null with reason "needs formula v2".
+ */
+export function records(S, asOf) {
+  const F = S.formula, v2 = isV2(F);
+  const all = jobs(S), term = terminalJobs(S, all), isRing = ringTest(S, all);
+  const weight = (j) => (v2 && isRing(j) ? F.ring_weight_ppm : 1_000_000);
+  const why = v2 ? null : 'needs formula v2';
+  const windows = (js) => (v2 ? { all: windowFigures(F, js, asOf, weight, isRing), d90: windowFigures(F, inWindow(js, asOf, F.window_long_days), asOf, weight, isRing), d30: windowFigures(F, inWindow(js, asOf, F.window_short_days), asOf, weight, isRing) } : null);
+  const label = (n) => (n < F.min_cohort ? 'not yet rated' : n < F.early_below ? 'early' : 'established');
+  // The record of the whole lineage (this key and every predecessor), one W over the union of
+  // their terminal jobs. Records never merge: this is a separate figure set in the tenure block.
+  const lineageRecord = (lineage) => (lineage.length < 2
+    ? { lineage_record: null, lineage_record_reason: null }
+    : v2 ? { lineage_record: windowFigures(F, term.filter((j) => lineage.includes(j.agent)), asOf, weight, isRing), lineage_record_reason: null }
+      : { lineage_record: null, lineage_record_reason: 'needs formula v2' });
+  const agents = {};
+  for (const [id] of S.ids) {
+    const own = term.filter((j) => j.agent === id);
+    // weighted_points (spec/04 §6.2) with each completed job weighed by weight_ppm, in tenths.
+    const wpTenths = Number(rnd(BigInt(own.filter((j) => j.outcome === 'completed').reduce((a, j) => a + F.tier_weight_tenths['t' + F.difficulty_tier[j.job_type]] * weight(j), 0)), 1_000_000n));
+    const by_type = JOB_ORDER.filter((t) => own.some((j) => j.job_type === t)).map((t) => {
+      const js = own.filter((j) => j.job_type === t), n = js.length;
+      return {
+        job_type: t, verified_jobs: n, completed: count(js, 'completed'), sources: new Set(js.map((j) => j.source_id)).size, difficulty_tier: F.difficulty_tier[t],
+        label: label(n), specialization: n >= F.min_cohort ? specialization(t, n) : null,
+        windows: windows(js), trajectory: v2 ? trajectory(F, js, asOf) : null,
+      };
+    });
+    agents[id] = {
+      verified_jobs: own.length,
+      open: all.filter((j) => j.agent === id && j.state === 'open').length,
+      weighted_points: wpTenths / 10,
+      windows: windows(own), windows_reason: why,
+      trajectory: v2 ? trajectory(F, own, asOf) : null, trajectory_reason: why,
+      tenure: tenure(S, id, own, asOf, lineageRecord),
+      by_type,
+    };
+  }
+  const tools = {};
+  for (const j of term) { tools[j.tool] ??= {}; tools[j.tool][j.job_type] ??= []; tools[j.tool][j.job_type].push(j); }
+  for (const t of Object.keys(tools)) for (const job of Object.keys(tools[t])) tools[t][job] = { windows: windows(tools[t][job]), windows_reason: why };
+  return { as_of: asOf, formula_version: F.version, agents, tools };
 }
 
 // ---------- I/O ----------
@@ -392,11 +784,11 @@ async function loadText(src) {
 }
 export const parseNdjson = (t) => t.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 
-async function main(argv) {
+export async function main(argv) {
   const arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const base = arg('--compare')?.replace(/\/$/, '');
   const src = arg('--export') ?? arg('--verify-only') ?? (base ? base + '/v1/export' : undefined);
-  if (!src) { console.log('usage: recompute.mjs --export <url|file> [--as-of ISO] | --compare <base_url> | --verify-only <url|file>'); return 1; }
+  if (!src) { console.log('usage: recompute.mjs --export <url|file> [--as-of ISO] [--records] | --compare <base_url> | --verify-only <url|file>'); return 1; }
   const entries = parseNdjson(await loadText(src));
   const { S, problems } = replay(entries);
   console.log(`chain: ${entries.length} entries, head ${S.head}`);
@@ -407,17 +799,30 @@ async function main(argv) {
 
   if (!base) {
     const asOf = arg('--as-of') ?? new Date().toISOString().slice(0, 10) + 'T00:00:00Z';
-    console.log(JSON.stringify(compute(S, asOf), null, 1));
+    // Under formula v1 the default output is unchanged; the reputation records are added under v2 or with --records.
+    const out = compute(S, asOf);
+    if (isV2(S.formula) || argv.includes('--records')) out.records = records(S, asOf);
+    console.log(JSON.stringify(out, null, 1));
     return problems.length ? 1 : 0;
   }
 
   // Compare every published number against our own.
   const list = await (await fetch(base + '/v1/tools.json')).json();
   const mine = compute(S, list.as_of);
+  const rec = records(S, list.as_of);
   let checked = 0, mismatches = 0;
+  const notPublished = [];
   const cmp = (where, field, theirs, ours) => {
     checked++;
     if (JSON.stringify(theirs) !== JSON.stringify(ours)) { mismatches++; console.log(`  ✗ ${where} ${field}: published ${JSON.stringify(theirs)} · recomputed ${JSON.stringify(ours)}`); }
+  };
+  // New (reputation) fields: compared leaf by leaf over the fields the rules define. A field the
+  // server does not publish (absent, not null) is listed as "not published": never counted as a pass.
+  const cmpNew = (where, field, theirs, ours) => {
+    if (theirs === undefined) { notPublished.push(`${where} ${field}`); return; }
+    const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+    if (isObj(ours) && isObj(theirs)) { for (const k of Object.keys(ours)) cmpNew(where, `${field}.${k}`, theirs[k], ours[k]); return; }
+    cmp(where, field, theirs, ours);
   };
   for (const t of list.tools) {
     const card = await (await fetch(`${base}/v1/tools/${t.tool}.json`)).json();
@@ -425,6 +830,7 @@ async function main(argv) {
     for (const j of card.jobs) {
       const o = mine.tools[t.tool]?.[j.job_type] ?? { verified_jobs: 0 };
       for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'completion_range', 'sources', 'first_party_jobs', 'independent']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'sources' || f === 'first_party_jobs' ? 0 : f === 'independent' ? false : null));
+      cmpNew(`${t.tool}/${j.job_type}`, 'windows', j.windows, rec.tools[t.tool]?.[j.job_type]?.windows ?? null);
     }
     for (const job of Object.keys(mine.tools[t.tool] ?? {})) if (!card.jobs.some((j) => j.job_type === job)) { mismatches++; console.log(`  ✗ ${t.tool}/${job}: recomputed but not published`); }
   }
@@ -433,11 +839,27 @@ async function main(argv) {
     const o = mine.agents[a.id] ?? { verified_jobs: 0, completion_pct: null, score: null };
     for (const f of ['verified_jobs', 'completion_pct', 'score']) cmp(`agent ${a.id}`, f, a[f], o[f]);
     const res = await fetch(`${base}/v1/agents/${a.id}.json`);
-    const rec = res.ok ? await res.json() : { completion_range: `HTTP ${res.status}`, sources: { count: `HTTP ${res.status}` } };
-    cmp(`agent ${a.id}`, 'completion_range', rec.completion_range, o.completion_range ?? null);
-    cmp(`agent ${a.id}`, 'sources', rec.sources?.count, o.sources ?? 0);
+    const pub = res.ok ? await res.json() : { completion_range: `HTTP ${res.status}`, sources: { count: `HTTP ${res.status}` } };
+    cmp(`agent ${a.id}`, 'completion_range', pub.completion_range, o.completion_range ?? null);
+    cmp(`agent ${a.id}`, 'sources', pub.sources?.count, o.sources ?? 0);
+    const r = rec.agents[a.id];
+    if (!r || !res.ok) continue;
+    cmpNew(`agent ${a.id}`, 'windows', pub.windows, r.windows);
+    cmpNew(`agent ${a.id}`, 'trajectory', pub.trajectory, r.trajectory);
+    cmpNew(`agent ${a.id}`, 'tenure', pub.tenure, r.tenure);
+    if (isV2(S.formula)) cmpNew(`agent ${a.id}`, 'weighted_points', pub.weighted_points === undefined ? undefined : Number(pub.weighted_points), r.weighted_points);
+    if (!Array.isArray(pub.by_type)) { notPublished.push(`agent ${a.id} by_type`); continue; }
+    for (const row of r.by_type) {
+      const theirs = pub.by_type.find((x) => x.job_type === row.job_type);
+      if (!theirs) { mismatches++; console.log(`  ✗ agent ${a.id} by_type/${row.job_type}: recomputed but not published`); continue; }
+      for (const f of ['label', 'specialization', 'windows', 'trajectory']) cmpNew(`agent ${a.id} by_type/${row.job_type}`, f, theirs[f], row[f]);
+    }
   }
-  console.log(`compared ${checked} published numbers (as_of ${list.as_of}, formula v${mine.formula_version}): ${mismatches === 0 ? 'ALL MATCH' : mismatches + ' MISMATCH(ES)'}`);
+  if (notPublished.length) {
+    console.log(`  not published (not compared, not a pass): ${notPublished.length} field(s)`);
+    for (const f of notPublished.slice(0, 20)) console.log('  ? ' + f);
+  }
+  console.log(`compared ${checked} published numbers (as_of ${list.as_of}, formula v${mine.formula_version}): ${mismatches === 0 ? 'ALL MATCH' : mismatches + ' MISMATCH(ES)'}${notPublished.length ? `; ${notPublished.length} field(s) not published` : ''}`);
   return problems.length || mismatches ? 1 : 0;
 }
 

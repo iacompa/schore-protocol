@@ -1,0 +1,23 @@
+{
+  "body": {
+    "at": "2026-08-26T09:01:00Z",
+    "by": "sc1zblkrv6pvbyp5r76yc4mv5sfty",
+    "claim": "lapse_not_agent_fault",
+    "evidence_ref": "sample-v2-evidence-1",
+    "proposed_outcome": null,
+    "target": "0518ce8144ca37f1304c68bc931819a9973d4406440fd1ca5ee88633b6053850",
+    "v": 1
+  },
+  "entry_hash": "050ee7b5f1a2ea39434908873fa37034b36d56139152ef07ec20e06950500e1b",
+  "kind": "dispute_opened",
+  "prev_hash": "8ac4827d904b057494e1fb7695f35ead5c315f8e1a48d230b611b9fa8c30baa1",
+  "recorded_at": "2026-08-26T09:01:40Z",
+  "seq": 1549,
+  "signatures": [
+    {
+      "key": "D6NWI2JcY8DHm2JdwkRK9B0UawFtn1dz1M2i9Xg_yss",
+      "role": "agent",
+      "sig": "HeXWOZcPohiFnFoMscJd1fBAbfvHi7rDCf6VmB84GYkbsIgAugP5mBqD4A7Z6uoOXXXNgbWy6HsLeamlPH-VAA"
+    }
+  ]
+}

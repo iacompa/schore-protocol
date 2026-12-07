@@ -26,6 +26,11 @@ Two layers:
     follow-ups right after it, no lapse, panel draw or resolution may still be due
     at that entry's recorded_at. Recall notices are left out of that second
     check: when the scan runs is the operator's choice.
+  Reputation layer (spec/02 §9, spec/06 §2): job_started, receipt v2,
+    job_lapsed (a follow-up, re-derived like countersign_lapsed), acceptance_policy
+    and lapse disputes. Rules that also touch v1 kinds (handoff, dispute claims) are
+    checked only on an export that uses the reputation layer, so the report on a
+    v1 export is unchanged.
 
 Exit status: 0 if layer 1, every STATED layer-2 rule and layer 3 pass, else 1.
 """
@@ -33,6 +38,7 @@ Exit status: 0 if layer 1, every STATED layer-2 rule and layer 3 pass, else 1.
 import collections
 import hashlib
 import os
+import re
 import sys
 import urllib.request
 
@@ -47,6 +53,17 @@ DEFAULT_HEAD = "none"
 # Where the role rules are stated. They were first read from the agent manual of the
 # reference ledger; they are now normative in spec/02-receipts-and-entries.md §6.
 MANUAL = "spec/02-receipts-and-entries.md"
+# Rules of the reputation layer (spec/02 §9, spec/04, spec/06 §2) count like STATED rules
+# (they change the exit status).
+KEYID_RE = re.compile(r"^sc1[a-z2-7]{26}$")
+CP_RE = re.compile(r"^cp_[a-z2-7]{26}$")
+V2_KINDS = ("job_started", "job_lapsed", "acceptance_policy")
+
+
+def uses_reputation_layer(entries):
+    """True when an export carries any reputation-layer entry or a v2 formula or receipt."""
+    return any(e["kind"] in V2_KINDS or (e["kind"] in ("formula_version", "receipt") and e["body"].get("v") == 2)
+               for e in entries)
 
 
 def fetch(src):
@@ -88,6 +105,13 @@ def layer2(entries):
     panels = {}  # dispute hash -> set of reviewers
     settled = {}  # receipt hash -> "countersign" or "lapsed"
     extensions = collections.defaultdict(list)  # receipt hash -> window_extension bodies, chain order
+    v2 = uses_reputation_layer(entries)
+    exposed = set()  # key ids named by an exposure entry
+    starts = {}  # start hash -> {"body", "recorded_at", "receipt", "lapse"}
+    start_keys = set()  # "s:<source_id>:<start_id>"
+    policy_versions = {}  # (org, policy_id) -> latest version
+    lapse_hashes = {}  # job_lapsed hash -> start hash
+    formula_v = None  # body "v" of the current formula_version entry
 
     def deadline(rec):
         """spec/02 §3.3: recorded_at + (terms.countersign_days + extensions) days."""
@@ -98,6 +122,29 @@ def layer2(entries):
         # An identity id is key_id(agent_key) (spec/01-identity-and-keys.md §2).
         rec = identities.get(ident_id)
         return rec is not None and rec["agent_key"] == key and S.key_id(S.b64url_decode(key, 32)) == ident_id
+
+    def active(ident_id):
+        return ident_id in identities and ident_id not in retired and ident_id not in exposed
+
+    def target_parties(h):
+        """spec/06 §2: a dispute target's {agent, source_id, job_type}: a receipt or a job_lapsed."""
+        t = by_hash.get(h)
+        if t is not None and t["kind"] == "receipt":
+            return {"agent": t["body"].get("agent"), "source_id": t["body"].get("source_id"),
+                    "job_type": t["body"].get("job_type"), "kind": "receipt"}
+        if t is not None and t["kind"] == "job_lapsed" and h in lapse_hashes:
+            sb = starts[lapse_hashes[h]]["body"]
+            return {"agent": sb.get("agent"), "source_id": sb.get("source_id"), "job_type": sb.get("job_type"),
+                    "kind": "job_lapsed"}
+        return None
+
+    def party_signed(e, parties):
+        if parties is None:
+            return False
+        ak, sk = sig_keys(e, "agent"), sig_keys(e, "source")
+        src = sources.get(parties["source_id"])
+        return (len(ak) == 1 and e["body"].get("by") == parties["agent"] and ident_key_ok(e["body"].get("by"), ak[0])) or \
+               (len(sk) == 1 and src is not None and sk[0] == src["key"])
 
     def one_role(e, role, ok_fn, rule, basis):
         keys = sig_keys(e, role)
@@ -164,6 +211,12 @@ def layer2(entries):
         elif k in ("formula_version", "panel_drawn", "dispute_resolved", "recall_notice", "checkpoint"):
             one_role(e, "operator", lambda key: key == operator_key, "%s signed by genesis operator key" % k,
                      "STATED %s §5-§6" % MANUAL)
+            if k == "formula_version":
+                if v2:
+                    b.check("formula_version: body version cannot step back (no v:1 after v >= 2)", "STATED spec/02 §5",
+                            not (isinstance(formula_v, int) and formula_v >= 2 and body.get("v") == 1), w)
+                if not (isinstance(formula_v, int) and formula_v >= 2 and body.get("v") == 1):
+                    formula_v = body.get("v")
             if k == "panel_drawn":
                 panels[body.get("dispute")] = set(body.get("reviewers") or [])
         elif k == "source_registered":
@@ -186,7 +239,7 @@ def layer2(entries):
                     (body.get("store") or {}).get("kind") == "exportable" and body.get("no_reset_ack") is True, w)
             iid = S.key_id(S.b64url_decode(body["agent_key"], 32))
             identities[iid] = {"agent_key": body["agent_key"], "recovery_key": body.get("recovery_key"),
-                               "type": body.get("type")}
+                               "type": body.get("type"), "enrolled_at": body.get("enrolled_at")}
         elif k == "receipt":
             src = sources.get(body.get("source_id"))
             one_role(e, "source", lambda key: src is not None and key == src["key"],
@@ -202,6 +255,36 @@ def layer2(entries):
             days = terms.get("countersign_days")
             b.check("receipt: terms.countersign_days is 1-30", "STATED %s §3.3" % MANUAL,
                     isinstance(days, int) and not isinstance(days, bool) and C.WINDOW_MIN_DAYS <= days <= C.WINDOW_MAX_DAYS, w)
+            if v2 and body.get("source") == "production":
+                b.check("receipt: under formula v2 a production receipt must close a job_started (receipt v2)",
+                        "STATED spec/02 §9.3", not (isinstance(formula_v, int) and formula_v >= 2) or body.get("v") == 2, w)
+            if body.get("v") == 2:
+                st = starts.get(body.get("start"))
+                sb = st["body"] if st is not None else {}
+                b.check("receipt v2: source is production", "STATED spec/02 §9.3", body.get("source") == "production", w)
+                cd = (sb.get("terms") or {}).get("complete_days")
+                in_time = st is not None and isinstance(cd, int) and \
+                    e["recorded_at"] < C.countersign_deadline(st["recorded_at"], cd)
+                # A start already closed (by a receipt or a job_lapsed) is reported by those rules instead, once.
+                b.check("receipt v2: recorded before the start's completion deadline (else lapsed (abandoned))",
+                        "STATED spec/02 §9.3", in_time or (st is not None and (st["lapse"] is not None or st["receipt"] is not None)), w)
+                b.check("receipt v2: finished_at at most 10 minutes after recorded_at", "STATED spec/02 §9.3",
+                        isinstance(body.get("finished_at"), str) and
+                        C.ts_ms(body["finished_at"]) <= C.ts_ms(e["recorded_at"]) + C.EXTENSION_SKEW_MS, w)
+                b.check("receipt v2: start is a job_started entry", "STATED spec/02 §9.3", st is not None, w)
+                b.check("receipt v2: agent, source_id, tool and job_type are the start's", "STATED spec/02 §9.3",
+                        st is not None and all(sb.get(f) == body.get(f) for f in ("agent", "source_id", "tool", "job_type")), w)
+                b.check("receipt v2: terms equal the start's profile and countersign_days", "STATED spec/02 §9.3",
+                        st is not None and terms == {"profile": (sb.get("terms") or {}).get("profile"),
+                                                     "countersign_days": (sb.get("terms") or {}).get("countersign_days")}, w)
+                b.check("receipt v2: no other receipt references the start", "STATED spec/02 §9.3",
+                        st is not None and st["receipt"] is None, w)
+                b.check("receipt v2: the start is not lapsed (abandoned)", "STATED spec/02 §9.3", st is not None and st["lapse"] is None, w)
+                b.check("receipt v2: finished_at at or after the start's started_at", "STATED spec/02 §9.3",
+                        st is not None and isinstance(body.get("finished_at"), str) and body["finished_at"] >= sb.get("started_at", "~"), w)
+                if in_time and st["receipt"] is None and st["lapse"] is None and \
+                        all(sb.get(f) == body.get(f) for f in ("agent", "source_id", "tool", "job_type")):
+                    st["receipt"] = e["entry_hash"]
         elif k == "countersign":
             rec = by_hash.get(body.get("receipt"))
             b.check("countersign: body.receipt is the entry_hash of a receipt", "STATED %s §5-§6" % MANUAL,
@@ -214,7 +297,11 @@ def layer2(entries):
                     body.get("receipt") not in settled, w)
             b.check("countersign: recorded before the receipt's deadline", "STATED %s §3.3, §5" % MANUAL,
                     rec is not None and rec["kind"] == "receipt" and e["recorded_at"] < deadline(rec), w)
-            settled.setdefault(body.get("receipt"), "countersign")
+            if v2:
+                b.check("countersign: the agent is active (not retired, not exposed)", "STATED %s §5" % MANUAL,
+                        active(body.get("agent")), w)
+            if not v2 or active(body.get("agent")):  # a refused countersign settles nothing; the window runs on
+                settled.setdefault(body.get("receipt"), "countersign")
         elif k == "payment":
             src = sources.get(body.get("source_id"))
             one_role(e, "source", lambda key: src is not None and key == src["key"],
@@ -227,6 +314,10 @@ def layer2(entries):
                      "STATED %s §6" % MANUAL)
             one_role(e, "to", lambda key: ident_key_ok(body.get("to"), key), "handoff: to role = key of body.to",
                      "STATED %s §6" % MANUAL)
+            if v2:
+                rec = by_hash.get(body.get("receipt"))
+                b.check("handoff: names a receipt of body.to (a start never moves)", "STATED %s §5, §9.3" % MANUAL,
+                        rec is not None and rec["kind"] == "receipt" and rec["body"].get("agent") == body.get("to"), w)
         elif k == "membership":
             one_role(e, "org", lambda key: ident_key_ok(body.get("org"), key), "membership: org role = key of body.org",
                      "STATED %s §6" % MANUAL)
@@ -235,16 +326,18 @@ def layer2(entries):
             b.check("membership: org identity enrolled as type org", "STATED %s §5-§6" % MANUAL,
                     (identities.get(body.get("org")) or {}).get("type") == "org", w)
         elif k == "dispute_opened":
-            tgt = by_hash.get(body.get("target"))
-            party_ok = False
-            if tgt is not None and tgt["kind"] == "receipt":
-                ak = sig_keys(e, "agent")
-                sk = sig_keys(e, "source")
-                src = sources.get(tgt["body"].get("source_id"))
-                party_ok = (len(ak) == 1 and body.get("by") == tgt["body"].get("agent") and ident_key_ok(body.get("by"), ak[0])) or \
-                           (len(sk) == 1 and src is not None and sk[0] == src["key"])
-            b.check("dispute_opened: signed by the receipt's agent or its source",
-                    "STATED %s §6" % MANUAL, party_ok, w)
+            parties = target_parties(body.get("target"))
+            if parties is not None and parties["kind"] == "job_lapsed":
+                b.check("dispute_opened on a lapse: signed by the start's agent or its source", "STATED spec/06 §2",
+                        party_signed(e, parties), w)
+                b.check("dispute_opened on a lapse: claim is lapse_not_agent_fault", "STATED spec/06 §2",
+                        body.get("claim") == "lapse_not_agent_fault", w)
+            else:
+                b.check("dispute_opened: signed by the receipt's agent or its source",
+                        "STATED %s §6" % MANUAL, parties is not None and party_signed(e, parties), w)
+                if v2:
+                    b.check("dispute_opened on a receipt: claim is not lapse_not_agent_fault", "STATED spec/06 §2",
+                            body.get("claim") != "lapse_not_agent_fault", w)
         elif k == "review_decision":
             one_role(e, "reviewer", lambda key: ident_key_ok(body.get("reviewer"), key),
                      "review_decision: reviewer role = key of body.reviewer", "STATED %s §5-§6" % MANUAL)
@@ -266,14 +359,13 @@ def layer2(entries):
                      "flag: agent role = key of body.by", "STATED %s §6" % MANUAL)
         elif k == "appeal":
             dis = by_hash.get(body.get("dispute"))
-            tgt = by_hash.get(dis["body"].get("target")) if dis is not None else None
-            party_ok = False
-            if tgt is not None and tgt["kind"] == "receipt":
-                ak, sk = sig_keys(e, "agent"), sig_keys(e, "source")
-                src = sources.get(tgt["body"].get("source_id"))
-                party_ok = (len(ak) == 1 and body.get("by") == tgt["body"].get("agent") and ident_key_ok(body.get("by"), ak[0])) or \
-                           (len(sk) == 1 and src is not None and sk[0] == src["key"])
-            b.check("appeal: signed by the receipt's agent or its source", "STATED %s §6" % MANUAL, party_ok, w)
+            parties = target_parties(dis["body"].get("target")) if dis is not None else None
+            if parties is not None and parties["kind"] == "job_lapsed":
+                b.check("appeal on a lapse: signed by the start's agent or its source", "STATED spec/06 §2",
+                        party_signed(e, parties), w)
+            else:
+                b.check("appeal: signed by the receipt's agent or its source", "STATED %s §6" % MANUAL,
+                        parties is not None and party_signed(e, parties), w)
         elif k == "membership_end":
             ok_party = body.get("by") in (body.get("org"), body.get("member"))
             one_role(e, "party", lambda key: ok_party and ident_key_ok(body.get("by"), key),
@@ -285,6 +377,79 @@ def layer2(entries):
         elif k == "exposure":
             one_role(e, "operator", lambda key: key == operator_key, "exposure signed by genesis operator key",
                      "STATED %s §6" % MANUAL)
+            exposed.add(body.get("key"))
+        elif k == "job_started":
+            src = sources.get(body.get("source_id"))
+            terms = body.get("terms") or {}
+            one_role(e, "source", lambda key: src is not None and key == src["key"],
+                     "job_started: source role = registered key of body.source_id", "STATED spec/02 §9.1")
+            one_role(e, "agent", lambda key: ident_key_ok(body.get("agent"), key),
+                     "job_started: agent role = enrolled key of body.agent", "STATED spec/02 §9.1")
+            b.check("job_started: tool listed by that source", "STATED spec/02 §9.1",
+                    src is not None and body.get("tool") in src["tools"], w)
+            b.check("job_started: agent is active", "STATED spec/02 §9.1", active(body.get("agent")), w)
+            enrolled = (identities.get(body.get("agent")) or {}).get("enrolled_at")
+            b.check("job_started: started_at at or after the agent's enrolled_at", "STATED spec/02 §9.1",
+                    isinstance(body.get("started_at"), str) and enrolled is not None and body["started_at"] >= enrolled, w)
+            b.check("job_started: terms.profile is a published profile for its job_type", "STATED spec/02 §9.1",
+                    C.PROFILES.get(terms.get("profile")) == body.get("job_type"), w)
+            b.check("job_started: countersign_days and complete_days are 1-30", "STATED spec/02 §9.1",
+                    all(isinstance(terms.get(f), int) and not isinstance(terms.get(f), bool) and 1 <= terms[f] <= 30
+                        for f in ("countersign_days", "complete_days")), w)
+            b.check("job_started: started_at within 10 minutes of recorded_at (no back-dating)", "STATED spec/02 §9.1",
+                    isinstance(body.get("started_at"), str) and
+                    abs(C.ts_ms(body["started_at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+            dk = "s:%s:%s" % (body.get("source_id"), body.get("start_id"))
+            b.check("job_started: start_id unique for the source", "STATED spec/02 §9.1", dk not in start_keys, w)
+            start_keys.add(dk)
+            cp = body.get("counterparty")
+            b.check("job_started: counterparty is a key id or a cp_ pseudonym", "STATED spec/02 §9.1",
+                    isinstance(cp, str) and (bool(KEYID_RE.match(cp)) or bool(CP_RE.match(cp))), w)
+            if isinstance(cp, str) and KEYID_RE.match(cp):
+                one_role(e, "counterparty", lambda key: ident_key_ok(cp, key) and active(cp),
+                         "job_started: an identity counterparty co-signs with its active working key", "STATED spec/02 §9.1")
+            else:
+                b.check("job_started: a cp_ counterparty carries no counterparty signature", "STATED spec/02 §9.1",
+                        not sig_keys(e, "counterparty"), w)
+            # Refused always: the counterparty may not be the agent itself.
+            b.check("job_started: counterparty is not the agent itself", "STATED spec/02 §9.1",
+                    cp != body.get("agent"), w)
+            starts[e["entry_hash"]] = {"body": body, "recorded_at": e["recorded_at"], "receipt": None, "lapse": None}
+        elif k == "job_lapsed":
+            one_role(e, "operator", lambda key: key == operator_key, "job_lapsed signed by genesis operator key",
+                     "STATED spec/02 §9.2")
+            st = starts.get(body.get("start"))
+            sb = st["body"] if st is not None else {}
+            b.check("job_lapsed: body.start is a job_started entry", "STATED spec/02 §9.2", st is not None, w)
+            b.check("job_lapsed: agent equals the start's agent", "STATED spec/02 §9.2",
+                    st is not None and sb.get("agent") == body.get("agent"), w)
+            b.check("job_lapsed: no receipt references the start, not already lapsed (abandoned)", "STATED spec/02 §9.2",
+                    st is not None and st["receipt"] is None and st["lapse"] is None, w)
+            cd = (sb.get("terms") or {}).get("complete_days")
+            b.check("job_lapsed: complete_days equals the start's terms", "STATED spec/02 §9.2",
+                    st is not None and body.get("complete_days") == cd, w)
+            b.check("job_lapsed: at within 10 minutes of recorded_at", "STATED spec/02 §9.2",
+                    isinstance(body.get("at"), str) and
+                    abs(C.ts_ms(body["at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+            b.check("job_lapsed: at is at or after the deadline", "STATED spec/02 §9.2",
+                    st is not None and isinstance(cd, int) and isinstance(body.get("at"), str)
+                    and body["at"] >= C.countersign_deadline(st["recorded_at"], cd), w)
+            if st is not None and st["receipt"] is None and st["lapse"] is None and sb.get("agent") == body.get("agent"):
+                st["lapse"] = e["entry_hash"]
+                lapse_hashes[e["entry_hash"]] = body.get("start")
+        elif k == "acceptance_policy":
+            one_role(e, "org", lambda key: ident_key_ok(body.get("org"), key),
+                     "acceptance_policy: org role = key of body.org", "STATED spec/02 §9.4")
+            b.check("acceptance_policy: org is active and of type org", "STATED spec/02 §9.4",
+                    active(body.get("org")) and identities[body["org"]]["type"] == "org", w)
+            pk = (body.get("org"), body.get("policy_id"))
+            b.check("acceptance_policy: version is the previous version + 1 (first is 1)", "STATED spec/02 §9.4",
+                    body.get("version") == policy_versions.get(pk, 0) + 1, w)
+            prob = body.get("probation")
+            b.check("acceptance_policy: every allowed_profile is published", "STATED spec/02 §9.4",
+                    prob is None or all(p in C.PROFILES for p in prob.get("allowed_profiles") or []), w)
+            if body.get("version") == policy_versions.get(pk, 0) + 1:
+                policy_versions[pk] = body["version"]
         else:
             b.check("kind has a known signer rule", "no rule for kind %r in the published text" % k, False, w)
 
@@ -297,7 +462,8 @@ def layer2(entries):
 # Layer 3: operator follow-ups, re-derived from the chain
 # ---------------------------------------------------------------------------
 
-FOLLOW_UP_KINDS = ("countersign_lapsed", "panel_drawn", "dispute_resolved", "recall_notice")
+FOLLOW_UP_KINDS = ("countersign_lapsed", "panel_drawn", "dispute_resolved", "recall_notice", "job_lapsed")
+V1_FOLLOW_UP_KINDS = FOLLOW_UP_KINDS[:4]
 DECISIONS = ("uphold", "correct", "remove")
 OUTCOMES = ("completed", "partial", "blocked")  # spec/02 §3.1 order; ties in a correction go to the first
 
@@ -321,6 +487,18 @@ class FollowUpState:
         self.disputes = collections.OrderedDict()  # entry hash -> dispute state; opening order
         self.favors = {}  # reviewer -> {party: decisions that favored it}
         self.recall_keys = set()
+        self.starts = collections.OrderedDict()  # start hash -> {"hash","body","recorded_at","receipt","lapse"}; chain order
+        self.lapses = {}  # job_lapsed hash -> start hash
+
+    def target(self, h):
+        """spec/06 §2: a dispute target's {agent, source_id, job_type}, for a receipt or a job_lapsed."""
+        r = self.receipts.get(h)
+        if r is not None:
+            return {"agent": r["body"]["agent"], "source_id": r["body"]["source_id"], "job_type": r["body"]["job_type"]}
+        if h in self.lapses:
+            b = self.starts[self.lapses[h]]["body"]
+            return {"agent": b["agent"], "source_id": b["source_id"], "job_type": b["job_type"]}
+        return None
 
     # -- counting (spec/04 §1), as the follow-up rules need it --
     def latest_dispute(self, r):
@@ -330,14 +508,19 @@ class FollowUpState:
         if r["cs"] is None and r["lapsed"] is None:
             return False
         d = self.latest_dispute(r)
-        if d is not None and d["status"] != "resolved":
+        # Contested work stays counted under formula v2 (spec/04 §1.1): only a resolved remove excuses it.
+        v2 = (self.F or {}).get("v") == 2
+        if d is not None and d["status"] != "resolved" and not v2:
             return False
         if d is not None and d["result"] == "remove":
             return False
-        if r["cs"] is not None and r["cs"].get("agree") is not True and (d is None or d["result"] is None):
+        if r["cs"] is not None and r["cs"].get("agree") is not True and (d is None or d["result"] is None) and not v2:
             return False
         who = self.ids.get(r["body"]["agent"])
-        if who and who["exposed_at"] and r["body"]["finished_at"] >= who["exposed_at"]:
+        # A job anchored by a start is judged at the start; a receipt with no start at finished_at.
+        st = self.starts.get(r["body"].get("start")) if r["body"].get("v") == 2 else None
+        anchor = st["recorded_at"] if st is not None and st["receipt"] == r["hash"] else r["body"]["finished_at"]
+        if who and who["exposed_at"] and anchor >= who["exposed_at"]:
             return False
         return True
 
@@ -374,20 +557,38 @@ class FollowUpState:
         if k == "ledger_genesis":
             self.operator = b.get("operator_key")
         elif k == "formula_version":
-            self.F = b
+            if not (self.F is not None and isinstance(self.F.get("v"), int) and self.F["v"] >= 2 and b.get("v") == 1):
+                self.F = b  # a v:1 body after v >= 2 is refused, so it is never applied
         elif k == "source_registered":
             self.source_kid[b["source_id"]] = S.key_id(S.b64url_decode(b["source_key"], 32))
         elif k == "identity_enrolled":
             iid = S.key_id(S.b64url_decode(b["agent_key"], 32))
             self.ids[iid] = {"type": b.get("type"), "active": True, "exposed_at": None}
+        elif k == "job_started":
+            self.starts[e["entry_hash"]] = {"hash": e["entry_hash"], "body": b, "recorded_at": e["recorded_at"],
+                                            "receipt": None, "lapse": None}
+        elif k == "job_lapsed":
+            st = self.starts.get(b.get("start"))
+            if st is not None and st["receipt"] is None and st["lapse"] is None and st["body"]["agent"] == b.get("agent"):
+                st["lapse"] = e["entry_hash"]
+                self.lapses[e["entry_hash"]] = st["hash"]
         elif k == "receipt":
+            if b.get("v") == 2:
+                st = self.starts.get(b.get("start"))
+                if st is not None and st["receipt"] is None and st["lapse"] is None and \
+                        all(st["body"].get(f) == b.get(f) for f in ("agent", "source_id", "tool", "job_type")) and \
+                        e["recorded_at"] < C.countersign_deadline(st["recorded_at"], st["body"]["terms"]["complete_days"]):
+                    st["receipt"] = e["entry_hash"]
             self.receipts[e["entry_hash"]] = {"hash": e["entry_hash"], "body": b, "recorded_at": e["recorded_at"],
                                               "cs": None, "lapsed": None, "disputes": [], "extensions": []}
             self.order.append(e["entry_hash"])
         elif k == "countersign":
             r = self.receipts.get(b.get("receipt"))
-            # A countersign at or after the deadline is refused (spec/02 §3.3); it settles nothing.
-            if r is not None and r["lapsed"] is None and r["cs"] is None and e["recorded_at"] < self.deadline(r):
+            # A countersign at or after the deadline, or by an agent no longer active (retired or exposed), is
+            # refused (spec/02 §3.3, §5); it settles nothing, so the window runs on and lapses.
+            who = self.ids.get(b.get("agent"))
+            if r is not None and r["lapsed"] is None and r["cs"] is None and e["recorded_at"] < self.deadline(r) and \
+                    (who is None or who["active"]):
                 r["cs"] = b
         elif k == "window_extension":
             r = self.receipts.get(b.get("receipt"))
@@ -400,12 +601,14 @@ class FollowUpState:
             if r is not None and r["cs"] is None and r["lapsed"] is None:
                 r["lapsed"] = b
         elif k == "dispute_opened":
-            r = self.receipts.get(b.get("target"))
-            if r is None:
+            t = self.target(b.get("target"))
+            if t is None:
                 return
-            r["disputes"].append(e["entry_hash"])
+            r = self.receipts.get(b.get("target"))
+            if r is not None:
+                r["disputes"].append(e["entry_hash"])
             self.disputes[e["entry_hash"]] = {
-                "hash": e["entry_hash"], "target": b["target"], "by": b.get("by"), "by_agent": b.get("by") == r["body"]["agent"],
+                "hash": e["entry_hash"], "target": b["target"], "by": b.get("by"), "by_agent": b.get("by") == t["agent"],
                 "round": 1, "status": "awaiting_panel", "panel": None, "decisions": collections.OrderedDict(),
                 "prior": set(), "result": None, "corrected": None,
             }
@@ -424,8 +627,8 @@ class FollowUpState:
             if d is None:
                 return
             d["status"], d["result"], d["corrected"] = "resolved", b.get("result"), b.get("corrected_outcome")
-            r = self.receipts[d["target"]]
-            other = self.source_kid.get(r["body"]["source_id"]) if d["by_agent"] else r["body"]["agent"]
+            t = self.target(d["target"])
+            other = self.source_kid.get(t["source_id"]) if d["by_agent"] else t["agent"]
             for rev, dec in d["decisions"].items():
                 favored = other if dec["decision"] == "uphold" else d["by"]
                 m = self.favors.setdefault(rev, {})
@@ -462,6 +665,11 @@ class FollowUpState:
         if F is None or self.operator is None:
             return []
         out = []
+        # spec/02 §9.2: lapsed (abandoned) jobs, oldest start first, before countersign lapses.
+        for h, st in self.starts.items():
+            cd = st["body"]["terms"]["complete_days"]
+            if st["receipt"] is None and st["lapse"] is None and now >= C.countersign_deadline(st["recorded_at"], cd):
+                out.append(("job_lapsed", {"v": 1, "start": h, "agent": st["body"]["agent"], "complete_days": cd, "at": now}))
         # spec/02 §3.3: closed countersign windows, receipts in chain order.
         for h in self.order:
             r = self.receipts[h]
@@ -470,11 +678,11 @@ class FollowUpState:
                                                    "window_days": self.window_days(r), "at": now}))
         # spec/06 §3-§5: panel draws and resolutions, disputes in opening order.
         for d in self.disputes.values():
-            r = self.receipts[d["target"]]
-            job = r["body"]["job_type"]
+            t = self.target(d["target"])
+            job = t["job_type"]
             if d["status"] == "awaiting_panel":
                 elig = [i for i, rec in self.ids.items()
-                        if rec["type"] == "agent" and rec["active"] and i != r["body"]["agent"] and i not in d["prior"]
+                        if rec["type"] == "agent" and rec["active"] and i != t["agent"] and i not in d["prior"]
                         and self.jobs_in(i, job) >= F["reviewer_min_jobs"]]
                 if len(elig) < F["panel_size"]:
                     continue
@@ -528,7 +736,9 @@ class FollowUpState:
             vs = groups.setdefault((b["tool"], b["job_type"]), collections.OrderedDict())
             vs.setdefault(b["tool_version"], []).append({
                 "outcome": self.outcome(r), "finished_ms": C.ts_ms(b["finished_at"]),
-                "ratings": r["cs"].get("ratings") if r["cs"] is not None else None})
+                # Under v2 a contested receipt counts as reported; ratings come only from an agreeing countersign.
+                "ratings": r["cs"].get("ratings") if r["cs"] is not None and (F.get("v") != 2 or r["cs"].get("agree") is True)
+                else None})
         now_ms = C.ts_ms(now)
         for (tool, job), vs in groups.items():
             if len(vs) < 2:
@@ -552,6 +762,8 @@ class FollowUpState:
 def _name(kind, body):
     if kind == "countersign_lapsed":
         return "countersign_lapsed for receipt %s" % body["receipt"]
+    if kind == "job_lapsed":
+        return "job_lapsed for start %s" % body["start"]
     if "dispute" in body:
         return "%s for dispute %s round %s" % (kind, body["dispute"], body["round"])
     return "%s for %s/%s %s" % (kind, body.get("tool"), body.get("job_type"), body.get("version"))
@@ -643,7 +855,7 @@ def main(argv):
 
     counts, fu_problems = layer3(entries)
     print("\nLayer 3: operator follow-ups re-derived (spec/03 §1.5)")
-    for kind in FOLLOW_UP_KINDS:
+    for kind in FOLLOW_UP_KINDS if uses_reputation_layer(entries) else V1_FOLLOW_UP_KINDS:
         print("  %-22s re-derived %4d  not re-derived %3d" % (kind, counts[(kind, True)], counts[(kind, False)]))
     print("  problems               %d" % len(fu_problems))
     for p in fu_problems[:20]:

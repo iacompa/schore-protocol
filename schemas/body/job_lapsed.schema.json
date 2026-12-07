@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/job_lapsed.schema.json",
+  "title": "Entry body: job_lapsed",
+  "description": "Operator follow-up: a started job reached its completion deadline with no outcome receipt. Its outcome is lapsed (abandoned) (spec 02 §9.2). Standing rules not expressible here: start names a job_started entry of agent with no receipt and no lapse, complete_days equals the start's terms, at is at or after the deadline, and the body is the follow-up the rules compute (spec 03 §1.5). Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "start",
+    "agent",
+    "complete_days",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "start": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "agent": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "complete_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

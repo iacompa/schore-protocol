@@ -1,0 +1,41 @@
+{
+  "body": {
+    "agent": "sc1pn2lh52p5i7dcg4twpahwafuzz",
+    "duration_sec": 54,
+    "finished_at": "2026-01-10T09:16:51Z",
+    "job_type": "booking",
+    "outcome": "completed",
+    "proof": "sample-v2-proof-0188",
+    "receipt_id": "sample-v2-r-0188",
+    "runtime": {
+      "model": "sample-model",
+      "software": "sample-runtime",
+      "software_version": null
+    },
+    "source": "production",
+    "source_id": "sample-v2-source-a",
+    "start": "f81ec92cb108b8211804d5f32a35dfd82e86cc0b489fbfa993de796e8d87770d",
+    "task_id": null,
+    "terms": {
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
+    "tokens": 491,
+    "tool": "sample-v2-booking",
+    "tool_calls": 3,
+    "tool_version": "1.0",
+    "v": 2
+  },
+  "entry_hash": "76e550338dc170fe18d962268b358036951980d14364faefd9ff54a03deb2bae",
+  "kind": "receipt",
+  "prev_hash": "f81ec92cb108b8211804d5f32a35dfd82e86cc0b489fbfa993de796e8d87770d",
+  "recorded_at": "2026-01-10T09:20:44Z",
+  "seq": 395,
+  "signatures": [
+    {
+      "key": "Vq6-xzxEPMNa-NwFzg7Ypz9uRGS0UmWFLl88RpYCvag",
+      "role": "source",
+      "sig": "LC4bsO6398e_RBHur0LO2OQFfmiiR0huT1Unau3O_qSigh9yoMBx-4REn3OSgXgwQTAWprZUSnWGtateAAbuDQ"
+    }
+  ]
+}

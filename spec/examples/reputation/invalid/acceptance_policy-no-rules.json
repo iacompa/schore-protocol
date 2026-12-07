@@ -1,0 +1,35 @@
+{
+  "schema": "acceptance_policy",
+  "why": "rules has 1..20 items",
+  "body": {
+    "at": "2026-08-27T09:02:00Z",
+    "org": "sc1m3o3p4shv5dvhbo6mmnrimcxx7",
+    "policy_id": "sample-booking-bar",
+    "probation": {
+      "allowed_profiles": [
+        "booking/v1"
+      ],
+      "max_countersign_days": 3,
+      "rules": [
+        {
+          "accept_successors": false,
+          "completion_basis": "rate",
+          "completion_window": "90d",
+          "job_type": "booking",
+          "max_lapsed_pct": 10,
+          "max_upheld_dispute_pct": null,
+          "min_completion_pct": 80,
+          "min_countersign_pct": null,
+          "min_identity_age_days": null,
+          "min_jobs": 20,
+          "owner_linked": true,
+          "trajectory": "any"
+        }
+      ]
+    },
+    "rules": [],
+    "title": "Sample booking bar",
+    "v": 1,
+    "version": 2
+  }
+}

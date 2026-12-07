@@ -6,10 +6,10 @@ are in 02 §5; signers in 02 §6.
 ## 1. Corrections are appended
 
 No entry is ever edited or removed. A dispute, its panel, each decision, its resolution
-and any appeal are entries of their own, pointing at the receipt by hash. The receipt's
-signed body stays exactly as the source signed it; its effect on figures follows from
-the latest resolution (04 §1). Every published view of a receipt MUST show its disputes
-and their results.
+and any appeal are entries of their own, pointing at the disputed entry (a receipt, or a
+`job_lapsed`, §2 item 5) by hash. The disputed entry's signed body stays exactly as signed;
+its effect on figures follows from the latest resolution (04 §1, 04 §1.1). Every published
+view of a receipt or a lapse MUST show its disputes and their results.
 
 ## 2. Flags and disputes
 
@@ -24,13 +24,55 @@ and their results.
    the evidence itself, 02 §7) and `at`.
 4. A receipt has at most one open dispute at a time. A new dispute MAY be opened after
    the previous one is resolved; the latest dispute decides (04 §1).
+5. **Target.** A `dispute_opened.target` is the entry hash of a receipt or of a `job_lapsed`
+   (02 §9.2). The **target's agent, source and job type** are: for a receipt, its `agent`,
+   `source_id` and `job_type`; for a `job_lapsed`, those of the `job_started` it names.
+   Every rule of this document that refers to a receipt's agent, source or job type uses
+   these. Items 2 to 4 apply to a lapse as to a receipt.
+6. **Claim.** The claim `lapse_not_agent_fault` is valid only when the target is a
+   `job_lapsed`. The claims `outcome_wrong`, `not_my_job` and `measurement_wrong` are valid
+   only when the target is a receipt. `proposed_outcome` is `completed`, `partial`,
+   `blocked` or `null` for either target.
+7. **Standing** for a lapse: the agent on the start (signing as `agent`) or the start's
+   source (signing as `source`, with `by` set to the source key's key id), as in item 2.
+   A retired or compromised identity's open starts still lapse against it (02 §9.2 item 2):
+   rotating a key does not escape a lapse. The source keeps its standing to dispute such a
+   lapse. The retired agent cannot sign a new entry (01 §6 item 3). **Open owner
+   decision:** whether the successor named by the retirement may dispute its predecessor's
+   lapses, or the receipts that close the predecessor's open starts after the retirement
+   (02 §9.3 item 3), as the agent. Not decided here; until it is, only the source can
+   dispute them.
+8. **Process.** Panels (§3), decisions and resolution (§4) and appeals (§5) apply
+   unchanged to a lapse, with the target's job type for reviewer eligibility and reviewer
+   weight. The two parties of a lapse dispute are the start's agent and the start's source,
+   so "the party that opened it" and "the party that did not open the dispute" (§3 item 3)
+   are defined for a lapse exactly as for a receipt.
+9. **Effect on a lapse.** While the lapse's latest dispute is not resolved (including after
+   an appeal, until round 2 resolves), the job is contested. Under formula v2 it counts as
+   recorded, as lapsed (abandoned), with `contested: true` (04 §1.1 item 3): opening a
+   dispute never makes a record cleaner while it waits. Under formula v1 a lapse never
+   enters a figure. When the dispute is resolved:
+
+   | Result | The job |
+   |---|---|
+   | `uphold` | stays terminal with the outcome lapsed (abandoned) |
+   | `remove` | is excused: not counted, so it is neither started nor lapsed (abandoned) |
+   | `correct` | is terminal with the `corrected_outcome`. It has no duration, tool calls or tokens, and never enters an average (04 §3) |
+
+   The `job_lapsed` entry stays on the chain whatever the result. No result creates a
+   receipt, and no receipt may name the start once its `job_lapsed` exists (02 §9.3). Which
+   resolved disputes count against the agent in an acceptance policy check is a scoring
+   rule (04 §11 item 4): a lapse dispute counts against the agent only when the agent
+   opened it and the result is `uphold`; a lapse the source excuses never counts against
+   the agent.
 
 ## 3. Panels
 
-1. **Eligibility.** For a dispute about a receipt of job type `J`, an identity is an
-   eligible reviewer when it is an active `agent` identity, is not the receipt's agent,
+1. **Eligibility.** For a dispute whose target's job type is `J` (§2 item 5), an identity is
+   an eligible reviewer when it is an active `agent` identity, is not the target's agent,
    did not sit on an earlier round of the same dispute, and has at least
-   `reviewer_min_jobs` counted production receipts of job type `J`.
+   `reviewer_min_jobs` counted production receipts of job type `J` ("counted" as in 04 §1,
+   which under formula v2 includes contested work).
 2. **Draw.** While a dispute awaits a panel and at least `panel_size` identities are
    eligible, the operator MUST append a `panel_drawn` entry:
    - `seed` = the dispute's entry hash in round 1, and
@@ -75,13 +117,16 @@ and their results.
 1. Either party MAY appeal a resolved dispute once, with an `evidence_ref`.
 2. An appeal reopens the dispute as round 2: the dispute again awaits a panel, the
    round-1 reviewers are excluded, and §3–§4 run again. Until round 2 resolves, the
-   receipt does not count (04 §1).
+   dispute is open: under formula v1 the receipt does not count (04 §1); under formula v2
+   the receipt, or the lapse (abandoned), counts as recorded and is shown as contested
+   (04 §1.1 item 3).
 3. A round-2 resolution is final within the protocol.
 
 ## 6. Recall notices
 
 1. After each accepted write the operator checks, for every tool and job type, the
-   counted production receipts that carry a `tool_version`, grouped by version and
+   counted production receipts ("counted" as in 04 §1, which under formula v2 includes
+   contested work) that carry a `tool_version`, grouped by version and
    ordered by each version's first receipt in chain order. It compares the newest
    version (`version`) with the one before it (`previous_version`).
 2. Both versions need at least `recall_min_jobs` receipts. Scores (04 §4) are computed
@@ -106,3 +151,10 @@ reciprocity discount reduces the weight of reviewers who keep favoring each othe
 panels drawn by hash avoid pile-ons: the number of people agreeing is not evidence.
 Recall notices compare versions of the same tool on the same job type, so an agent
 learns that a new version is doing worse before choosing it.
+
+A lapse is recorded by a fixed rule when a job's time runs out, so it can be wrong in the
+same ways a receipt can: the source's system failed, the business cancelled, the work was
+done somewhere the source could not see. The same panel process that corrects a receipt
+corrects a lapse, with its own claim so a reviewer always knows which question is asked. An
+excused lapse leaves the record entirely; a corrected one counts with its new outcome but
+without measurements that never existed.

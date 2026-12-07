@@ -42,7 +42,10 @@
       "version": "2.0",
       "previous_version": "1.0",
       "entry": "b882834ed0007ac389346f50ce0097eb6a562b4ab36f083ff3d6a6c77f199e85"
-     }
+     },
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null
     }
    ],
    "versions": [
@@ -63,7 +66,8 @@
    "ledger_test_runs": 24,
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
-   "min_cohort": 20
+   "min_cohort": 20,
+   "open": 0
   },
   "sample-crm": {
    "tool": "sample-crm",
@@ -97,7 +101,10 @@
      "avg_tokens": 1217,
      "tokens_measured_jobs": 13,
      "latest_note": null,
-     "recall": null
+     "recall": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null
     }
    ],
    "versions": [
@@ -112,7 +119,8 @@
    "ledger_test_runs": 0,
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
-   "min_cohort": 20
+   "min_cohort": 20,
+   "open": 1
   },
   "sample-payments": {
    "tool": "sample-payments",
@@ -143,7 +151,10 @@
      "avg_tokens": null,
      "tokens_measured_jobs": 0,
      "latest_note": null,
-     "recall": null
+     "recall": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null
     }
    ],
    "versions": [
@@ -158,7 +169,8 @@
    "ledger_test_runs": 0,
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
-   "min_cohort": 20
+   "min_cohort": 20,
+   "open": 0
   }
  },
  "agents": {
@@ -239,14 +251,28 @@
      "verified_jobs": 111,
      "completed": 94,
      "sources": 2,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "established",
+     "specialization": "Rated: Booking — 111 jobs",
+     "completion_pct": 85,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     },
     {
      "job_type": "crm_update",
      "verified_jobs": 24,
      "completed": 20,
      "sources": 1,
-     "difficulty_tier": 1
+     "difficulty_tier": 1,
+     "label": "early",
+     "specialization": "Rated: CRM update — 24 jobs",
+     "completion_pct": 83,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -380,7 +406,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc17t6vostdpkofp46ieojv7bowww"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 135,
+    "active_periods_last_360": 8,
+    "velocity": {
+     "last_30": 6,
+     "last_90": 6
+    },
+    "first_job": "2025-01-31T23:51:12Z",
+    "last_job": "2026-02-10T00:22:25Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1dolv75akhqn7sastm4x43dk5dp": {
    "id": "sc1dolv75akhqn7sastm4x43dk5dp",
@@ -449,7 +504,14 @@
      "verified_jobs": 1,
      "completed": 1,
      "sources": 1,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "not yet rated",
+     "specialization": null,
+     "completion_pct": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -497,7 +559,37 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1vjjx7leev6kxunsoprdvil3o5h",
+     "sc1dolv75akhqn7sastm4x43dk5dp"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 1,
+    "active_periods_last_360": 1,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 1
+    },
+    "first_job": "2026-01-14T18:02:23Z",
+    "last_job": "2026-01-14T18:02:23Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": "needs formula v2"
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1dralzumywmpr744csq2houmode": {
    "id": "sc1dralzumywmpr744csq2houmode",
@@ -579,7 +671,36 @@
     }
    ],
    "recent": [],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1dralzumywmpr744csq2houmode"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 0,
+    "active_periods_last_360": 0,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 0
+    },
+    "first_job": null,
+    "last_job": null,
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1ebbsnh34pk7elkbgzenildv4ev": {
    "id": "sc1ebbsnh34pk7elkbgzenildv4ev",
@@ -658,14 +779,28 @@
      "verified_jobs": 111,
      "completed": 95,
      "sources": 2,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "established",
+     "specialization": "Rated: Booking — 111 jobs",
+     "completion_pct": 86,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     },
     {
      "job_type": "payment",
      "verified_jobs": 6,
      "completed": 6,
      "sources": 1,
-     "difficulty_tier": 3
+     "difficulty_tier": 3,
+     "label": "not yet rated",
+     "specialization": null,
+     "completion_pct": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -799,7 +934,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1ebbsnh34pk7elkbgzenildv4ev"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 117,
+    "active_periods_last_360": 8,
+    "velocity": {
+     "last_30": 6,
+     "last_90": 6
+    },
+    "first_job": "2025-02-01T00:00:36Z",
+    "last_job": "2026-02-10T00:14:38Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1fcgcl5kkw3xopomgbu7w7y47gx": {
    "id": "sc1fcgcl5kkw3xopomgbu7w7y47gx",
@@ -886,7 +1050,14 @@
      "verified_jobs": 105,
      "completed": 92,
      "sources": 2,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "established",
+     "specialization": "Rated: Booking — 105 jobs",
+     "completion_pct": 88,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -1015,7 +1186,36 @@
      "runtime": "sample-runtime-b"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1fcgcl5kkw3xopomgbu7w7y47gx"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 105,
+    "active_periods_last_360": 7,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 0
+    },
+    "first_job": "2025-01-31T23:57:50Z",
+    "last_job": "2025-09-21T06:15:07Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1gwx377ah5do7cexyzjivbbjrai": {
    "id": "sc1gwx377ah5do7cexyzjivbbjrai",
@@ -1084,7 +1284,14 @@
      "verified_jobs": 3,
      "completed": 3,
      "sources": 1,
-     "difficulty_tier": 1
+     "difficulty_tier": 1,
+     "label": "not yet rated",
+     "specialization": null,
+     "completion_pct": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -1168,7 +1375,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1gwx377ah5do7cexyzjivbbjrai"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 3,
+    "active_periods_last_360": 1,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 3
+    },
+    "first_job": "2026-01-14T18:02:55Z",
+    "last_job": "2026-01-14T20:04:10Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1mpubs6cieadns3fpyohdjsdeto": {
    "id": "sc1mpubs6cieadns3fpyohdjsdeto",
@@ -1334,7 +1570,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1mpubs6cieadns3fpyohdjsdeto"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 0,
+    "active_periods_last_360": 0,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 0
+    },
+    "first_job": null,
+    "last_job": null,
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1u2ity426e2zzva7j3cm5p46ed6": {
    "id": "sc1u2ity426e2zzva7j3cm5p46ed6",
@@ -1419,7 +1684,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 1,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1u2ity426e2zzva7j3cm5p46ed6"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 0,
+    "active_periods_last_360": 0,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 0
+    },
+    "first_job": null,
+    "last_job": null,
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1v3bxjmt4nor5ntqkpudwozd7iw": {
    "id": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
@@ -1492,7 +1786,14 @@
      "verified_jobs": 31,
      "completed": 23,
      "sources": 2,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "early",
+     "specialization": "Rated: Booking — 31 jobs",
+     "completion_pct": 74,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -1628,7 +1929,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1v3bxjmt4nor5ntqkpudwozd7iw"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 31,
+    "active_periods_last_360": 1,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 31
+    },
+    "first_job": "2026-01-04T23:51:27Z",
+    "last_job": "2026-01-12T15:14:32Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   },
   "sc1vjjx7leev6kxunsoprdvil3o5h": {
    "id": "sc1vjjx7leev6kxunsoprdvil3o5h",
@@ -1697,7 +2027,14 @@
      "verified_jobs": 4,
      "completed": 4,
      "sources": 1,
-     "difficulty_tier": 2
+     "difficulty_tier": 2,
+     "label": "not yet rated",
+     "specialization": null,
+     "completion_pct": null,
+     "lapsed_abandoned": null,
+     "lapsed_abandoned_pct": null,
+     "windows": null,
+     "trajectory": null
     }
    ],
    "tools": [
@@ -1772,7 +2109,36 @@
      "runtime": "sample-runtime"
     }
    ],
-   "as_of": "2026-03-01T00:00:00Z"
+   "as_of": "2026-03-01T00:00:00Z",
+   "formula_version": 1,
+   "open": 0,
+   "windows": null,
+   "trajectory": null,
+   "tenure": {
+    "identity_age_days": 423,
+    "lineage_age_days": 423,
+    "lineage": [
+     "sc1vjjx7leev6kxunsoprdvil3o5h"
+    ],
+    "new_identity": false,
+    "new_identity_days": 90,
+    "lifetime_verified_jobs": 4,
+    "active_periods_last_360": 1,
+    "velocity": {
+     "last_30": 0,
+     "last_90": 4
+    },
+    "first_job": "2026-01-14T17:53:09Z",
+    "last_job": "2026-01-14T18:01:37Z",
+    "owner_linked": false,
+    "orgs": [],
+    "lineage_record": null,
+    "lineage_record_reason": null
+   },
+   "unavailable": {
+    "windows": "needs formula v2",
+    "trajectory": "needs formula v2"
+   }
   }
  },
  "sources": {
@@ -1865,7 +2231,8 @@
    "recall": "version 2.0 is under a recall notice (scores dropped vs 1.0)",
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
-   "entry_url": "https://schore.ai/tools/sample-booking"
+   "entry_url": "https://schore.ai/tools/sample-booking",
+   "lapsed_abandoned_pct": null
   },
   {
    "tool": "sample-booking",
@@ -2020,7 +2387,8 @@
    "recall": null,
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
-   "entry_url": "https://schore.ai/tools/sample-crm"
+   "entry_url": "https://schore.ai/tools/sample-crm",
+   "lapsed_abandoned_pct": null
   },
   {
    "tool": "sample-crm",

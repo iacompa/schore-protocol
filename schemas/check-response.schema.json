@@ -172,6 +172,19 @@
           "type": "boolean",
           "description": "True once at least min_cohort counted jobs come from sources that are not first-party. Ranked lists use only independent scores."
         },
+        "lapsed_abandoned_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lapsed (abandoned) jobs as a whole percent of started jobs (spec 04 §1.1, formula v2). null under formula v1. Optional: a response from a ledger that predates the field omits it."
+        },
         "notice": {
           "type": "string",
           "description": "Present only on a non-production ledger (spec 07 §1)."

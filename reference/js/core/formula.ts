@@ -1,13 +1,14 @@
 // The public, versioned scoring formula. All arithmetic is integer (BigInt where
 // products can grow), so any implementation in any language gets the same number.
-import { JOB_TYPES, type JobType, type Outcome } from './schema.ts';
+import { JOB_TYPES, type JobOutcome, type JobType, type Outcome } from './schema.ts';
 
 export interface Formula {
-  v: 1;
+  v: 1 | 2;
   version: number;
   status: 'draft' | 'approved';
   effective_at: string;
-  outcome_milli: Record<Outcome, number>;
+  /** v2 adds `lapsed`; a v1 formula has no lapsed outcome at all. */
+  outcome_milli: Record<Outcome, number> & { lapsed?: number };
   outcome_weight_milli: number;
   rating_weight_milli: number;
   decay_unit_days: number;
@@ -24,7 +25,23 @@ export interface Formula {
   recall_completion_drop_pct: number;
   earnings_min_paid_jobs: number;
   earnings_min_businesses: number;
+  // ---- formula v2 only (absent from a v1 body) ----
+  /** Long window (days) for windowed rates and the trajectory's recent period. */
+  window_long_days?: number;
+  /** Short window (days) for windowed rates. */
+  window_short_days?: number;
+  /** Jobs needed in each period before a trajectory label is given. */
+  trajectory_min_jobs?: number;
+  /** Change in completion points that counts as improving or declining. */
+  trajectory_delta_pct?: number;
+  /** Weight of a ring job (reciprocal counterparty) in averages, in millionths. */
+  ring_weight_ppm?: number;
 }
+
+/** A formula with every v2 parameter present. */
+export type FormulaV2 = Formula & { v: 2; outcome_milli: Record<JobOutcome, number>; window_long_days: number; window_short_days: number; trajectory_min_jobs: number; trajectory_delta_pct: number; ring_weight_ppm: number };
+/** True when the formula carries the v2 parameters (lapses, windows, trajectory, ring discount). */
+export const isV2 = (f: Formula | null | undefined): f is FormulaV2 => !!f && f.v === 2;
 
 /** Formula v1 — starting parameters proposed in the build plan, not measured findings. */
 export function formulaV1(effectiveAt: string): Formula {
@@ -45,7 +62,28 @@ export function formulaV1(effectiveAt: string): Formula {
   };
 }
 
-export interface Scorable { outcome: Outcome; ratings: { usefulness: number; ease: number; reliability: number } | null; finished_at: string }
+/**
+ * Formula v2 — v1's parameters plus the lapsed (abandoned) outcome, windows, trajectory and
+ * the ring discount. Starting parameters, not measured findings. formulaV1 is unchanged.
+ */
+export function formulaV2(effectiveAt: string): FormulaV2 {
+  const v1 = formulaV1(effectiveAt);
+  return {
+    ...v1, v: 2, version: 2,
+    outcome_milli: { ...v1.outcome_milli, lapsed: 0 },
+    window_long_days: 90, window_short_days: 30,
+    trajectory_min_jobs: 20, trajectory_delta_pct: 5,
+    ring_weight_ppm: 250_000,
+  } as FormulaV2;
+}
+
+/**
+ * One job in a score average. `finished_at` is the outcome time (a receipt's finished_at,
+ * or a lapse's `at`). `weight_ppm` (default 1,000,000) multiplies the decay weight; formula
+ * v2 gives ring jobs ring_weight_ppm. Scaling every weight by the same factor leaves the
+ * score unchanged, so a list with no weights scores exactly as formula v1 always has.
+ */
+export interface Scorable { outcome: JobOutcome; ratings: { usefulness: number; ease: number; reliability: number } | null; finished_at: string; weight_ppm?: number }
 
 const DAY = 86_400_000;
 
@@ -60,7 +98,9 @@ export function decayWeight(f: Formula, finishedAt: string, asOf: string): bigin
 
 /** Entry quality in millionths: 0.7 × outcome + 0.3 × rating (outcome alone without ratings). */
 export function qualityMicro(f: Formula, s: Scorable): bigint {
-  const o = BigInt(f.outcome_milli[s.outcome]);
+  const m = f.outcome_milli[s.outcome as Outcome];
+  if (m === undefined) throw new Error(`formula v${f.version} has no value for outcome ${s.outcome}`);
+  const o = BigInt(m);
   if (!s.ratings) return 1000n * o;
   const sum = BigInt(s.ratings.usefulness + s.ratings.ease + s.ratings.reliability);
   const ratingMilli = divRound(sum * 1000n, 15n);
@@ -71,7 +111,7 @@ export function qualityMicro(f: Formula, s: Scorable): bigint {
 export function scoreTenths(f: Formula, items: Scorable[], asOf: string): number | null {
   let num = 0n, den = 0n;
   for (const s of items) {
-    const w = decayWeight(f, s.finished_at, asOf);
+    const w = decayWeight(f, s.finished_at, asOf) * BigInt(s.weight_ppm ?? 1_000_000);
     num += w * qualityMicro(f, s);
     den += w;
   }

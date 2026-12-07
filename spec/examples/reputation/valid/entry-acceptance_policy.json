@@ -1,0 +1,60 @@
+{
+  "body": {
+    "at": "2026-08-27T09:02:00Z",
+    "org": "sc1m3o3p4shv5dvhbo6mmnrimcxx7",
+    "policy_id": "sample-booking-bar",
+    "probation": {
+      "allowed_profiles": [
+        "booking/v1"
+      ],
+      "max_countersign_days": 3,
+      "rules": [
+        {
+          "accept_successors": false,
+          "completion_basis": "rate",
+          "completion_window": "90d",
+          "job_type": "booking",
+          "max_lapsed_pct": 10,
+          "max_upheld_dispute_pct": null,
+          "min_completion_pct": 80,
+          "min_countersign_pct": null,
+          "min_identity_age_days": null,
+          "min_jobs": 20,
+          "owner_linked": true,
+          "trajectory": "any"
+        }
+      ]
+    },
+    "rules": [
+      {
+        "accept_successors": true,
+        "completion_basis": "rate",
+        "completion_window": "90d",
+        "job_type": "booking",
+        "max_lapsed_pct": 5,
+        "max_upheld_dispute_pct": 5,
+        "min_completion_pct": 90,
+        "min_countersign_pct": 80,
+        "min_identity_age_days": 120,
+        "min_jobs": 20,
+        "owner_linked": false,
+        "trajectory": "not_declining"
+      }
+    ],
+    "title": "Sample booking bar",
+    "v": 1,
+    "version": 2
+  },
+  "entry_hash": "28f5113d7f1b0c00cd5b301546df289befa227c7e65354034b8b6a943b4dada6",
+  "kind": "acceptance_policy",
+  "prev_hash": "10bb657711ae6c64d2c628ba0603147ebf6a32b5608c76d33f2186a77a1d2450",
+  "recorded_at": "2026-08-27T09:02:54Z",
+  "seq": 1567,
+  "signatures": [
+    {
+      "key": "zWhjUgKcCAPB-Qk51O74qTIn-iGMor8Ye7RofOY9bHc",
+      "role": "org",
+      "sig": "hYlA24nd7cgpamWiE40NQbuAK1rhlGbctgRogG2vx5zMFA0_1I0Vtf0w_YiT0ev9SlL1xZ8GNOUO2PIjOnYUAg"
+    }
+  ]
+}

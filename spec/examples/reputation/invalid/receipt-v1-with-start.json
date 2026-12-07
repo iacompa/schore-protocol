@@ -1,0 +1,31 @@
+{
+  "schema": "receipt",
+  "why": "a v1 receipt has no start field",
+  "body": {
+    "agent": "sc17wh6vzx2hayfsualvmlbovhq3v",
+    "duration_sec": 76,
+    "finished_at": "2025-06-05T08:56:40Z",
+    "job_type": "booking",
+    "outcome": "completed",
+    "proof": "sample-v2-proof-0001",
+    "receipt_id": "sample-v2-r-0001",
+    "runtime": {
+      "model": "sample-model",
+      "software": "sample-runtime",
+      "software_version": null
+    },
+    "source": "production",
+    "source_id": "sample-v2-source-a",
+    "task_id": null,
+    "terms": {
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
+    "tokens": 1216,
+    "tool": "sample-v2-booking",
+    "tool_calls": 7,
+    "tool_version": "1.0",
+    "v": 1,
+    "start": "f81ec92cb108b8211804d5f32a35dfd82e86cc0b489fbfa993de796e8d87770d"
+  }
+}

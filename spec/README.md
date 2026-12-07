@@ -9,7 +9,7 @@ Licence: CC BY 4.0 (`../LICENSE-docs`).
 | [01](01-identity-and-keys.md) | Identity and keys |
 | [02](02-receipts-and-entries.md) | Receipts and entries |
 | [03](03-ledger-and-integrity.md) | Ledger and integrity |
-| [04](04-scoring.md) | Scoring (formula v1) |
+| [04](04-scoring.md) | Scoring (formula v1 and v2) |
 | [05](05-track-records.md) | Agent Track Records |
 | [06](06-disputes-corrections-recalls.md) | Disputes, corrections and recalls |
 | [07](07-read-api.md) | Read API and writes |

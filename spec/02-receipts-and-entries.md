@@ -21,8 +21,17 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 2. `seq`, `recorded_at`, `prev_hash` and `entry_hash` are assigned by the operator. The
    signers sign only the body (§2), so the operator cannot alter a body without breaking
    its signatures, and cannot reorder or drop entries without breaking the chain (03).
-3. Every body carries `"v": 1`. A body or envelope with a field the schema does not list
+3. Every body carries `"v"`. It is `1` for every kind, except that a `receipt` body MAY carry
+   `"v": 2` (§9.3) and a `formula_version` body MAY carry `"v": 2` (04 §9). Each body version
+   has its own closed field list. A body or envelope with a field its version does not list
    MUST be refused. Unknown fields are never ignored.
+4. A body version is not a protocol version. The signing message keeps the prefix
+   `schore:v1:` for every body version (§2 item 2), and a version 1 body keeps exactly its
+   meaning. **Open owner decision.** Receipt v2 and formula v2 are new body versions, as
+   10 §1 item 4 requires for new fields. This text does not settle how 10 §1 item 3 reads
+   for this change: whether the new kinds and the changed rules for existing kinds
+   (`dispute_opened` accepting a `job_lapsed` target and a new claim value, §5) are a draft
+   changed in place (10 §1 item 2) or need a new protocol version. The owner decides.
 
 ## 2. Signatures
 
@@ -46,12 +55,14 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `formula_version` | A complete set of scoring parameters (04 §9). | `body/formula_version` |
 | `source_registered` | A receipt source, its key and the tools it may report on. | `body/source_registered` |
 | `identity_enrolled` | An agent or org identity (01 §3). | `body/identity_enrolled` |
-| `receipt` | One finished job, signed by the source system where it happened. | `body/receipt` |
+| `receipt` | One finished job, signed by the source system where it happened. Body `v` 1, or `v` 2 when it closes a `job_started` (§9.3). | `body/receipt` |
+| `job_started` | That a job began, its terms and the party it is for, signed by the source and the agent before the work (§9.1). | `body/job_started` |
 | `countersign` | The agent's acknowledgement of a receipt, with optional ratings and note. | `body/countersign` |
 | `countersign_lapsed` | That a receipt's countersign window closed without a countersign (§3.3). | `body/countersign_lapsed` |
+| `job_lapsed` | That a started job reached its completion deadline with no outcome receipt: lapsed (abandoned) (§9.2). | `body/job_lapsed` |
 | `window_extension` | Days added to a receipt's countersign window by its agent and source together (§3.3). | `body/window_extension` |
 | `flag` | An active identity's request that an entry be looked at; changes no figure. | `body/flag` |
-| `dispute_opened` | A party's evidence-backed claim that a receipt is wrong (06). | `body/dispute_opened` |
+| `dispute_opened` | A party's evidence-backed claim that a receipt, or a lapse (abandoned), is wrong (06). | `body/dispute_opened` |
 | `panel_drawn` | The reviewers drawn for a dispute round (06). | `body/panel_drawn` |
 | `review_decision` | One reviewer's decision. | `body/review_decision` |
 | `dispute_resolved` | The panel result for a round. | `body/dispute_resolved` |
@@ -63,16 +74,21 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `exposure` | A working key known to be public (01 §6.5). | `body/exposure` |
 | `membership` | An agent's membership of an org (01 §7). | `body/membership` |
 | `membership_end` | End of that membership. | `body/membership_end` |
+| `acceptance_policy` | One version of an organization's published bar for the agents it works with (§9.4). | `body/acceptance_policy` |
 | `payment` | That a job's receipt was paid, without the amount (§8). | `body/payment` |
 | `refund` | That a payment was refunded. | `body/refund` |
 | `checkpoint` | A signed statement of the chain head (03 §4). | `body/checkpoint` |
 
 Schema files are under `schemas/` with the suffix `.schema.json`. One SAMPLE example of
-each kind is in `spec/examples/entry-<kind>.json`.
+each kind except `job_started`, `job_lapsed` and `acceptance_policy` is in
+`spec/examples/entry-<kind>.json`. SAMPLE examples of those three kinds, of both receipt and
+formula body versions and of a lapse dispute, valid and invalid, are in
+`spec/examples/reputation/`.
 
-Fields named `receipt`, `target`, `dispute` and `payment` hold entry hashes. Fields
-named `agent`, `by`, `reviewer`, `from`, `to`, `org`, `member`, `retired`, `successor`
-and `key` hold key ids.
+Fields named `receipt`, `target`, `dispute`, `payment` and `start` hold entry hashes.
+Fields named `agent`, `by`, `reviewer`, `from`, `to`, `org`, `member`, `retired`,
+`successor` and `key` hold key ids. `counterparty` holds a key id or a counterparty
+pseudonym (§9.1 item 4). (`membership.start` is a timestamp, not a hash.)
 
 ### 3.1 Receipt fields
 
@@ -200,27 +216,30 @@ before it, except the genesis itself.
 | Kind | The ledger MUST refuse it when |
 |---|---|
 | `ledger_genesis` | a genesis entry already exists |
-| `formula_version` | its `version` is not greater than the latest formula's `version` |
+| `formula_version` | its `version` is not greater than the latest formula's `version`; or its body `v` is lower than the body `v` of the latest formula (refusal text `formula body version cannot step back`): once a ledger uses formula v2 it never returns to v1 |
 | `source_registered` | `source_id` is already registered; the source key is already a source key or an identity key |
 | `identity_enrolled` | any rule of 01 §3.4 fails |
-| `receipt` | the source is not registered, or not registered for `tool`; the agent is not active; `finished_at` precedes the agent's `enrolled_at`; the source already has a receipt with this `receipt_id`; `source` is `ledger_test` without `task_id`, or `production` with one; `terms.profile` is not a published profile, or is for another job type (§3.4) |
+| `receipt` | the source is not registered, or not registered for `tool`; the agent is not active (for a body with `"v": 2` the agent's status is judged as in §9.3 item 3 instead); `finished_at` precedes the agent's `enrolled_at`; the source already has a receipt with this `receipt_id`; `source` is `ledger_test` without `task_id`, or `production` with one; `terms.profile` is not a published profile, or is for another job type (§3.4); while the latest formula's body `v` is 2, a body with `"v": 1` and `source` `production` (§9.3 item 6); and, for a body with `"v": 2`, any condition of §9.3 item 3 |
+| `job_started` | the source is not registered, or not registered for `tool`; the agent is not active; `started_at` precedes the agent's `enrolled_at`; the source already has a start with this `start_id`; `terms.profile` is not a published profile, or is for another job type (§3.4); `counterparty` equals `agent` (§9.1 item 5); `started_at` is more than 600 seconds from the time the entry is recorded (§9.1 item 3); `counterparty` is a key id of an identity that is not enrolled or not active (§9.1 item 2) |
+| `job_lapsed` | the start does not exist; `agent` is not the start's agent; a receipt names the start; a `job_lapsed` already names the start; `complete_days` is not the start's `terms.complete_days`; `at` is before the start's completion deadline (§9.2 item 1); `at` is more than 600 seconds from the time the entry is recorded; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `countersign` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is already countersigned; a `countersign_lapsed` exists for the receipt, or the time the entry is recorded is at or after the receipt's deadline (§3.3); `agree` is false and `ratings` is not null; the agent is not active |
 | `countersign_lapsed` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is countersigned or already lapsed; `window_days` is not the receipt's window (§3.3 item 2); `at` is before the deadline (§3.3); or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `window_extension` | the receipt does not exist; `agent` or `source_id` is not the receipt's; the receipt is countersigned or lapsed; it already has 2 extensions; the window would exceed 60 days; `at` or the time the entry is recorded is at or after the deadline; `at` is more than 10 minutes from the time the entry is recorded |
 | `flag` | the target entry does not exist; `by` is not active |
-| `dispute_opened` | the target is not a receipt; the receipt's latest dispute is not resolved; `by` is neither the receipt's agent (who must be active) nor the key id of the receipt's source |
+| `dispute_opened` | the target is neither a receipt nor a `job_lapsed`; the claim is `lapse_not_agent_fault` and the target is a receipt, or the claim is another value and the target is a `job_lapsed`; the target's latest dispute is not resolved; `by` is neither the target's agent (who must be active) nor the key id of the target's source. For a `job_lapsed`, the target's agent and source are those of its start (06 §2) |
 | `review_decision` | the dispute is not in review for that `round`; the reviewer is not on its panel or has already decided; `corrected_outcome` is set for a decision other than `correct`, or missing for `correct`; the reviewer is not active |
-| `appeal` | the dispute is not resolved; it was already appealed; `by` is not a party (the receipt's agent, active, or its source's key id) |
+| `appeal` | the dispute is not resolved; it was already appealed; `by` is not a party (the target's agent, active, or its source's key id) |
 | `panel_drawn` | the dispute is not awaiting a panel for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `dispute_resolved` | the dispute is not in review for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `exposure` | `key` is not an enrolled identity |
 | `checkpoint` | `seq`, `entries` and `head_hash` do not name the current head (03 §4) |
 | `recall_notice` | a recall already exists for the same `tool`, `job_type` and `version`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
-| `handoff` | `from` equals `to`; the receipt does not exist or does not belong to `to`; the receipt already has a handoff; either agent is not active |
+| `handoff` | `from` equals `to`; the receipt does not exist or does not belong to `to`; the receipt already has a handoff; either agent is not active. A handoff names a receipt, never a start, and changes no `agent` field (§9.3 item 5) |
 | `subscription` | the agent is not active |
 | `retirement` | any rule of 01 §6.2 fails |
 | `membership` | either party is not active; `org` is not of type `org`; `member` is not of type `agent`; the pair already has a current membership |
 | `membership_end` | the pair has no current membership; `by` is neither the org nor the member |
+| `acceptance_policy` | `org` is not active or not of type `org`; `version` is not exactly 1 more than the latest version for (`org`, `policy_id`), or not 1 when there is none; an entry of `probation.allowed_profiles` is not a published profile |
 | `payment` | the receipt does not exist; `source_id` is not the receipt's source; the receipt already has a payment; the receipt is a `ledger_test` run |
 | `refund` | the payment does not exist; it is already refunded; `source_id` is not the payment's receipt's source |
 
@@ -229,16 +248,18 @@ before it, except the genesis itself.
 | Kind | Required signatures (role → key) |
 |---|---|
 | `ledger_genesis` | `operator` → `body.operator_key` (the operator key from then on) |
-| `formula_version`, `countersign_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` → operator key |
+| `formula_version`, `countersign_lapsed`, `job_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` → operator key |
 | `source_registered` | `operator` → operator key, and `source` → `body.source_key` |
 | `identity_enrolled` | `agent` → `body.agent_key`, and `recovery` → `body.recovery_key` |
 | `receipt`, `payment`, `refund` | `source` → the registered key of `body.source_id` |
 | `countersign`, `subscription` | `agent` → key of `body.agent` |
 | `flag` | `agent` → key of `body.by` |
-| `dispute_opened`, `appeal` | `agent` → key of the receipt's agent, or `source` → key of the receipt's source, whichever `body.by` names |
+| `dispute_opened`, `appeal` | `agent` → key of the target's agent, or `source` → key of the target's source, whichever `body.by` names (for a `job_lapsed`, the agent and source of its start) |
 | `review_decision` | `reviewer` → key of `body.reviewer` |
 | `handoff` | `from` → key of `body.from`, and `to` → key of `body.to` |
 | `window_extension` | `agent` → key of `body.agent`, and `source` → the registered key of `body.source_id` |
+| `job_started` | `source` → the registered key of `body.source_id`, and `agent` → key of `body.agent`, and, when `body.counterparty` is a key id, `counterparty` → the working key of that identity (§9.1 item 2) |
+| `acceptance_policy` | `org` → key of `body.org` |
 | `retirement` | `recovery` → the retired identity's recovery key |
 | `membership` | `org` → key of `body.org`, and `member` → key of `body.member` |
 | `membership_end` | `party` → key of `body.by` |
@@ -298,6 +319,185 @@ the note as untrusted text.
 3. When a receipt's private context says `reviews_enabled: false`, the business has opted
    out of agent reviews and the ledger MUST refuse the receipt without recording anything.
 
+## 9. Jobs and acceptance policies
+
+This section defines the job lifecycle used by formula v2 (04 §1.1): a job starts with a
+`job_started` signed by both parties, and ends with a version 2 receipt or a `job_lapsed`. It
+also defines the `acceptance_policy` entry. A version 1 receipt (§3.1) keeps its meaning: it is
+a job with an implicit start.
+
+### 9.1 Job start
+
+1. A `job_started` body is
+
+   ```
+   { v: 1, start_id, source_id, agent, tool, job_type, counterparty,
+     terms: { profile, countersign_days, complete_days }, started_at }
+   ```
+
+   | Field | Value |
+   |---|---|
+   | `start_id` | the source's own opaque id for the job (`ref`); unique per source. Starts and receipts are separate namespaces: a `start_id` may equal a `receipt_id` of the same source |
+   | `source_id` | the registered source (`slug`) |
+   | `agent` | key id of the agent that will do the job |
+   | `tool` | the tool (`slug`) the source reports on |
+   | `job_type` | as in 00 §3 |
+   | `counterparty` | the party the job is for (item 4) |
+   | `terms.profile` | a published completion profile for `job_type` (§3.4) |
+   | `terms.countersign_days` | integer 1–30, the countersign window of the outcome receipt (§3.3) |
+   | `terms.complete_days` | integer 1–30, the days the job has to reach an outcome receipt (§9.2) |
+   | `started_at` | timestamp |
+
+2. A `job_started` MUST be signed by the source (role `source`, the registered key of
+   `source_id`) and by the agent (role `agent`, the key of `agent`). When `counterparty` is a
+   key id, it MUST also be signed by that identity (role `counterparty`, its working key),
+   which MUST be enrolled and active; the signatures are then in the order source, agent,
+   counterparty. A counterparty pseudonym needs no third signature. Neither party can start a
+   job in the other's name, and no identity can be named as a counterparty without its
+   consent.
+3. **Time.** `started_at` MUST NOT precede the agent's `enrolled_at`, and MUST be within 600
+   seconds (10 minutes) of the time the entry is recorded, in either direction. This is the
+   rule of `window_extension.at` (§3.3 item 6). It prevents back-dated starts.
+4. **Counterparty.** `counterparty` is one of:
+   - a key id (`^sc1[a-z2-7]{26}$`), when an identity on this ledger commissioned the job.
+     That identity co-signs the start (item 2). Only these counterparties take part in the
+     ring rule (04 §10.4); or
+   - a **counterparty pseudonym** matching `^cp_[a-z2-7]{26}$`: `"cp_"` followed by the first
+     26 characters of lowercase RFC 4648 base32 (no padding) of
+     `HMAC-SHA256(counterparty key, business id)`. The counterparty key is a secret the source
+     holds and never publishes; the business id is the source's own internal id for the
+     business. The counterparty key MUST be separate from the salt of the private `workspace`
+     pseudonym (§8), which stays private; the counterparty pseudonym is a different value
+     and is public (item 6). A source MUST use one counterparty key for all its pseudonyms,
+     so that one business has one pseudonym per source. A pseudonym MUST NOT be computed
+     from a name or a contact detail. No second party signs a pseudonym: the ledger relies
+     on the registered source, which is approved and audited, for the pseudonym to stand for
+     the business it says it does.
+5. `counterparty` MUST NOT equal `agent`, whatever the source. The refusal text is
+   `counterparty may not be the agent itself`.
+6. `counterparty` is public metadata: it is in the body, the export and every read of the
+   entry. It names no person and no business (§7). **Open owner decision:** the scope of the
+   pseudonym, and with it the byte encoding of item 4 (the HMAC input and the base32 form).
+   As written, it is per source, so one business served by two sources has two pseudonyms
+   and can be counted twice in `distinct` (04 §10.3). A pseudonym shared across sources
+   would need a shared key and possibly another encoding. Not decided here.
+7. The job is **open** from its start until a version 2 receipt (§9.3) or a `job_lapsed`
+   (§9.2) names it.
+
+### 9.2 Lapsed (abandoned)
+
+1. The **completion deadline** of a start is its entry's `recorded_at` +
+   `terms.complete_days` × 86,400 seconds, written in the timestamp format of §1.
+2. Once the deadline has passed and no receipt names the start, the operator MUST append a
+   `job_lapsed` follow-up (03 §1.5) with body `{v: 1, start, agent, complete_days, at}`.
+   `start` is the start's entry hash; `agent` and `complete_days` are the start's; `at` is
+   the time the operator computed it, and MUST be within 600 seconds of the time the entry
+   is recorded, in either direction. The follow-up is computed whatever the formula version,
+   and whatever the agent's status: a retired or compromised identity's open starts still
+   lapse against that identity (06 §2 item 7).
+3. Among the follow-ups due at one position, `job_lapsed` entries come first, ordered by the
+   start's `seq` ascending, before any `countersign_lapsed` (03 §1.5).
+4. After a `job_lapsed`, the job's outcome is **lapsed (abandoned)**, data value `lapsed`. No
+   receipt can name the start any more (§9.3). The lapse can be disputed (06 §2, claim
+   `lapse_not_agent_fault`).
+5. **Naming.** Public text always writes this outcome "lapsed (abandoned)", and the
+   receipt-level `countersign_lapsed` (§3.3) "countersign lapsed". Neither is shortened to
+   "lapsed". Read API fields are `lapsed_abandoned` and `countersign.lapsed`.
+
+### 9.3 Receipt version 2
+
+1. A `receipt` body with `"v": 1` keeps exactly its meaning (§3.1). Readers treat it as a
+   legacy job with an implicit start: no `counterparty` and no `started_at` (04 §1.1).
+2. A `receipt` body with `"v": 2` has every field of §3.1 and one more, `start`: the entry
+   hash of a `job_started`.
+3. The ledger MUST refuse a version 2 receipt when any of these holds:
+   - no `job_started` has the entry hash `start`;
+   - `agent`, `source_id`, `tool` or `job_type` differs from the start's;
+   - another receipt already names the same `start` (refusal text
+     `this job already has an outcome receipt`);
+   - a `job_lapsed` names the start (refusal text
+     `job lapsed (abandoned) at <at>; to contest it, dispute the lapse with evidence`, where
+     `<at>` is the `job_lapsed` body's `at`);
+   - no `job_lapsed` names the start yet, but the time the entry is recorded is at or after
+     the start's completion deadline (§9.2 item 1) (refusal text
+     `job's completion window closed at <deadline>; it is lapsed (abandoned). To contest it,
+     dispute the lapse with evidence.`). This mirrors the countersign deadline (§3.3);
+   - `terms` is not equal to `{profile, countersign_days}` of the start's terms;
+   - `finished_at` precedes the start's `started_at`, or is more than 600 seconds after the
+     time the entry is recorded;
+   - the agent was not active when the start was recorded, or the start was recorded at or
+     after the earliest `exposed_at` of the agent's key (04 §1.1 item 3). Otherwise the
+     receipt is accepted even if the agent has since retired: a retired agent's open starts
+     can still be closed. The receipt is recorded under the retired key; a retired key
+     cannot countersign, so the receipt's countersign window runs as usual and ends in a
+     countersign lapse (§3.3). Whether the retired agent's successor may dispute such a job
+     is an open owner decision (06 §2 item 7);
+   - `source` is not `production` (refusal text
+     `a v2 receipt closes a production job_started; ledger_test receipts are v1`): Ledger
+     Test receipts stay version 1, so every start is production;
+   - any rule of §5 for receipts fails.
+4. A version 2 receipt is signed by its source, as a version 1 receipt is (§6).
+5. **No re-attribution.** No mechanism can move work between identities. A receipt binds
+   only to a start that the same agent key signed. No entry moves a start or a receipt from
+   one identity to another: a `handoff` (§5) names an existing receipt of its `to` agent and
+   records the referring agent; it never changes a receipt's or a start's `agent`, and it
+   cannot name a start. A retirement links identities without moving their jobs (01 §6). The
+   conformance test `tests/reputation-reattribution.test.mjs` makes each attempt against the
+   reference core: a receipt naming another agent's start, a second receipt on one start, a
+   receipt on a lapsed (abandoned) start, a start signed by a key other than its `agent`, a
+   handoff naming a start or another agent's receipt, a lapse naming the wrong agent, and a
+   start dated more than 600 seconds from its recording, and a start naming an identity as
+   counterparty without its signature.
+6. **Started means counted.** While the latest formula's body `v` is 2, the ledger MUST
+   refuse a version 1 receipt with `source` `production` (refusal text
+   `under formula v2 a production receipt must close a job_started (receipt v2)`), so every
+   production job recorded after that point begins with a `job_started`. Version 1 receipts
+   recorded before the formula v2 entry stay valid legacy jobs (04 §1.1).
+
+### 9.4 Acceptance policy
+
+1. An `acceptance_policy` body is
+
+   ```
+   { v: 1, org, policy_id, version, title, rules, probation, at }
+   ```
+
+   | Field | Value |
+   |---|---|
+   | `org` | key id of an identity of type `org` |
+   | `policy_id` | `slug` |
+   | `version` | integer 1–100,000 |
+   | `title` | `name` (1–60 characters); a policy title, never a person's name |
+   | `rules` | array of 1–20 rules (item 2) |
+   | `probation` | `null`, or `{ rules: [rule] (1–20), allowed_profiles: [profile] (1–20), max_countersign_days: 1–30 }` |
+   | `at` | timestamp |
+
+2. A rule is a closed object with exactly these fields:
+
+   | Field | Value |
+   |---|---|
+   | `job_type` | a job type, or `null` for all job types together |
+   | `min_jobs` | integer 0–1,000,000, or `null` |
+   | `min_completion_pct` | integer 0–100, or `null` |
+   | `completion_window` | `all`, `90d` or `30d` |
+   | `completion_basis` | `rate` or `range_low` |
+   | `max_upheld_dispute_pct` | integer 0–100, or `null` |
+   | `max_lapsed_pct` | integer 0–100, or `null`: lapsed (abandoned) ÷ started on the rule's window |
+   | `trajectory` | `any`, `not_declining` or `improving` |
+   | `min_countersign_pct` | integer 0–100, or `null` |
+   | `min_identity_age_days` | integer 0–36,500, or `null` |
+   | `accept_successors` | boolean |
+   | `owner_linked` | boolean |
+
+3. `version` MUST be exactly 1 for the first `acceptance_policy` with a given (`org`,
+   `policy_id`), and exactly the previous version + 1 after that.
+4. A policy is public and append-only. A later version never alters an earlier one; each stays
+   readable by version. There is no unpublished filter: the check that applies a policy
+   (04 §11) reads only the published body or a body the reader supplies.
+5. **Metadata only.** `counterparty` is a key id or a keyed pseudonym; neither carries a name or
+   a contact detail (item 4 of §9.1). `title` uses the `name` pattern. No field of §9 carries a
+   price.
+
 ## Rationale (non-normative)
 
 Two signatures per job (source and agent) make a fake receipt cost a fake source system
@@ -305,3 +505,11 @@ and a fake agent with a real enrollment, and every fake must then survive the di
 process. The operator assigns order and time, but cannot invent anyone's statement.
 Closed schemas make the metadata-only rule mechanical: a field that is not on the list
 cannot carry anything, and a field that is on the list cannot carry prose.
+
+A job counts from the moment both parties sign its terms, so an agent cannot improve its
+completion rate by walking away from jobs that are going badly: every start ends in a
+receipt or a lapse (abandoned), and both are on the chain. Two signatures on the start mean
+neither side can open a job in the other's name, and binding the receipt to the start's
+agent key means no work can be moved between identities. The counterparty pseudonym is keyed
+with a secret the source holds, so the public chain can show how many different parties an
+agent worked for without any of them being nameable from the chain.

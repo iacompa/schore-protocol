@@ -2,8 +2,8 @@
 // must already exist) and then folded into derived state. Replaying the chain from
 // seq 1 through this same code rebuilds every public number from scratch.
 import { canonical, keyIdFromPub, signingMessage, verifySig, type Signature } from './crypto.ts';
-import type { Formula } from './formula.ts';
-import { validateBody, WINDOW, type JobType, type Outcome, OUTCOMES } from './schema.ts';
+import { isV2, type Formula } from './formula.ts';
+import { LAPSE_CLAIMS, RECEIPT_CLAIMS, validateBody, WINDOW, type JobOutcome, type JobType, type Outcome, OUTCOMES } from './schema.ts';
 import { PROFILES } from './profiles.ts';
 
 export interface Entry {
@@ -29,6 +29,9 @@ export interface Countersign { hash: string; agree: boolean; ratings: Receipt['b
 export interface Receipt {
   hash: string; seq: number; recorded_at: string;
   body: {
+    /** 1: legacy receipt with an implicit start. 2: closes the job_started entry named in `start`. */
+    v: 1 | 2;
+    start?: string;
     receipt_id: string; source_id: string; agent: string; tool: string; tool_version: string | null; job_type: JobType;
     outcome: Outcome; duration_sec: number; tool_calls: number; tokens: number | null;
     runtime: { software: string; software_version: string | null; model: string | null };
@@ -55,7 +58,56 @@ export interface Dispute {
   appealed: boolean; priorReviewers: Set<string>;
 }
 
+/** A job_started entry: the job counts from here (spec: started means counted). */
+export interface Start {
+  hash: string; seq: number; recorded_at: string;
+  body: {
+    v: 1; start_id: string; source_id: string; agent: string; tool: string; job_type: JobType; counterparty: string;
+    terms: { profile: string; countersign_days: number; complete_days: number }; started_at: string;
+  };
+  /** Hash of the v2 receipt that closed this start. */
+  receipt?: string;
+  /** Hash of the job_lapsed entry, when the completion deadline passed with no receipt. */
+  lapse?: string;
+}
+/** A job_lapsed entry: a recorded outcome, "lapsed (abandoned)" in public text. It can be disputed. */
+export interface Lapse { hash: string; seq: number; start: string; agent: string; at: string; complete_days: number; disputes: string[] }
+
+/**
+ * One normalized row per job (see Ledger.jobs). Every rate is computed from these rows.
+ * - terminal: a counted receipt, or a lapse whose last dispute is neither open nor `remove`.
+ * - open: a start with no receipt and no lapse, or a receipt awaiting countersign.
+ * - not_counted: contested, removed, after exposure, or an excused lapse.
+ */
+export interface Job {
+  /** The start hash, or the receipt hash for a legacy v1 receipt. */
+  key: string;
+  agent: string; source_id: string; tool: string; job_type: JobType;
+  /** Null for a legacy v1 receipt. */
+  counterparty: string | null;
+  started_at: string | null;
+  state: 'open' | 'terminal' | 'not_counted';
+  /** The current outcome (a corrected one if corrected); null while open. */
+  outcome: JobOutcome | null;
+  /** Outcome time: the receipt's finished_at, or the job_lapsed `at`. Null while nothing has ended the job. */
+  at: string | null;
+  receipt?: Receipt;
+  lapse?: Lapse;
+  /** False for ledger_test receipts. A start with no receipt is production. */
+  production: boolean;
+  first_party: boolean;
+  /**
+   * Formula v2: counted as recorded while a disagreement or a dispute is unresolved (a
+   * disagreeing countersign, or an open dispute). Only a resolved dispute changes the job.
+   */
+  contested: boolean;
+  /** seq of the entry that decides the row's order: receipt, else lapse, else start. */
+  seq: number;
+}
+
 type Req = { role: string; pub: string };
+/** How far an entry's own claimed time may be from the time it is recorded (window_extension, job_started). */
+const CLOCK_SKEW_MS = 10 * 60_000;
 
 /**
  * Countersign window (spec 02 §3.3). The job's terms fix the window (1–30 days, default
@@ -72,6 +124,9 @@ export const windowDays = (r: Pick<Receipt, 'body' | 'extensions'>) => r.body.te
 /** The instant a receipt's countersign window closes. */
 export const countersignDeadline = (r: Pick<Receipt, 'body' | 'extensions' | 'recorded_at'>) => isoAt(Date.parse(r.recorded_at) + windowDays(r) * DAY_MS);
 
+/** The instant a started job lapses (abandoned) with no outcome receipt: recorded_at + complete_days. */
+export const jobDeadline = (st: Pick<Start, 'recorded_at' | 'body'>) => isoAt(Date.parse(st.recorded_at) + st.body.terms.complete_days * DAY_MS);
+
 export class Ledger {
   operatorPub: string | null = null;
   environment = 'local-dev';
@@ -84,6 +139,12 @@ export class Ledger {
   tools = new Map<string, ToolInfo>();
   receipts = new Map<string, Receipt>();
   receiptOrder: string[] = [];
+  starts = new Map<string, Start>();
+  startOrder: string[] = [];
+  lapses = new Map<string, Lapse>();
+  lapseOrder: string[] = [];
+  /** `${org}/${policy_id}` -> acceptance_policy entries, in version order. */
+  policies = new Map<string, Entry[]>();
   dedupe = new Set<string>();
   disputes = new Map<string, Dispute>();
   recalls: Entry[] = [];
@@ -110,15 +171,41 @@ export class Ledger {
     return null;
   }
 
-  /** A receipt counts toward public numbers only when both sides agree and nothing open contests it. */
+  /**
+   * Whether a receipt counts, the same rule as its job row, everywhere: scores, windows,
+   * reviewer eligibility, the recall scan and follow-ups.
+   * Formula v1: only when both sides agree and nothing open contests it.
+   * Formula v2: contested work counts as recorded (a disagreeing countersign or an open
+   * dispute); only exposure and a resolved `remove` take it out, and a receipt with no
+   * countersign, no countersign lapse and no open dispute is still awaiting the agent.
+   */
+  /**
+   * Whether exposure excludes a job. A job anchored by a job_started is judged at the time the
+   * start was recorded: work the agent took on while the key was its own always counts against it,
+   * so publishing a key can never erase it. A job with no start (a v1 receipt) is judged at finished_at.
+   */
+  afterExposure(agent: string, startRecordedAt: string | null, finishedAt: string): boolean {
+    const e = this.identities.get(agent)?.exposedAt;
+    return !!e && (startRecordedAt ?? finishedAt) >= e;
+  }
+  receiptAfterExposure(r: Receipt): boolean {
+    const st = r.body.v === 2 && r.body.start ? this.starts.get(r.body.start) : undefined;
+    return this.afterExposure(r.body.agent, st ? st.recorded_at : null, r.body.finished_at);
+  }
   counted(r: Receipt): boolean {
+    if (isV2(this.formula)) {
+      if (this.receiptAfterExposure(r)) return false;
+      const lastV2 = this.lastDispute(r.disputes);
+      const open = !!lastV2 && lastV2.status !== 'resolved';
+      if (lastV2?.status === 'resolved' && lastV2.result?.result === 'remove') return false;
+      return !!r.countersign || !!r.lapsed || open;
+    }
     if (!r.countersign && !r.lapsed) return false;
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
     if (last && last.status !== 'resolved') return false;
     if (last?.result?.result === 'remove') return false;
     if (r.countersign && !r.countersign.agree && !last?.result) return false;
-    const who = this.identities.get(r.body.agent);
-    if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return false;
+    if (this.receiptAfterExposure(r)) return false;
     return true;
   }
   /** True when the receipt's source declared it owns, builds or is paid by the receipt's tool (spec 02 §3.6). */
@@ -127,13 +214,15 @@ export class Ledger {
   }
   /** Human-readable standing of a receipt. */
   standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'corrected' | 'removed' | 'after_exposure' {
+    // Exposure first: a receipt finished at or after its key's exposure can never count,
+    // so it is never shown as awaiting countersign.
+    if (this.receiptAfterExposure(r) && !this.counted(r)) return 'after_exposure';
     if (!r.countersign && !r.lapsed) return 'awaiting_countersign';
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
     if (last && last.status !== 'resolved') return 'contested';
     if (last?.result?.result === 'remove') return 'removed';
     if (r.countersign && !r.countersign.agree && !last?.result) return 'contested';
-    const who = this.identities.get(r.body.agent);
-    if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return 'after_exposure';
+    if (this.receiptAfterExposure(r)) return 'after_exposure';
     return last?.result?.result === 'correct' ? 'corrected' : 'standing';
   }
   outcome(r: Receipt): Outcome {
@@ -156,6 +245,96 @@ export class Ledger {
     }
     return n;
   }
+  /**
+   * The parties and job type behind a dispute target: a receipt, or a job_lapsed entry (whose
+   * parties are those of its start). Null when the hash is neither. Every dispute path reads
+   * the target through this helper.
+   */
+  disputeTarget(hash: string): { kind: 'receipt' | 'lapse'; agent: string; source_id: string; job_type: JobType; disputes: string[] } | null {
+    const r = this.receipts.get(hash);
+    if (r) return { kind: 'receipt', agent: r.body.agent, source_id: r.body.source_id, job_type: r.body.job_type, disputes: r.disputes };
+    const l = this.lapses.get(hash);
+    if (l) {
+      const st = this.starts.get(l.start)!;
+      return { kind: 'lapse', agent: st.body.agent, source_id: st.body.source_id, job_type: st.body.job_type, disputes: l.disputes };
+    }
+    return null;
+  }
+  /** The last dispute on a target, if any. */
+  private lastDispute(ds: string[]): Dispute | null {
+    return ds.length ? this.disputes.get(ds[ds.length - 1])! : null;
+  }
+
+  private jobsCache: { head: string; rows: Job[] } | null = null;
+  /**
+   * One normalized row per job, in chain order of the entry that decides it (receipt, else
+   * lapse, else start). A v2 receipt and its start are one job, keyed by the start hash. A
+   * legacy v1 receipt is its own job, keyed by its hash, with no counterparty and no start time.
+   */
+  jobs(agent?: string): Job[] {
+    // Rows depend on the formula body version, so the cache key carries it too.
+    const key = `${this.head.hash}:${this.formula?.v ?? 0}`;
+    if (!this.jobsCache || this.jobsCache.head !== key) this.jobsCache = { head: key, rows: this.buildJobs() };
+    return agent === undefined ? this.jobsCache.rows : this.jobsCache.rows.filter((j) => j.agent === agent);
+  }
+  private buildJobs(): Job[] {
+    const rows: Job[] = [];
+    const fp = (source_id: string, tool: string) => !!this.sources.get(source_id)?.tools.find((t) => t.id === tool)?.first_party;
+    const v2 = isV2(this.formula);
+    const fromReceipt = (r: Receipt, st: Start | null): Job => {
+      let state: Job['state'];
+      let contested = false;
+      // A test-run receipt never counts and is never open (open is production only), at every moment.
+      if (r.body.source !== 'production') state = 'not_counted';
+      else if (!v2) {
+        // Formula v1: contested receipts are not counted (unchanged).
+        const standing = this.standing(r);
+        state = this.counted(r) ? 'terminal' : standing === 'awaiting_countersign' ? 'open' : 'not_counted';
+      } else {
+        // Formula v2: contested work counts as recorded until a dispute is resolved.
+        const last = this.lastDispute(r.disputes);
+        const openDispute = !!last && last.status !== 'resolved';
+        if (this.receiptAfterExposure(r)) state = 'not_counted';
+        else if (last?.status === 'resolved' && last.result?.result === 'remove') state = 'not_counted';
+        else if (!r.countersign && !r.lapsed && !openDispute) state = 'open';
+        else {
+          state = 'terminal';
+          contested = openDispute || (!!r.countersign && !r.countersign.agree && !last?.result);
+        }
+      }
+      return {
+        key: st ? st.hash : r.hash, agent: r.body.agent, source_id: r.body.source_id, tool: r.body.tool, job_type: r.body.job_type,
+        counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,
+        state, outcome: state === 'open' ? null : this.outcome(r), at: r.body.finished_at, receipt: r,
+        production: r.body.source === 'production', first_party: fp(r.body.source_id, r.body.tool), contested, seq: r.seq,
+      };
+    };
+    for (const h of this.receiptOrder) {
+      const r = this.receipts.get(h)!;
+      if (r.body.v !== 2) rows.push(fromReceipt(r, null));
+    }
+    for (const h of this.startOrder) {
+      const st = this.starts.get(h)!;
+      const b = st.body;
+      if (st.receipt) { rows.push(fromReceipt(this.receipts.get(st.receipt)!, st)); continue; }
+      const base = { key: st.hash, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, production: true, first_party: fp(b.source_id, b.tool), contested: false };
+      // An open start of an exposed key can never become terminal.
+      // An open start recorded after its key's exposure can never count; one recorded before stays open.
+      if (!st.lapse) { rows.push({ ...base, state: this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? 'not_counted' : 'open', outcome: null, at: null, seq: st.seq }); continue; }
+      const l = this.lapses.get(st.lapse)!;
+      const last = this.lastDispute(l.disputes);
+      const openDispute = !!last && last.status !== 'resolved';
+      let state: Job['state'] = 'terminal';
+      if (this.afterExposure(b.agent, st.recorded_at, l.at)) state = 'not_counted'; // judged at the start's recorded time
+      else if (!openDispute && last?.result?.result === 'remove') state = 'not_counted'; // excused: leaves the record
+      else if (openDispute && !v2) state = 'not_counted'; // v1 rule (lapses only exist in v2 arithmetic anyway)
+      // v2: an open dispute leaves the lapse counted as recorded, flagged contested.
+      const outcome: JobOutcome = !openDispute && last?.result?.result === 'correct' && last.result.corrected ? last.result.corrected : 'lapsed';
+      rows.push({ ...base, state, outcome, at: l.at, lapse: l, contested: state === 'terminal' && openDispute, seq: l.seq });
+    }
+    return rows.sort((a, b) => a.seq - b.seq);
+  }
+
   currentMembership(org: string, member: string) {
     return this.memberships.find((m) => m.org === org && m.member === member && !m.end);
   }
@@ -174,6 +353,7 @@ export class Ledger {
         return this.operatorPub ? 'genesis already exists' : [{ role: 'operator', pub: b.operator_key }];
       case 'formula_version':
         if (this.formula && b.version <= this.formula.version) return 'formula version must increase';
+        if (this.formula && this.formula.v >= 2 && b.v < this.formula.v) return 'formula body version cannot step back';
         return op();
       case 'source_registered': {
         if (this.sources.has(b.source_id)) return `source ${b.source_id} already registered`;
@@ -196,7 +376,15 @@ export class Ledger {
         const s = this.sources.get(b.source_id);
         if (!s) return `source ${b.source_id} is not a registered source system`;
         if (!s.tools.some((t) => t.id === b.tool)) return `source ${b.source_id} is not registered to report on tool ${b.tool}`;
-        const i = active(b.agent, 'agent');
+        // A start the agent signed while active can still be closed after the agent retires,
+        // unless the start was recorded at or after the key's exposure.
+        const closable = (): Identity | null => {
+          const who = this.identities.get(b.agent);
+          const st = b.v === 2 ? this.starts.get(b.start) : undefined;
+          if (!who || who.status === 'active' || !st || st.body.agent !== b.agent) return null;
+          return this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? null : who;
+        };
+        const i = closable() ?? active(b.agent, 'agent');
         if (typeof i === 'string') return i;
         if (b.finished_at < i.enrolledAt) return 'job finished before the agent identity was enrolled';
         if (this.dedupe.has(`r:${b.source_id}:${b.receipt_id}`)) return 'duplicate receipt_id for this source';
@@ -205,7 +393,73 @@ export class Ledger {
         const prof = PROFILES[b.terms.profile];
         if (!prof) return `unknown completion profile ${b.terms.profile}`;
         if (prof.job_type !== b.job_type) return `profile ${b.terms.profile} is for ${prof.job_type} jobs, not ${b.job_type}`;
+        // Started means counted, enforced: under formula v2 every production job opens with a job_started.
+        if (b.v !== 2 && b.source === 'production' && isV2(this.formula)) return 'under formula v2 a production receipt must close a job_started (receipt v2)';
+        if (b.v === 2 && b.source !== 'production') return 'a v2 receipt closes a production job_started; ledger_test receipts are v1';
+        if (b.v === 2) {
+          // A v2 receipt closes a start signed by the same agent key. Nothing can move a job
+          // between identities: every field that names a party must match the start.
+          const st = this.starts.get(b.start);
+          if (!st) return 'start not found: a v2 receipt must name a job_started entry';
+          if (st.body.agent !== b.agent) return 'the start belongs to another agent; a receipt can only close a start signed by the same agent key';
+          if (st.body.source_id !== b.source_id) return 'the start was signed by another source';
+          if (st.body.tool !== b.tool) return 'the start is for another tool';
+          if (st.body.job_type !== b.job_type) return 'the start is for another job type';
+          if (st.receipt) return 'this job already has an outcome receipt';
+          if (st.lapse) return `job lapsed (abandoned) at ${this.lapses.get(st.lapse)!.at}; to contest it, dispute the lapse with evidence`;
+          if (st.body.terms.profile !== b.terms.profile || st.body.terms.countersign_days !== b.terms.countersign_days) return 'receipt terms must equal the terms signed at the start';
+          if (b.finished_at < st.body.started_at) return 'job finished before it started';
+          if (at && Date.parse(b.finished_at) > Date.parse(at) + CLOCK_SKEW_MS) return 'finished_at may be at most 10 minutes after the receipt is recorded';
+          // Mirrors the countersign deadline: once the completion window has closed, the job is lapsed (abandoned)
+          // whether or not the job_lapsed entry has been appended yet.
+          if (at && at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
+        }
         return [{ role: 'source', pub: s.pub }];
+      }
+      case 'job_started': {
+        const s = this.sources.get(b.source_id);
+        if (!s) return `source ${b.source_id} is not a registered source system`;
+        if (!s.tools.some((t) => t.id === b.tool)) return `source ${b.source_id} is not registered to report on tool ${b.tool}`;
+        const i = active(b.agent, 'agent');
+        if (typeof i === 'string') return i;
+        if (b.started_at < i.enrolledAt) return 'job started before the agent identity was enrolled';
+        if (this.dedupe.has(`s:${b.source_id}:${b.start_id}`)) return 'duplicate start_id for this source';
+        const prof = PROFILES[b.terms.profile];
+        if (!prof) return `unknown completion profile ${b.terms.profile}`;
+        if (prof.job_type !== b.job_type) return `profile ${b.terms.profile} is for ${prof.job_type} jobs, not ${b.job_type}`;
+        // No ledger entry makes a source "the agent's own", so self-dealing is always refused.
+        if (b.counterparty === b.agent) return 'counterparty may not be the agent itself';
+        // An identity named as counterparty must consent by co-signing, so no ring can be pinned on it.
+        let cpSigner: Req[] = [];
+        if (b.counterparty.startsWith('sc1')) {
+          const c = active(b.counterparty, 'counterparty');
+          if (typeof c === 'string') return c;
+          cpSigner = [{ role: 'counterparty', pub: c.pub }];
+        }
+        // Blocks back-dated starts (same rule as window_extension).
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.started_at)) > CLOCK_SKEW_MS) return 'started_at must be within 10 minutes of when the start is recorded';
+        return [{ role: 'source', pub: s.pub }, { role: 'agent', pub: i.pub }, ...cpSigner];
+      }
+      case 'job_lapsed': {
+        const st = this.starts.get(b.start);
+        if (!st) return 'start not found';
+        if (st.body.agent !== b.agent) return 'a lapse must name the start\'s agent';
+        if (st.receipt) return 'this job already has an outcome receipt';
+        if (st.lapse) return 'job already lapsed (abandoned)';
+        if (b.complete_days !== st.body.terms.complete_days) return `this job's completion window is ${st.body.terms.complete_days} days`;
+        if (b.at < jobDeadline(st)) return 'the job\'s completion window has not closed yet';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'lapse `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
+      case 'acceptance_policy': {
+        const o = active(b.org, 'org');
+        if (typeof o === 'string') return o;
+        if (o.type !== 'org') return 'org key is not an organization identity';
+        const prev = this.policies.get(`${b.org}/${b.policy_id}`);
+        const want = prev ? prev.length + 1 : 1;
+        if (b.version !== want) return `policy version must be ${want}`;
+        for (const t of (b.probation?.allowed_profiles ?? []) as string[]) if (!PROFILES[t]) return `unknown completion profile ${t}`;
+        return [{ role: 'org', pub: o.pub }];
       }
       case 'countersign': {
         const r = this.receipts.get(b.receipt);
@@ -223,17 +477,19 @@ export class Ledger {
         return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
       }
       case 'dispute_opened': {
-        const r = this.receipts.get(b.target);
-        if (!r) return 'only receipts can be disputed';
-        const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
-        if (last && last.status !== 'resolved') return 'receipt already has an open dispute';
-        const src = this.sources.get(r.body.source_id)!;
-        if (b.by === r.body.agent) {
+        const t = this.disputeTarget(b.target);
+        if (!t) return 'only receipts and job lapses can be disputed';
+        if (t.kind === 'receipt' && !(RECEIPT_CLAIMS as readonly string[]).includes(b.claim)) return `claim ${b.claim} is only for a lapsed (abandoned) job`;
+        if (t.kind === 'lapse' && !(LAPSE_CLAIMS as readonly string[]).includes(b.claim)) return `a lapse dispute claims ${LAPSE_CLAIMS.join(' or ')}`;
+        const last = this.lastDispute(t.disputes);
+        if (last && last.status !== 'resolved') return t.kind === 'receipt' ? 'receipt already has an open dispute' : 'lapse already has an open dispute';
+        const src = this.sources.get(t.source_id)!;
+        if (b.by === t.agent) {
           const i = active(b.by, 'agent');
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
-        return 'standing to dispute: only the agent on the receipt or its source system (anyone else may flag)';
+        return t.kind === 'receipt' ? 'standing to dispute: only the agent on the receipt or its source system (anyone else may flag)' : 'standing to dispute: only the agent on the start or its source system (anyone else may flag)';
       }
       case 'review_decision': {
         const d = this.disputes.get(b.dispute);
@@ -248,9 +504,9 @@ export class Ledger {
         const d = this.disputes.get(b.dispute);
         if (!d || d.status !== 'resolved') return 'only a resolved dispute can be appealed';
         if (d.appealed) return 'a dispute can be appealed once';
-        const r = this.receipts.get(d.target)!;
-        const src = this.sources.get(r.body.source_id)!;
-        if (b.by === r.body.agent) {
+        const t = this.disputeTarget(d.target)!;
+        const src = this.sources.get(t.source_id)!;
+        if (b.by === t.agent) {
           const i = active(b.by, 'agent');
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
@@ -277,7 +533,7 @@ export class Ledger {
         if (r.extensions.length >= WINDOW.max_extensions) return `a window can be extended at most ${WINDOW.max_extensions} times`;
         if (windowDays(r) + b.add_days > WINDOW.max_total_days) return `a window can last at most ${WINDOW.max_total_days} days in total`;
         if (b.at >= countersignDeadline(r) || (at && at >= countersignDeadline(r))) return 'an extension must be recorded before the window closes';
-        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > 10 * 60_000) return 'extension `at` must be within 10 minutes of when it is recorded';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'extension `at` must be within 10 minutes of when it is recorded';
         const i = active(b.agent, 'agent');
         if (typeof i === 'string') return i;
         return [{ role: 'agent', pub: i.pub }, { role: 'source', pub: this.sources.get(r.body.source_id)!.pub }];
@@ -419,7 +675,23 @@ export class Ledger {
         this.receipts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, disputes: [], flags: 0, extensions: [] });
         this.receiptOrder.push(e.entry_hash);
         this.dedupe.add(`r:${b.source_id}:${b.receipt_id}`);
+        if (b.v === 2) this.starts.get(b.start)!.receipt = e.entry_hash;
         break;
+      case 'job_started':
+        this.starts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b });
+        this.startOrder.push(e.entry_hash);
+        this.dedupe.add(`s:${b.source_id}:${b.start_id}`);
+        break;
+      case 'job_lapsed':
+        this.lapses.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, start: b.start, agent: b.agent, at: b.at, complete_days: b.complete_days, disputes: [] });
+        this.lapseOrder.push(e.entry_hash);
+        this.starts.get(b.start)!.lapse = e.entry_hash;
+        break;
+      case 'acceptance_policy': {
+        const k = `${b.org}/${b.policy_id}`;
+        this.policies.set(k, [...(this.policies.get(k) ?? []), e]);
+        break;
+      }
       case 'countersign_lapsed':
         this.receipts.get(b.receipt)!.lapsed = { hash: e.entry_hash, at: b.at };
         break;
@@ -435,10 +707,10 @@ export class Ledger {
         break;
       }
       case 'dispute_opened': {
-        const r = this.receipts.get(b.target)!;
-        r.disputes.push(e.entry_hash);
+        const t = this.disputeTarget(b.target)!;
+        t.disputes.push(e.entry_hash);
         this.disputes.set(e.entry_hash, {
-          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === r.body.agent ? 'agent' : 'source', claim: b.claim, proposed: b.proposed_outcome,
+          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === t.agent ? 'agent' : 'source', claim: b.claim, proposed: b.proposed_outcome,
           evidence_ref: b.evidence_ref, at: b.at, round: 1, panel: null, decisions: new Map(), status: 'awaiting_panel', history: [], appealed: false, priorReviewers: new Set(),
         });
         break;
@@ -458,9 +730,9 @@ export class Ledger {
         d.result = { result: b.result, corrected: b.corrected_outcome, hash: e.entry_hash, round: b.round };
         d.history.push({ round: b.round, panel: d.panel!, result: b.result, corrected: b.corrected_outcome, hash: e.entry_hash });
         // Reviewer decisions land on each reviewer's own record, including whom they favored.
-        const r = this.receipts.get(d.target)!;
-        const src = this.sources.get(r.body.source_id)!;
-        const other = d.byRole === 'agent' ? src.keyId : r.body.agent;
+        const t = this.disputeTarget(d.target)!;
+        const src = this.sources.get(t.source_id)!;
+        const other = d.byRole === 'agent' ? src.keyId : t.agent;
         for (const [rev, dec] of d.decisions) {
           const st = this.reviewerStats.get(rev) ?? { decisions: 0, withResult: 0 };
           st.decisions++;
@@ -550,12 +822,12 @@ export class Ledger {
   }
 
   eligibleReviewers(d: Dispute): string[] {
-    const r = this.receipts.get(d.target)!;
+    const t = this.disputeTarget(d.target)!;
     const out: string[] = [];
     for (const i of this.identities.values()) {
       if (i.type !== 'agent' || i.status !== 'active') continue;
-      if (i.id === r.body.agent || d.priorReviewers.has(i.id)) continue;
-      if (this.jobsInCategory(i.id, r.body.job_type) >= this.formula!.reviewer_min_jobs) out.push(i.id);
+      if (i.id === t.agent || d.priorReviewers.has(i.id)) continue;
+      if (this.jobsInCategory(i.id, t.job_type) >= this.formula!.reviewer_min_jobs) out.push(i.id);
     }
     return out;
   }

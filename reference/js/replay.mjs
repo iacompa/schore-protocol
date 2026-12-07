@@ -17,6 +17,11 @@
 //   node reference/js/replay.mjs --write-expected vectors/sample-ledger-expected.json
 //     recomputes that file from the SAMPLE ledger, keeping its "about" line and its
 //     lists of checks, release check and agents.
+//   node reference/js/replay.mjs --write-expected-v2 vectors/sample-ledger-v2-expected.json
+//     [--export vectors/sample-ledger-v2.ndjson]
+//     recomputes the formula v2 SAMPLE expected file, keeping its "about" line, as_of and
+//     "subjects" (which agents get a policy check and gaps); adds the published policies,
+//     every job row (Ledger.jobs), the policy checks and the gaps (spec 04 §1.1, §11; 05 §8).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -79,7 +84,7 @@ export function replay(core, entries, { stopBefore } = {}) {
   return { L, problems };
 }
 
-const describe = (f) => (f.kind === 'countersign_lapsed' ? `for receipt ${f.body.receipt}` : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : '');
+const describe = (f) => (f.kind === 'countersign_lapsed' ? `for receipt ${f.body.receipt}` : f.kind === 'job_lapsed' ? `for start ${f.body.start}` : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : '');
 
 /**
  * The figures of vectors/sample-ledger-expected.json, from core/views.ts. `checks` and
@@ -104,11 +109,36 @@ export function figures(core, L, asOf, base, { checks, release, agents } = {}) {
   return out;
 }
 
+/** One job row (Ledger.jobs, spec 04 §1.1) in plain JSON: entry hashes in place of objects. */
+export const jobRow = (j) => ({
+  key: j.key, agent: j.agent, source_id: j.source_id, tool: j.tool, job_type: j.job_type, counterparty: j.counterparty, started_at: j.started_at,
+  state: j.state, outcome: j.outcome, at: j.at, receipt: j.receipt?.hash ?? null, lapse: j.lapse?.hash ?? null, production: j.production, first_party: j.first_party,
+});
+
+/**
+ * The figures of vectors/sample-ledger-v2-expected.json: everything figures() gives, plus the
+ * published policies, every job row, the policy checks and the gaps named in `subjects`.
+ * A subject with org null gets gaps without a policy (spec 05 §8 item 5).
+ */
+export function figuresV2(core, L, asOf, base, subjects) {
+  const { policy: P } = core;
+  const pub = (s) => P.findPolicy(L, s.org, s.policy_id, s.version);
+  return {
+    ...figures(core, L, asOf, base),
+    policies: P.listPolicies(L),
+    jobs: L.jobs().map(jobRow),
+    policy_checks: subjects.policy_checks.map((s) => { const e = pub(s); return P.checkAgainstPolicy(L, s.agent, e.body, asOf, { published: true, entry: e.entry_hash }); }),
+    gaps: subjects.gaps.map((s) => P.gaps(L, s.agent, asOf, s.org ? pub(s).body : null)),
+  };
+}
+
 async function main(argv) {
   const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  const exportFile = arg('--export', root + 'vectors/sample-ledger.ndjson');
+  let exportFile = arg('--export', root + 'vectors/sample-ledger.ndjson');
   const writeExpected = arg('--write-expected', null);
+  const writeV2 = arg('--write-expected-v2', null);
+  if (writeV2 && !argv.includes('--export')) exportFile = root + 'vectors/sample-ledger-v2.ndjson';
   const asOf = arg('--as-of', '2026-03-01T00:00:00Z');
   const base = arg('--base', 'https://schore.ai');
   const core = await loadCore();
@@ -116,6 +146,14 @@ async function main(argv) {
   if (problems.length) {
     for (const p of problems) console.error(p);
     process.exit(1);
+  }
+  if (writeV2) {
+    // Same as/of and subjects as the file already holds (vectors/generate-sample-ledger-v2.mjs --expected-skeleton makes the first one).
+    const X = JSON.parse(readFileSync(writeV2, 'utf8'));
+    const fig = figuresV2(core, L, X.as_of, base, X.subjects);
+    writeFileSync(writeV2, JSON.stringify({ about: X.about, as_of: X.as_of, subjects: X.subjects, ...drop(fig, 'as_of') }, null, 1) + '\n');
+    console.error(`wrote ${writeV2} (head seq ${L.head.seq})`);
+    return;
   }
   if (writeExpected) {
     // Same lists as the file already holds, so a regenerated file differs only where figures moved.
@@ -129,5 +167,7 @@ async function main(argv) {
   }
   console.log(JSON.stringify(figures(core, L, asOf, base), null, 1));
 }
+
+const drop = (o, k) => { const { [k]: _, ...rest } = o; return rest; };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main(process.argv.slice(2));

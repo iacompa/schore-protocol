@@ -1,0 +1,30 @@
+{
+  "schema": "receipt",
+  "why": "a v2 receipt must name its start",
+  "body": {
+    "agent": "sc1pn2lh52p5i7dcg4twpahwafuzz",
+    "duration_sec": 54,
+    "finished_at": "2026-01-10T09:16:51Z",
+    "job_type": "booking",
+    "outcome": "completed",
+    "proof": "sample-v2-proof-0188",
+    "receipt_id": "sample-v2-r-0188",
+    "runtime": {
+      "model": "sample-model",
+      "software": "sample-runtime",
+      "software_version": null
+    },
+    "source": "production",
+    "source_id": "sample-v2-source-a",
+    "task_id": null,
+    "terms": {
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
+    "tokens": 491,
+    "tool": "sample-v2-booking",
+    "tool_calls": 3,
+    "tool_version": "1.0",
+    "v": 2
+  }
+}

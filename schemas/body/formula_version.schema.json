@@ -2,225 +2,489 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/formula_version.schema.json",
   "title": "Entry body: formula_version",
-  "description": "A version of the public scoring formula (spec/04-scoring.md). Unknown fields are refused.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "v",
-    "version",
-    "status",
-    "effective_at",
-    "outcome_milli",
-    "outcome_weight_milli",
-    "rating_weight_milli",
-    "decay_unit_days",
-    "decay_table_ppm",
-    "min_cohort",
-    "early_below",
-    "difficulty_tier",
-    "tier_weight_tenths",
-    "reviewer_min_jobs",
-    "reviewer_full_weight_jobs",
-    "panel_size",
-    "recall_min_jobs",
-    "recall_score_drop_tenths",
-    "recall_completion_drop_pct",
-    "earnings_min_paid_jobs",
-    "earnings_min_businesses"
-  ],
-  "properties": {
-    "v": {
-      "const": 1
-    },
-    "version": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 1000
-    },
-    "status": {
-      "enum": [
-        "draft",
-        "approved"
-      ]
-    },
-    "effective_at": {
-      "$ref": "../defs.schema.json#/$defs/timestamp"
-    },
-    "outcome_milli": {
+  "description": "A version of the public scoring formula (spec/04-scoring.md). Two body versions: v 1 (04 §9 item 1) and v 2, which adds the lapsed (abandoned) outcome value, windows, trajectory and the ring weight (04 §9 item 2). Unknown fields are refused.",
+  "oneOf": [
+    {
+      "title": "formula v1",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "completed",
-        "partial",
-        "blocked"
+        "v",
+        "version",
+        "status",
+        "effective_at",
+        "outcome_milli",
+        "outcome_weight_milli",
+        "rating_weight_milli",
+        "decay_unit_days",
+        "decay_table_ppm",
+        "min_cohort",
+        "early_below",
+        "difficulty_tier",
+        "tier_weight_tenths",
+        "reviewer_min_jobs",
+        "reviewer_full_weight_jobs",
+        "panel_size",
+        "recall_min_jobs",
+        "recall_score_drop_tenths",
+        "recall_completion_drop_pct",
+        "earnings_min_paid_jobs",
+        "earnings_min_businesses"
       ],
       "properties": {
-        "completed": {
+        "v": {
+          "const": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved"
+          ]
+        },
+        "effective_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        },
+        "outcome_milli": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completed",
+            "partial",
+            "blocked"
+          ],
+          "properties": {
+            "completed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        },
+        "outcome_weight_milli": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1000
         },
-        "partial": {
+        "rating_weight_milli": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1000
         },
-        "blocked": {
+        "decay_unit_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "decay_table_ppm": {
+          "type": "array",
+          "maxItems": 600,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "min_cohort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "early_below": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "difficulty_tier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "booking",
+            "contract",
+            "payment",
+            "follow_up",
+            "voice_setup",
+            "crm_update",
+            "other"
+          ],
+          "properties": {
+            "booking": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "contract": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "payment": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "follow_up": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "voice_setup": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "crm_update": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "other": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "tier_weight_tenths": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "t1",
+            "t2",
+            "t3"
+          ],
+          "properties": {
+            "t1": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "t2": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "t3": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "reviewer_min_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "reviewer_full_weight_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "panel_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "recall_min_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "recall_score_drop_tenths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "recall_completion_drop_pct": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "earnings_min_paid_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "earnings_min_businesses": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      }
+    },
+    {
+      "title": "formula v2",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "version",
+        "status",
+        "effective_at",
+        "outcome_milli",
+        "outcome_weight_milli",
+        "rating_weight_milli",
+        "decay_unit_days",
+        "decay_table_ppm",
+        "min_cohort",
+        "early_below",
+        "difficulty_tier",
+        "tier_weight_tenths",
+        "reviewer_min_jobs",
+        "reviewer_full_weight_jobs",
+        "panel_size",
+        "recall_min_jobs",
+        "recall_score_drop_tenths",
+        "recall_completion_drop_pct",
+        "earnings_min_paid_jobs",
+        "earnings_min_businesses",
+        "window_long_days",
+        "window_short_days",
+        "trajectory_min_jobs",
+        "trajectory_delta_pct",
+        "ring_weight_ppm"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved"
+          ]
+        },
+        "effective_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        },
+        "outcome_milli": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completed",
+            "partial",
+            "blocked",
+            "lapsed"
+          ],
+          "properties": {
+            "completed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "lapsed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        },
+        "outcome_weight_milli": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1000
-        }
-      }
-    },
-    "outcome_weight_milli": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 1000
-    },
-    "rating_weight_milli": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 1000
-    },
-    "decay_unit_days": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 365
-    },
-    "decay_table_ppm": {
-      "type": "array",
-      "maxItems": 600,
-      "items": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1000000
-      }
-    },
-    "min_cohort": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100000
-    },
-    "early_below": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 1000000
-    },
-    "difficulty_tier": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "booking",
-        "contract",
-        "payment",
-        "follow_up",
-        "voice_setup",
-        "crm_update",
-        "other"
-      ],
-      "properties": {
-        "booking": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 3
         },
-        "contract": {
+        "rating_weight_milli": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 3
+          "minimum": 0,
+          "maximum": 1000
         },
-        "payment": {
+        "decay_unit_days": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 3
+          "maximum": 365
         },
-        "follow_up": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 3
+        "decay_table_ppm": {
+          "type": "array",
+          "maxItems": 600,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
         },
-        "voice_setup": {
+        "min_cohort": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 3
+          "maximum": 100000
         },
-        "crm_update": {
+        "early_below": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 3
+          "maximum": 1000000
         },
-        "other": {
+        "difficulty_tier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "booking",
+            "contract",
+            "payment",
+            "follow_up",
+            "voice_setup",
+            "crm_update",
+            "other"
+          ],
+          "properties": {
+            "booking": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "contract": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "payment": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "follow_up": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "voice_setup": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "crm_update": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "other": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "tier_weight_tenths": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "t1",
+            "t2",
+            "t3"
+          ],
+          "properties": {
+            "t1": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "t2": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "t3": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "reviewer_min_jobs": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 3
-        }
-      }
-    },
-    "tier_weight_tenths": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "t1",
-        "t2",
-        "t3"
-      ],
-      "properties": {
-        "t1": {
+          "maximum": 1000000
+        },
+        "reviewer_full_weight_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "panel_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "recall_min_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "recall_score_drop_tenths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "recall_completion_drop_pct": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100
         },
-        "t2": {
+        "earnings_min_paid_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "earnings_min_businesses": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "window_long_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "window_short_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "trajectory_min_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "trajectory_delta_pct": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100
         },
-        "t3": {
+        "ring_weight_ppm": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100
+          "minimum": 0,
+          "maximum": 1000000
         }
       }
-    },
-    "reviewer_min_jobs": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 1000000
-    },
-    "reviewer_full_weight_jobs": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 1000000
-    },
-    "panel_size": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 15
-    },
-    "recall_min_jobs": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100000
-    },
-    "recall_score_drop_tenths": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 50
-    },
-    "recall_completion_drop_pct": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100
-    },
-    "earnings_min_paid_jobs": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100000
-    },
-    "earnings_min_businesses": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100000
     }
-  }
+  ]
 }

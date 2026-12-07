@@ -4,7 +4,7 @@
 import { canonical, sha256hex } from './crypto.ts';
 import { pct, scoreTenths } from './formula.ts';
 import type { JobType, Outcome } from './schema.ts';
-import { OUTCOME_ORDER, countersignDeadline, windowDays, type Ledger } from './state.ts';
+import { OUTCOME_ORDER, countersignDeadline, jobDeadline, windowDays, type Ledger } from './state.ts';
 
 export interface FollowUp { kind: string; body: Record<string, unknown> }
 
@@ -12,6 +12,14 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
   const f = L.formula;
   if (!f || !L.operatorPub) return [];
   const out: FollowUp[] = [];
+
+  // Started jobs whose completion window closed with no outcome receipt: lapsed (abandoned).
+  // Oldest start first, before any countersign lapse.
+  for (const h of L.startOrder) {
+    const st = L.starts.get(h)!;
+    if (!st.receipt && !st.lapse && now >= jobDeadline(st))
+      out.push({ kind: 'job_lapsed', body: { v: 1, start: st.hash, agent: st.body.agent, complete_days: st.body.terms.complete_days, at: now } });
+  }
 
   // Countersign windows that have closed, oldest receipt first (spec 02 §3.3).
   for (const h of L.receiptOrder) {
@@ -21,7 +29,8 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
   }
 
   for (const d of L.disputes.values()) {
-    const r = L.receipts.get(d.target)!;
+    // The target is a receipt or a job lapse; panel weights use its job type either way.
+    const t = L.disputeTarget(d.target)!;
     if (d.status === 'awaiting_panel') {
       const elig = L.eligibleReviewers(d);
       if (elig.length >= f.panel_size) {
@@ -30,7 +39,7 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
         out.push({ kind: 'panel_drawn', body: { v: 1, dispute: d.hash, round: d.round, reviewers, seed, at: now } });
       }
     } else if (d.status === 'in_review' && d.panel) {
-      const weights = d.panel.map((p) => L.reviewerWeightPpm(p, r.body.job_type));
+      const weights = d.panel.map((p) => L.reviewerWeightPpm(p, t.job_type));
       const W = weights.reduce((a, b) => a + b, 0);
       const tally = new Map<string, number>();
       const counts = new Map<string, number>();
@@ -103,7 +112,7 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
 }
 
 /** Entries the operator appends on its own; every reader can re-derive each one (spec 03 §3.4). */
-export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed']);
+export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed', 'job_lapsed']);
 
 /**
  * Is this operator follow-up exactly one the rules compute from the state just before it?
@@ -117,7 +126,7 @@ export function isExpectedFollowUp(L: Ledger, kind: string, body: { at: string }
 
 /**
  * Follow-ups that are due but missing: panels that could be drawn and disputes that could
- * be resolved, and countersign windows closed by `now`. Recall notices are left out: they
+ * be resolved, countersign windows and job completion windows closed by `now`. Recall notices are left out: they
  * depend on the operator's clock through decay, so their absence is not decidable from the
  * chain alone. Call with the state after an entry and its follow-ups, and that entry's time.
  */

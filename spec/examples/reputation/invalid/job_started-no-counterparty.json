@@ -1,0 +1,18 @@
+{
+  "schema": "job_started",
+  "why": "counterparty is required",
+  "body": {
+    "agent": "sc1pn2lh52p5i7dcg4twpahwafuzz",
+    "job_type": "booking",
+    "source_id": "sample-v2-source-a",
+    "start_id": "sample-v2-s-0001",
+    "started_at": "2026-01-10T09:00:00Z",
+    "terms": {
+      "complete_days": 7,
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
+    "tool": "sample-v2-booking",
+    "v": 1
+  }
+}

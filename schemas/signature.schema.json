@@ -23,7 +23,8 @@
         "to",
         "org",
         "member",
-        "party"
+        "party",
+        "counterparty"
       ]
     },
     "key": {

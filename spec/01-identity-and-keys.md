@@ -130,9 +130,31 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
    directions (05 §2).
 5. **Exposure.** When a working key is known to be public, the operator appends an
    `exposure` entry naming the key id, `exposed_at` and an `evidence_ref`. The identity
-   becomes `compromised` if it was active, and receipts with `finished_at` at or after
-   the earliest `exposed_at` for that key do not count (04 §1). An exposure needs no
-   action by the key holder.
+   becomes `compromised` if it was active. A job whose start was recorded at or after the
+   earliest `exposed_at` for that key does not count, and neither does a receipt with no
+   start whose `finished_at` is at or after it (04 §1, §1.1 item 3). A start recorded
+   before the exposure keeps counting against the agent, whatever happens to it later. An
+   exposure needs no action by the key holder.
+6. **Lineage.** The **predecessor** of an identity S is the identity R whose `retirement`
+   entry names S as `successor`. By item 2 each identity has at most one predecessor. The
+   **lineage** of an identity X is the list of key ids obtained by following predecessor
+   links from X until an identity with no predecessor is reached, written oldest first and
+   ending with X. An implementation MUST stop if a key id would repeat (item 2 makes this
+   impossible on a valid chain; the guard keeps a malformed chain from looping).
+7. A lineage links identities; it never merges them. Tenure MAY be measured over the
+   lineage (05 §6). Work MUST NOT be: no figure of an identity includes another identity's
+   jobs or receipts, whatever the lineage (item 4).
+8. **Unlinked keys.** An identity with no predecessor starts its lineage at its own
+   `enrolled_at`. A reader MUST NOT treat two identities as the same party unless a signed
+   `retirement` links them. The ledger publishes the links that were signed and never
+   asserts that two unlinked keys belong to the same party, whatever their labels, timing
+   or behaviour.
+9. **Open owner decision.** A `retirement` is signed only with the retired identity's
+   recovery key (item 1); the successor does not sign it. An identity that is not active
+   cannot be retired (item 2), but the holder of an active identity's recovery key can name
+   any active identity of the same type that is not yet a successor, and that identity then
+   carries the retired identity's lineage, including its record under a policy that accepts
+   successors (04 §11 item 3). Whether the successor must co-sign is not decided here.
 
 ## 7. Organizations
 
@@ -144,6 +166,16 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
    party named in `by`, which MUST be the org or the member (role `party`).
 3. A membership changes no figure. Each member's receipts stay on the member's own
    record, during and after the membership.
+4. **Owner link.** An agent identity is **owner-linked** at a given chain state when it
+   has at least one current membership: a `membership` entry naming it as `member`, with
+   no later `membership_end` for the same (`org`, `member`) pair. Its **orgs** are the key
+   ids of those organizations, in chain order of their `membership` entries. A membership
+   is current from its entry until a `membership_end` for the pair is recorded; the
+   `start` and `end` times do not change whether it is current.
+5. An owner link is a display fact and a policy criterion (02 §9.4, rule field
+   `owner_linked`). Like every membership (item 3), it changes no figure and moves no
+   work. **Open owner decision:** the term "owner-linked". The link is to an organization
+   identity, not to a person; public pages say "organization membership".
 
 ## 8. Recovery kit and the one-yes backup
 
@@ -295,3 +327,10 @@ a key: an identity born there is stranded the day the device or vendor changes.
 PBKDF2-SHA-256 was chosen over scrypt or Argon2 because it is available in every browser
 and mainstream standard library, so one file opens everywhere; the passphrase remains
 the main protection.
+
+Keys are rotated for good reasons, and a rotation should not make an established agent look
+new; a signed retirement link lets tenure continue across it (§6 item 6). Work never follows
+the link, because a link signed with one recovery key is not evidence that the successor did
+the predecessor's jobs. An agent that enrolls a fresh key without a link chooses to start
+again, and the ledger does not guess otherwise: inferring that two keys are one party from
+labels or timing would let anyone attach a record to someone else.

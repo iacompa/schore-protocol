@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/acceptance_policy.schema.json",
+  "title": "Entry body: acceptance_policy",
+  "description": "One version of an organization's published bar for the agents it works with (spec 02 §9.4). Standing rules not expressible here: org is an active identity of type org, version is exactly one more than the latest version for (org, policy_id) or 1 for the first, and every allowed profile is published. Unknown fields are refused.",
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "description": "One rule of an acceptance policy (spec 02 §9.4 item 2).",
+      "additionalProperties": false,
+      "required": [
+        "job_type",
+        "min_jobs",
+        "min_completion_pct",
+        "completion_window",
+        "completion_basis",
+        "max_upheld_dispute_pct",
+        "max_lapsed_pct",
+        "trajectory",
+        "min_countersign_pct",
+        "min_identity_age_days",
+        "accept_successors",
+        "owner_linked"
+      ],
+      "properties": {
+        "job_type": {
+          "anyOf": [
+            {
+              "$ref": "../defs.schema.json#/$defs/jobType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null: all job types together."
+        },
+        "min_jobs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_completion_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion_window": {
+          "enum": [
+            "all",
+            "90d",
+            "30d"
+          ]
+        },
+        "completion_basis": {
+          "enum": [
+            "rate",
+            "range_low"
+          ]
+        },
+        "max_upheld_dispute_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_lapsed_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lapsed (abandoned) ÷ started on the rule's window."
+        },
+        "trajectory": {
+          "enum": [
+            "any",
+            "not_declining",
+            "improving"
+          ]
+        },
+        "min_countersign_pct": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_identity_age_days": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accept_successors": {
+          "type": "boolean"
+        },
+        "owner_linked": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "org",
+    "policy_id",
+    "version",
+    "title",
+    "rules",
+    "probation",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "org": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "policy_id": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "title": {
+      "$ref": "../defs.schema.json#/$defs/name",
+      "description": "Policy title, 1-60 characters. A title, never a person's name."
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "probation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rules",
+            "allowed_profiles",
+            "max_countersign_days"
+          ],
+          "properties": {
+            "rules": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "$ref": "#/$defs/rule"
+              }
+            },
+            "allowed_profiles": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "$ref": "../defs.schema.json#/$defs/profileId"
+              }
+            },
+            "max_countersign_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}
