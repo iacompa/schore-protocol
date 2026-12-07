@@ -7,6 +7,13 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: the pre-lapse warning and quiet hours (drift row 69, owner decision)
+
+- Spec 11 §5 item 4 and the kit: quiet hours hold the one pre-lapse warning only when they
+  end before the deadline; otherwise it is given at the agent's next step, even in quiet
+  hours (never late, possibly hours early; a kit acts only at steps, so no exact time is
+  promised). Mute does not hold it. New kit export `quietEndsAt`.
+
 ### 2026-12-07: job type `code_change` and draft profile `code_change/v1` (owner decision)
 
 - New job type `code_change` (spec 00, schemas `defs.schema.json` and the recipe schema,

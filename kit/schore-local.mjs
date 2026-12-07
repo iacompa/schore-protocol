@@ -78,6 +78,19 @@ export function normalizeSettings(s = {}) {
   return out;
 }
 
+/** When inside quiet hours (local time): the time (ms) the current quiet window ends; else null. Mute is not counted. */
+export function quietEndsAt(settings, now) {
+  const s = normalizeSettings(settings);
+  if (!s.quiet_hours) return null;
+  const t = new Date(now).getTime();
+  const m = (((Math.floor(t / 60_000) + s.utc_offset_min) % 1440) + 1440) % 1440;
+  const hm = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
+  const a = hm(s.quiet_hours.start), b = hm(s.quiet_hours.end);
+  const inside = a !== b && (a < b ? m >= a && m < b : m >= a || m < b);
+  if (!inside) return null;
+  return (Math.floor(t / 60_000) + ((b - m + 1440) % 1440)) * 60_000;
+}
+
 /** True while notes and suggestions are held: muted, or inside quiet hours (local time). */
 export function isHeld(settings, now) {
   const s = normalizeSettings(settings);
@@ -425,7 +438,12 @@ export function closeJob(prev, start) {
 /**
  * Exactly one advance warning per open job: due from deadline − lead until the deadline.
  * After the deadline nothing is sent (it is no longer advance). Closed jobs are silent.
- * Quiet hours and mute do NOT hold this warning (it is time-bound); `prelapse: false` turns it off.
+ * Quiet hours (owner decision 2026-12-07, drift row 69): inside quiet hours the warning is held
+ * only when the quiet window ends before the deadline; it is then given at the first step after
+ * quiet hours. When the deadline falls inside the quiet window, it is given at the next step, even
+ * in quiet hours: never too late, though it may come hours before the deadline. The kit acts only
+ * when the agent takes a step, so no exact time is promised. Mute does not hold it.
+ * `prelapse: false` turns it off (the job still counts as warned).
  */
 export function prelapseStep(prev, { settings = {}, now = new Date() } = {}) {
   const st = structuredClone(prev ?? emptyJobsState());
@@ -436,8 +454,10 @@ export function prelapseStep(prev, { settings = {}, now = new Date() } = {}) {
     if (j.closed || j.warned) continue;
     const d = Date.parse(j.deadline), s0 = Date.parse(j.started_at);
     if (t >= d || t < d - leadMs(cfg.prelapse_lead_hours, d - s0)) continue;
-    j.warned = true; // one warning, persisted, whether or not it could be shown
-    if (!cfg.prelapse) continue;
+    if (!cfg.prelapse) { j.warned = true; continue; } // off: counts as the one warning, nothing shown
+    const quietEnd = quietEndsAt(cfg, t);
+    if (quietEnd !== null && quietEnd < d) continue; // held: quiet hours end before the deadline
+    j.warned = true; // one warning, persisted
     const hours = Math.max(1, Math.floor((d - t) / 3_600_000));
     const what = `${j.job_type ? `The ${typeWord(j.job_type)} job` : 'The job'} started ${j.started_at.slice(0, 10)}${j.work_id ? ` (work ID ${j.work_id})` : ''}`;
     warnings.push({ start: h, deadline: j.deadline, text: `Heads-up: ${what} must be closed by ${j.deadline.replace(/\.\d{3}Z$/, 'Z')}, about ${hours} hour${hours > 1 ? 's' : ''} from now. If it is not closed by then it will be recorded as lapsed (abandoned).` });
