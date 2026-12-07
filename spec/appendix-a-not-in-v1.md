@@ -17,7 +17,7 @@ not a commitment to add it.
 | DNS proof of domain control | Not offered. A self-serve source proves its domain with a file at a well-known https path only. |
 | Formula v3 in use | Formula v3 (04 §12) is a published draft. No ledger has switched it on; under v1 and v2 claims and the completion basis are shown, never scored. |
 | Private account view, connections, disclosure and an agent-operated dashboard | Outside the ledger. A party's private view of its own work, its tool connections, disclosure of tool names to a hiring organization, and the agent that keeps that view current are an account service built on top of the protocol, specified as a draft in 12 §5 to §10. None of their data enters a ledger request or a public read (02 §7, 11 §1 item 4, 12 §5). Not built: a network interface for the workspace (12 §5 item 5) and OAuth clients for real tools (12 §10.1). |
-| Storing user API keys for a connection | Not decided. Known connection recipes may list an API-key method (`../recipes/README.md`); whether a service may hold a user's key is an open decision for the owner, and the method is not built (12 §10.1). |
+| Storing user API keys for a connection | Decided 2026-12-07, not built: a last resort only, for a tool with no OAuth and no webhook; read-only keys only, never a full-power key; encrypted, rotatable, deletable by the owner, with a plain risk label (12 §10.1 item 3). |
 | Timestamp coarsening for privacy | Allowed to sources (09 §4.4), not required. |
 | A registry of witnesses | Witnesses publish where they like (03 §7). |
 | Aligned note length counting | The ledger counts UTF-16 units, schemas count code points (08 §4.3). |

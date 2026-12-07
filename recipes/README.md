@@ -40,9 +40,10 @@ node tools/recipes/report.mjs            # researched, verified, unverified, sta
 2. **`webhook`**: Schore issues the URL and signing secret and the user pastes them into the
    tool (or the tool signs with its own documented scheme). Schore never holds a credential
    that can act on the tool.
-3. **`api_key`**: a user key with polling, only when neither OAuth nor webhooks exist.
-   Read-only or scoped keys where the tool offers them; stored encrypted, never logged,
-   rotatable and deletable. The added risk is labelled in the interface.
+3. **`api_key`**: a user key with polling, a last resort only when neither OAuth nor
+   webhooks exist (not shown otherwise). Read-only keys only, never a full-power key; stored
+   encrypted, never logged, rotatable and deletable by the owner at any time. The added risk
+   is labelled in the interface (spec 12 §10.1 item 3; not built yet).
 4. **`stream`** (WebSocket or similar): only when the official docs show no webhook and no
    pollable endpoint.
 

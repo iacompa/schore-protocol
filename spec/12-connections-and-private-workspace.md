@@ -24,9 +24,8 @@ ledger**.
    of one, or part of any ledger request. Its data is never on a public read path: no read
    of 07, no feed, badge or export carries it. The workspace reads the ledger like any third
    party and has no way to write to it (§5).
-4. **Not built, open decisions for the owner.** Recipe method 3 (the user's own API key)
-   is not built: whether a service may store a user's API key is an open decision for the
-   owner (§10.1). OAuth is built against a provider interface only: no OAuth client is
+4. **Not built.** Recipe method 3 (the user's own API key) is not built; when it is, it is
+   a last resort under the owner's rules (§10.1 item 3). OAuth is built against a provider interface only: no OAuth client is
    registered with any real tool (§10.1). Also not built: DNS proof of domain control, the
    spot-audit follow-up (Appendix A), and a network interface for the private workspace
    (§5 item 5).
@@ -391,8 +390,13 @@ raises a tool's trust and is never a gate.
    only when its recipe's webhook signature scheme is verified and is one this build can
    check; the only such scheme is `schore-generic-webhook/v1`. A tool with no recipe uses
    the generic signed webhook under a name it gives.
-3. **The user's API key** (recipe method 3): **not built.** Whether a service may store a
-   user's API key is an open decision for the owner; the service refuses the method.
+3. **The user's API key** (recipe method 3): a last resort only (owner decision
+   2026-12-07). It is not shown for a tool whose recipe offers OAuth or a webhook, and a
+   request for it there is refused, as is a request for a tool with no recipe. Where it is shown it carries a plain risk label. Only a
+   read-only key is accepted, never a key with power to act on the tool; it is stored
+   encrypted, never shown again, and rotatable and deletable by the account owner at any
+   time. **Not built:** no key store and no polling exist yet, so the service refuses the
+   method and stores nothing.
 4. Streaming connections are not built.
 5. Connecting, disconnecting and rotating a secret are human-only (§6.2).
 

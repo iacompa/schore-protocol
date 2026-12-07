@@ -7,6 +7,13 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: stored user keys are a last resort (drift row 62, owner decision)
+
+- Spec 12 §1 item 4 and §10.1 item 3, recipes README method 3: a stored key is shown only
+  for a tool with no OAuth and no webhook, with a plain risk label; read-only keys only,
+  never a full-power key; encrypted, rotatable and deletable by the owner at any time.
+  Still not built: the service refuses the method and stores nothing.
+
 ### 2026-12-07: optional private work ID in the generic signed webhook (drift row 65, owner decision)
 
 - `recipes/generic-signed-webhook.json`, spec 12 §10.2 item 2 and the reference verifier
