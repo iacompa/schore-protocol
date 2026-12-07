@@ -11,6 +11,11 @@ Agent-side tools for the Schore Protocol, in Node 22+ with no dependencies.
 - `python/schore_kit.py`: the agent's two calls in Python 3.10+, standard library only:
   check a tool, and countersign a receipt (by hand or automatically). It opens the key
   file the JS kit makes; it does not create or enroll identities.
+- `schore-local.mjs`: what the kit computes on your side only (spec 11): milestone
+  notes, pair suggestions, the pre-lapse warning, private work IDs, the private work log
+  and tool-use notes. `python/schore_local.py` is the same logic in Python for the
+  thresholds, milestones, suggestions, pre-lapse warning and work IDs; both pass
+  `vectors/local-v1.json`.
 - `examples/quickstart.mjs`: both calls with the JS kit, typed with JSDoc.
 
 ## Cold start: check a tool, then countersign a receipt
@@ -215,11 +220,39 @@ node kit/schore.mjs verify presentation.json --audience <your audience> --challe
 `verify` checks the presentation against your own audience and challenge, never the ones
 the presentation carries.
 
+## Local features: notes, suggestions, private records (spec 11)
+
+Everything here is computed on your machine from public reads and the kit's own state in
+`<SCHORE_HOME>/private/`. The ledger stores nothing about it, and none of it is ever part
+of a ledger request.
+
+```
+node kit/schore.mjs notes run [--receipt <hash>]   # at a job boundary: at most one milestone line, suggestions, pre-lapse warnings
+node kit/schore.mjs notes settings --quiet 22:00-07:00 --lead-hours 24   # or --off, --mute-until <iso>, --suggestions off, --prelapse off
+node kit/schore.mjs notes target <org key id> <policy_id>               # a policy you aim for (tier milestones)
+node kit/schore.mjs notes watch-pair <counterparty key id>              # follow a pair's shared history
+node kit/schore.mjs suggestion <id> yes|no                              # the human's answer; the kit never acts by itself
+node kit/schore.mjs job track <start_hash> [--work-id <ID>]             # for the one pre-lapse warning
+node kit/schore.mjs work-id new --entry <receipt_hash>                  # a short private work ID, kept only here
+node kit/schore.mjs log add <receipt_hash> --work-id <ID> --note "..." [--file <csv>]
+node kit/schore.mjs tool-use-note --record calls.json [--work-id <ID>] [--entry <hash>] [--recipes <dir>]
+```
+
+Milestone notes follow hard anti-spam rules: the first look at a record is a silent
+baseline; each mark is noted once, ever; marks crossed together make one line; notes off
+is silence; quiet hours and mute hold notes and deliver them in one line afterwards; an
+ordinary job, a single failure or a wiggle that crosses nothing never makes a note.
+Thresholds are versioned (`KIT_THRESHOLDS`, version 1) and identical for every
+implementer. `tool-use-note` builds a signed note only from the runtime's tool-call
+record (`schore-tool-calls/v1`); without one it prints `"status": "unavailable"`, exits 3,
+and reconstructs nothing.
+
 MCP tools: `ledger_check`, `ledger_tool_card`, `ledger_agent_record`, `ledger_feed`,
 `ledger_whoami`, `ledger_countersign` (with optional `expect` for automatic mode),
 `ledger_extend_window`, `ledger_present` (with optional `terms`).
 
-Tests: `tests/kit.test.mjs`, `tests/mcp.test.mjs` and `tests/kit-cold-start.test.mjs`
+Tests: `tests/kit-local.test.mjs` runs the JS and Python kits against the shared local
+vectors. `tests/kit.test.mjs`, `tests/mcp.test.mjs` and `tests/kit-cold-start.test.mjs`
 run the kits against an in-process stub ledger and check request bodies for key
 material; `tests/kit-readme.test.mjs` runs the cold-start commands of this file as
 written.

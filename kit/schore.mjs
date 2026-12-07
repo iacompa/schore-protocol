@@ -23,6 +23,8 @@ import { homedir, platform } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import * as LOCAL from './schore-local.mjs';
+export * as local from './schore-local.mjs';
 
 // ------------------------------------------------------------------ wire format
 
@@ -1173,6 +1175,160 @@ export async function verifyPresentation(presentation, { audience, challenge: ch
   return data;
 }
 
+// ------------------------------------------------------------------ local features (spec/11-kit-behaviour.md)
+// Milestone notes, pair suggestions, the pre-lapse warning, private work IDs, the private work
+// log and tool-use notes. All computed here from public reads + this machine's own state in
+// <SCHORE_HOME>/private/. Nothing below writes to the ledger, and no private work ID, log row or
+// tool-use note is ever part of a ledger request.
+
+const localNow = (a) => (typeof a.now === 'string' ? new Date(a.now) : new Date());
+const tryGet = async (path) => { try { const r = await fetch(baseUrl() + path); return r.ok ? await r.json() : null; } catch { return null; } };
+
+/**
+ * The automatic step at a job boundary: close the tracked job of a receipt, compute milestones,
+ * pair suggestions and pre-lapse warnings, and offer the log prompt once. Prints at most one
+ * milestone line; every suggestion waits for the human's yes.
+ */
+export async function localRun({ receipt = null, now = new Date() } = {}) {
+  const cfg = loadConfig();
+  const st = LOCAL.loadLocal(home());
+  // Quiet hours are local time: the machine's UTC offset unless the human set one (notes settings --utc-offset-min).
+  const settings = { ...st.settings, utc_offset_min: st.settings.utc_offset_explicit ? st.settings.utc_offset_min : -new Date(now).getTimezoneOffset() };
+  const out = { note: null, warnings: [], suggestions: [], log_prompt: null, unavailable: [] };
+  if (receipt) {
+    const e = await tryGet('/v1/entries/' + receipt);
+    if (e?.kind === 'receipt' && e.body?.start) st.jobs = LOCAL.closeJob(st.jobs, e.body.start);
+    if (e?.kind === 'receipt') { const p = LOCAL.logPrompt(st.log, receipt); st.log = p.state; out.log_prompt = p.prompt; }
+  }
+  const me = cfg.key_id;
+  const pairs = {};
+  for (const cp of st.pairs) { const r = await tryGet(`/v1/pairs/${me}/${cp}`); if (r) pairs[cp] = r; else out.unavailable.push(`pair ${cp}: no pair history read`); }
+  let snap = null;
+  if (cfg.type === 'org') {
+    const r = await tryGet(`/v1/orgs/${me}.json`);
+    if (r) snap = LOCAL.orgSnapshot(r, { pairs }); else out.unavailable.push('org read');
+  } else {
+    const r = await tryGet(`/v1/agents/${me}.json`);
+    const policies = {};
+    for (const t of st.targets) {
+      const c = await tryGet(`/v1/policy-check?agent=${me}&org=${encodeURIComponent(t.org)}&policy=${encodeURIComponent(t.policy_id)}`);
+      if (c?.verdict) policies[`${t.org}/${t.policy_id}`] = c.verdict; else out.unavailable.push(`policy ${t.org}/${t.policy_id}`);
+    }
+    if (r?.id) snap = LOCAL.agentSnapshot(r, { policies, pairs, backup: cfg.onboarding?.backup ?? null }); else out.unavailable.push('agent record');
+  }
+  if (snap) {
+    const m = LOCAL.milestoneStep(st.milestones, snap, { settings, now });
+    st.milestones = m.state;
+    out.note = m.note;
+    if (m.note && m.keys.length) { const p = LOCAL.logPrompt(st.log, 'milestone:' + m.keys.join('+')); st.log = p.state; out.log_prompt = out.log_prompt ?? p.prompt; }
+    for (const cp of Object.keys(snap.pairs)) {
+      let gaps = null, ref = null;
+      if (cfg.type !== 'org') {
+        const t = st.targets.find((x) => x.org === cp);
+        if (t) { gaps = await tryGet(`/v1/agents/${me}/gaps?org=${encodeURIComponent(t.org)}&policy=${encodeURIComponent(t.policy_id)}`); ref = t; }
+      }
+      const s = LOCAL.suggestionStep(st.suggestions, cp, snap.pairs[cp], { policyGaps: gaps, policyRef: ref, settings, now });
+      st.suggestions = s.state;
+      if (s.suggestion) out.suggestions.push(s.suggestion);
+    }
+  }
+  const w = LOCAL.prelapseStep(st.jobs, { settings, now });
+  st.jobs = w.state;
+  out.warnings = w.warnings;
+  LOCAL.saveLocal(home(), st);
+  return out;
+}
+
+function localCli(cmd, a) {
+  const H = home();
+  const st = LOCAL.loadLocal(H);
+  const save = () => LOCAL.saveLocal(H, st);
+  const sub = a._[1];
+  if (cmd === 'notes' && sub === 'settings') {
+    const s = { ...st.settings };
+    if (a.off) s.notes = false;
+    if (a.on) s.notes = true;
+    if (typeof a['mute-until'] === 'string') s.mute_until = a['mute-until'] === 'none' ? null : a['mute-until'];
+    if (typeof a.quiet === 'string') s.quiet_hours = a.quiet === 'none' ? null : { start: a.quiet.split('-')[0], end: a.quiet.split('-')[1] };
+    if (typeof a.suggestions === 'string') s.suggestions = a.suggestions === 'on';
+    if (typeof a.prelapse === 'string') s.prelapse = a.prelapse === 'on';
+    if (a['lead-hours'] !== undefined) s.prelapse_lead_hours = Number(a['lead-hours']);
+    if (a['utc-offset-min'] !== undefined) { s.utc_offset_min = Number(a['utc-offset-min']); s.utc_offset_explicit = true; }
+    st.settings = LOCAL.normalizeSettings(s);
+    save();
+    return st.settings;
+  }
+  if (cmd === 'notes' && (sub === 'target' || sub === 'untarget')) {
+    const [org, policy_id] = [a._[2], a._[3]];
+    if (!org || !policy_id) throw new Error('usage: schore notes target|untarget <org key id> <policy_id>');
+    st.targets = st.targets.filter((t) => !(t.org === org && t.policy_id === policy_id));
+    if (sub === 'target') st.targets.push({ org, policy_id });
+    save();
+    return { targets: st.targets };
+  }
+  if (cmd === 'notes' && sub === 'watch-pair') {
+    const cp = a._[2];
+    if (!/^sc1[a-z2-7]{26}$/.test(cp ?? '')) throw new Error('usage: schore notes watch-pair <counterparty key id>');
+    if (!st.pairs.includes(cp)) st.pairs.push(cp);
+    save();
+    return { pairs: st.pairs };
+  }
+  if (cmd === 'suggestion') {
+    st.suggestions = LOCAL.answerSuggestion(st.suggestions, a._[1], a._[2]);
+    save();
+    return { recorded: a._[2], id: a._[1], note: a._[2] === 'yes' ? 'Recorded. The kit takes no action on its own; do the step with the human.' : 'Recorded. This suggestion will not be offered again for this pair.' };
+  }
+  if (cmd === 'work-id') {
+    const w = LOCAL.loadWorkIds(H);
+    if (sub === 'new') {
+      const id = LOCAL.newWorkId(new Set(Object.keys(w.ids)));
+      w.ids[id] = { entry: typeof a.entry === 'string' ? a.entry : null, start: typeof a.start === 'string' ? a.start : null, created_at: isoNow() };
+      LOCAL.saveWorkIds(H, w);
+      return { work_id: id, ...w.ids[id], kept: 'only on this machine' };
+    }
+    const id = LOCAL.parseWorkId(a._[2] ?? '');
+    if (!id || !w.ids[id]) throw new Error('no such work ID on this machine');
+    if (sub === 'link') { if (typeof a.entry === 'string') w.ids[id].entry = a.entry; if (typeof a.start === 'string') w.ids[id].start = a.start; LOCAL.saveWorkIds(H, w); }
+    return { work_id: id, ...w.ids[id], public_entry_url: w.ids[id].entry ? `${baseUrl()}/v1/entries/${w.ids[id].entry}` : null };
+  }
+  if (cmd === 'job' && sub === 'close') { st.jobs = LOCAL.closeJob(st.jobs, a._[2]); save(); return { closed: a._[2] }; }
+  return undefined;
+}
+
+async function localCliAsync(cmd, a) {
+  const H = home();
+  const sub = a._[1];
+  if (cmd === 'job' && sub === 'track') {
+    const st = LOCAL.loadLocal(H);
+    const e = await tryGet('/v1/entries/' + a._[2]);
+    if (!e) throw new Error('no public job_started entry with that hash');
+    const wid = typeof a['work-id'] === 'string' ? LOCAL.parseWorkId(a['work-id']) : null;
+    st.jobs = LOCAL.trackJob(st.jobs, e, { work_id: wid });
+    if (e.body?.counterparty && /^sc1/.test(e.body.counterparty) && !st.pairs.includes(e.body.counterparty)) st.pairs.push(e.body.counterparty);
+    LOCAL.saveLocal(H, st);
+    return { tracking: a._[2], ...st.jobs.open[a._[2]] };
+  }
+  if (cmd === 'log' && sub === 'add') {
+    const file = typeof a.file === 'string' ? a.file : LOCAL.localPaths(H).dir + '/work-log.csv';
+    const e = await tryGet('/v1/entries/' + a._[2]);
+    if (!e) throw new Error('no public receipt with that hash');
+    const rows = LOCAL.readLog(existsSync(file) ? readFileSync(file, 'utf8') : '');
+    const next = LOCAL.upsertLogRow(rows, { work_id: typeof a['work-id'] === 'string' ? a['work-id'] : null, own_note: typeof a.note === 'string' ? a.note : null, entryRead: e, base: baseUrl() });
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, LOCAL.writeLog(next), { mode: 0o600 });
+    return { log: file, rows: next.length, kept: 'on this machine only; Schore never hosts or reads it' };
+  }
+  if (cmd === 'tool-use-note') {
+    const cfg = loadConfig();
+    let rec = null;
+    if (typeof a.record === 'string') { try { rec = JSON.parse(readFileSync(a.record === '-' ? 0 : a.record, 'utf8')); } catch { rec = null; } }
+    const lookup = typeof a.recipes === 'string' ? LOCAL.recipeLookupFromDir(a.recipes) : () => null;
+    return LOCAL.buildToolUseNote(rec, { agent: cfg.key_id, publicKey: cfg.public_key, sign: (kind, body) => signAs('working', kind, body, cfg),
+      work_id: typeof a['work-id'] === 'string' ? a['work-id'] : null, entry: typeof a.entry === 'string' ? a.entry : null, lookup });
+  }
+  return undefined;
+}
+
 // ------------------------------------------------------------------ CLI
 
 function parseArgs(argv) {
@@ -1255,6 +1411,20 @@ Verify another agent (no human needed):
   challenge                         a fresh one-time challenge from the ledger (verifier side)
   verify <presentation.json|-> --audience <a> --challenge <c>   check a presentation against YOUR audience + challenge
 
+Local features (spec/11-kit-behaviour.md; computed here, never sent to the ledger):
+  notes run [--receipt <hash>]      at a job boundary: at most one milestone line, pair suggestions (each waits for a yes),
+                                    the one pre-lapse warning per open job, and the log prompt once
+  notes settings [--off|--on] [--mute-until <iso>|none] [--quiet HH:MM-HH:MM|none] [--suggestions on|off]
+                 [--prelapse on|off] [--lead-hours <1..72>] [--utc-offset-min <n>] (default: this machine's offset)
+  notes target|untarget <org> <policy_id>    a policy you aim for (tier milestones)
+  notes watch-pair <key_id>         a counterparty whose shared history the kit follows
+  suggestion <id> yes|no            the human's answer; the kit never acts on a suggestion by itself
+  job track <start_hash> [--work-id <ID>] | job close <start_hash>
+  work-id new [--entry <hash>] [--start <hash>] | work-id link <ID> --entry <hash> | work-id show <ID>
+  log add <receipt_hash> [--work-id <ID>] [--note "..."] [--file <csv>]   your private work log (CSV)
+  tool-use-note --record <file|-> [--work-id <ID>] [--entry <hash>] [--recipes <dir>]
+                                    signed note from the runtime's tool-call record; "unavailable" without one
+
 Env: SCHORE_URL (default https://schore.ai; set http://localhost:3100 for a local ledger), SCHORE_HOME (default ~/.schore),
      SCHORE_PASSPHRASE (working key), SCHORE_RECOVERY_PASSPHRASE (recovery key).
      Non-interactive init (no TTY) needs BOTH passphrases set; init checks them before writing anything.
@@ -1317,6 +1487,21 @@ export async function cli(argv) {
       out(r); return r.valid ? 0 : 1;
     }
     case 'stores': return out(Object.values(STORES).map((s) => ({ name: s.name, exportable: s.exportable, may_be_birth_store: s.exportable, describe: s.describe }))), 0;
+    case 'notes':
+      if (arg === 'run' || arg === undefined) { const r = await localRun({ receipt: typeof a.receipt === 'string' ? a.receipt : null, now: localNow(a) }); return out(r), 0; }
+      return out(localCli(cmd, a) ?? (() => { throw new Error('usage: schore notes run|settings|target|untarget|watch-pair'); })()), 0;
+    case 'suggestion': case 'work-id':
+      return out(localCli(cmd, a)), 0;
+    case 'job': {
+      const r = arg === 'close' ? localCli(cmd, a) : await localCliAsync(cmd, a);
+      if (r === undefined) throw new Error('usage: schore job track|close <start_hash>');
+      return out(r), 0;
+    }
+    case 'log': case 'tool-use-note': {
+      const r = await localCliAsync(cmd, a);
+      if (r === undefined) throw new Error('usage: schore log add <receipt_hash> | schore tool-use-note --record <file|->');
+      out(r); return r.status === 'unavailable' ? 3 : 0;
+    }
     default: process.stdout.write(HELP + '\n'); return cmd ? 1 : 0;
   }
 }
