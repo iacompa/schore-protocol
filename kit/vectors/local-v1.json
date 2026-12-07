@@ -2157,6 +2157,35 @@
    ]
   },
   {
+   "name": "quiet hours end at the deadline: given inside quiet hours with less than an hour left",
+   "start": {
+    "kind": "job_started",
+    "entry_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "recorded_at": "2026-12-06T07:00:00Z",
+    "body": {
+     "job_type": "booking",
+     "terms": {
+      "complete_days": 3
+     }
+    }
+   },
+   "steps": [
+    {
+     "now": "2026-12-09T06:01:00Z",
+     "settings": {
+      "quiet_hours": {
+       "start": "22:00",
+       "end": "07:00"
+      }
+     },
+     "expect_warnings": 1,
+     "expect_texts": [
+      "Heads-up: The booking job started 2026-12-06 must be closed by 2026-12-09T07:00:00Z, less than an hour from now. If it is not closed by then it will be recorded as lapsed (abandoned)."
+     ]
+    }
+   ]
+  },
+  {
    "name": "deadline exactly when quiet hours end: not held",
    "start": {
     "kind": "job_started",

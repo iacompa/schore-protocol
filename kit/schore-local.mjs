@@ -443,8 +443,8 @@ export function closeJob(prev, start) {
  * Exactly one advance warning per open job: due from deadline − lead until the deadline.
  * After the deadline nothing is sent (it is no longer advance). Closed jobs are silent.
  * Quiet hours (owner decision 2026-12-07, drift row 69): inside quiet hours the warning is held
- * only when the quiet window ends before the deadline; it is then given at the first step after
- * quiet hours. When the deadline falls inside the quiet window, it is given at the next step, even
+ * only when the quiet window ends at least 1 hour before the deadline; it is then given at the first step after
+ * quiet hours. Otherwise (less than 1 hour to spare, a starting value) it is given at the next step, even
  * in quiet hours: never too late, though it may come hours before the deadline. The kit acts only
  * when the agent takes a step, so no exact time is promised. Mute does not hold it.
  * `prelapse: false` turns it off (the job still counts as warned).

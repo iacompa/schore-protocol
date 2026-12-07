@@ -55,7 +55,8 @@ Stability: what may and may not change within protocol version `v1` is stated in
   (a starting value); otherwise it is given at the next step, even in quiet hours (spec 11 §5
   item 4). Both kits: `quietHoldsPrelapse` / `quiet_holds_prelapse`. Vectors `local-v1.json`:
   boundary cases at exactly 1 hour (held) and 59 minutes (given); the earlier first case
-  (5 minutes of spare) now expects the warning at once.
+  (5 minutes of spare) now expects the warning at once; one case gives the "less than an
+  hour" text.
 
 ### 2026-12-07: the pre-lapse warning and quiet hours (drift row 69, owner decision)
 
