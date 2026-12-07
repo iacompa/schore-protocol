@@ -42,6 +42,18 @@
             "string",
             "null"
           ]
+        },
+        "first_party_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger",
+          "description": "Jobs reported by sources that declared the tool first-party (spec 04 §3)."
+        },
+        "independent": {
+          "type": "boolean",
+          "description": "True once at least min_cohort counted jobs come from sources that are not first-party. Ranked lists use only independent scores."
+        },
+        "notice": {
+          "type": "string",
+          "description": "Present only on a non-production ledger (spec 07 §1)."
         }
       }
     },
@@ -58,6 +70,8 @@
         "completion_pct",
         "completion_range",
         "sources",
+        "first_party_jobs",
+        "independent",
         "avg_seconds",
         "avg_tokens",
         "tokens_measured_jobs",
@@ -149,6 +163,18 @@
         },
         "entry_url": {
           "type": "string"
+        },
+        "first_party_jobs": {
+          "$ref": "defs.schema.json#/$defs/safeInteger",
+          "description": "Jobs reported by sources that declared the tool first-party (spec 04 §3)."
+        },
+        "independent": {
+          "type": "boolean",
+          "description": "True once at least min_cohort counted jobs come from sources that are not first-party. Ranked lists use only independent scores."
+        },
+        "notice": {
+          "type": "string",
+          "description": "Present only on a non-production ledger (spec 07 §1)."
         }
       }
     }

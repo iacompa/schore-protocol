@@ -33,8 +33,9 @@ Status: draft, normative. Keywords as in 00 §1.
 1. Entry 1 MUST be `ledger_genesis`. Its body names `operator_key`, `name` (`"Schore"`),
    `environment` and `created_at`, and it is signed by `operator_key`. That key is the
    operator key for the whole chain.
-2. `environment` is `production` or `local-dev`. A reader MUST label every figure from a
-   `local-dev` chain as test data and MUST NOT present it as a measurement of real work.
+2. `environment` is `production`, `staging` or `local-dev`. A reader MUST label every
+   figure from a `staging` or `local-dev` chain as test data and MUST NOT present it as a
+   measurement of real work.
 3. A ledger publishes no score until a `formula_version` entry exists. A later
    `formula_version` MUST have a higher `version`; the latest in chain order applies
    (04 §9).

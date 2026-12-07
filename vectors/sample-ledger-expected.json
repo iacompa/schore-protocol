@@ -1857,6 +1857,8 @@
     "high": 89
    },
    "sources": 2,
+   "first_party_jobs": 0,
+   "independent": true,
    "avg_seconds": 63,
    "avg_tokens": 1090,
    "tokens_measured_jobs": 249,
@@ -1871,6 +1873,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1881,6 +1885,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1891,6 +1897,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1901,6 +1909,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1911,6 +1921,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1921,6 +1933,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-booking"
@@ -1931,6 +1945,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -1941,6 +1957,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -1951,6 +1969,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -1961,6 +1981,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -1971,6 +1993,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -1988,6 +2012,8 @@
     "high": 95
    },
    "sources": 1,
+   "first_party_jobs": 27,
+   "independent": false,
    "avg_seconds": 60,
    "avg_tokens": 1217,
    "tokens_measured_jobs": 13,
@@ -2002,6 +2028,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-crm"
@@ -2012,6 +2040,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2022,6 +2052,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2032,6 +2064,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 6,
+   "first_party_jobs": 6,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2042,6 +2076,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2052,6 +2088,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2062,6 +2100,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2072,6 +2112,8 @@
    "rated": false,
    "status": "not yet rated",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": "https://schore.ai/tools/sample-payments"
@@ -2082,6 +2124,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2092,6 +2136,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2102,6 +2148,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2112,6 +2160,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2122,6 +2172,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2132,6 +2184,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null
@@ -2142,6 +2196,8 @@
    "rated": false,
    "status": "unknown tool",
    "verified_jobs": 0,
+   "first_party_jobs": 0,
+   "independent": false,
    "min_cohort": 20,
    "as_of": "2026-03-01T00:00:00Z",
    "entry_url": null

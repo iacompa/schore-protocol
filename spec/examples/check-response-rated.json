@@ -11,6 +11,8 @@
     "high": 89
   },
   "sources": 2,
+  "first_party_jobs": 0,
+  "independent": true,
   "avg_seconds": 63,
   "avg_tokens": 1090,
   "tokens_measured_jobs": 249,

@@ -47,12 +47,14 @@ principles (§1).
 
 1. The response (schema `schemas/check-response.schema.json`) is one of:
    - **rated**: `tool`, `job`, `rated: true`, `label`, `score`, `verified_jobs`,
-     `completion_pct`, `completion_range`, `sources`, `avg_seconds`, `avg_tokens`,
+     `completion_pct`, `completion_range`, `sources`, `first_party_jobs`, `independent`
+     (04 §3), `avg_seconds`, `avg_tokens`,
      `tokens_measured_jobs`, `recall` (a sentence, or `null`), `as_of`,
      `formula_version`, `entry_url`;
    - **not rated**: `tool`, `job`, `rated: false`, `status` (`not yet rated` or
-     `unknown tool`), `verified_jobs`, `min_cohort`, `as_of`, `entry_url` (`null` for
-     an unknown tool).
+     `unknown tool`), `verified_jobs`, `first_party_jobs`, `independent`, `min_cohort`,
+     `as_of`, `entry_url` (`null` for an unknown tool).
+   - Either form also carries `notice` when the ledger is not `production` (§1).
 2. A missing `tool` or `job` parameter is a 400 error.
 3. SAMPLE responses: `spec/examples/check-response-*.json`.
 

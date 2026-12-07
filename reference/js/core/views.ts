@@ -107,9 +107,10 @@ export function check(L: Ledger, tool: string, job: JobType, asOf: string, base:
   const s = known ? toolScore(L, tool, job, asOf) : null;
   const url = `${base}/tools/${tool}`;
   if (!s || !s.rated)
-    return { tool, job, rated: false, status: known ? 'not yet rated' : 'unknown tool', verified_jobs: s?.verified_jobs ?? 0, min_cohort: L.formula!.min_cohort, as_of: asOf, entry_url: known ? url : null };
+    return { tool, job, rated: false, status: known ? 'not yet rated' : 'unknown tool', verified_jobs: s?.verified_jobs ?? 0, first_party_jobs: s?.first_party_jobs ?? 0, independent: s?.independent ?? false, min_cohort: L.formula!.min_cohort, as_of: asOf, entry_url: known ? url : null };
   return {
     tool, job, rated: true, label: s.label, score: s.score, verified_jobs: s.verified_jobs, completion_pct: s.completion_pct, completion_range: s.completion_range, sources: s.sources,
+    first_party_jobs: s.first_party_jobs, independent: s.independent,
     avg_seconds: s.avg_seconds, avg_tokens: s.avg_tokens, tokens_measured_jobs: s.tokens_measured_jobs,
     recall: s.recall ? `version ${s.recall.version} is under a recall notice (scores dropped vs ${s.recall.previous_version})` : null,
     as_of: asOf, formula_version: L.formula!.version, entry_url: url,
