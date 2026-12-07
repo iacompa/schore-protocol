@@ -4,6 +4,43 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 
 ## v1.0-draft — unreleased
 
+Stability: what may and may not change within protocol version `v1` is stated in
+`spec/10-governance-and-versioning.md` §1 item 5.
+
+### 2026-12-07: conformance runner, compatibility criteria, Python kit, event mappings
+
+No normative rule changed; no vector, schema or sample-ledger byte changed.
+
+- **Stability note** (spec 10 §1 item 5). Restates §1 items 2–4: what may change within
+  `v1` and what may not, and that a draft can still change in place.
+- **Governance** (`GOVERNANCE.md`). Names the maintainers (IA COMPA LLC) as the ones who
+  decide; states that rankings are never for sale, scores are never pay-to-improve, and
+  formula changes are always public and versioned.
+- **Conformance runner** (`tools/conformance/run.mjs`, `npm run conformance`). Runs the
+  checks of spec 08 in one command with PASS/FAIL and a non-zero exit on failure. By
+  default it checks the reference implementations of all five classes; with
+  `--vectors`, `--verifier` and `--scorer` it checks another implementation's Verifier
+  and Scorer through command contracts (`tools/conformance/README.md`, with GitHub
+  Actions and GitLab CI snippets). The Scorer check compares 83 values of the expected
+  file and reports the 1,481 it does not compare. Tests: `tests/conformance.test.mjs`,
+  with deliberately broken stand-ins that must fail.
+- **`COMPATIBLE.md`**: what an implementation must pass to call itself
+  Schore-compatible, how a claim names its class and text version, and what does not
+  count.
+- **Agent kit.** `kit/schore.mjs check <tool> <job_type>` (and `check()`): the check
+  call in one command. New Python kit `kit/python/schore_kit.py` (standard library
+  only): `check`, `countersign`, `auto_countersign`, opening the JS kit's key file.
+  JSDoc-typed example `kit/examples/quickstart.mjs`. Cold-start section in
+  `kit/README.md`. Tests: `tests/kit-cold-start.test.mjs`,
+  `kit/python/test_schore_kit.py`.
+- **Event mappings** (`examples/event-mappings/`, SAMPLE). GitHub and GitLab CI, merge
+  and deployment events mapped to receipt fields, with the fields dropped and why. No
+  v1 job type or profile fits this work; the README says so and a test checks it.
+- **Spec structure test** (`tests/spec-structure.test.mjs`): every spec document has
+  numbered sections in order, and every `NN §x.y` reference resolves (376 references
+  before this change and 437 after, 0 broken both times).
+- Licence: `LICENSE-docs` names `examples/` and `COMPATIBLE.md` explicitly.
+
 ### 2026-12-07: job terms, a window the parties choose, first-party label
 
 Made before the reference production ledger held any receipt, so no existing entry is
