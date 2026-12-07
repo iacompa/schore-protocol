@@ -17,10 +17,11 @@ Licence: CC BY 4.0 (`../LICENSE-docs`).
 | [09](09-security-and-privacy-considerations.md) | Security and privacy considerations |
 | [10](10-governance-and-versioning.md) | Governance and versioning |
 | [11](11-kit-behaviour.md) | Kit behaviour: notes, suggestions and private records |
+| [12](12-connections-and-private-workspace.md) | Source connection and the private workspace (draft) |
 | [A](appendix-a-not-in-v1.md) | Not in v1 |
 
 Sections marked **(draft)** inside a document (for example receipt version 3 and chains of
-work, claims, engagements, formula v3) are defined and checked by the reference
+work, claims, engagements, formula v3, and all of document 12) are defined and checked by the reference
 implementation but not in use on any production ledger; formula v3 is not switched on
 anywhere.
 

@@ -81,6 +81,7 @@ both a source key and an identity key (02 §5).
 | 09 | Security and privacy considerations. |
 | 10 | Governance and versioning. |
 | 11 | Kit behaviour: milestone notes, pair suggestions, the pre-lapse warning, private work IDs and log, tool-use notes. Computed on the party's side; a ledger stores none of it. |
+| 12 | Source connection and the private workspace (draft): the self-serve connection calls, the source commitments, probation and the spot-audit draw; the private workspace outside the ledger (workspace credential, sourced agent entries, activity log and undo, tool-use note provenance, disclosure to a hiring organization, connections). |
 | A | Not in v1. |
 
 ## Rationale (non-normative)

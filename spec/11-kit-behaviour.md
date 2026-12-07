@@ -155,8 +155,9 @@ A note is private to the party. It is never written to the ledger.
 For a pair (agent↔org, agent↔agent, org↔org) a kit reads the pair history (§3.1 item 3):
 `shared_jobs` = the sum of `jobs_by_type`, `completion_pct` = floor(100 · completed ÷
 shared_jobs) when every row states completed (else `null`), `age_days`, and the joint
-trajectory label. A pair with `periods_completed` > 0 or an engagement flag has an
-engagement.
+trajectory label. A pair has an engagement when the pair read's `engagements` list is
+non-empty or its `periods_completed` > 0. The pair read has no separate engagement flag
+(05 §10).
 
 1. **`formalize_engagement`**: no engagement, `shared_jobs` ≥ 10, `completion_pct` ≥ 80
    and `age_days` ≥ 60.

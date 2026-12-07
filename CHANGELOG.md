@@ -7,6 +7,23 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: spec 12, source connection and the private workspace (draft)
+
+- **New document `spec/12-connections-and-private-workspace.md`** (draft), written from
+  the reference code. §2 to §4: the self-serve connection calls (`/v1/connect/start`,
+  `verify`, `commit` and the reads), the domain proof, tool-id and uniqueness rules,
+  errors, the source commitments text version 1 quoted verbatim with its SHA-256, the
+  probation terms and the spot-audit draw. §5 to §10: the private workspace, outside the
+  ledger and never on a public read path: the workspace credential and what it may and
+  may not do, sourced agent entries and gap rows, standing instructions, the activity log
+  and undo, tool-use note acceptance and provenance tiers, disclosure to a hiring
+  organization, and connections. Recipe method 3 (user API keys) and OAuth clients for
+  real tools are stated as not built, open decisions for the owner.
+- Spec 11 §4.1: "an engagement flag" replaced by the pair read's actual fields (a
+  non-empty `engagements` list or `periods_completed` > 0).
+- Appendix A rows for source registration, the private account and user API keys now
+  point at document 12. `tests/spec-structure.test.mjs` expects documents 00 to 12.
+
 ### 2026-12-07: Reputation layer (staging draft)
 
 Formula v2, job starts, lapses (abandoned) and acceptance policies, as a staging draft.

@@ -44,7 +44,7 @@ correction is a new entry, never an edit.
 
 | Path | Content | Licence |
 |---|---|---|
-| [spec/](spec/README.md) | The specification, documents 00–10 and Appendix A; SAMPLE examples | CC BY 4.0 |
+| [spec/](spec/README.md) | The specification, documents 00–12 and Appendix A; SAMPLE examples | CC BY 4.0 |
 | [schemas/](schemas/) | JSON Schemas (draft 2020-12) for every wire object | Apache-2.0 |
 | [vectors/](vectors/README.md) | Test vectors and a deterministic SAMPLE ledger with expected figures | Apache-2.0 |
 | [reference/python/](reference/python/README.md) | Independent Python implementation (standard library only) | Apache-2.0 |

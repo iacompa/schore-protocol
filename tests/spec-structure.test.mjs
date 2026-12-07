@@ -108,7 +108,7 @@ export function crossReferences(root = ROOT) {
 
 test('every numbered spec document has numbered "##" sections, in order', () => {
   const docs = specDocs();
-  assert.equal(docs.size, 12, 'documents 00 to 11');
+  assert.equal(docs.size, 13, 'documents 00 to 12');
   for (const f of readdirSync(SPEC).filter((f) => f.endsWith('.md'))) assert.ok(/^\d{2}-/.test(f) || UNNUMBERED.has(f), `unexpected spec file ${f}`);
   assert.deepEqual(numberingProblems(docs), []);
 });

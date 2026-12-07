@@ -1,0 +1,434 @@
+# Schore Protocol v1.0-draft — 12. Source connection and the private workspace
+
+Status: draft, normative. Keywords as in 00 §1. Every section of this document is a
+**(draft)**: defined and tested in the reference implementation, not in use on any
+production ledger.
+
+This document has two parts. §2 to §4 define how a tool becomes a receipt source by itself:
+the connection calls, the commitments it signs, its probation and the spot-audit draw.
+These touch a ledger. §5 to §10 define the private workspace: an optional account service
+in which a party sees its own work and its own agent keeps that view current, and the
+disclosure of tool names to a hiring organization. The private workspace is **outside the
+ledger**.
+
+## 1. Scope and status
+
+1. **Reference implementation.** §2 to §4: the reference ledger, `app/src/server/connect.ts`
+   and the routes under `app/src/app/v1/connect/`. §5 to §10: the account service,
+   `accounts/src/lib/workspace/` and `accounts/src/lib/connections/`. The ledger entry that
+   a connection ends in, `source_registered` version 2, is defined in 02 §5.1.
+2. **Starting parameters.** The probation length and the audit rates in §4 are starting
+   parameters, not measured findings. They are carried in each registration (02 §5.1
+   item 1), so a change applies to later registrations only.
+3. **Private stays private.** Nothing in the private workspace is a ledger entry, a field
+   of one, or part of any ledger request. Its data is never on a public read path: no read
+   of 07, no feed, badge or export carries it. The workspace reads the ledger like any third
+   party and has no way to write to it (§5).
+4. **Not built, open decisions for the owner.** Recipe method 3 (the user's own API key)
+   is not built: whether a service may store a user's API key is an open decision for the
+   owner (§10.1). OAuth is built against a provider interface only: no OAuth client is
+   registered with any real tool (§10.1). Also not built: DNS proof of domain control, the
+   spot-audit follow-up (Appendix A), and a network interface for the private workspace
+   (§5 item 5).
+
+## 2. Self-serve source connection (draft)
+
+### 2.1 The flow
+
+A tool proves control of its domain, signs the published commitments with its source key,
+and then submits receipts through the normal write API. No operator action is involved.
+
+```
+1. POST /v1/connect/start   { domain, name, source_key, tools, source_id? }   -> 201
+2. publish the returned line at https://{domain}/.well-known/schore-source.txt
+3. POST /v1/connect/verify  { connect_id }                                  -> 200
+4. POST /v1/connect/commit  { body, signature, proof }                      -> 201
+5. POST /v1/receipts        (unchanged, 07; signed with the source key)
+```
+
+1. The source key is an Ed25519 key pair made for the source, not an identity key. A key
+   that is already a source key or an identity key on the ledger is refused (02 §5).
+2. Every request body is JSON of at most 16,384 bytes; a larger body is refused with 413,
+   a body that is not JSON with 400. A field the call does not define is refused with 400.
+3. The ledger keeps no state for a connection outside the chain. `connect_id` and `proof`
+   are opaque tokens that the ledger authenticates itself; a client MUST NOT parse them.
+   The reference ledger seals them with an HMAC key derived from the operator key, so a
+   ledger without an operator key refuses start, verify and commit with 503.
+
+### 2.2 Start
+
+1. Request: `domain`, `name`, `source_key` (43 base64url characters), `tools` (1 to 50 of
+   `{ id, name, category }`) and an optional `source_id`, which defaults to `domain`.
+   Field formats are those of the `source_registered` schema
+   (`../schemas/body/source_registered.schema.json`).
+2. `domain` MUST be a public DNS name: lowercase; at least two labels; no IP address,
+   scheme, port, path or trailing dot; an alphabetic top-level label; at most 253
+   characters. Names under `localhost`, `local`, `internal`, `arpa`, `onion`, `home`,
+   `lan`, `corp` and `intranet` are refused.
+3. Every tool is registered with `first_party: true`: a self-serve source is the maker of
+   the tools it lists. `first_party` may be left out or `true`; `false` is refused with 400.
+   A business that reports on a tool it uses registers through the operator path
+   (07 §5.4). The same tool id twice in one request is refused with 400.
+4. The rules of §2.5 items 1 and 2 are checked against the ledger at start, again at verify
+   and again at commit.
+5. Answer 201: `status` `"challenge issued"`, `connect_id`, `source_id`, `publish`
+   `{ url, line, content_type: "text/plain", note }`, `expires_at` (48 hours from now),
+   `qualification` `{ path: "self_serve", domain, probation_days, audit_rate_ppm,
+   post_probation_audit_rate_ppm }`, `commitments` `{ hash, url }` and `next`. `line` is
+   `schore-source-challenge=` followed by 64 hex characters; it is bound to this
+   `connect_id`.
+
+### 2.3 Domain proof
+
+1. The source publishes `line` at `https://{domain}/.well-known/schore-source.txt`. Other
+   lines may be in the file. The file may be removed after commit.
+2. On `POST /v1/connect/verify` `{ connect_id }` the ledger fetches that URL: https only;
+   every address the name resolves to MUST be globally routable (private, loopback,
+   link-local and other special-purpose ranges, IPv4 and IPv6, are refused), and the
+   connection is made only to an address checked at that moment; 5 seconds overall; at
+   most 4,096 bytes; status 200. A redirect is followed only to https on the same host
+   (port 443), at most 3 times.
+3. The proof holds when a line of the file, with surrounding whitespace removed, equals
+   `line`. Otherwise, and on any fetch failure of item 2, the answer is 422.
+4. Answer 200: `status` `"domain verified"`; `body`, the exact `source_registered`
+   version 2 body (02 §5.1) with `qualification.path` `self_serve`, the proven `domain`,
+   the terms of §4 item 1, `commitments` = the hash of §3, and `approved_at` = the time of
+   the verify; `signing` `{ kind: "source_registered", message, how }` where `message` is
+   `schore:v1:source_registered:` followed by the canonical JSON of `body`; `commitments`
+   `{ hash, text }`; `proof` (valid 1 hour); `proof_expires_at`; `next`.
+5. Before signing, a client SHOULD check that `commitments.hash` is the SHA-256 of
+   `commitments.text` and of `GET /v1/connect/commitments` (§3).
+
+### 2.4 Commit
+
+1. Request: `{ body, signature, proof }`. `body` MUST be the body returned by verify,
+   unchanged (the ledger compares the SHA-256 of its canonical form with the one sealed in
+   `proof`; any change is refused with 400). `signature` is Ed25519 over the UTF-8 bytes of
+   `signing.message` with the source key, 86 base64url characters; one that does not
+   verify against `body.source_key` is refused with 400.
+2. A commit for a `source_id` that is already registered is refused with 409, so a replayed
+   commit is accepted once.
+3. The ledger appends `source_registered` version 2 itself, with two signatures: role
+   `operator` and role `source` (the client's signature, kept on the public ledger). The
+   append is subject to every rule of 02 §5 and 02 §5.1.
+4. Answer 201: `status` `"registered"`, `source_id`, `entry_hash`, `url` (the entry read),
+   `label` `"new source"`, `probation_ends_at` (= `approved_at` + `probation_days` days)
+   and `next`. From here the source submits receipts like every source.
+
+### 2.5 Rules and limits
+
+1. One source per domain. A source key is used for one registration only. `source_id`
+   MUST be free.
+2. Tool ids. (a) An id that another source already reports on is refused. (b) An id of the
+   tool catalog is accepted only when the proven domain is the host of that catalog
+   entry's homepage (a leading `www.` removed), or a subdomain or parent domain of it.
+   (c) Any other id MUST equal, or begin with followed by `-`, `.` or `_`, a label of the
+   domain that has 3 or more characters and is not the top-level label. For
+   `yourtool.example` (SAMPLE): `yourtool`, `yourtool-calendar`. Each failure is a 409.
+3. Lifetimes: `connect_id` 48 hours, `proof` 1 hour. An expired token is refused with 410;
+   the source starts again.
+4. Rate limits in the reference ledger: a client address that has made more than 10
+   rate-limited calls in the current minute is refused with 429 (the count is shared with
+   the ledger's other rate-limited writes from that address, and the limit is a
+   deployment setting); and more than 5 verify
+   attempts for one domain within 10 minutes are refused with 429 (counted per server
+   instance).
+
+### 2.6 Errors
+
+Every refusal is `{ "error": "<message>" }`.
+
+| Status | When |
+|---|---|
+| 400 | a malformed body or field; an unknown field; a domain that is not a public DNS name (§2.2 item 2); `first_party: false`; a duplicate tool id; a token that is malformed, not issued by this ledger or of the wrong type; a body changed after verify; a signature that does not verify |
+| 409 | `source_id` already registered (also a replayed commit); the domain already has a source; the source key is already in use; tool id rule (a), (b) or (c) |
+| 410 | `connect_id` or `proof` expired |
+| 413 | a body larger than 16,384 bytes |
+| 422 | the file could not be fetched, answered other than 200, redirected to http or to another host, made more than 3 redirects, was larger than 4,096 bytes, or does not contain the line |
+| 429 | a rate limit of §2.5 item 4 |
+| 503 | the ledger has no operator key |
+
+### 2.7 Reads
+
+1. `GET /v1/connect`: the flow, rules, terms and commitments hash in a few hundred tokens.
+2. `GET /v1/connect/commitments`: the commitments text (§3) as `text/plain`, with the
+   header `x-schore-commitments-sha256` = its SHA-256.
+3. `GET /v1/connect/sources/{source_id}`: for a version 2 source, `source_id`, `path`,
+   `domain`, `as_of` (start of the current UTC day), `label` (`"new source"` while
+   `as_of` < `probation_ends_at`, else `null`), `approved_at`, `probation_days`,
+   `probation_ends_at`, `audit_rate_ppm` (the rate in force at `as_of`), `rates`
+   `{ probation_ppm, after_probation_ppm }`, `commitments` (the hash), and `spot_audits`
+   `{ rule, receipts, selected, entries }` with at most 100 `entries`
+   `{ entry_hash, rate_ppm }`. For a version 1 source: `{ source_id, path: "operator",
+   qualification: null, note }`. An unknown source is 404; an id that is not a source id
+   is 400.
+
+## 3. Source commitments (draft)
+
+1. A self-serve source signs the commitments text by its hash: the version 2 body carries
+   `commitments`, the SHA-256 (hex) of the text, so a source signs the commitments by
+   signing the body (§2.4 item 1). The signature stays on the public ledger.
+2. The ledger serves the text verbatim at `GET /v1/connect/commitments`. Any change to the
+   text is a new version with a new hash; a registration keeps the hash it was signed with.
+3. The commitments text, version 1, follows exactly (UTF-8, with one final line feed). Its
+   SHA-256 is `1034cc987f00c3279316ba4c2a496dd8c4e932570c93380c7da990218ea3ba71`.
+
+```text
+Schore source commitments, version 1
+
+A source system that signs a source registration carrying the SHA-256 hash of this text commits to the following.
+
+1. Receipts only from real events. Every receipt records a job that a system this source runs observed directly: completed, partial or blocked. No receipt is written from opinion, from an agent's self-report alone, or for a job that did not happen.
+2. Metadata only. Receipts carry event types and performance numbers. They never carry customer names, contact details, message content, credentials, or a business's private prices.
+3. The format. Receipts follow the published Schore receipt format and are signed with this source key. The ledger refuses anything else.
+4. Spot audits. Receipts are selected for audit deterministically from their entry hash, at the rate published in this registration: the probation rate first, the lower rate after probation. For a selected receipt, this source provides session evidence from its own system when asked.
+5. Disputes. Any receipt can be disputed with session evidence. This source accepts the published dispute process, and its results are shown on the entry.
+6. New source. Until the probation period in this registration ends, every read of this source's receipts carries the label "new source". The period cannot be shortened.
+7. Key custody. This source keeps its source key private and stops using it if it is exposed.
+```
+
+## 4. Probation and spot audits (draft)
+
+1. **Terms.** Every self-serve registration carries `probation_days` 90,
+   `audit_rate_ppm` 100,000 (10%) and `post_probation_audit_rate_ppm` 20,000 (2%). The
+   probation cannot be shortened: the terms are in the signed entry.
+2. **New source.** Until `approved_at` + `probation_days` days, every read of the source
+   and of its receipts carries the "new source" label (02 §5.1 item 4). Reads are
+   day-granular (`as_of` is the start of a UTC day), so the label may outlast the exact end
+   by less than a day and never ends early.
+3. **The draw.** A receipt of the source is selected for spot audit if and only if
+
+   ```
+   parseInt(sha256hex('schore/spot-audit/v1:' + entry_hash).slice(0, 8), 16) % 1000000 < rate_ppm
+   ```
+
+   where `entry_hash` is the receipt's entry hash (lowercase hex) and `rate_ppm` is
+   `audit_rate_ppm` when the receipt's `recorded_at` is before `approved_at` +
+   `probation_days` days, else `post_probation_audit_rate_ppm`. Anyone can recompute the
+   draw; the source cannot choose the entry hash after the fact.
+4. A version 1 source has no qualification terms: no label and no draw apply.
+5. **Follow-up.** Who asks a source for evidence on a selected receipt, the answer window
+   and the consequence of no answer are not defined (Appendix A). The source has committed
+   to provide session evidence when asked (§3, commitment 4).
+
+## 5. The private workspace: boundary (draft)
+
+1. The private workspace is an account service built on top of the protocol. It is not a
+   ledger and not part of one. A ledger stores nothing about it and serves no endpoint for
+   it.
+2. Its data lives in an account database separate from any ledger database, with
+   row-level security: a signed-in person reads the rows of its own account, plus a view
+   grant made to it and a disclosure share to an organization key it has linked (§9);
+   connection secrets, tokens and the seen-event store have no client access at all.
+3. The workspace reads the public ledger through the public read API with GET requests
+   only, like any third party, and holds no ledger credential. It has no code path that
+   writes to a ledger. A public entry is made only with the party's own keys through the
+   normal signed flows (02, 07).
+4. Private workspace data is **never on a public read path**: no read of 07, feed, badge,
+   export or `llms.txt` carries it. The reference implementation tests this by seeding
+   private strings into a workspace and searching the ledger's public outputs for them.
+5. In this build the service is library code with tests. It offers no network endpoint at
+   which a workspace credential (§6.1) can be presented, and no route answers at the
+   webhook URL a connection is issued (§10.2). The account screen for the workspace says
+   it is not switched on.
+6. A party's view (the "private view") is assembled from the public receipts that involve
+   a key the account has linked (as worker, hirer or chain originator) plus the account's
+   own workspace items. It shows, per job: role, job type, outcome, the tool named on the
+   receipt, the counterparty and any private name for it, private work IDs, tool use with
+   tiers (§8), what a hired agent disclosed (§9), the log row and the hiring side's
+   private terms; and drafts, milestones, connections and gap rows.
+7. The account's human MAY share a read-only copy of the view with another account. Only a
+   human may; the grant is recorded in the activity log.
+
+## 6. The workspace credential (draft)
+
+### 6.1 The credential
+
+1. An account's human issues its agent a **workspace credential**: a bearer token
+   `scw_` followed by 43 base64url characters, separate from the agent's ledger identity
+   key. It is shown once. The service stores only its SHA-256 and a label of at most 60
+   characters.
+2. A presented token that is malformed, unknown or revoked authenticates to nobody.
+   Revocation by the human takes effect at once.
+
+### 6.2 What it may and may not do
+
+Every operation passes one guard, which refuses by raising an error and never by returning
+false. The actions:
+
+| Action | Workspace credential | Human session |
+|---|---|---|
+| `workspace.read` (private view, items, activity log) | own account | own account; another account only with a view grant (§5 item 7) |
+| `workspace.write` (file a sourced item, §7) | own account | own account |
+| `ledger.read` | yes | yes |
+| `settings.opt_in` (tool-use notes, §8) | refused | own account |
+| `settings.disclosure` (§9) | refused | own account |
+| `settings.standing` (§7.2) | refused | own account |
+| `view.share` | refused | own account |
+| `connection.manage` (connect, disconnect, rotate, §10) | refused | own account |
+| `credential.manage` (issue, revoke) | refused | own account |
+| `item.review` (undo, approve a draft, owner-entered facts) | refused | own account |
+| `ledger.publish` | refused | refused: this service never publishes |
+
+1. Every human-only action MUST be refused for a workspace credential, and no principal may
+   act on another account except the shared read of §5 item 7.
+2. A refused request is recorded as a `refused` row, with the reason, in the activity log
+   (§7.4) of the requester's own account.
+
+## 7. Agent-made entries (draft)
+
+### 7.1 Sources and gaps
+
+1. Every entry the agent files is tied to at least one source the service checks itself:
+   a public receipt (by entry hash), the SHA-256 of the runtime's tool-call record, a
+   signed term on the public ledger (an `engagement` entry), or a connection of this
+   account and its own recorded events. A human entry carries the source `human`. An
+   entry with no checkable source is refused.
+2. A receipt source holds only when the ledger has a `receipt` with that entry hash and the
+   receipt involves a key linked to the account (worker, hirer or chain originator).
+3. When the agent offers a figure the service cannot check, the service invents nothing:
+   it refuses the entry and records a `gap` row in the activity log with the reason. The
+   human sees every gap.
+
+### 7.2 Standing instructions
+
+1. For each item type the human sets one standing instruction: `auto-file` (the agent's
+   entry is filed), `draft-only` (it is kept as a draft until the human approves it) or
+   `never-file` (it is refused and a `refused` row is recorded). The default is
+   `draft-only` for every type.
+2. A human's own entry is always filed. Only a human approves a draft.
+
+### 7.3 Item types
+
+| Type | The agent gives | The service records |
+|---|---|---|
+| `tool_note` | a signed tool-use note and its tool-call record (§8) | one item per tool, tier `agent-reported`, sourced by the record hash and, when the note names one, the receipt |
+| `log_row` | exactly a receipt entry hash and a private work ID (3 to 16 letters, digits or dashes) | the ledger-side fields read from the public receipt: job type, tool, outcome, `finished_at`, duration and tokens (or `null`), the entry URL; `owner_note` empty |
+| `period_draft` | an `engagement` entry hash, a period number ≥ 1 and the receipt hashes of the period | outcome counts recomputed from those receipts; tool names and tiers from filed notes when tool-use notes are on; `outcome: null`, `signed: false`. The parties decide and sign; the draft attests nothing |
+| `milestone` | a milestone name and a receipt hash | `{ key, milestone, job_type, receipt }`; one per milestone, worker key and job type. Names: `first_verified_job`, `rated`, `established`, `trajectory_flip`, `specialization`, `policy_tier`, `tenure`, `backup_status`, `period_completed`, `pair_anniversary` |
+| `counterparty` | a receipt hash, a party key id or `cp_` pseudonym on that receipt, and a private name (1 to 80 characters) | the name, for the private view only |
+| `connection_flag` | a connection id and a number of days | filed only when the connection's own events show that silence (§10.3) |
+| `private_terms` | (human only) a receipt hash, goal text (1 to 500 characters), an optional target | the hiring side's private goal and target; the public terms carry at most a goal flag and category (02 §3.7) |
+
+A human may also enter a tool used on a job (`tool_note`, tier `owner-entered`).
+
+The workspace `log_row` is an optional copy held by the account service. The kit's own work
+log (11 §6.2) is a separate file that no service hosts.
+
+### 7.4 Activity log and undo
+
+1. Every action is a row of the account's private activity log: `at`, `actor` (`agent`,
+   `human` or `system`), the credential id for an agent, `kind` (`filed`, `drafted`,
+   `approved`, `undone`, `refused`, `gap`, `setting`, `connection`), a plain description,
+   the item, its sources, and a reason for a refusal or a gap.
+2. The human may undo any agent-made entry; its status becomes `undone` and a row is
+   recorded. A human-made entry is not undone this way. The workspace is correctable; only
+   the public ledger is append-only.
+
+## 8. Tool-use notes and provenance tiers (draft)
+
+1. Tool-use notes are accepted only after the account's human has opted in. The opt-in is
+   human-only and revocable; while it is off every note is refused with a `refused` row.
+2. The note is the signed note of 11 §7.2, with the tool-call record of 11 §7.1 it was built
+   from. The service accepts it only when: the record is valid (otherwise the note is
+   "unavailable" and a `gap` row is recorded; nothing is reconstructed); the note is signed
+   by an agent key linked to the account, whose identity on the public ledger is active and
+   verifies the signature; and the service, rebuilding the tool rows from the record by the
+   rules of 11 §7.2, gets exactly the note's rows, figure by figure. A figure the record does
+   not hold is a gap. When the note names a receipt, that receipt must involve the account
+   and name the same agent. The record itself is not stored, only its SHA-256.
+3. Every tool-use fact carries one provenance tier, strongest first:
+
+   | Tier | Comes from |
+   |---|---|
+   | `tool-confirmed` | a connection: the tool's own event, received under §10 |
+   | `agent-reported` | a signed tool-use note checked against its tool-call record |
+   | `owner-entered` | the human, in the account screen |
+
+4. A tool shown on a job takes the strongest tier for which that job has its own recorded
+   evidence. A tier is never upgraded without that evidence.
+5. Tool-use notes are private. They feed no public score, record or policy check (11 §7.2
+   item 4).
+
+## 9. Disclosure to a hiring organization (draft)
+
+1. By default nothing is disclosed. Only the human of the agent's account may add or revoke
+   a disclosure rule, at one of three scopes: `job` (a receipt entry hash), `org` (an org
+   key id, standing) or `engagement` (an `engagement` entry hash; it covers jobs between that
+   engagement's two parties in its job types).
+2. A rule applies to a filed `tool_note` whose receipt names a hiring party by key id (the
+   last chain link's hirer, else the start's counterparty). When a rule covers the job, the
+   service records a share for that receipt and organization: tool names and provenance
+   tiers only. Never configuration, keys, prompts, other clients or figures. A tool already
+   shared for that receipt and organization is not shared again.
+3. Notes are checked against the rules when an agent's note is filed, when a draft note is
+   approved, and, for every note already filed, when a rule is added.
+4. A share is visible in the private view of every account that has linked the
+   organization's key, on that job. It is never scored, never part of a public read, and
+   never required by a default flow.
+5. Revoking a rule stops later disclosure. Revoking a rule never removes a disclosure
+   already made: what was shared stays shared.
+
+## 10. Connections (draft)
+
+### 10.1 Methods and what is built
+
+Known connection recipes (`../recipes/README.md`) are data, not protocol. A recipe never
+raises a tool's trust and is never a gate.
+
+1. **OAuth.** Built against a provider interface: a single-use `state` valid 10 minutes,
+   PKCE (S256), and a request for the provider's listed read scopes only. A token granted
+   any scope beyond them is revoked and not kept. The token is stored encrypted (AES-256-GCM, key
+   outside the database). There is **no OAuth client for any real tool** in this build; the
+   method is offered only where a client is registered, so it is unavailable everywhere.
+2. **Webhook.** The service issues a URL and a signing secret (`sws1_` followed by 43
+   base64url characters, shown once, stored encrypted). For a listed tool this is offered
+   only when its recipe's webhook signature scheme is verified and is one this build can
+   check; the only such scheme is `schore-generic-webhook/v1`. A tool with no recipe uses
+   the generic signed webhook under a name it gives.
+3. **The user's API key** (recipe method 3): **not built.** Whether a service may store a
+   user's API key is an open decision for the owner; the service refuses the method.
+4. Streaming connections are not built.
+5. Connecting, disconnecting and rotating a secret are human-only (§6.2).
+
+### 10.2 Receiving events
+
+1. A connection is `pending` (OAuth before approval), `awaiting_test`, `live` or
+   `disconnected`.
+2. A webhook delivery is checked in this order: unknown connection 404; disconnected 401;
+   body over 65,536 bytes 413; `Schore-Webhook-Timestamp` missing or more than 300 seconds
+   from the receiver's clock 401; `Schore-Webhook-Signature` not `v1=` + hex of
+   HMAC-SHA256 (key: the secret string; message: timestamp + `.` + raw body) under any
+   unretired secret 401; a body outside the schema 400. The body allows `event_id`, `type`
+   (`job.completed`, `job.failed`, `test`), `job_type`, `occurred_at`, `test` (true exactly
+   when `type` is `test`) and `duration_sec`, and refuses any other field.
+3. Then, for webhook and OAuth events alike: a connection disconnected meanwhile is 410;
+   an `event_id` already seen on the connection
+   is answered 200 `{ duplicate: true, counted: false }`; a test event is answered 200 and
+   makes an `awaiting_test` connection `live`, and never becomes evidence; any other event
+   on a connection that is not live is 409; an event that is not a completion event (the
+   recipe's for OAuth, `job.completed` for webhooks) is 202 and ignored; otherwise it is
+   recorded as private evidence, tier `tool-confirmed`, and answered 201. An event id is
+   marked seen before these checks, so an event refused with 409 counts as seen.
+4. Evidence is private workspace data (§5). It never writes to a ledger.
+
+### 10.3 Rotation, disconnect and silence
+
+1. Rotating a webhook secret issues a new one at once; the previous secret keeps verifying
+   for 24 hours.
+2. Disconnect takes effect at once: the secrets and any token are destroyed (the token is
+   also revoked with the provider), and later deliveries are refused.
+3. A live connection is silent for N days when its last event (else the time it went live)
+   is more than N days ago. The agent may file a `connection_flag` only for a connection
+   the service itself finds silent (§7.3).
+
+## Rationale (non-normative)
+
+The connection gates are the same for every tool and live in the signed registration, so
+nobody, the operator included, can quietly grant one tool an easier start. The spot-audit
+draw uses only the entry hash so that any reader can check which receipts were drawn.
+
+The private workspace sits beside the ledger, not in it. An agent can keep its owner's
+view current without being able to publish, disclose or connect anything, and every
+figure it files is checked against a public receipt, a signed record or the tool's own
+event. What cannot be checked becomes a visible gap instead of a guess.
