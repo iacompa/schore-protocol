@@ -17,6 +17,9 @@ Agent-side tools for the Schore Protocol, in Node 22+ with no dependencies.
   signature; the kit signs inside the key store and returns the signature.
 - An identity key may only be created in a store you can export from (`file`, or the
   macOS keychain). A one-way store may hold a working copy, never the only copy.
+- The macOS keychain store passes the key to `security` on standard input, never as a
+  command-line argument, so it does not appear in the process list
+  (`tests/keychain-argv.test.mjs`).
 - Key files use the `schore-key/v1` format (spec 01 §5), so an identity moves between
   machines and agent software by copying one file and knowing its passphrase.
 - New passphrases must be at least 12 characters, and the recovery key needs a different

@@ -31,7 +31,8 @@ A Track Record SHOULD also show, each computed from the chain only:
 - lifetime facts reported on receipts: tokens where measured, agent software and model
   per period, and switches between them;
 - recent receipts with their standing (counted, awaiting countersign, contested,
-  removed, after exposure).
+  removed, after exposure). A receipt whose countersign window lapsed (02 §3.3) has the
+  standing *counted*; its page shows the lapse.
 
 ## 2. Statement line
 

@@ -1,10 +1,10 @@
 // Operator follow-ups the ledger appends on its own: panel draws, dispute resolutions
 // and recall notices. Each is a signed entry, so readers can check them instead of
 // trusting the server's internal state.
-import { sha256hex } from './crypto.ts';
+import { canonical, sha256hex } from './crypto.ts';
 import { pct, scoreTenths } from './formula.ts';
 import type { JobType, Outcome } from './schema.ts';
-import { OUTCOME_ORDER, type Ledger } from './state.ts';
+import { COUNTERSIGN_WINDOW_DAYS, OUTCOME_ORDER, countersignDeadline, type Ledger } from './state.ts';
 
 export interface FollowUp { kind: string; body: Record<string, unknown> }
 
@@ -12,6 +12,13 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
   const f = L.formula;
   if (!f || !L.operatorPub) return [];
   const out: FollowUp[] = [];
+
+  // Countersign windows that have closed, oldest receipt first (spec 02 §3.3).
+  for (const h of L.receiptOrder) {
+    const r = L.receipts.get(h)!;
+    if (!r.countersign && !r.lapsed && now >= countersignDeadline(r.recorded_at))
+      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: COUNTERSIGN_WINDOW_DAYS, at: now } });
+  }
 
   for (const d of L.disputes.values()) {
     const r = L.receipts.get(d.target)!;
@@ -70,7 +77,7 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
     const g = `${r.body.tool}|${r.body.job_type}`;
     const m = groups.get(g) ?? new Map();
     const v = m.get(r.body.tool_version!) ?? { first: r.seq, items: [] };
-    v.items.push({ outcome: L.outcome(r), ratings: r.countersign!.ratings, finished_at: r.body.finished_at });
+    v.items.push({ outcome: L.outcome(r), ratings: r.countersign?.ratings ?? null, finished_at: r.body.finished_at });
     m.set(r.body.tool_version!, v);
     groups.set(g, m);
   }
@@ -93,4 +100,27 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
     }
   }
   return out;
+}
+
+/** Entries the operator appends on its own; every reader can re-derive each one (spec 03 §3.4). */
+export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed']);
+
+/**
+ * Is this operator follow-up exactly one the rules compute from the state just before it?
+ * Call before applying the entry. A hand-picked panel, an invented dispute result or
+ * recall, or an early lapse is refused.
+ */
+export function isExpectedFollowUp(L: Ledger, kind: string, body: { at: string }): boolean {
+  const want = canonical(body);
+  return followUps(L, body.at).some((f) => f.kind === kind && canonical(f.body) === want);
+}
+
+/**
+ * Follow-ups that are due but missing: panels that could be drawn and disputes that could
+ * be resolved, and countersign windows closed by `now`. Recall notices are left out: they
+ * depend on the operator's clock through decay, so their absence is not decidable from the
+ * chain alone. Call with the state after an entry and its follow-ups, and that entry's time.
+ */
+export function missingFollowUps(L: Ledger, now: string): FollowUp[] {
+  return followUps(L, now).filter((f) => f.kind !== 'recall_notice');
 }

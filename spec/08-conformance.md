@@ -35,7 +35,7 @@ separately written implementations: `tests/vectors.test.mjs` (Node) and
 ## 3. Sample ledger and expected values
 
 1. `vectors/sample-ledger.ndjson` is a deterministic SAMPLE chain built by
-   `vectors/generate-sample-ledger.mjs` from fixed seeds. It contains every one of the 22
+   `vectors/generate-sample-ledger.mjs` from fixed seeds. It contains every one of the 23
    entry kinds and exercises every counting rule of 04 §1: agreeing and disagreeing
    countersigns, receipts without countersign, disputes resolved as `uphold`, `correct`
    and `remove`, an appeal, an exposure, a retirement, Ledger Test runs, a recall notice

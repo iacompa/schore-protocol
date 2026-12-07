@@ -38,7 +38,7 @@ the chain and recompute every number without asking anyone.
 | Term | Meaning |
 |---|---|
 | **entry** | One signed, hash-linked item in the chain (02 §1). |
-| **kind** | The type of an entry, one of the 22 kinds in 02 §3. |
+| **kind** | The type of an entry, one of the 23 kinds in 02 §3. |
 | **body** | The kind-specific object inside an entry; what the signatures cover. |
 | **receipt** | An entry of kind `receipt`: a receipt source's signed statement that one job finished. |
 | **countersign** | The agent's signed acknowledgement of a receipt, agreeing or disagreeing. |
@@ -71,7 +71,7 @@ both a source key and an identity key (02 §5).
 | Doc | Content |
 |---|---|
 | 01 | Identity and keys: key ids, enrollment, custody, rotation and recovery, the `schore-key/v1` file. |
-| 02 | Receipts and entries: envelope, the 22 kinds, canonical serialization, hashing, signing, authorization rules, the signer table, the metadata-only rule, private context. |
+| 02 | Receipts and entries: envelope, the 23 kinds, canonical serialization, hashing, signing, authorization rules, the signer table, the metadata-only rule, private context. |
 | 03 | Ledger and integrity: hash chain, genesis, export, checkpoints, mirrors, witnesses. |
 | 04 | Scoring: counting rules, formula v1 arithmetic, minimum cohort, completion ranges, labels. |
 | 05 | Agent Track Records and signed record statements. |

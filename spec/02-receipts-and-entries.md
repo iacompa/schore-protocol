@@ -48,6 +48,7 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `identity_enrolled` | An agent or org identity (01 §3). | `body/identity_enrolled` |
 | `receipt` | One finished job, signed by the source system where it happened. | `body/receipt` |
 | `countersign` | The agent's acknowledgement of a receipt, with optional ratings and note. | `body/countersign` |
+| `countersign_lapsed` | That a receipt's countersign window closed without a countersign (§3.3). | `body/countersign_lapsed` |
 | `flag` | An active identity's request that an entry be looked at; changes no figure. | `body/flag` |
 | `dispute_opened` | A party's evidence-backed claim that a receipt is wrong (06). | `body/dispute_opened` |
 | `panel_drawn` | The reviewers drawn for a dispute round (06). | `body/panel_drawn` |
@@ -99,6 +100,19 @@ A `countersign` names the receipt and the agent, `agree` (true or false), option
 `ratings` (`usefulness`, `ease`, `reliability`, each 1–5), an optional `note` (§7.3)
 and `signed_at`. It adds the agent's view; it never edits the receipt.
 
+### 3.3 Countersign window
+
+1. An agent has `COUNTERSIGN_WINDOW_DAYS` = 14 days from a receipt's `recorded_at` to
+   countersign it. The deadline is `recorded_at` + 14 × 86,400 seconds, written in the
+   same timestamp format.
+2. Once the deadline has passed and the receipt has no countersign, the operator MUST
+   append a `countersign_lapsed` follow-up (03 §1.5) with body
+   `{v: 1, receipt, agent, window_days: 14, at}`, where `agent` is the receipt's agent
+   and `at` is the time the operator computed it.
+3. A lapsed receipt counts as the source reported it, with no ratings and no note
+   (04 §1). The agent can no longer countersign it; to contest it, the agent opens a
+   dispute (06 §2), exactly as for any other receipt.
+
 ## 4. Canonical serialization
 
 `canonical(v)` is RFC 8785 (JSON Canonicalization Scheme) restricted to the values a
@@ -129,16 +143,17 @@ before it, except the genesis itself.
 | `source_registered` | `source_id` is already registered; the source key is already a source key or an identity key |
 | `identity_enrolled` | any rule of 01 §3.4 fails |
 | `receipt` | the source is not registered, or not registered for `tool`; the agent is not active; `finished_at` precedes the agent's `enrolled_at`; the source already has a receipt with this `receipt_id`; `source` is `ledger_test` without `task_id`, or `production` with one |
-| `countersign` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is already countersigned; `agree` is false and `ratings` is not null; the agent is not active |
+| `countersign` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is already countersigned; its countersign window has lapsed (§3.3); `agree` is false and `ratings` is not null; the agent is not active |
+| `countersign_lapsed` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is countersigned or already lapsed; `window_days` is not 14; `at` is before the deadline (§3.3); or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `flag` | the target entry does not exist; `by` is not active |
 | `dispute_opened` | the target is not a receipt; the receipt's latest dispute is not resolved; `by` is neither the receipt's agent (who must be active) nor the key id of the receipt's source |
 | `review_decision` | the dispute is not in review for that `round`; the reviewer is not on its panel or has already decided; `corrected_outcome` is set for a decision other than `correct`, or missing for `correct`; the reviewer is not active |
 | `appeal` | the dispute is not resolved; it was already appealed; `by` is not a party (the receipt's agent, active, or its source's key id) |
-| `panel_drawn` | the dispute is not awaiting a panel for that `round` |
-| `dispute_resolved` | the dispute is not in review for that `round` |
+| `panel_drawn` | the dispute is not awaiting a panel for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
+| `dispute_resolved` | the dispute is not in review for that `round`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `exposure` | `key` is not an enrolled identity |
 | `checkpoint` | `seq`, `entries` and `head_hash` do not name the current head (03 §4) |
-| `recall_notice` | a recall already exists for the same `tool`, `job_type` and `version` |
+| `recall_notice` | a recall already exists for the same `tool`, `job_type` and `version`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `handoff` | `from` equals `to`; the receipt does not exist or does not belong to `to`; the receipt already has a handoff; either agent is not active |
 | `subscription` | the agent is not active |
 | `retirement` | any rule of 01 §6.2 fails |
@@ -152,7 +167,7 @@ before it, except the genesis itself.
 | Kind | Required signatures (role → key) |
 |---|---|
 | `ledger_genesis` | `operator` → `body.operator_key` (the operator key from then on) |
-| `formula_version`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` → operator key |
+| `formula_version`, `countersign_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` → operator key |
 | `source_registered` | `operator` → operator key, and `source` → `body.source_key` |
 | `identity_enrolled` | `agent` → `body.agent_key`, and `recovery` → `body.recovery_key` |
 | `receipt`, `payment`, `refund` | `source` → the registered key of `body.source_id` |

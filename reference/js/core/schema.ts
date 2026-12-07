@@ -97,6 +97,7 @@ export const BODY: Record<string, Check> = {
   countersign: obj({ v: lit(1), receipt: hash, agent: keyId, agree: bool, ratings: nullable(ratings), note: nullable(note), signed_at: iso }),
   flag: obj({ v: lit(1), target: hash, by: keyId, reason: oneOf(['looks_wrong', 'possible_private_data', 'duplicate']), at: iso }),
   dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf(['outcome_wrong', 'not_my_job', 'measurement_wrong']), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
+  countersign_lapsed: obj({ v: lit(1), receipt: hash, agent: keyId, window_days: int(1, 365), at: iso }),
   panel_drawn: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewers: arr(keyId, 15), seed: hash, at: iso }),
   review_decision: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewer: keyId, decision: oneOf(['uphold', 'correct', 'remove']), corrected_outcome: nullable(oneOf(OUTCOMES)), at: iso }),
   dispute_resolved: obj({ v: lit(1), dispute: hash, round: int(1, 2), result: oneOf(['uphold', 'correct', 'remove']), corrected_outcome: nullable(oneOf(OUTCOMES)), decisions: arr(hash, 15), weights_ppm: arr(int(0, 1_000_000), 15), at: iso }),

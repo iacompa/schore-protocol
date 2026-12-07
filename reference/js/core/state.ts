@@ -35,6 +35,8 @@ export interface Receipt {
     ratings?: { usefulness: number; ease: number; reliability: number };
   };
   countersign?: Countersign;
+  /** Set when the agent let the countersign window close (countersign_lapsed entry). */
+  lapsed?: { hash: string; at: string };
   disputes: string[];
   flags: number;
   payment?: string;
@@ -50,6 +52,18 @@ export interface Dispute {
 }
 
 type Req = { role: string; pub: string };
+
+/**
+ * Countersign window (spec 02 §3.3). A receipt the named agent has neither agreed nor
+ * disagreed with this many days after it was recorded lapses: the operator appends a
+ * countersign_lapsed entry and the receipt counts as the source reported it, with no
+ * ratings. Silence can no longer keep a failed job out of an agent's record; an agent
+ * who disagrees after the window can still open a dispute with evidence.
+ */
+export const COUNTERSIGN_WINDOW_DAYS = 14;
+const DAY_MS = 86_400_000;
+/** The instant a receipt's countersign window closes. */
+export const countersignDeadline = (recordedAt: string) => new Date(Date.parse(recordedAt) + COUNTERSIGN_WINDOW_DAYS * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 export class Ledger {
   operatorPub: string | null = null;
@@ -91,22 +105,22 @@ export class Ledger {
 
   /** A receipt counts toward public numbers only when both sides agree and nothing open contests it. */
   counted(r: Receipt): boolean {
-    if (!r.countersign) return false;
+    if (!r.countersign && !r.lapsed) return false;
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
     if (last && last.status !== 'resolved') return false;
     if (last?.result?.result === 'remove') return false;
-    if (!r.countersign.agree && !last?.result) return false;
+    if (r.countersign && !r.countersign.agree && !last?.result) return false;
     const who = this.identities.get(r.body.agent);
     if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return false;
     return true;
   }
   /** Human-readable standing of a receipt. */
   standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'corrected' | 'removed' | 'after_exposure' {
-    if (!r.countersign) return 'awaiting_countersign';
+    if (!r.countersign && !r.lapsed) return 'awaiting_countersign';
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
     if (last && last.status !== 'resolved') return 'contested';
     if (last?.result?.result === 'remove') return 'removed';
-    if (!r.countersign.agree && !last?.result) return 'contested';
+    if (r.countersign && !r.countersign.agree && !last?.result) return 'contested';
     const who = this.identities.get(r.body.agent);
     if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return 'after_exposure';
     return last?.result?.result === 'correct' ? 'corrected' : 'standing';
@@ -184,6 +198,7 @@ export class Ledger {
         if (!r) return 'receipt not found';
         if (r.body.agent !== b.agent) return 'only the agent named on the receipt may countersign it';
         if (r.countersign) return 'receipt already countersigned';
+        if (r.lapsed) return `countersign window closed at ${r.lapsed.at}; the receipt now counts as reported. To contest it, open a dispute with evidence`;
         if (b.agree === false && b.ratings) return 'a disagreeing countersign carries no ratings';
         const i = active(b.agent, 'agent');
         return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
@@ -227,6 +242,16 @@ export class Ledger {
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
         return 'only a party to the dispute may appeal';
+      }
+      case 'countersign_lapsed': {
+        const r = this.receipts.get(b.receipt);
+        if (!r) return 'receipt not found';
+        if (r.body.agent !== b.agent) return 'lapse must name the receipt\'s agent';
+        if (r.countersign) return 'receipt already countersigned';
+        if (r.lapsed) return 'countersign already lapsed';
+        if (b.window_days !== COUNTERSIGN_WINDOW_DAYS) return `countersign window is ${COUNTERSIGN_WINDOW_DAYS} days`;
+        if (b.at < countersignDeadline(r.recorded_at)) return 'countersign window has not closed yet';
+        return op();
       }
       case 'panel_drawn': case 'dispute_resolved': case 'recall_notice': case 'exposure': case 'checkpoint':
         if (kind === 'panel_drawn') {
@@ -360,6 +385,9 @@ export class Ledger {
         this.receipts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, disputes: [], flags: 0 });
         this.receiptOrder.push(e.entry_hash);
         this.dedupe.add(`r:${b.source_id}:${b.receipt_id}`);
+        break;
+      case 'countersign_lapsed':
+        this.receipts.get(b.receipt)!.lapsed = { hash: e.entry_hash, at: b.at };
         break;
       case 'countersign':
         this.receipts.get(b.receipt)!.countersign = { hash: e.entry_hash, agree: b.agree, ratings: b.ratings, note: b.note, signed_at: b.signed_at };

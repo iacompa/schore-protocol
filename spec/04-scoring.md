@@ -24,10 +24,11 @@ on large cohorts.
 
 A receipt **counts** when all of these hold:
 
-1. It has a countersign (by the agent named on it; 02 §5 allows no other).
+1. It has a countersign (by the agent named on it; 02 §5 allows no other), or its
+   countersign window lapsed (02 §3.3).
 2. Its latest dispute, if any, is resolved.
 3. That resolution is not `remove`.
-4. The countersign agreed (`agree: true`), or the receipt has a resolved dispute. A
+4. The countersign, if any, agreed (`agree: true`), or the receipt has a resolved dispute. A
    disagreeing countersign makes the receipt *contested*; it counts only once a panel
    has ruled.
 5. The agent's key was not exposed before the job finished: if one or more `exposure`

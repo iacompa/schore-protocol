@@ -191,8 +191,12 @@ export const STORES = {
     available: () => platform() === 'darwin',
     put(role, der, meta) {
       if (platform() !== 'darwin') throw new Error('macos-keychain is only available on macOS');
-      // -U updates if present; the secret is passed to `security` directly, never printed.
-      execFileSync('security', ['add-generic-password', '-a', `${meta.key_id}:${role}`, '-s', this.service, '-l', `Schore ${role} key ${meta.key_id}`, '-w', der.toString('base64'), '-U'], { stdio: ['ignore', 'ignore', 'pipe'] });
+      // The secret goes to `security` on stdin (its interactive mode), never as a
+      // command-line argument: arguments are visible to every process on the machine.
+      // -U updates the item if present. Every value here is base64 or a key id, so the
+      // quoted line needs no escaping.
+      const line = `add-generic-password -a "${meta.key_id}:${role}" -s "${this.service}" -l "Schore ${role} key ${meta.key_id}" -w ${der.toString('base64')} -U\n`;
+      execFileSync('security', ['-i'], { input: line, stdio: ['pipe', 'ignore', 'pipe'] });
       return `keychain:${this.service}/${meta.key_id}:${role}`;
     },
     get(role, meta) {

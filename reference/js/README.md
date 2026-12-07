@@ -18,7 +18,7 @@ Licence: Apache-2.0 (`../../LICENSE`, `../../NOTICE`).
 | File | Does | Implements |
 |---|---|---|
 | `core/crypto.ts` | Canonical JSON (integers only), SHA-256, key ids, signing messages, Ed25519 verification, entry hashes | spec 01 §2; 02 §2, §4; 03 §1 |
-| `core/schema.ts` | Strict allow-list schemas for all 22 entry bodies and the 3 private contexts; the note screen | spec 02 §3, §3.1, §7, §7.3, §8 |
+| `core/schema.ts` | Strict allow-list schemas for all 23 entry bodies and the 3 private contexts; the note screen | spec 02 §3, §3.1, §7, §7.3, §8 |
 | `core/formula.ts` | Formula v1 parameters, decay, entry quality, score in tenths, the 95% completion range rounded outward, tier weights. All arithmetic is integer | spec 04 §2, §4, §5, §6.2, §9 |
 | `core/state.ts` | The ledger state machine: who must sign each kind, what must already exist, and how each entry folds into state; which receipts count; reviewer weight | spec 01 §3, §6, §7; 02 §5, §6; 04 §1; 06 §2–§5 |
 | `core/automation.ts` | Operator follow-ups the ledger appends itself: panel draws, dispute resolutions, recall notices | spec 06 §3, §4, §6 |

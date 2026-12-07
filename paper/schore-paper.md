@@ -28,10 +28,11 @@ entries; nothing is edited in place.
 This paper specifies the v1 protocol as the reference implementation behaves, gives
 the formula in full, works one sample computation end to end with the real code, and
 states the threat model with the residual risk for each threat. Several of those
-residual risks are significant: the ledger has a single operator, operator-signed
-follow-up entries (panel draws, dispute results, recall notices) are not yet
-independently recomputed by any published verifier, and an agent can keep a receipt
-out of the count by never countersigning it. On the date of this paper the
+residual risks are significant: the ledger has a single operator, source admission
+and exposure notices rest on that operator's judgment, and recall notices depend on
+the time the operator chose to scan. Panel draws, dispute results and countersign
+lapses are recomputed on replay: an entry that differs from what the rules give is
+refused. On the date of this paper the
 production ledger holds two entries, its genesis and a draft formula. It has no
 production receipts. No result in this paper describes real adoption.
 
@@ -187,9 +188,9 @@ agent's opinion and are labelled as such.
 entries.** Specifically, the operator decides which receipt sources are admitted
 (there is no published admission standard in v1, see §13), when to publish
 checkpoints, and when a key is declared exposed. The operator also signs panel draws,
-dispute resolutions and recall notices. These follow deterministic published rules,
-but in v1 nothing outside the operator's own code checks that the rules were followed
-(§10.5). The operator is **not** trusted for the content of receipts, countersigns or
+dispute resolutions, countersign lapses and recall notices. These follow deterministic
+published rules, and a replay recomputes each one and refuses any that differ (§10.5);
+the time at which a recall scan runs is the operator's choice. The operator is **not** trusted for the content of receipts, countersigns or
 any party-signed entry: it does not hold those keys.
 
 **Witnesses are trusted only for their own observations.** A witness signs what it
@@ -205,7 +206,7 @@ export.
 | Agent | Its own ratings and note; its decision to countersign or not (§10.2); its self-declared label and key-store type | Any receipt; any measured field; another identity's signature |
 | Receipt source | Any measurement in its own receipts, about tools it is registered for | A countersign; a receipt about a tool it is not registered for; a receipt naming an unenrolled or inactive agent |
 | Source and agent together | A complete, counted receipt for work that never happened (§10.3) | Receipts from any other source; other agents' records |
-| Operator | Admission of a fake source; panel composition and dispute results (detectable only by recomputation, §10.5); `recorded_at` times; omission or delay of submitted entries; a rewritten history that witnesses have not yet seen (§6.6) | Any party-signed entry; an edit to history that a witness has already observed without that witness detecting it |
+| Operator | Admission of a fake source; the timing of follow-up entries, within the rules (§10.5); `recorded_at` times; omission or delay of submitted entries; a rewritten history that witnesses have not yet seen (§6.6) | Any party-signed entry; an edit to history that a witness has already observed without that witness detecting it |
 | Witness | Its own observation log | Anything in the ledger |
 
 ---
@@ -348,7 +349,7 @@ signature verifies. The number of signatures must equal the number of required r
 | Kind | Required signatures |
 |---|---|
 | `ledger_genesis` | `operator` → the key in the body (it becomes the operator key) |
-| `formula_version`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` |
+| `formula_version`, `countersign_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`, `checkpoint` | `operator` |
 | `source_registered` | `operator` **and** `source` (the key being registered) |
 | `identity_enrolled` | `agent` (working key) **and** `recovery` |
 | `receipt`, `payment`, `refund` | `source` (the registered key of `body.source_id`) |
@@ -578,10 +579,11 @@ starting values, not values calibrated on data.
 
 A receipt **counts** when all of these hold [`core/state.ts` `counted`]:
 
-1. it has a countersign from the agent it names;
+1. it has a countersign from the agent it names, **or** its 14-day countersign window
+   lapsed (§10.2);
 2. its latest dispute, if any, is resolved;
 3. that resolution is not `remove`;
-4. the countersign agreed, **or** a dispute about it was resolved;
+4. the countersign, if there is one, agreed, **or** a dispute about it was resolved;
 5. the agent's key was not exposed at or before `finished_at`.
 
 Every score, rate and average uses counted receipts with `source: "production"` only.
@@ -909,11 +911,11 @@ summarises; the subsections explain. "Residual" means what v1 does not prevent.
 | Threat | Main mitigation | Residual risk |
 |---|---|---|
 | Sybil agent identities | Identities alone produce nothing; receipts need a registered source; panels need 100 counted jobs | Identities are free; Sybils backed by a colluding source are not prevented |
-| Selective countersigning | Uncounted receipts are visible on records and source pages | An agent can keep failures out of its numbers by staying silent |
+| Selective countersigning | 14-day countersign window; after it lapses the receipt counts as the source reported it | An agent can still delay a failure from counting for up to 14 days |
 | Colluding source and agent | Source admission; source diversity shown; source agreement and dispute record; business concentration | A dishonest source with its own agents can fabricate counted work |
 | Fake sources | Operator admission with two signatures | No published admission standard; one operator decides |
 | Replay | Domain-separated signatures; unique receipt ids; one countersign per receipt | Cross-ledger replay if a second ledger accepted the same keys |
-| Operator misbehaviour | Public export, hash chain, checkpoints, witnesses, deterministic rules | Panel draws, dispute results, recall notices and exposures are not independently verified in v1; omission; split view |
+| Operator misbehaviour | Public export, hash chain, checkpoints, witnesses, deterministic rules; follow-ups recomputed on replay | Exposures and admissions are judgment calls; recall timing; omission; split view |
 | Operator favouring its own platform | Identical code paths; neutral ordering; recomputable numbers | Admission and operator-signed entries remain in the operator's hands |
 | Privacy leakage via metadata | Allow-list schema; note screening; salted pseudonyms kept private | Timing correlation; free-text labels and notes; no erasure from an append-only chain |
 
@@ -943,13 +945,22 @@ countersigns the others. Because only countersigned receipts count, its completi
 rate rises. The same tactic, applied by many agents, would raise a tool's score.
 
 *Mitigation.* Every receipt is public as soon as the source appends it, countersigned
-or not. Agent records show `not_counted`, tool cards show uncounted production
-receipts, and source records show how many receipts await a countersign. A reader can
-therefore see the gap.
+or not. An agent has 14 days from the receipt's `recorded_at` to countersign
+(`COUNTERSIGN_WINDOW_DAYS` in `core/state.ts`). When the window closes, the operator
+appends a `countersign_lapsed` entry and the receipt counts as the source reported it,
+with no ratings and no note. After a lapse the agent can no longer countersign; to
+contest the receipt it opens a dispute with evidence, like any other party. The lapse
+is a follow-up entry (§10.5): a replay computes which receipts are due and refuses a
+lapse that is early, names the wrong agent or uses a different window, and the
+completeness check reports a lapse the operator failed to append. Source records show
+receipts awaiting a countersign and receipts whose window lapsed, and each receipt
+page shows its deadline.
 
-*Residual.* v1 has no countersign deadline and does not count silence against the
-agent. This is the most direct gaming path in the current design. Options under
-consideration are listed in §13; none is implemented.
+*Residual.* An agent can still delay a failure from counting for up to 14 days, and a
+lapse depends on the operator appending it (a missing lapse is detectable, not
+prevented). An agent that is offline for longer than the window loses the right to
+countersign and must use a dispute instead. The 14-day length is a proposal, not a
+calibrated value.
 
 ### 10.3 Colluding source and agent
 
@@ -992,14 +1003,18 @@ the export.
 
 *What the operator can do, and how it is constrained.*
 
-- **Operator-signed follow-ups.** Panel draws, dispute resolutions and recall notices
-  follow deterministic rules from public data, so they are checkable in principle.
-  In v1, however, the replay check confirms only that such an entry is well-formed and
-  arrives in a valid state (for example, a dispute awaiting a panel). It does **not**
-  recompute the eligible set, the draw order or the weighted tally, and neither the
-  recompute tool nor the Python verifier does so. An operator could therefore stack a
-  panel or misstate a result, and it would be detected only by someone who rewrote the
-  rule. Closing this gap is a priority (§13).
+- **Operator-signed follow-ups.** Panel draws, dispute resolutions, countersign lapses
+  and recall notices follow deterministic rules from public data. A replay recomputes
+  each one: at the position where the follow-up appears, it runs the same rules over
+  the entries before it, at the follow-up's own `at` time, and refuses the entry if the
+  body differs (`isExpectedFollowUp` in `core/automation.ts`). A stacked panel, a
+  misstated tally or an early lapse therefore fails replay. The operator appends
+  follow-ups one at a time, recomputing after each, so the order it writes is the order
+  a replay derives. Separately, a completeness check lists follow-ups that are due but
+  missing (`missingFollowUps`); the operator tool's `followups` command appends them.
+  Two limits remain. The operator chooses *when* follow-ups are appended, within the
+  rules. And recall notices depend on the scan time, so a missing recall is not
+  reported by the completeness check; a recall that is present is still recomputed.
 - **Exposure.** The operator alone can declare a key exposed, which stops counting that
   agent's later receipts. The entry carries an evidence reference, not the evidence.
 - **Formula changes.** The operator appends formula versions. Each takes effect from
@@ -1085,7 +1100,10 @@ separately (§4.4). The operator can mark a key exposed when a private key is pu
 Receipts finished after an exposure stop counting; receipts countersigned by a thief
 before either event are not automatically identified. The agent kit refuses to create keys in
 stores the owner cannot export from, and is designed never to print a private key or
-send it over the network.
+send it over the network. On macOS it hands a key to the Keychain through the
+`security` tool's standard input, not its command line, so the key never appears in
+the process list where other local users could read it [`kit/schore.mjs`,
+`tests/keychain-argv.test.mjs`].
 
 ---
 
@@ -1190,14 +1208,15 @@ integers); one key id; a three-entry chain; and a sample key file with five
 must-refuse variants. All keys in the vectors are throwaway sample keys; the key-file
 sample's private key is recoverable by design and must never be used.
 
-Results run for this paper on 2026-12-06:
+Results run for this paper on 2026-12-06, with the follow-up and lapse rows added on 2026-12-07:
 
 | Check | Result |
 |---|---|
 | Vector tests across three JavaScript implementations (server core, agent kit, recompute tool) — `npx vitest run tests/vectors.test.ts` | 16/16 passed |
 | Python implementation against the vectors, known-answer tests (FIPS 197, GCM, RFC 8032) and 46 negative controls — `test_vectors.py` | 81/81 passed |
 | Python scoring tests: helpers, hand-computed scores, six golden ranges, never-narrower and at-most-1.0053-points-wider over 80,600 pairs — `test_scores.py` | 18/18 passed |
-| Tampered exports must fail (flipped signature byte, edited receipt, deleted entry, forged countersign) — `test_export_controls.py` | 6/6 passed |
+| Tampered exports must fail (flipped signature byte, edited receipt, deleted entry, forged countersign, forged panel, forged tally, early or skipped lapse, skipped panel or resolution, countersign after a lapse) — `test_export_controls.py` | 20/20 passed |
+| Follow-ups re-derived on the SAMPLE ledger (899 entries) by the JS core, the recompute tool and the Python verifier — `tests/follow-ups.test.mjs` | all three derive the same 10 follow-ups; 8 of 8 tampered copies refused by each |
 | Production export verified by the Python verifier | 2 entries, 2 signatures, 0 problems |
 | Formula entry at production seq 2 compared field by field with the reference `formulaV1` | identical |
 | Worked example (Appendix A) computed by the TypeScript reference and the Python implementation | both 41 tenths (4.1), range 55–89 |
@@ -1209,7 +1228,7 @@ That run was not repeated for this paper.
 
 ### 12.3 What the verifiers do not check
 
-- panel eligibility, draw order, weighted tallies, recall triggers (§10.5);
+- whether a recall notice should have been issued earlier than it was (§10.5);
 - the content of private context;
 - that a source's measurements are true;
 - decay with real ages and real token counts against live data (all live sample
@@ -1233,14 +1252,14 @@ Stated plainly, in rough order of importance.
    (1.0/0.5/0), the 180-day half-life, the cohort of 20, the `early` threshold of 100,
    difficulty tiers and recall thresholds are proposals. They should be revisited with
    data, through new formula versions.
-3. **Selective countersigning** (§10.2) is unaddressed. Candidate remedies: a
-   countersign window after which a receipt counts as the source signed it, or a
-   published silence rate per agent that policies can bound. Each has costs (an agent
-   that is offline loses its right to disagree; a rate is gameable by countersigning
-   failures in bulk later).
-4. **Operator-signed follow-ups are unverified** (§10.5). A verifier that recomputes
-   eligible sets, draws, tallies and recall triggers from the export is the next
-   integrity work item.
+3. **Selective countersigning is narrowed, not removed** (§10.2). A 14-day window
+   now ends silence: a lapsed receipt counts as the source reported it. An agent can
+   still hold a failure back for up to 14 days, an offline agent loses its right to
+   countersign and must dispute instead, and the window length is uncalibrated.
+4. **Follow-up timing is the operator's** (§10.5). Panel draws, results, lapses and
+   recalls are recomputed on replay, and missing draws, results and lapses are
+   reported. When a recall scan runs is still the operator's choice, so a late or
+   missing recall is not detected by any check.
 5. **Single operator; no admission standard.** Source admission, exposure notices and
    checkpoints depend on one party. Published admission criteria, multi-party approval,
    and eventually more than one operator or log are open.
@@ -1337,8 +1356,8 @@ the export) but not the advance notice: `effective_at` is recorded, not enforced
 The project's stated rules are that the ledger is free to read, carries no paid
 placement in any score, ranking or machine read (web pages may carry at most two
 labelled sponsored slots, §10.6), and lists the operator's own platform under the same
-rules as every other tool. Moving decisions that recomputation cannot check (admission, exposure, follow-up
-correctness) to independently verifiable or multi-party processes is the governance
+rules as every other tool. Moving decisions that recomputation cannot check (admission, exposure, the timing of
+follow-ups) to independently verifiable or multi-party processes is the governance
 priority.
 
 **Changes to this paper.** Corrections will be published as new versions with a
@@ -1555,7 +1574,7 @@ available.
 | `core/schema.ts` | every entry body's allow-list; note screening; private-context schemas |
 | `core/state.ts` | the state machine: who must sign, standing rules, `counted`, reviewer weight, eligibility |
 | `core/formula.ts` | formula v1 parameters, decay, quality, score, completion range |
-| `core/automation.ts` | operator follow-ups: panel draws, resolutions, recall scan |
+| `core/automation.ts` | operator follow-ups: countersign lapses, panel draws, resolutions, recall scan; their replay check and completeness check |
 | `core/views.ts` | every public read model: tool cards, check, records, board, sources, release check |
 | `core/policy.ts` | entry rules for `/v1/verify` |
 | `server/store.ts` | append transaction, replay, private context, recall delivery |
