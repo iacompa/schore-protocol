@@ -490,6 +490,8 @@ export interface JobScore {
   avg_tool_calls: string | null;
   avg_tokens: number | null;
   tokens_measured_jobs: number;
+  /** Receipts whose tool_calls is not null (draft): the divisor of avg_tool_calls. Always shown. */
+  tool_calls_measured_jobs: number;
   latest_note: string | null;
   recall: { version: string; previous_version: string; entry: string } | null;
   /** v2: lapsed (abandoned) count and rate; null under v1. */
@@ -509,6 +511,7 @@ export function jobScore(L: Ledger, jobs: Job[], job: JobType, asOf: string, too
   const r = rates(jobs, f.min_cohort);
   const rs = receiptsOf(jobs);
   const tok = rs.filter((x) => x.body.tokens !== null);
+  const calls = rs.filter((x) => x.body.tool_calls !== null);
   const rated = n >= f.min_cohort;
   let latest_note: string | null = null;
   for (let i = rs.length - 1; i >= 0 && !latest_note; i--) latest_note = rs[i].countersign?.note ?? null;
@@ -526,9 +529,10 @@ export function jobScore(L: Ledger, jobs: Job[], job: JobType, asOf: string, too
     first_party_jobs: jobs.filter((j) => j.first_party).length,
     independent: jobs.filter((j) => !j.first_party).length >= f.min_cohort,
     avg_seconds: rated ? avgInt(rs.reduce((a, x) => a + x.body.duration_sec, 0), rs.length) : null,
-    avg_tool_calls: rated ? fmtTenths(avgTenths(rs.reduce((a, x) => a + x.body.tool_calls, 0), rs.length)) : null,
+    avg_tool_calls: rated ? fmtTenths(avgTenths(calls.reduce((a, x) => a + (x.body.tool_calls ?? 0), 0), calls.length)) : null,
     avg_tokens: rated && tok.length ? avgInt(tok.reduce((a, x) => a + (x.body.tokens ?? 0), 0), tok.length) : null,
     tokens_measured_jobs: tok.length,
+    tool_calls_measured_jobs: calls.length,
     latest_note: rated ? latest_note : null,
     recall: recallE && recallE.body.version === newest ? { version: recallE.body.version, previous_version: recallE.body.previous_version, entry: recallE.entry_hash } : null,
     lapsed_abandoned: isV2(f) ? r.lapsed_abandoned : null,
@@ -888,6 +892,12 @@ export function forensics(L: Ledger, opts: ForensicsFilters = {}, asOf: string =
   const rs = L.countedReceipts(inScope);
   const notCounted = L.receiptOrder.reduce((n, h) => { const r = L.receipts.get(h)!; return n + (inScope(r) && !L.counted(r) ? 1 : 0); }, 0);
   const failed = (r: Receipt) => L.outcome(r) !== 'completed';
+  // Average tool calls over the receipts that report them (tool_calls null = not reported, draft); null when fewer
+  // than `min` (or none) report them. With every receipt reporting, this is the earlier plain average, unchanged.
+  const avgCalls = (x: Receipt[], min: number) => {
+    const m = x.filter((r) => r.body.tool_calls !== null);
+    return m.length < min ? null : fmtTenths(avgTenths(m.reduce((a, r) => a + (r.body.tool_calls ?? 0), 0), m.length));
+  };
   const rt = (x: Receipt[]) => rates(receiptRows(L, x), f.min_cohort);
   const label = (n: number) => (n < f.min_cohort ? 'below cohort' : n < f.early_below ? 'early' : 'established');
   const count = (x: Receipt[], o: 'partial' | 'blocked') => rt(x)[o];
@@ -906,8 +916,8 @@ export function forensics(L: Ledger, opts: ForensicsFilters = {}, asOf: string =
       job_type: j, jobs: x.length,
       blocked_pct: pct(r.blocked, r.started),
       partial_pct: pct(r.partial, r.started),
-      tool_calls_completed: fmtTenths(avgTenths(done.reduce((a, r) => a + r.body.tool_calls, 0), done.length)),
-      tool_calls_not_completed: notDone.length >= 5 ? fmtTenths(avgTenths(notDone.reduce((a, r) => a + r.body.tool_calls, 0), notDone.length)) : null,
+      tool_calls_completed: avgCalls(done, 0),
+      tool_calls_not_completed: avgCalls(notDone, 5),
       slow_share_pct: pct(x.filter((r) => r.body.duration_sec > 2 * median).length, x.length),
     });
   }

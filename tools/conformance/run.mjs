@@ -26,7 +26,7 @@ const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 export const CLASSES = ['verifier', 'key-file', 'scorer', 'ledger', 'witness'];
 // The fields the Scorer check compares: the subset of spec 08 §3.3 that the repository's
 // two independent scorers both reproduce. It is a partial check (COMPATIBLE.md).
-export const TOOL_FIELDS = ['verified_jobs', 'score', 'completion_pct', 'completion_range', 'sources', 'first_party_jobs', 'independent', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs'];
+export const TOOL_FIELDS = ['verified_jobs', 'score', 'completion_pct', 'completion_range', 'sources', 'first_party_jobs', 'independent', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'tool_calls_measured_jobs'];
 export const AGENT_FIELDS = ['verified_jobs', 'completion_pct', 'completion_range', 'score', 'sources'];
 
 /** The version of the specification text, as its index names it ("v1.0-draft"). */

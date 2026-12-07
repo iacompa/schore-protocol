@@ -115,7 +115,7 @@ pseudonym (§9.1 item 4). (`membership.start` is a timestamp, not a hash.)
 | `tool`, `tool_version` | the tool used and its version, or `null` when unknown |
 | `job_type`, `outcome` | as in 00 §3 |
 | `duration_sec` | measured job duration, 0–604,800 |
-| `tool_calls` | number of tool calls the job made, 0–100,000 |
+| `tool_calls` | number of tool calls the job made, 0–100,000, or `null` when the source system does not report it (draft, owner decision 2026-12-07; for example GitHub, 12 §11). `null` means not reported, never zero |
 | `tokens` | tokens the job used when measured, otherwise `null` |
 | `runtime` | `{software, software_version, model}`: which agent software and model, `null` where not reported |
 | `proof` | opaque reference to the session in the source system; resolves only there |

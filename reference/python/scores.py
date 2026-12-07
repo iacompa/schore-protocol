@@ -365,6 +365,8 @@ class Ledger:
         rated = n >= self.F["min_cohort"]
         tok = [r["tokens"] for r in rows if r["tokens"] is not None]
         m = len(tok)
+        # tool_calls null = not reported (draft, spec 02 §3): averaged over the receipts that report it.
+        calls = [r["tool_calls"] for r in rows if r["tool_calls"] is not None]
         row = {
             "verified_jobs": n,
             "rated": rated,
@@ -373,6 +375,7 @@ class Ledger:
             # `label` rule itself says "not yet rated". The label rule is used.
             "label": self.label(n),
             "tokens_measured_jobs": m,
+            "tool_calls_measured_jobs": len(calls),
             "sources": len({r["source_id"] for r in rows}),
             # spec/04 §3: first-party receipts (spec/02 §3.6) count, but do not make a score independent.
             "first_party_jobs": sum(1 for r in rows if r["first_party"]),
@@ -384,7 +387,7 @@ class Ledger:
                 "completion_pct": round_half_up(100 * k, n),
                 "completion_range": {"low": lo, "high": hi},
                 "avg_seconds": round_half_up(sum(r["duration_sec"] for r in rows), n),
-                "avg_tool_calls": tenths(round_half_up(10 * sum(r["tool_calls"] for r in rows), n)),
+                "avg_tool_calls": tenths(round_half_up(10 * sum(calls), len(calls))) if calls else None,
                 "avg_tokens": round_half_up(sum(tok), m) if m else None,
                 "score": tenths(self.score_tenths(rows, as_of_ms)),
             })
@@ -1349,9 +1352,11 @@ def tool_v2(R, tool, as_of_ms):
         rs = [R.L.by_hash[j["receipt"]]["body"] for j in js if j["receipt"] is not None]
         tok = [b["tokens"] for b in rs if b["tokens"] is not None]
         out[p + "tokens_measured_jobs"] = len(tok)
+        calls = [b["tool_calls"] for b in rs if b["tool_calls"] is not None]
+        out[p + "tool_calls_measured_jobs"] = len(calls)
         ok = rb["rated"] and rs
         out[p + "avg_seconds"] = round_half_up(sum(b["duration_sec"] for b in rs), len(rs)) if ok else None
-        out[p + "avg_tool_calls"] = tenths(round_half_up(10 * sum(b["tool_calls"] for b in rs), len(rs))) if ok else None
+        out[p + "avg_tool_calls"] = tenths(round_half_up(10 * sum(calls), len(calls))) if ok and calls else None
         out[p + "avg_tokens"] = round_half_up(sum(tok), len(tok)) if ok and tok else None
         out.update(windows_flat(p + "windows", R.windows(js, as_of_ms)))
     return out
@@ -1363,7 +1368,7 @@ def published_tool_v2(card):
         p = "jobs[%s]." % row["job_type"]
         for f in ("verified_jobs", "rated", "label", "completion_pct", "completion_range", "score", "sources",
                   "first_party_jobs", "independent", "lapsed_abandoned", "lapsed_abandoned_pct", "avg_seconds",
-                  "avg_tool_calls", "avg_tokens", "tokens_measured_jobs"):
+                  "avg_tool_calls", "avg_tokens", "tokens_measured_jobs", "tool_calls_measured_jobs"):
             out[p + f] = row.get(f, NOT_PUBLISHED)
         if "windows" in row:
             out.update(windows_flat(p + "windows", row["windows"]))
@@ -1483,7 +1488,7 @@ def main(argv):
         tools_doc, agents_doc = {"tools": []}, {"agents": []}
 
     tool_fields = ("verified_jobs", "rated", "label", "completion_pct", "completion_range", "avg_seconds",
-                   "avg_tool_calls", "avg_tokens", "tokens_measured_jobs", "sources", "score",
+                   "avg_tool_calls", "avg_tokens", "tokens_measured_jobs", "tool_calls_measured_jobs", "sources", "score",
                    "first_party_jobs", "independent")
     for t in tools_doc["tools"]:
         card = get("/v1/tools/%s.json" % t["tool"])

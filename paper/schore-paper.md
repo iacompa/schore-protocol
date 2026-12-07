@@ -675,9 +675,10 @@ effective outcome `completed` [`core/views.ts` `jobScore`]:
 | `completion_pct` | `round_half_up(100·k, n)`, only when rated |
 | `completion_range` | §7.5, only when rated |
 | `avg_seconds` | `round_half_up(Σ duration_sec, n)`, only when rated |
-| `avg_tool_calls` | `round_half_up(10·Σ tool_calls, n) / 10`, one decimal, only when rated |
+| `avg_tool_calls` | `round_half_up(10·Σ tool_calls, c) / 10` over the `c` receipts whose tool calls are not `null` (draft); one decimal; `null` if `c = 0` or not rated |
 | `avg_tokens` | `round_half_up(Σ tokens, m)` over the `m` receipts whose tokens are not `null`; `null` if `m = 0` or not rated |
 | `tokens_measured_jobs` | `m` (always shown) |
+| `tool_calls_measured_jobs` | `c` (always shown; draft) |
 | `sources` | distinct `source_id` among the `n` receipts (always shown) |
 
 Below the cohort there is no score, no rate and no average: the response says

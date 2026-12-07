@@ -134,7 +134,9 @@ const chain = obj({ originator: party, responsible: party, links: arr(chainLink,
 
 const receiptV1Fields = {
   receipt_id: ref, source_id: slug, agent: keyId, tool: slug, tool_version: nullable(str(VERSION, 'version')),
-  job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7), tool_calls: int(0, 100000),
+  job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7),
+  // tool_calls: null = not reported by the source system (draft, owner decision 2026-12-07; spec 02 §3).
+  tool_calls: nullable(int(0, 100000)),
   tokens: nullable(int(0, 1_000_000_000)),
   runtime: obj({ software: slug, software_version: nullable(str(VERSION, 'version')), model: nullable(slug) }),
   proof: ref, finished_at: iso, source: oneOf(['production', 'ledger_test']), task_id: nullable(slug), terms,

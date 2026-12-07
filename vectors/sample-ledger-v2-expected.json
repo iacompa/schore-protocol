@@ -108,6 +108,7 @@
      "avg_tool_calls": "5.6",
      "avg_tokens": 1021,
      "tokens_measured_jobs": 431,
+     "tool_calls_measured_jobs": 585,
      "latest_note": null,
      "recall": null,
      "lapsed_abandoned": 4,

@@ -156,14 +156,15 @@ Over the counted production receipts of one tool and one job type: `n` is their 
 | Field | Rule |
 |---|---|
 | `verified_jobs` | `n` |
-| `rated` | `n ≥ min_cohort`. Every field below except `label`, `tokens_measured_jobs` and `sources` is `null` when not rated. |
+| `rated` | `n ≥ min_cohort`. Every field below except `label`, `tokens_measured_jobs`, `tool_calls_measured_jobs` and `sources` is `null` when not rated. |
 | `label` | `not yet rated` when not rated; `early` when `n < early_below`; otherwise `established` |
 | `completion_pct` | `round_half_up(100·k, n)` |
 | `completion_range` | §5 with `k`, `n` |
 | `avg_seconds` | `round_half_up(Σ duration_sec, n)` |
-| `avg_tool_calls` | `t = round_half_up(10·Σ tool_calls, n)`, written as a string with one decimal (`t/10`, e.g. `"6.0"`) |
+| `avg_tool_calls` | over the `c` receipts whose `tool_calls` is not null: `t = round_half_up(10·Σ tool_calls, c)`, written as a string with one decimal (`t/10`, e.g. `"6.0"`); `null` when `c = 0`. When every receipt reports `tool_calls`, `c = n` and this is the plain average (draft, owner decision 2026-12-07) |
 | `avg_tokens` | over the `m` receipts whose `tokens` is not null: `round_half_up(Σ tokens, m)`; `null` when `m = 0` |
 | `tokens_measured_jobs` | `m`, always shown |
+| `tool_calls_measured_jobs` | `c`, always shown (draft, owner decision 2026-12-07) |
 | `sources` | number of distinct `source_id` among the `n` receipts, always shown |
 | `first_party_jobs` | how many of the `n` receipts are first-party (02 §3.6), always shown |
 | `independent` | `n − first_party_jobs ≥ min_cohort`, always shown |
@@ -179,7 +180,7 @@ tool and job type (§1.1), with these changes:
 | `completion_pct` | `pct(k, n)`: completed ÷ started |
 | `lapsed_abandoned`, `lapsed_abandoned_pct` (v2) | `l`, the number of jobs with outcome lapsed (abandoned), and `pct(l, n)`; the rate is `null` when not rated. Both are `null` under v1 |
 | `completion_range` | §5 with `k` completed and `n` started |
-| `avg_seconds`, `avg_tool_calls`, `avg_tokens`, `tokens_measured_jobs` | over the jobs that have a receipt only: a job decided by a lapse, corrected or not, never enters an average. The divisor is the number of those receipts (for `avg_tokens`, of those with `tokens` not null) |
+| `avg_seconds`, `avg_tool_calls`, `avg_tokens`, `tokens_measured_jobs`, `tool_calls_measured_jobs` | over the jobs that have a receipt only: a job decided by a lapse, corrected or not, never enters an average. The divisor is the number of those receipts (for `avg_tokens`, of those with `tokens` not null; for `avg_tool_calls`, of those with `tool_calls` not null) |
 | `latest_note` | over the receipts of those jobs |
 | `windows` (v2) | §10.1; `null` under v1 |
 

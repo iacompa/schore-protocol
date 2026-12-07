@@ -662,6 +662,7 @@ export function compute(S, asOf) {
     // Averages use receipts only: lapses and corrected lapses carry no duration, calls or tokens.
     const recs = rs.filter((j) => j.receipt).map((j) => j.receipt);
     const tok = recs.filter((r) => r.tokens !== null);
+    const calls = recs.filter((r) => r.tool_calls !== null); // null = not reported (draft, spec 02 §3)
     const completed = count(rs, 'completed');
     tools[tool] ??= {};
     tools[tool][job] = {
@@ -674,9 +675,10 @@ export function compute(S, asOf) {
       first_party_jobs: rs.filter((r) => r.first_party).length,
       independent: rs.filter((r) => !r.first_party).length >= F.min_cohort,
       avg_seconds: rated && recs.length ? avg(recs.reduce((a, r) => a + r.duration_sec, 0), recs.length) : null,
-      avg_tool_calls: rated && recs.length ? tenths(Number(rnd(BigInt(recs.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(recs.length)))) : null,
+      avg_tool_calls: rated && calls.length ? tenths(Number(rnd(BigInt(calls.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(calls.length)))) : null,
       avg_tokens: rated && tok.length ? avg(tok.reduce((a, r) => a + r.tokens, 0), tok.length) : null,
       tokens_measured_jobs: tok.length,
+      tool_calls_measured_jobs: calls.length,
     };
   }
   const agents = {};
@@ -830,7 +832,7 @@ export async function main(argv) {
     if (card.as_of !== list.as_of) { console.log(`  ! ${t.tool}: as_of changed during comparison; rerun`); }
     for (const j of card.jobs) {
       const o = mine.tools[t.tool]?.[j.job_type] ?? { verified_jobs: 0 };
-      for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'completion_range', 'sources', 'first_party_jobs', 'independent']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'sources' || f === 'first_party_jobs' ? 0 : f === 'independent' ? false : null));
+      for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'tool_calls_measured_jobs', 'completion_range', 'sources', 'first_party_jobs', 'independent']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'tool_calls_measured_jobs' || f === 'sources' || f === 'first_party_jobs' ? 0 : f === 'independent' ? false : null));
       cmpNew(`${t.tool}/${j.job_type}`, 'windows', j.windows, rec.tools[t.tool]?.[j.job_type]?.windows ?? null);
     }
     for (const job of Object.keys(mine.tools[t.tool] ?? {})) if (!card.jobs.some((j) => j.job_type === job)) { mismatches++; console.log(`  ✗ ${t.tool}/${job}: recomputed but not published`); }

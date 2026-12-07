@@ -114,7 +114,7 @@ strings with one decimal, `completion_range` as `{"low", "high"}`, `null` where 
 figure is not rated. Other fields are ignored. Compared fields: for every tool and job
 type, `verified_jobs`, `score`, `completion_pct`, `completion_range`, `sources`,
 `first_party_jobs`, `independent`, `avg_seconds`, `avg_tool_calls`, `avg_tokens`,
-`tokens_measured_jobs`; for every agent, `verified_jobs`, `completion_pct`,
+`tokens_measured_jobs`, `tool_calls_measured_jobs`; for every agent, `verified_jobs`, `completion_pct`,
 `completion_range`, `score`, `sources` (the expected file's `sources.count`).
 
 The command runs three times:

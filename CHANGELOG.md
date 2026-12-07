@@ -7,6 +7,23 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: `tool_calls` may be `null`, "not reported" (draft, owner decision)
+
+- Spec 02 §3: a receipt's `tool_calls` is an integer 0–100,000 or `null` when the source
+  system does not report it (GitHub, for one). `null` means not reported, never zero.
+  Receipt schema (all three versions) and both reference cores accept it.
+- Spec 04 §3: `avg_tool_calls` averages over the receipts that report tool calls, with the
+  new count `tool_calls_measured_jobs` always shown, as `tokens_measured_jobs` is for tokens.
+  Failure patterns (forensics) average the same way. When every receipt reports tool calls
+  the figures are the ones before: the regenerated expected files differ from the committed
+  ones only by the added `tool_calls_measured_jobs` lines (removing them gives the old bytes).
+- New SAMPLE vector `vectors/tool-calls-null.json` (generator
+  `vectors/generate-tool-calls-null.mjs`), checked by the JS core, the recompute tool and the
+  Python reference (`reference/python/test_tool_calls_null.py`).
+- Recompute and the conformance harness compare `tool_calls_measured_jobs`.
+- Spec 12 §11: the GitHub receipt would carry `tool_calls` null; receipts stay held until
+  the owner answers the open questions there (author, self-merge, private error counts).
+
 ### 2026-12-07: GitHub merges as receipts on staging (owner decisions, steps 4 and 6)
 
 - Spec 12 §11 (draft, staging only): a staging operator source for the tool id `github`; the

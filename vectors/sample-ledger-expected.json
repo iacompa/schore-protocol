@@ -37,6 +37,7 @@
      "avg_tool_calls": "6.1",
      "avg_tokens": 1090,
      "tokens_measured_jobs": 249,
+     "tool_calls_measured_jobs": 363,
      "latest_note": "Confirmations came back fast; one retry on a busy slot.",
      "recall": {
       "version": "2.0",
@@ -100,6 +101,7 @@
      "avg_tool_calls": "5.5",
      "avg_tokens": 1217,
      "tokens_measured_jobs": 13,
+     "tool_calls_measured_jobs": 27,
      "latest_note": null,
      "recall": null,
      "lapsed_abandoned": null,
@@ -150,6 +152,7 @@
      "avg_tool_calls": null,
      "avg_tokens": null,
      "tokens_measured_jobs": 0,
+     "tool_calls_measured_jobs": 6,
      "latest_note": null,
      "recall": null,
      "lapsed_abandoned": null,

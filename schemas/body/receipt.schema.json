@@ -65,9 +65,16 @@
           "maximum": 604800
         },
         "tool_calls": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100000
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tokens": {
           "anyOf": [
@@ -204,9 +211,16 @@
           "maximum": 604800
         },
         "tool_calls": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100000
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tokens": {
           "anyOf": [
@@ -348,9 +362,16 @@
           "maximum": 604800
         },
         "tool_calls": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100000
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tokens": {
           "anyOf": [

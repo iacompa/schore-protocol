@@ -1,0 +1,1926 @@
+{
+ "about": "SAMPLE DATA. Receipts with tool_calls null (\"not reported\", DRAFT). Figures computed by reference/js/core at as_of. Made by vectors/generate-tool-calls-null.mjs.",
+ "as_of": "2026-03-01T00:00:00Z",
+ "entries": [
+  {
+   "seq": 1,
+   "kind": "ledger_genesis",
+   "recorded_at": "2026-01-05T09:00:30Z",
+   "body": {
+    "v": 1,
+    "operator_key": "Eoxf6I_gTWZMnRjdViU2hycQo2xzcc7MhBaXV2pOrkg",
+    "name": "Schore",
+    "environment": "local-dev",
+    "created_at": "2026-01-05T09:00:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "Eoxf6I_gTWZMnRjdViU2hycQo2xzcc7MhBaXV2pOrkg",
+     "sig": "U30Rfxq5ONV4B94VjjBiq9Yobc24or8xJlvF2s8xUWIzjLWrZowsNJWopC79Wfx_9BW2tTK3imw5wz71WpKrDQ"
+    }
+   ],
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "entry_hash": "6cf8a6877765c5f678f049de9f352ecd029692f04d0dce0d1bd6ce82bbfb32a2"
+  },
+  {
+   "seq": 2,
+   "kind": "formula_version",
+   "recorded_at": "2026-01-05T09:01:00Z",
+   "body": {
+    "v": 1,
+    "version": 1,
+    "status": "draft",
+    "effective_at": "2026-01-05T09:00:30Z",
+    "outcome_milli": {
+     "completed": 1000,
+     "partial": 500,
+     "blocked": 0
+    },
+    "outcome_weight_milli": 700,
+    "rating_weight_milli": 300,
+    "decay_unit_days": 30,
+    "decay_table_ppm": [
+     1000000,
+     890899,
+     793701,
+     707107,
+     629961,
+     561231,
+     500000,
+     445449,
+     396850,
+     353553,
+     314980,
+     280616,
+     250000,
+     222725,
+     198425,
+     176777,
+     157490,
+     140308,
+     125000,
+     111362,
+     99213,
+     88388,
+     78745,
+     70154,
+     62500,
+     55681,
+     49606,
+     44194,
+     39373,
+     35077,
+     31250,
+     27841,
+     24803,
+     22097,
+     19686,
+     17538,
+     15625,
+     13920,
+     12402,
+     11049,
+     9843,
+     8769,
+     7813,
+     6960,
+     6201,
+     5524,
+     4922,
+     4385,
+     3906,
+     3480,
+     3100,
+     2762,
+     2461,
+     2192,
+     1953,
+     1740,
+     1550,
+     1381,
+     1230,
+     1096,
+     977
+    ],
+    "min_cohort": 5,
+    "early_below": 10,
+    "difficulty_tier": {
+     "booking": 2,
+     "contract": 3,
+     "payment": 3,
+     "follow_up": 1,
+     "voice_setup": 2,
+     "crm_update": 1,
+     "other": 1
+    },
+    "tier_weight_tenths": {
+     "t1": 10,
+     "t2": 15,
+     "t3": 20
+    },
+    "reviewer_min_jobs": 100,
+    "reviewer_full_weight_jobs": 500,
+    "panel_size": 3,
+    "recall_min_jobs": 10,
+    "recall_score_drop_tenths": 10,
+    "recall_completion_drop_pct": 20,
+    "earnings_min_paid_jobs": 20,
+    "earnings_min_businesses": 5
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "Eoxf6I_gTWZMnRjdViU2hycQo2xzcc7MhBaXV2pOrkg",
+     "sig": "8a6DDpipMw4yEIPkK6sWdczu4QmW5YmAXR9F4I1kqYQCXuP3RMbVUjs-8FFrLxmc2CJa86OAyogDfFGqRnPKBQ"
+    }
+   ],
+   "prev_hash": "6cf8a6877765c5f678f049de9f352ecd029692f04d0dce0d1bd6ce82bbfb32a2",
+   "entry_hash": "bd5752601e121dc4fba309c142ab936e80214ba41efaa766cd8c54ccee2db2f9"
+  },
+  {
+   "seq": 3,
+   "kind": "source_registered",
+   "recorded_at": "2026-01-05T09:02:30Z",
+   "body": {
+    "v": 1,
+    "source_id": "sample-tcn-source",
+    "name": "Sample TCN Source",
+    "source_key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+    "tools": [
+     {
+      "id": "sample-tcn-tool",
+      "name": "Sample TCN Tool",
+      "category": "other",
+      "first_party": false
+     }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2026-01-05T09:02:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "Eoxf6I_gTWZMnRjdViU2hycQo2xzcc7MhBaXV2pOrkg",
+     "sig": "_SoYc20Bz1a-RaLpq0FfXhy80H6T94zXbBmxxqr93q3ZVLf1OA-JxLgxuN3dZ_pZlY8A7WwAuceNxzsknVw0AQ"
+    },
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "fvuu4I-XFnGC0LgwdDPJnkEYCTMf1lEA2QmUz2En29tkzVoXy1GENgoU9GwR_trhpkK5phw9hSSLyKaqr7gmAg"
+    }
+   ],
+   "prev_hash": "bd5752601e121dc4fba309c142ab936e80214ba41efaa766cd8c54ccee2db2f9",
+   "entry_hash": "fa59ff743f1eb0280468292cd0d06008dbb37aacac8c47b9d1b55c74a3075c89"
+  },
+  {
+   "seq": 4,
+   "kind": "identity_enrolled",
+   "recorded_at": "2026-01-05T09:03:30Z",
+   "body": {
+    "v": 1,
+    "agent_key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+    "recovery_key": "vrAYCUKX-A3zZ5Q43bjqqZBSjpg7qU1pqguw7GBo4Ac",
+    "label": "Sample TCN Agent",
+    "type": "agent",
+    "store": {
+     "kind": "exportable",
+     "name": "file"
+    },
+    "no_reset_ack": true,
+    "enrolled_at": "2026-01-05T09:03:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "6uy55OcZHUFLpiQYcArj1AObC9rzRoU1wKAKZhnnhGpLga5xgFaeq05Fj0-YaKuw2fZtAJxaiGC_Bvjc6FDqCw"
+    },
+    {
+     "role": "recovery",
+     "key": "vrAYCUKX-A3zZ5Q43bjqqZBSjpg7qU1pqguw7GBo4Ac",
+     "sig": "gVUDPMxcitXfMotTEESWQN9X0wmnJ-oKJDxMe07pf1cA9h-yWzSuU-idSpZtX1PqpqZoS6W5og4g3PR_pPAECA"
+    }
+   ],
+   "prev_hash": "fa59ff743f1eb0280468292cd0d06008dbb37aacac8c47b9d1b55c74a3075c89",
+   "entry_hash": "997c71a8aee51a32e4fa68ccdfec454f4e8e2394a127c3c319394b2307d1e62a"
+  },
+  {
+   "seq": 5,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T10:04:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-001",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 37,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-001",
+    "finished_at": "2026-01-05T10:02:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "HblXtmVt4zArYk_JiVdrnZLwIo4xulbGmjXEZVSdAYTPOKZ1XQj8YZjJXdoi3Uxp6tyex3o6PHkktuoLdnO7Cg"
+    }
+   ],
+   "prev_hash": "997c71a8aee51a32e4fa68ccdfec454f4e8e2394a127c3c319394b2307d1e62a",
+   "entry_hash": "ad3def77e140468926e8a361be8f96b5fcc1e4ba55bd0f8e77cd5b09fe5407aa"
+  },
+  {
+   "seq": 6,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T10:04:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "ad3def77e140468926e8a361be8f96b5fcc1e4ba55bd0f8e77cd5b09fe5407aa",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T10:04:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "dnQbCfD8Exi7txkRve6Ux4k3UxnFCb80wPlhiC5A3F-XF5g_oLQdwKr0DkixkjKGnNezuN76faJek1I2QRZwCw"
+    }
+   ],
+   "prev_hash": "ad3def77e140468926e8a361be8f96b5fcc1e4ba55bd0f8e77cd5b09fe5407aa",
+   "entry_hash": "c97a7e506fb08eec43e25146d92923308895858a9c2ef31e7138876d122c1cb8"
+  },
+  {
+   "seq": 7,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T11:05:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-002",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 44,
+    "tool_calls": 4,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-002",
+    "finished_at": "2026-01-05T11:03:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "bwDmjRySMbamhyieKeboilRLmCx4Sqx6a85OryqdexgOaFL820F7mweG5q3L_i9ak_D86d0lwNA27u2ycIuWAQ"
+    }
+   ],
+   "prev_hash": "c97a7e506fb08eec43e25146d92923308895858a9c2ef31e7138876d122c1cb8",
+   "entry_hash": "4f4f756f8efaff6492f49901b8b90c6134aeceb369a5c0fb37c6f6e095656e18"
+  },
+  {
+   "seq": 8,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T11:06:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "4f4f756f8efaff6492f49901b8b90c6134aeceb369a5c0fb37c6f6e095656e18",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T11:05:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "uB5826cXkOzbee-z9Y9eLbeJ4h7SzBSoSOlk5SQcvilT5f7lfOE0t9W7abV1YZBH_f2J2AdfoofyFc_OY2wLDg"
+    }
+   ],
+   "prev_hash": "4f4f756f8efaff6492f49901b8b90c6134aeceb369a5c0fb37c6f6e095656e18",
+   "entry_hash": "07894da42bbc9ccef99d84d75726980ac9ba532f16b63ba1c56d5219cebb5257"
+  },
+  {
+   "seq": 9,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T12:06:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-003",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 51,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-003",
+    "finished_at": "2026-01-05T12:05:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "Qb2SxVAKyrrYlDNkdkKduh9Ws9leEEn2l4Xkgfo9XoZDVoCzgIl83M339Xp26d83H8lHZjQAwwyrRty-F70nDg"
+    }
+   ],
+   "prev_hash": "07894da42bbc9ccef99d84d75726980ac9ba532f16b63ba1c56d5219cebb5257",
+   "entry_hash": "ac67484502d162915fbd1aeb4f5278c6fac38a35110dee30b66965fd5f1d1a45"
+  },
+  {
+   "seq": 10,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T12:07:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "ac67484502d162915fbd1aeb4f5278c6fac38a35110dee30b66965fd5f1d1a45",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T12:07:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "dzghTiEuAW2Ojq3FdZxm61eGmKmKsl8fhfay2CEOVAItp68kyiXKlJ31IBSxiGql7f94A7xf5PY65JcGfi93Cg"
+    }
+   ],
+   "prev_hash": "ac67484502d162915fbd1aeb4f5278c6fac38a35110dee30b66965fd5f1d1a45",
+   "entry_hash": "21f54203fe1dfccdc494d67bf2f23fae4706c7673f475444c35811840e7178a9"
+  },
+  {
+   "seq": 11,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T13:08:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-004",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 58,
+    "tool_calls": 5,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-004",
+    "finished_at": "2026-01-05T13:06:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "DM_POk9PLOn5TWUx7vsIaucMJw13HQ2HvggW0eA3nsg_R1Z8-1ceyF98Bb9m2HRkbwCNTc9i4E2a5UIDccJ1Cw"
+    }
+   ],
+   "prev_hash": "21f54203fe1dfccdc494d67bf2f23fae4706c7673f475444c35811840e7178a9",
+   "entry_hash": "e845b0bf7ae5ac4859cacd921cdb7c735e3e496c72d325b9cdb6311ef593276c"
+  },
+  {
+   "seq": 12,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T13:08:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "e845b0bf7ae5ac4859cacd921cdb7c735e3e496c72d325b9cdb6311ef593276c",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T13:08:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "iJg3w4nwgO1hyCSbwOAF6BBHHTxOvf5zA7wBkWo7K0qw_rVrP39H83YsGM-O_MLUFeGydiK_WgdgRg7aSBYcCw"
+    }
+   ],
+   "prev_hash": "e845b0bf7ae5ac4859cacd921cdb7c735e3e496c72d325b9cdb6311ef593276c",
+   "entry_hash": "957dcad3f5660c58b50bec0db07e4fb6b10edc2658924ca789dbccc443a39de3"
+  },
+  {
+   "seq": 13,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T14:09:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-005",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 65,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-005",
+    "finished_at": "2026-01-05T14:07:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "uU2dj-9q0sbS8wG3--KBqWukgGKa50OFtMaMAuVHKlIYPX5RyR8oGclQh-k7TBD2eKFwg9qCc35MZSJlw8eNBg"
+    }
+   ],
+   "prev_hash": "957dcad3f5660c58b50bec0db07e4fb6b10edc2658924ca789dbccc443a39de3",
+   "entry_hash": "2701d1efb04fe4f5655f7feb6df9090c755abae9b5f96e81836d0abc9ee0ab03"
+  },
+  {
+   "seq": 14,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T14:10:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "2701d1efb04fe4f5655f7feb6df9090c755abae9b5f96e81836d0abc9ee0ab03",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T14:09:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "3JXOOKdVBh10XSqEA1gkEYH64nmDTQ3bRE2eNUKIyZp6sy08fYaRo_qjwPyKPhvSTvIpuT8MbhFdFYlVOt4oBg"
+    }
+   ],
+   "prev_hash": "2701d1efb04fe4f5655f7feb6df9090c755abae9b5f96e81836d0abc9ee0ab03",
+   "entry_hash": "76fe73894744b6499d60fc30640d7b7616dbd0a33004bc1c1a89d10a23d0376c"
+  },
+  {
+   "seq": 15,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T15:10:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-006",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 72,
+    "tool_calls": 6,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-006",
+    "finished_at": "2026-01-05T15:09:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "JZ1kQ2JAd70OQfGbeEAKMsISJ75CHSHg_qhbWjYkGhduVgQ-re_z_ns_MqxnjoTn_wxVULlYCt7aV8T0sK3qAA"
+    }
+   ],
+   "prev_hash": "76fe73894744b6499d60fc30640d7b7616dbd0a33004bc1c1a89d10a23d0376c",
+   "entry_hash": "3b3fe8fb9870b9c6bae04c2f3874427cb8182ceabd6df36faacef9771ab5b442"
+  },
+  {
+   "seq": 16,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T15:11:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "3b3fe8fb9870b9c6bae04c2f3874427cb8182ceabd6df36faacef9771ab5b442",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T15:11:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "aipvqSYnC0l1sxVWJ2nc6JO-geRq3YIhtjeJHY1s_p-TsZXyGVSMTgDAtiHV8AGA4RlBO8H-NnrHWJNLhku8Cw"
+    }
+   ],
+   "prev_hash": "3b3fe8fb9870b9c6bae04c2f3874427cb8182ceabd6df36faacef9771ab5b442",
+   "entry_hash": "5e257b80477a00a4b58e672c8388629497d9b62e63a51fa7cd369adaf399f05f"
+  },
+  {
+   "seq": 17,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T16:12:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-007",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 79,
+    "tool_calls": 7,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-007",
+    "finished_at": "2026-01-05T16:10:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "9rn_iMw8kburO_TsNKDYrL5E6YM5BA2x1eoFsTdhYv4PYN8tI2e7hcsP5LxXIOLxuTxY6b8F8Uh3hQToUhhYDw"
+    }
+   ],
+   "prev_hash": "5e257b80477a00a4b58e672c8388629497d9b62e63a51fa7cd369adaf399f05f",
+   "entry_hash": "cc7963ee8b2680969f1c2a036fa29d776833a7bb5ce376456695fbd37219ca0b"
+  },
+  {
+   "seq": 18,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T16:12:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "cc7963ee8b2680969f1c2a036fa29d776833a7bb5ce376456695fbd37219ca0b",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T16:12:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "WSKCFsUJPk9OO65G__x6-cD48-LrBN6wPFn94sGoQK6sy6FQY0uxno3KSPtiDKIaBvE1IVurXS9W3K8FXGfKCQ"
+    }
+   ],
+   "prev_hash": "cc7963ee8b2680969f1c2a036fa29d776833a7bb5ce376456695fbd37219ca0b",
+   "entry_hash": "e605493b7d03623993ca5d5c2238c71428144c68d93c793f0d90955b5ca25bfc"
+  },
+  {
+   "seq": 19,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T17:13:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-008",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "partial",
+    "duration_sec": 86,
+    "tool_calls": 8,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-008",
+    "finished_at": "2026-01-05T17:11:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "Q3T9O-AOCpBR9auOvgX98H4X-QbQlPRth_czt1WBbdgyWDpnUG938ZZqdlZX6sP8PfB7JfWx9Fl8DsxNiewZBA"
+    }
+   ],
+   "prev_hash": "e605493b7d03623993ca5d5c2238c71428144c68d93c793f0d90955b5ca25bfc",
+   "entry_hash": "1cf771f3bf4efd6159e9ae01557dded67f670c0124a554a3ca758c3a4f539d81"
+  },
+  {
+   "seq": 20,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T17:14:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "1cf771f3bf4efd6159e9ae01557dded67f670c0124a554a3ca758c3a4f539d81",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T17:13:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "OxqFcnQlWBpGS0S0pAeB-WL72tBBz7_ro5oohfPQxZsnMhcQzLM308GXGlA_ib53IO6Qmh0VtYO0x8n5FHXOAw"
+    }
+   ],
+   "prev_hash": "1cf771f3bf4efd6159e9ae01557dded67f670c0124a554a3ca758c3a4f539d81",
+   "entry_hash": "031a98eafe02adec58713b1fc9a0d5ec0f981692e9265e980d67e1d4a810ced4"
+  },
+  {
+   "seq": 21,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T18:14:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-009",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "partial",
+    "duration_sec": 93,
+    "tool_calls": 9,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-009",
+    "finished_at": "2026-01-05T18:13:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "W32OTGBnQVq04U5XQd8nnhhOs-nS18J1oO3BHHryZ_5uRBiqT2OWbxxm--IDh5fAIX8ICJlfvfObu13YRqd-Bg"
+    }
+   ],
+   "prev_hash": "031a98eafe02adec58713b1fc9a0d5ec0f981692e9265e980d67e1d4a810ced4",
+   "entry_hash": "991f8a370824d936df66f3b9377a1a9d8fcf57b8a4bae2a75caae166e34ca44e"
+  },
+  {
+   "seq": 22,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T18:15:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "991f8a370824d936df66f3b9377a1a9d8fcf57b8a4bae2a75caae166e34ca44e",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T18:15:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "oq0PNTmgQvoFYzvUUt2XNvcVgWj9KaeTRlyDR5vyZtHHLCzPHlmY0mV45DCDN0bkvNkNluO_oOzvZYtQdhYxBA"
+    }
+   ],
+   "prev_hash": "991f8a370824d936df66f3b9377a1a9d8fcf57b8a4bae2a75caae166e34ca44e",
+   "entry_hash": "aca2249a07fd5695fb57c87edcd54a6db90c7aa361b9d35ddd5b7949fc653aad"
+  },
+  {
+   "seq": 23,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T19:16:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-010",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "blocked",
+    "duration_sec": 100,
+    "tool_calls": 10,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-010",
+    "finished_at": "2026-01-05T19:14:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "yxdPivmcor0s7JITP4LQfSCqmIrzMEAIVCGvF-EpYoy3C8dIAemGInn0iw8jShOsMcCr0yqZ0JSFGxwq1DFJAQ"
+    }
+   ],
+   "prev_hash": "aca2249a07fd5695fb57c87edcd54a6db90c7aa361b9d35ddd5b7949fc653aad",
+   "entry_hash": "b240366ce79c1af4fc5555045bd5c32b04b143f97be314a9aa823591d872fdf3"
+  },
+  {
+   "seq": 24,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T19:16:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "b240366ce79c1af4fc5555045bd5c32b04b143f97be314a9aa823591d872fdf3",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T19:16:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "i6tu56BViUPqylimsSgBBRqOIoIOktuf9Ko08cdqhcf7ZdjXytsRan20KZ5yniKOi-cezURmYMAXB0B2WjdoAg"
+    }
+   ],
+   "prev_hash": "b240366ce79c1af4fc5555045bd5c32b04b143f97be314a9aa823591d872fdf3",
+   "entry_hash": "af767c5ea81a84629f6c418d54220a757b6deddbbf99a4b74b14f3db0374c108"
+  },
+  {
+   "seq": 25,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T20:17:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-011",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "blocked",
+    "duration_sec": 107,
+    "tool_calls": 11,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-011",
+    "finished_at": "2026-01-05T20:15:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "SOzmF_lIqr7kdPAMqXhJrvIOsOgOxP1fpLpn2IreRmr5PXXo_ZlF10V10qf60ftYBZSY1ckSXMipRqB5rduNBA"
+    }
+   ],
+   "prev_hash": "af767c5ea81a84629f6c418d54220a757b6deddbbf99a4b74b14f3db0374c108",
+   "entry_hash": "bafa951104632012744edb55e38b34826c9e615259f4bc9661b588a265a39bb8"
+  },
+  {
+   "seq": 26,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T20:18:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "bafa951104632012744edb55e38b34826c9e615259f4bc9661b588a265a39bb8",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T20:17:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "r1Vb4ySE251S9p-v3VrbHW-b4r_ss553Rs9qinFqxhyZb0i_1fTFt84XWU9V44VDnziE28VAOxk0Xqk3YqCXAw"
+    }
+   ],
+   "prev_hash": "bafa951104632012744edb55e38b34826c9e615259f4bc9661b588a265a39bb8",
+   "entry_hash": "7a1f50fc643b572a328a0645baa027c8f81bf0dc9ad4fad1a765aa4c046959fc"
+  },
+  {
+   "seq": 27,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T21:18:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-012",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "blocked",
+    "duration_sec": 114,
+    "tool_calls": 12,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-012",
+    "finished_at": "2026-01-05T21:17:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "ulmqPSVzhayaaPdinKKLvSH7CvmnKncdXwdtCh3V3YwAnBVSvJREwopoWBtASxWDRUsEZd55AsowH0ERAuatDQ"
+    }
+   ],
+   "prev_hash": "7a1f50fc643b572a328a0645baa027c8f81bf0dc9ad4fad1a765aa4c046959fc",
+   "entry_hash": "c980a6deb86b4dd0358f55fb6abe004142dffbfb8ecff25d6ba0f1d7569309a8"
+  },
+  {
+   "seq": 28,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T21:19:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "c980a6deb86b4dd0358f55fb6abe004142dffbfb8ecff25d6ba0f1d7569309a8",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T21:19:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "tVqxlUglwgx2ucAqy4Kvs8EZuezhZNd9BFlAljrVv0YnPmbA3ha60WIo16Jg-_-i2y-1feDjyRaaRKVgAhFuBQ"
+    }
+   ],
+   "prev_hash": "c980a6deb86b4dd0358f55fb6abe004142dffbfb8ecff25d6ba0f1d7569309a8",
+   "entry_hash": "4e6f3a6e4f4eb97aea3fe4bcc7158a9b49087d91557443324f487d6b9b9b6a8e"
+  },
+  {
+   "seq": 29,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T22:20:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-013",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 121,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-013",
+    "finished_at": "2026-01-05T22:18:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "im0cEVEqFUlbzQu9UNqd-amtP_EOZyu0tp9seIH-VW_Z9Oy-IlGqjpqhI3Flxk004PS4an1jOmhOno9MAbI0BA"
+    }
+   ],
+   "prev_hash": "4e6f3a6e4f4eb97aea3fe4bcc7158a9b49087d91557443324f487d6b9b9b6a8e",
+   "entry_hash": "370fefff9140346ca48ad4af9b6d50f46211a8a5ac51c1d6ec24defcaade0939"
+  },
+  {
+   "seq": 30,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T22:20:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "370fefff9140346ca48ad4af9b6d50f46211a8a5ac51c1d6ec24defcaade0939",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T22:20:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "d5EGZOEEwOpg2GH0GRBDvBD6qQa8ar4rgvdlua_p5Jpd5tQcZO9YR7UpgSnfdEmVEwZpqnwsWeMiDvNdpf4DCg"
+    }
+   ],
+   "prev_hash": "370fefff9140346ca48ad4af9b6d50f46211a8a5ac51c1d6ec24defcaade0939",
+   "entry_hash": "1356c7fac42703d7c20f6b48f8177f3952a162714d30ec9ffca3e4d9eb68159d"
+  },
+  {
+   "seq": 31,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T23:21:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-014",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 128,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-014",
+    "finished_at": "2026-01-05T23:19:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "b852zZdHtMgE5cKUf-tMrIbD9qXzkCdAQ8U59CP8lahVIj_tKAFwR2kiyUuaGaVYgJkoO1l_Sx6zyArJMDtQAQ"
+    }
+   ],
+   "prev_hash": "1356c7fac42703d7c20f6b48f8177f3952a162714d30ec9ffca3e4d9eb68159d",
+   "entry_hash": "335817a01bd8327011ff4a0a6ea1cf8eacf2e6aa59e7d36ea7fe1e8587fa68e1"
+  },
+  {
+   "seq": 32,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T23:22:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "335817a01bd8327011ff4a0a6ea1cf8eacf2e6aa59e7d36ea7fe1e8587fa68e1",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T23:21:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "iN3i4VslA39HWjaPzOpFNHWnM6VhMxtCiMA5-t3G3xnZKCz3f8nItomGH_rR_UqkEE9BZO_Z7K6Yb0FKlWhGBg"
+    }
+   ],
+   "prev_hash": "335817a01bd8327011ff4a0a6ea1cf8eacf2e6aa59e7d36ea7fe1e8587fa68e1",
+   "entry_hash": "e581bbb37c7bd01ebeedc3cbe4a4410285e74bc176b73bd371bd5e4c2722eda7"
+  },
+  {
+   "seq": 33,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T00:22:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-015",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 135,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-015",
+    "finished_at": "2026-01-06T00:21:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "qa3uWd9vU056IfQipsEKvlI9K_J8nWueJos_p82ZKpY4uToAx0XC62Nw9V5_9ira4Voy5Dk5UxbC19gbZ1AxBQ"
+    }
+   ],
+   "prev_hash": "e581bbb37c7bd01ebeedc3cbe4a4410285e74bc176b73bd371bd5e4c2722eda7",
+   "entry_hash": "ac868bcc5bb7904323fcad2132d72a402b212e7e53c30c1e36bc8b68e3611a56"
+  },
+  {
+   "seq": 34,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T00:23:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "ac868bcc5bb7904323fcad2132d72a402b212e7e53c30c1e36bc8b68e3611a56",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T00:23:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "DCaXFwDCkdqAsSOkzl3Z0hZMrviXdosXNknxucCElVePzD5k0TZ5S8XXeg55lsnyJ6b1tXzpvhFC8fRE1OfcCw"
+    }
+   ],
+   "prev_hash": "ac868bcc5bb7904323fcad2132d72a402b212e7e53c30c1e36bc8b68e3611a56",
+   "entry_hash": "b0f3ec9681b74332fec8498c7936ea6b9cb4c80c316a6048a5d0b0d83db74f2f"
+  },
+  {
+   "seq": 35,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T01:24:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-016",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 142,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-016",
+    "finished_at": "2026-01-06T01:22:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "VNdE12b9eINFRs46acicIyH086OCiiN911cCAYFzhi7zgOM2HtSv-4ggTMGD8ZMGnCSMJobT8O1DCp7e7dEyDg"
+    }
+   ],
+   "prev_hash": "b0f3ec9681b74332fec8498c7936ea6b9cb4c80c316a6048a5d0b0d83db74f2f",
+   "entry_hash": "313a77bf66db2918f97f2f4c55976c91b578ccedcf102b65d13f9f4e26692e1e"
+  },
+  {
+   "seq": 36,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T01:24:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "313a77bf66db2918f97f2f4c55976c91b578ccedcf102b65d13f9f4e26692e1e",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T01:24:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "lCLddQSUlQ1wlaneSVk5BMLFMbj5MmOnMfN46hgjE8d2wCZdsHQQqccdIdSArixed2YhcqSv6YohIPKTlIXyBQ"
+    }
+   ],
+   "prev_hash": "313a77bf66db2918f97f2f4c55976c91b578ccedcf102b65d13f9f4e26692e1e",
+   "entry_hash": "931875f8ff1808a84520f6c7fa6d847a5531077960bfb85efa5ef5dc096f7eb4"
+  },
+  {
+   "seq": 37,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T02:25:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-017",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 149,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-017",
+    "finished_at": "2026-01-06T02:23:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "oIH5RxsOg3aWCxAe0fDIXecSCnswlQBQc23xftvaas_jl9LU7u2tv37fa38okYLAOfWLf1j2fYsrJehYf3_7AA"
+    }
+   ],
+   "prev_hash": "931875f8ff1808a84520f6c7fa6d847a5531077960bfb85efa5ef5dc096f7eb4",
+   "entry_hash": "1e8c47fbfd839b5579aa6fc4e328f294a96e5aa8a7926a6ad90db68a24c6545f"
+  },
+  {
+   "seq": 38,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T02:26:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "1e8c47fbfd839b5579aa6fc4e328f294a96e5aa8a7926a6ad90db68a24c6545f",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T02:25:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "jpfByDfFeq1yPgG_1D1ZDk-TNZZdt7HZxf428pjwVh7YAo3PWMWhBFihtj-Wd6u-s6Zsv46lRXhT-0tgo_4PDA"
+    }
+   ],
+   "prev_hash": "1e8c47fbfd839b5579aa6fc4e328f294a96e5aa8a7926a6ad90db68a24c6545f",
+   "entry_hash": "ff5b323d64e9fbe5cdf11332fabe226bd546621b4bb97eb1bdad50e4fb064b75"
+  },
+  {
+   "seq": 39,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T03:26:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-018",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "follow_up",
+    "outcome": "completed",
+    "duration_sec": 156,
+    "tool_calls": null,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-018",
+    "finished_at": "2026-01-06T03:25:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "follow_up/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "liI72dB8_gVh9bNjxQ-uWDzFDdzczsCGBMWTDn9Pyp4zVGpNIq999hVhjohWgGvc-E1XwZkLMbW-BH4D4mMCBw"
+    }
+   ],
+   "prev_hash": "ff5b323d64e9fbe5cdf11332fabe226bd546621b4bb97eb1bdad50e4fb064b75",
+   "entry_hash": "799b37268e497c25412f6679a3d2300b1d3a62349136dad7d84b4a79b3764646"
+  },
+  {
+   "seq": 40,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T03:27:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "799b37268e497c25412f6679a3d2300b1d3a62349136dad7d84b4a79b3764646",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T03:27:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "pWK0g8w0zUZ2mNqIFmXkoP5s8p0WodYTX0-THai62EHQj3qyocszhGrJa2MydOJanLJ0R1H6fq3QuCqlnLuwCw"
+    }
+   ],
+   "prev_hash": "799b37268e497c25412f6679a3d2300b1d3a62349136dad7d84b4a79b3764646",
+   "entry_hash": "29ba1d47857968f0682a8552e5607c92f4f36e2206c89e6ca1c7949d03ef8392"
+  },
+  {
+   "seq": 41,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T04:28:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-019",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 163,
+    "tool_calls": 2,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-019",
+    "finished_at": "2026-01-06T04:26:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "VJJRerieloIKPpHaPgC2M_LPMPNBZ_UW-AzjksG5QFYjaiB1sAoeVOWHveGbJCPe2MWjfyjTtPuxbiPeygVrBw"
+    }
+   ],
+   "prev_hash": "29ba1d47857968f0682a8552e5607c92f4f36e2206c89e6ca1c7949d03ef8392",
+   "entry_hash": "8ec52a1f549da92533ded4a59807fd23e49eb6273b01ae3a868b87582597a1b7"
+  },
+  {
+   "seq": 42,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T04:28:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "8ec52a1f549da92533ded4a59807fd23e49eb6273b01ae3a868b87582597a1b7",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T04:28:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "Klw7gQamNDsRJ7DovDHwtBGLCAivQQUHRntE-DFIWclUbNgJFT_zv2i6TK8JAp9UTofTgnBZIKs7i-Z-ow5MDQ"
+    }
+   ],
+   "prev_hash": "8ec52a1f549da92533ded4a59807fd23e49eb6273b01ae3a868b87582597a1b7",
+   "entry_hash": "983d35db79370062a11033cc4f5ae62cd2762a9f1115a5303e3194b352ad29c8"
+  },
+  {
+   "seq": 43,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T05:29:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-020",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 170,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-020",
+    "finished_at": "2026-01-06T05:27:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "GGpYHdSFDFEZuOzf0QFeQeUh93czbyBqHXV0ggbLNzGeUu1wXWeVunljh8cnzJC8NaOPFUcVVQMCQjn-7Qz5BQ"
+    }
+   ],
+   "prev_hash": "983d35db79370062a11033cc4f5ae62cd2762a9f1115a5303e3194b352ad29c8",
+   "entry_hash": "d03cf4148453557097c2006597af2aee5f96de2b6782e9031118dad50d871680"
+  },
+  {
+   "seq": 44,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T05:30:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "d03cf4148453557097c2006597af2aee5f96de2b6782e9031118dad50d871680",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T05:29:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "RzfJBb1JSx2c9tsFwdlRS0xNdeY90Bb6N7rfC3JSELbYsaIa1rsSIHmeifMyOap4WpVaPBr04okGgsVyACmoDw"
+    }
+   ],
+   "prev_hash": "d03cf4148453557097c2006597af2aee5f96de2b6782e9031118dad50d871680",
+   "entry_hash": "34e2baf9c03b3c89c263148ac2ae7efc8c2029f4e23f5c60719c1bd5a71fcac0"
+  },
+  {
+   "seq": 45,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T06:30:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-021",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 177,
+    "tool_calls": 4,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-021",
+    "finished_at": "2026-01-06T06:29:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "6u8wsczDHAzEqiJw61ZpUCPnHpD9Z2D_dcJuUwQnhU27ihAQ-V3TFX-pPQFb2v6bfQdojUCP7G0naOeTs-OgBg"
+    }
+   ],
+   "prev_hash": "34e2baf9c03b3c89c263148ac2ae7efc8c2029f4e23f5c60719c1bd5a71fcac0",
+   "entry_hash": "882f67d4e30cce18f31bb51e64276157cddb4859f0700e7bdc9dd711893a8c66"
+  },
+  {
+   "seq": 46,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T06:31:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "882f67d4e30cce18f31bb51e64276157cddb4859f0700e7bdc9dd711893a8c66",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T06:31:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "C6m8Z8s2NhifiQt7RG0d6wuZwi-Dxmi8cGBexV3l3JK7sdVv8G2hrA84nqFVIctI2wjoJ5fjkNAMEj4jCavpAg"
+    }
+   ],
+   "prev_hash": "882f67d4e30cce18f31bb51e64276157cddb4859f0700e7bdc9dd711893a8c66",
+   "entry_hash": "22f777c0f219adb576f65ff5ce48573f01173e4ce8376047a75afbfcb2679b81"
+  },
+  {
+   "seq": 47,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T07:32:00Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-022",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 184,
+    "tool_calls": 5,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-022",
+    "finished_at": "2026-01-06T07:30:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "qOHp8Hr2Aez-ivsjuWsAhwjQLO3cdJklgBU2JV_7ZPGRfGzPi77TIbXcsPOFPXJmrxnWeso3tk3Nh2TdXaPhAA"
+    }
+   ],
+   "prev_hash": "22f777c0f219adb576f65ff5ce48573f01173e4ce8376047a75afbfcb2679b81",
+   "entry_hash": "cc13c5ac789a8b7e591944aaf79f538f7b1981890749c3478f10fd90acf59c42"
+  },
+  {
+   "seq": 48,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T07:32:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "cc13c5ac789a8b7e591944aaf79f538f7b1981890749c3478f10fd90acf59c42",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T07:32:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "VAXW71uFBxdKXWpvOTeDQgQFzrAFOjb7Y6fZYhga7TfO958EjtaPA4ukD6gCfOfpRYLQd1U09tJqTbB4UXDWDQ"
+    }
+   ],
+   "prev_hash": "cc13c5ac789a8b7e591944aaf79f538f7b1981890749c3478f10fd90acf59c42",
+   "entry_hash": "2b1df60189dced7a9fc49e4da29bdc80df5a5c23149ab11bd66414619118a94d"
+  },
+  {
+   "seq": 49,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T08:33:20Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-023",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 191,
+    "tool_calls": 6,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-023",
+    "finished_at": "2026-01-06T08:31:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "zv1XL_xs7yhDrMJTCpiUifYsYWUG4tXH369E6aw-6_vEPcq4upXzZRnBgjXG1UGbhbxYz8SS_pBDoiBAKaa_Cg"
+    }
+   ],
+   "prev_hash": "2b1df60189dced7a9fc49e4da29bdc80df5a5c23149ab11bd66414619118a94d",
+   "entry_hash": "a088a22cd09ab9c276880d12fd352fae0e070920134be33740ccf0745855e622"
+  },
+  {
+   "seq": 50,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T08:34:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "a088a22cd09ab9c276880d12fd352fae0e070920134be33740ccf0745855e622",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T08:33:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "vlMElOz8u9k1m4XCI0GpLxh4x2f0VWLnuTOnzMom9d32JOQU4tG5zK3NKP6A86TUqEYUqHqR9Wxl_8aBpK-TAA"
+    }
+   ],
+   "prev_hash": "a088a22cd09ab9c276880d12fd352fae0e070920134be33740ccf0745855e622",
+   "entry_hash": "41411b5ec1312baa3c8c60331839b9217e8ff8365e9e302d6892575212a8a4b1"
+  },
+  {
+   "seq": 51,
+   "kind": "receipt",
+   "recorded_at": "2026-01-06T09:34:40Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tcn-r-024",
+    "source_id": "sample-tcn-source",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "tool": "sample-tcn-tool",
+    "tool_version": null,
+    "job_type": "payment",
+    "outcome": "completed",
+    "duration_sec": 198,
+    "tool_calls": 8,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tcn-proof-024",
+    "finished_at": "2026-01-06T09:33:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "payment/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "aYCPRMRulIglC4Lgg2ct0cdjn-hyjUECYPLubj-Vb1s",
+     "sig": "c6jDL_6mMnsBhRmoO7qDck7400aaxWyQh34qOsKJ6RGcSw3stxKXdATWdeY0FbSxoOaqhZTnwiHpcMGvNDLiCQ"
+    }
+   ],
+   "prev_hash": "41411b5ec1312baa3c8c60331839b9217e8ff8365e9e302d6892575212a8a4b1",
+   "entry_hash": "de3c0a2dea5b795a06174b6ce66abee9a672f18ed53fb8fae736d64e7fdbc8a6"
+  },
+  {
+   "seq": 52,
+   "kind": "countersign",
+   "recorded_at": "2026-01-06T09:35:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "de3c0a2dea5b795a06174b6ce66abee9a672f18ed53fb8fae736d64e7fdbc8a6",
+    "agent": "sc1y3k457gyjrbzhlj7n3fxzpx37b",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-06T09:35:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "NF_m-YL0tjKCopmJF9O_lLzD7jpzUNWSVTX4zbmuwNE",
+     "sig": "zHp08wk--N6C0QuxcuKwWdUp_o3wc3X2M9wL1I1cg0T6XM62VopRUmLjsp2pD3C3us1JA_cVazGufz9lHh7RCA"
+    }
+   ],
+   "prev_hash": "de3c0a2dea5b795a06174b6ce66abee9a672f18ed53fb8fae736d64e7fdbc8a6",
+   "entry_hash": "96654a99d2b1c4fbc7566ee3feaaf6f6d60ec55f9ddf4c953c93912eeee84222"
+  }
+ ],
+ "expected": {
+  "tool": "sample-tcn-tool",
+  "jobs": [
+   {
+    "job_type": "booking",
+    "rated": true,
+    "label": "established",
+    "score": "3.6",
+    "verified_jobs": 12,
+    "completion_pct": 58,
+    "completion_range": {
+     "low": 31,
+     "high": 81
+    },
+    "sources": 1,
+    "first_party_jobs": 0,
+    "independent": true,
+    "avg_seconds": 76,
+    "avg_tool_calls": "7.5",
+    "avg_tokens": null,
+    "tokens_measured_jobs": 0,
+    "tool_calls_measured_jobs": 10,
+    "latest_note": null,
+    "recall": null,
+    "lapsed_abandoned": null,
+    "lapsed_abandoned_pct": null,
+    "windows": null
+   },
+   {
+    "job_type": "payment",
+    "rated": true,
+    "label": "early",
+    "score": "4.8",
+    "verified_jobs": 6,
+    "completion_pct": 100,
+    "completion_range": {
+     "low": 60,
+     "high": 100
+    },
+    "sources": 1,
+    "first_party_jobs": 0,
+    "independent": true,
+    "avg_seconds": 181,
+    "avg_tool_calls": "4.7",
+    "avg_tokens": null,
+    "tokens_measured_jobs": 0,
+    "tool_calls_measured_jobs": 6,
+    "latest_note": null,
+    "recall": null,
+    "lapsed_abandoned": null,
+    "lapsed_abandoned_pct": null,
+    "windows": null
+   },
+   {
+    "job_type": "follow_up",
+    "rated": true,
+    "label": "early",
+    "score": "4.8",
+    "verified_jobs": 6,
+    "completion_pct": 100,
+    "completion_range": {
+     "low": 60,
+     "high": 100
+    },
+    "sources": 1,
+    "first_party_jobs": 0,
+    "independent": true,
+    "avg_seconds": 139,
+    "avg_tool_calls": null,
+    "avg_tokens": null,
+    "tokens_measured_jobs": 0,
+    "tool_calls_measured_jobs": 0,
+    "latest_note": null,
+    "recall": null,
+    "lapsed_abandoned": null,
+    "lapsed_abandoned_pct": null,
+    "windows": null
+   }
+  ],
+  "patterns": [
+   {
+    "job_type": "booking",
+    "jobs": 12,
+    "blocked_pct": 25,
+    "partial_pct": 17,
+    "tool_calls_completed": "5.0",
+    "tool_calls_not_completed": "10.0",
+    "slow_share_pct": 0
+   },
+   {
+    "job_type": "payment",
+    "jobs": 6,
+    "blocked_pct": 0,
+    "partial_pct": 0,
+    "tool_calls_completed": "4.7",
+    "tool_calls_not_completed": null,
+    "slow_share_pct": 0
+   },
+   {
+    "job_type": "follow_up",
+    "jobs": 6,
+    "blocked_pct": 0,
+    "partial_pct": 0,
+    "tool_calls_completed": null,
+    "tool_calls_not_completed": null,
+    "slow_share_pct": 0
+   }
+  ]
+ }
+}

@@ -47,7 +47,7 @@ export interface Receipt {
     start?: string | null;
     chain?: Chain | null;
     receipt_id: string; source_id: string; agent: string; tool: string; tool_version: string | null; job_type: JobType;
-    outcome: Outcome; duration_sec: number; tool_calls: number; tokens: number | null;
+    outcome: Outcome; duration_sec: number; tool_calls: number | null; tokens: number | null;
     runtime: { software: string; software_version: string | null; model: string | null };
     proof: string; finished_at: string; source: 'production' | 'ledger_test'; task_id: string | null;
     terms: { profile: string; countersign_days: number; basis?: Basis; goal?: Goal };

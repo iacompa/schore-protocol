@@ -15,7 +15,8 @@ import schore as S  # noqa: E402
 import scores as C  # noqa: E402
 
 TOOL_FIELDS = ("verified_jobs", "score", "completion_pct", "completion_range", "sources", "first_party_jobs",
-               "independent", "avg_seconds", "avg_tool_calls", "avg_tokens", "tokens_measured_jobs")
+               "independent", "avg_seconds", "avg_tool_calls", "avg_tokens", "tokens_measured_jobs",
+               "tool_calls_measured_jobs")
 
 
 def main(path, as_of):

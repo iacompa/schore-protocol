@@ -482,12 +482,12 @@ ledger.
    hash of the signed repository id, pull request id and merged flag, could be recomputed
    from public ids, so it is never published), `outcome` `completed` when merged and
    `blocked` when closed unmerged, `duration_sec` from `started_at` to `merged_at` or
-   `closed_at`, `finished_at` that time, `tokens` null, `runtime.software` `not-reported`,
-   and the start's terms. GitHub reports no tool-call count, and `tool_calls` has no
-   "not reported" value yet (02 §3 requires an integer; 0 would be an invented fact).
-   **Held:** until the owner-approved draft that lets `tool_calls` be null lands (owner
-   decision 2026-12-07), the relay runs every check above and then signs and posts no
-   receipt; it answers `counted: false` with the reason that the receipt is held.
+   `closed_at`, `finished_at` that time, `tool_calls` null and `tokens` null (GitHub
+   reports neither: "not reported", 02 §3), `runtime.software` `not-reported`, and the
+   start's terms. **Held:** until the owner answers the open questions in item 5 (author
+   and self-merge) and on the private error counts (02 §8, which have no "not reported"
+   value), the relay runs every check above and then signs and posts no receipt; it answers
+   `counted: false` with the reason that the receipt is held.
 5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
    receipt. A start not signed right after the pull request was opened (from 1 minute
    before to 10 minutes after its `created_at`), or a payload without `created_at`: no
