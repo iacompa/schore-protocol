@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,12 +93,26 @@ test('presentation: the signature verifies under the identity key and the stub /
   assert.equal(v.valid, true);
 });
 
-test('retirement is signed with the RECOVERY key; the old identity then fails verification', async () => {
+test('retirement is signed with the RECOVERY key and by the successor; the old identity then fails verification', async () => {
   const homeB = mkdtempSync(join(tmpdir(), 'schore-kit-b-'));
   const s = await kit(homeB, ['init', '--store', 'file', '--label', 'Kit Successor', '--i-understand-no-reset']);
   const successor = JSON.parse(s.out).key_id;
   assert.equal((await kit(homeB, ['enroll'])).code, 0);
-  const r = await kit(homeA, ['retire', '--successor', successor, '--reason', 'compromised']);
+  // Naming a successor without its signature is refused before anything is sent (drift row 84).
+  const bare = await kit(homeA, ['retire', '--successor', successor, '--reason', 'compromised']);
+  assert.notEqual(bare.code, 0);
+  assert.match(bare.err, /a retirement that names a successor needs the successor's own signature: ask the successor to run "schore accept-succession/); // the kit's own refusal, before anything is sent
+  assert.equal(L.ids.get(agentA).status, 'active');
+  const prop = await kit(homeB, ['accept-succession', '--retired', agentA, '--reason', 'compromised']);
+  assert.equal(prop.code, 0, prop.err);
+  const proposal = JSON.parse(prop.out);
+  assert.deepEqual(proposal.signatures.map((x) => x.role), ['successor']);
+  const file = join(mkdtempSync(join(tmpdir(), 'schore-kit-p-')), 'proposal.json');
+  writeFileSync(file, prop.out);
+  const noReason = await kit(homeA, ['retire', '--proposal', file]);
+  assert.notEqual(noReason.code, 0);
+  assert.match(noReason.err, /state --reason to confirm the proposal \(it says compromised\)/);
+  const r = await kit(homeA, ['retire', '--proposal', file, '--reason', 'compromised']);
   assert.equal(r.code, 0, r.err);
   assert.equal(L.ids.get(agentA).status, 'compromised');
   const p = await kit(homeA, ['present', '--audience', 'Sample Business', '--challenge', 'sample-challenge-0002']);

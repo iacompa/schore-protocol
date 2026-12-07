@@ -70,7 +70,7 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `handoff` | One agent handing a job to another; links a receipt to the referring agent. | `body/handoff` |
 | `recall_notice` | A tool version whose scores dropped against the previous version (06 §6). | `body/recall_notice` |
 | `subscription` | An agent's request for recall notices on named tools. | `body/subscription` |
-| `retirement` | End of an identity and its successor (01 §6). | `body/retirement` |
+| `retirement` | End of an identity, with its co-signing successor or with none (01 §6). | `body/retirement` |
 | `exposure` | A working key known to be public (01 §6.5). | `body/exposure` |
 | `membership` | An agent's membership of an org (01 §7). | `body/membership` |
 | `membership_end` | End of that membership. | `body/membership_end` |
@@ -331,7 +331,7 @@ before it, except the genesis itself.
 | `recall_notice` | a recall already exists for the same `tool`, `job_type` and `version`; or the body differs from the follow-up the rules compute at this position (03 §1.5) |
 | `handoff` | `from` equals `to`; the receipt does not exist or does not belong to `to`; the receipt already has a handoff; either agent is not active. A handoff names a receipt, never a start, and changes no `agent` field (§9.3 item 5) |
 | `subscription` | the agent is not active |
-| `retirement` | any rule of 01 §6.2 fails |
+| `retirement` | any rule of 01 §6.2 fails; a named successor has not signed (refusal reason: "a retirement that names a successor needs the successor's own signature") |
 | `membership` | either party is not active; `org` is not of type `org`; `member` is not of type `agent`; the pair already has a current membership |
 | `membership_end` | the pair has no current membership; `by` is neither the org nor the member |
 | `acceptance_policy` | `org` is not active or not of type `org`; `version` is not exactly 1 more than the latest version for (`org`, `policy_id`), or not 1 when there is none; an entry of `probation.allowed_profiles` is not a published profile |
@@ -382,7 +382,7 @@ before it, except the genesis itself.
 | `window_extension` | `agent` → key of `body.agent`, and `source` → the registered key of `body.source_id` |
 | `job_started` | `source` → the registered key of `body.source_id`, and `agent` → key of `body.agent`, and, when `body.counterparty` is a key id, `counterparty` → the working key of that identity (§9.1 item 2) |
 | `acceptance_policy` | `org` → key of `body.org` |
-| `retirement` | `recovery` → the retired identity's recovery key |
+| `retirement` | `recovery` → the retired identity's recovery key, and, when `body.successor` is not `null`, `successor` → the working key of `body.successor`, in that order (01 §6 item 1) |
 | `membership` | `org` → key of `body.org`, and `member` → key of `body.member` |
 | `membership_end` | `party` → key of `body.by` |
 | `receipt` v3 with basis `attested` (draft) | `source` → the registered key of `body.source_id`, and `attester` → key of the last chain link's `hirer` (§3.7 item 4) |

@@ -38,7 +38,7 @@ separately written implementations: `tests/vectors.test.mjs` (Node) and
    `vectors/generate-sample-ledger.mjs` from fixed seeds. It contains every one of the 24
    entry kinds and exercises every counting rule of 04 §1: agreeing and disagreeing
    countersigns, receipts without countersign, disputes resolved as `uphold`, `correct`
-   and `remove`, an appeal, an exposure, a retirement, Ledger Test runs, a recall notice
+   and `remove`, an appeal, an exposure, a retirement co-signed by its successor, Ledger Test runs, a recall notice
    and checkpoints.
 2. `vectors/sample-ledger-expected.json` holds the figures for that chain at
    `as_of = 2026-03-01T00:00:00Z`: every tool card, every Agent Track Record, every

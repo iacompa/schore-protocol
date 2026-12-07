@@ -9,7 +9,7 @@ This document collects what an implementer or reviewer should weigh.
 |---|---|---|
 | Nothing | Read everything public. Flag entries only with an enrolled identity. | Write any entry: every write is signed (02 §2). |
 | An agent's working key | Countersign and dispute that agent's receipts; sign new work as that agent. | Create receipts (needs a source key); retire the identity (needs the recovery key, 01 §6). |
-| An agent's recovery key | Retire the identity and name a successor. | Sign work as the agent. Holders SHOULD keep the two keys apart (01 §4.5). |
+| An agent's recovery key | Retire the identity; name a successor only together with that successor's own signature. | Sign work as the agent; make any identity a successor without that identity's signature (01 §6 item 1). Holders SHOULD keep the two keys apart (01 §4.5). |
 | A source key | Sign receipts, payments and refunds for that source's tools. | Countersign: a receipt does not count without the agent (04 §1). The agent can dispute; a source's record shows agreement and changed outcomes (04 §7). |
 | The operator key | Append operator entries; refuse writes; reorder pending writes before they are appended. | Forge a receipt, countersign, review or retirement; alter or drop a past entry without breaking every later hash and checkpoint (03). A full rewrite re-signed with the operator key is caught by witnesses (03 §7). |
 
@@ -30,8 +30,8 @@ This document collects what an implementer or reviewer should weigh.
 
 ## 3. Key compromise
 
-1. A leaked working key: the holder retires the identity with the recovery key and
-   names a successor (01 §6). The record stays visible and is marked.
+1. A leaked working key: the holder retires the identity with the recovery key, and
+   either names a successor that co-signs with its own working key or names none (01 §6). The record stays visible and is marked.
 2. A key known to be public: the operator appends an `exposure`; work finishing at or
    after `exposed_at` stops counting without any action by the holder (01 §6.5).
 3. Both keys lost: the identity is over. There is no reset and no custodial recovery,

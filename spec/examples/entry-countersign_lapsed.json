@@ -6,9 +6,9 @@
     "v": 1,
     "window_days": 10
   },
-  "entry_hash": "12fa0821699bafce813d996bfec4741c16928c1351ed3704787791349724a2e6",
+  "entry_hash": "eeb959319ffcd57114a9a5d1af67ec6420061487f6a39901af879174a1e0b7a4",
   "kind": "countersign_lapsed",
-  "prev_hash": "436108e53282411777b6c4fbb2e1b20745ec3154f14945a5c72edef6570954ad",
+  "prev_hash": "de7c9e1f28f136bde2d1b979a92585b540799df8fb400696d70738c571814afb",
   "recorded_at": "2026-01-27T14:02:44Z",
   "seq": 872,
   "signatures": [

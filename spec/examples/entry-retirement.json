@@ -6,7 +6,7 @@
     "successor": "sc1dolv75akhqn7sastm4x43dk5dp",
     "v": 1
   },
-  "entry_hash": "bac3f272773c22c43145c0e58c2a89ca3e47f62a7e90853a3ca409bad18e4b24",
+  "entry_hash": "93ce95950fdb8368103f5d44ad22d9f4782b5f583169ca10aa48bcf5d0337876",
   "kind": "retirement",
   "prev_hash": "1a9312cd6bb36e0e5a275e93ed67680162f74c86ab41f65f5ae464f84300cbdc",
   "recorded_at": "2026-01-14T18:09:00Z",
@@ -16,6 +16,11 @@
       "key": "ErWwLd2l68-taLw5Y-NfhoMssfg2TQ1sI9vDtHl1uGc",
       "role": "recovery",
       "sig": "uuGoiyF1Bd4B18KXsbq_riIWhFem5uvaLlZfwd2WYup8EqVCnFFBBV5l7jOZdwMMyuVhAbPhw0aDVuh_PK3SBA"
+    },
+    {
+      "key": "eSi4RVKpDZ_OYkWTlKOcXznXVoeyaXPo6vo6rJq8LKw",
+      "role": "successor",
+      "sig": "zhm7HJrY1-vQ6x1D9bynKpii5w5gg5PFbOLtz_m82OLWIlTNPnkP2Q_nW3yQLuQoPDDamGkTafHTZXwYHUOzDQ"
     }
   ]
 }

@@ -267,7 +267,7 @@ export const BODY: Record<string, Check> = {
     completion_pct: int(0, 100), previous_completion_pct: int(0, 100), formula_version: int(1, 1000), at: iso,
   }),
   subscription: obj({ v: lit(1), agent: keyId, tools: arr(slug, 100), at: iso }),
-  retirement: obj({ v: lit(1), retired: keyId, successor: keyId, reason: oneOf(['compromised', 'lost', 'rotated']), effective_at: iso }),
+  retirement: obj({ v: lit(1), retired: keyId, successor: nullable(keyId), reason: oneOf(['compromised', 'lost', 'rotated']), effective_at: iso }),
   exposure: obj({ v: lit(1), key: keyId, exposed_at: iso, evidence_ref: ref }),
   membership: obj({ v: lit(1), org: keyId, member: keyId, start: iso }),
   membership_end: obj({ v: lit(1), org: keyId, member: keyId, by: keyId, end: iso }),

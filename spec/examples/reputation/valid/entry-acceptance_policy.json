@@ -45,9 +45,9 @@
     "v": 1,
     "version": 2
   },
-  "entry_hash": "adbae13e0ead401318479de7e3a5f92d1a8c9c4428950a5ebf4da0b9092194cb",
+  "entry_hash": "adcf5cf0129fd50cea2e5e2bc63a580d5c95531006371aeedd631b64187092ca",
   "kind": "acceptance_policy",
-  "prev_hash": "64d93547d32f4ab6b1cac30f857524fcccb79eaf989adbd4df6e5c879a2ad15a",
+  "prev_hash": "00b47a2ba62743438b2b6c8aad1528d84a819b648866b0db1279b0257cbed388",
   "recorded_at": "2026-08-27T09:02:54Z",
   "seq": 1631,
   "signatures": [

@@ -116,12 +116,20 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
 
 ## 6. Rotation, compromise and recovery
 
-1. A `retirement` entry ends an identity. It names `retired`, `successor`, `reason`
-   (`compromised`, `lost` or `rotated`) and `effective_at`, and MUST be signed with the
-   retired identity's **recovery** key (role `recovery`).
+1. A `retirement` entry ends an identity. It names `retired`, `successor` (a key id, or
+   `null` when no successor is named), `reason` (`compromised`, `lost` or `rotated`) and
+   `effective_at`. It MUST be signed with the retired identity's **recovery** key (role
+   `recovery`). When `successor` is not `null` it MUST also be signed by the successor with
+   the successor's own **working** key (role `successor`); the signatures are listed in that
+   order, recovery then successor. When `successor` is `null` the recovery signature is the
+   only one.
 2. The ledger MUST refuse a retirement unless: the retired identity is enrolled and
-   active; the successor is enrolled, active, different from the retired identity, of
-   the same type, and not already the successor of another identity.
+   active; and, when a successor is named, the successor is enrolled, active, different
+   from the retired identity, of the same type, not already the successor of another
+   identity, and has signed the entry. A retirement that names a successor without the
+   successor's signature is refused with the reason "a retirement that names a successor
+   needs the successor's own signature". No identity is made a successor without its own
+   signature.
 3. After a retirement the retired identity's status is `retired` (reason `rotated`) or
    `compromised` (reasons `compromised`, `lost`). An identity that is not active MUST NOT
    be named as the signing agent, reviewer, party or member of any new entry.
@@ -136,7 +144,8 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
    before the exposure keeps counting against the agent, whatever happens to it later. An
    exposure needs no action by the key holder.
 6. **Lineage.** The **predecessor** of an identity S is the identity R whose `retirement`
-   entry names S as `successor`. By item 2 each identity has at most one predecessor. The
+   entry names S as `successor` (and is therefore signed by S). A retirement with
+   `successor: null` links no identity. By item 2 each identity has at most one predecessor. The
    **lineage** of an identity X is the list of key ids obtained by following predecessor
    links from X until an identity with no predecessor is reached, written oldest first and
    ending with X. An implementation MUST stop if a key id would repeat (item 2 makes this
@@ -149,12 +158,11 @@ Conformance: the `key_file` section of `vectors/test-vectors.json` (08 §2).
    `retirement` links them. The ledger publishes the links that were signed and never
    asserts that two unlinked keys belong to the same party, whatever their labels, timing
    or behaviour.
-9. **Open owner decision.** A `retirement` is signed only with the retired identity's
-   recovery key (item 1); the successor does not sign it. An identity that is not active
-   cannot be retired (item 2), but the holder of an active identity's recovery key can name
-   any active identity of the same type that is not yet a successor, and that identity then
-   carries the retired identity's lineage, including its record under a policy that accepts
-   successors (04 §11 item 3). Whether the successor must co-sign is not decided here.
+9. **Consent to succession.** A succession is never made for a key without that key's
+   consent: the successor's own signature on the retirement is that consent (item 1). The
+   holder of a recovery key alone can retire its identity, with `successor: null`, but
+   cannot attach the identity's lineage, and with it a record judged under a policy that
+   accepts successors (04 §11 item 3), to another identity. (Owner decision, 2026-12-07.)
 
 ## 7. Organizations
 
@@ -321,8 +329,8 @@ character's 3 ignored bits and decode to the same seeds. Conformance:
 ## Rationale (non-normative)
 
 The working/recovery split exists because keys leak. A thief of the working key can sign
-new work but cannot retire the identity or name a successor; the owner, holding the
-recovery key, can. The birthplace rule exists because some secure stores never release
+new work but cannot retire the identity; the owner, holding the recovery key, can, and
+can hand its lineage only to a successor that co-signs with its own key. The birthplace rule exists because some secure stores never release
 a key: an identity born there is stranded the day the device or vendor changes.
 PBKDF2-SHA-256 was chosen over scrypt or Argon2 because it is available in every browser
 and mainstream standard library, so one file opens everywhere; the passphrase remains

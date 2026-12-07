@@ -5,19 +5,19 @@
     "claim": "lapse_not_agent_fault",
     "evidence_ref": "sample-v2-evidence-1",
     "proposed_outcome": null,
-    "target": "3332d511d89273542a24f7accb4a9fcb230a9ff0fd3232509474c74862e92993",
+    "target": "8fd1d46168797e73ded8a5c66be55b4f209ca9a7542309abd8589167eaca0a46",
     "v": 1
   },
-  "entry_hash": "db88dfe42cd698200b29f103928cf08c6fda699d56ca2632e07b2b35f7cea940",
+  "entry_hash": "84cc5968baacda49feb23c9e8de1341b5fce2fdd5e3578bfb6acc701fcd9127b",
   "kind": "dispute_opened",
-  "prev_hash": "f47a4ad61ff5fad1e1ed95a56e4606bc0e93bea643805542b823c5d0af6dbb6e",
+  "prev_hash": "0419ca8c3ff8766a6b69b2a9fdf91a786e620f4e9a4d989e37efccdcf6569a2c",
   "recorded_at": "2026-08-26T09:01:40Z",
   "seq": 1613,
   "signatures": [
     {
       "key": "D6NWI2JcY8DHm2JdwkRK9B0UawFtn1dz1M2i9Xg_yss",
       "role": "agent",
-      "sig": "kwi33WO3V9IziI0icQAbffEIN9xNdPVjB2aiNKM88no5A0OJ_Ht__rOx4deYQMGIV6QdUbUJQztEDZCwEnNqDw"
+      "sig": "PkW3CcgKMPUDbx8YIw53_OGL9eUR9CDcqkpZnpLxT3wC67EF8xnWbO8WMlnJulN05KAeIh3FCsn7aRrSP-9YCw"
     }
   ]
 }

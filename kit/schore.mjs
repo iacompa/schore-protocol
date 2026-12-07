@@ -547,10 +547,38 @@ export function present({ audience, challenge, terms }) {
   return { ...p, signature: signAs('working', 'presentation', p, cfg) };
 }
 
-export async function retire({ successor, reason }) {
+/** The ledger's refusal for a retirement that names a successor without its signature (spec 01 §6). */
+export const RETIREMENT_NEEDS_SUCCESSOR = "a retirement that names a successor needs the successor's own signature";
+
+/**
+ * Retire this identity with its RECOVERY key. With no `proposal` the identity retires alone
+ * (successor null). To hand over to a successor, the successor first runs
+ * `accept-succession` and gives you its signed proposal; you add the recovery signature.
+ * A successor named without its own signature is refused here, before anything is sent.
+ */
+export async function retire({ successor = null, reason, proposal = undefined }) {
   const cfg = loadConfig();
-  const body = { v: 1, retired: cfg.key_id, successor, reason, effective_at: isoNow() };
-  return post('/v1/retirements', { body, signatures: [sigObj('recovery', 'recovery', 'retirement', body, cfg)] });
+  if (proposal === undefined) {
+    if (successor) throw new Error(`${RETIREMENT_NEEDS_SUCCESSOR}: ask the successor to run "schore accept-succession --retired ${cfg.key_id} --reason ${reason ?? '<reason>'}" and pass its output with --proposal <file>`);
+    const body = { v: 1, retired: cfg.key_id, successor: null, reason, effective_at: isoNow() };
+    return post('/v1/retirements', { body, signatures: [sigObj('recovery', 'recovery', 'retirement', body, cfg)] });
+  }
+  if (!proposal || typeof proposal !== 'object' || Array.isArray(proposal)) throw new Error('the --proposal file is not a retirement proposal (expected the JSON that accept-succession printed)');
+  const b = proposal.body ?? {};
+  const s = (proposal.signatures ?? []).find((x) => x && x.role === 'successor');
+  if (proposal.kind !== 'retirement' || b.retired !== cfg.key_id) throw new Error('this proposal is not a retirement of this identity');
+  if (!b.successor || !s) throw new Error(RETIREMENT_NEEDS_SUCCESSOR);
+  if (successor && successor !== b.successor) throw new Error(`the proposal names successor ${b.successor}, not ${successor}`);
+  // The recovery key never signs a reason it was not given: the holder states it, and it must match.
+  if (!reason) throw new Error(`state --reason to confirm the proposal (it says ${b.reason}); the recovery key signs only a reason you give`);
+  if (reason !== b.reason) throw new Error(`the proposal states reason ${b.reason}, not ${reason}`);
+  return post('/v1/retirements', { body: b, signatures: [sigObj('recovery', 'recovery', 'retirement', b, cfg), s] });
+}
+
+/** Run by the successor: sign your consent to succeed `retired`. Give the output to its holder. */
+export function acceptSuccession({ retired, reason }) {
+  const cfg = loadConfig();
+  return propose('retirement', { v: 1, retired, successor: cfg.key_id, reason, effective_at: isoNow() }, 'successor');
 }
 
 export async function subscribe({ webhook, tools = [] }) {
@@ -1386,7 +1414,10 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
   extend <receipt_hash> --source <source_id> --days <n>   sign your half of a window extension (give it to the source)
   present --audience <who> --challenge <nonce> [--profile <id> --countersign-days <n>]
                                                     signed proof for a business (/v1/verify), optionally accepting the job's terms
-  retire --successor <key_id> --reason compromised|lost|rotated   (signed with the RECOVERY key)
+  retire --reason compromised|lost|rotated          retire with no successor (signed with the RECOVERY key)
+  retire --proposal <file> --reason <r>             retire in favour of a successor that signed accept-succession
+  accept-succession --retired <key_id> --reason compromised|lost|rotated
+                                                    as the successor: sign your consent; prints a proposal for the retiring key
   subscribe --webhook <url> [--tools a,b]           recall notices
   dispute <receipt_hash> --claim outcome_wrong|not_my_job|measurement_wrong --evidence <ref> [--proposed completed|partial|blocked]
   review <dispute_hash> --decision uphold|correct|remove [--corrected <outcome>] [--round 1|2]
@@ -1456,7 +1487,8 @@ export async function cli(argv) {
       return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;
     case 'extend': return out(signExtension({ receipt: arg, source_id: a.source, add_days: a.days })), 0;
     case 'present': return out(present({ audience: a.audience, challenge: a.challenge, terms: a.profile ? { profile: a.profile, countersign_days: Number(a['countersign-days'] ?? 7) } : undefined })), 0;
-    case 'retire': return out(await retire({ successor: a.successor, reason: a.reason })), 0;
+    case 'retire': return out(await retire({ successor: typeof a.successor === 'string' ? a.successor : null, reason: typeof a.reason === 'string' ? a.reason : undefined, proposal: typeof a.proposal === 'string' ? JSON.parse(readFileSync(a.proposal === '-' ? 0 : a.proposal, 'utf8')) : undefined })), 0;
+    case 'accept-succession': return out(acceptSuccession({ retired: a.retired, reason: a.reason })), 0;
     case 'subscribe': return out(await subscribe({ webhook: a.webhook, tools: a.tools ? String(a.tools).split(',') : [] })), 0;
     case 'dispute': return out(await dispute({ target: arg, claim: a.claim, proposed: a.proposed || null, evidence: a.evidence })), 0;
     case 'review': return out(await review({ dispute: arg, round: Number(a.round || 1), decision: a.decision, corrected: a.corrected || null })), 0;

@@ -318,7 +318,7 @@ def build_a(old_first="completed"):
     ops.append((AS_OF_A - 9 * DAY + 10 * HOUR, lambda: ch.raw(
         "retirement", {"v": 1, "retired": ch.id("old"), "successor": ch.id("new"), "reason": "rotated",
                        "effective_at": C.iso(AS_OF_A - 9 * DAY + 10 * HOUR)},
-        [("recovery", ch.agents["old"]["rseed"])], at=AS_OF_A - 9 * DAY + 10 * HOUR)))
+        [("recovery", ch.agents["old"]["rseed"]), ("successor", ch.agents["new"]["seed"])], at=AS_OF_A - 9 * DAY + 10 * HOUR)))
     for d in (4, 3):
         ops.append((AS_OF_A - d * DAY + 10 * HOUR - 5 * MIN,
                     lambda d=d: ch.job("new", AS_OF_A - d * DAY + 10 * HOUR, "completed", cp_pseudonym("new-%d" % d))))
@@ -1187,14 +1187,14 @@ def scenario_d():
     ch.enroll("y2", T + 8 * HOUR)
     jy = ch.start("y", T + 8 * HOUR + MIN, cp_pseudonym("y1"))
     ch.raw("retirement", {"v": 1, "retired": ch.id("y"), "successor": ch.id("y2"), "reason": "rotated",
-                          "effective_at": C.iso(T + 9 * HOUR)}, [("recovery", ch.agents["y"]["rseed"])], at=T + 9 * HOUR)
+                          "effective_at": C.iso(T + 9 * HOUR)}, [("recovery", ch.agents["y"]["rseed"]), ("successor", ch.agents["y2"]["seed"])], at=T + 9 * HOUR)
     ry = ch.receipt(jy, T + 10 * HOUR, "completed")
     # b names a; then b rotates to b2 and a names b2: the two legs of the ring use different keys of one lineage.
     for i in range(3):
         ch.job("b", T + (11 + i) * HOUR, "completed", ch.id("a"))
     ch.enroll("b2", T + 15 * HOUR)
     ch.raw("retirement", {"v": 1, "retired": ch.id("b"), "successor": ch.id("b2"), "reason": "rotated",
-                          "effective_at": C.iso(T + 16 * HOUR)}, [("recovery", ch.agents["b"]["rseed"])], at=T + 16 * HOUR)
+                          "effective_at": C.iso(T + 16 * HOUR)}, [("recovery", ch.agents["b"]["rseed"]), ("successor", ch.agents["b2"]["seed"])], at=T + 16 * HOUR)
     for i in range(3):
         ch.job("a", T + (17 + i) * HOUR, "completed", ch.id("b2"))
         ch.job("c", T + (17 + i) * HOUR + 10 * MIN, "completed", ch.id("a"))  # one-way: a never names c
@@ -1266,7 +1266,7 @@ def scenario_d():
         elif state == "retired":
             c.enroll("z2", T + 2 * HOUR)
             c.raw("retirement", {"v": 1, "retired": c.id("z"), "successor": c.id("z2"), "reason": "rotated",
-                                 "effective_at": C.iso(T + 2 * HOUR + MIN)}, [("recovery", c.agents["z"]["rseed"])],
+                                 "effective_at": C.iso(T + 2 * HOUR + MIN)}, [("recovery", c.agents["z"]["rseed"]), ("successor", c.agents["z2"]["seed"])],
                   at=T + 2 * HOUR + MIN)
         c.countersign(r, "z", T + 3 * HOUR)
         c.advance(T + 20 * DAY)

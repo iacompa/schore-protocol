@@ -211,7 +211,7 @@ export function build() {
     const at = (d, h = 0) => setClock(iso(Q0 + d * 86_400_000 + h * 3_600_000));
     const retire = (n, next) => {
       const b = { v: 1, retired: id(n), successor: id(next), reason: 'rotated', effective_at: tick(60) };
-      write('retirement', b, [sig(K[n].r, 'recovery', 'retirement', b)]);
+      write('retirement', b, [sig(K[n].r, 'recovery', 'retirement', b), sig(K[next].w, 'successor', 'retirement', b)]);
     };
     // Exposure is judged at the start. The exposed agent takes on 3 jobs (2-day window), retires,
     // and its key is then exposed. Its 2 unclosed starts lapse after the exposure and still count
@@ -275,7 +275,7 @@ export function build() {
     if (d === 60) enroll('newcomer'); // a new identity with no predecessor: not linked to anyone
     if (d === 7) {
       const b = { v: 1, retired: id('predecessor'), successor: id('successor'), reason: 'rotated', effective_at: tick(60) };
-      write('retirement', b, [sig(K.predecessor.r, 'recovery', 'retirement', b)]);
+      write('retirement', b, [sig(K.predecessor.r, 'recovery', 'retirement', b), sig(K.successor.w, 'successor', 'retirement', b)]);
     }
     if (d === 26) {
       const b = { v: 1, org: id('org'), member: id('lapser'), by: id('org'), end: tick(60) };

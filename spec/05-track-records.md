@@ -103,8 +103,8 @@ The kit command `check-statement` verifies a statement offline (kit/README.md).
 
 1. The record of a retired or compromised identity stays published. Its counted receipts
    stay counted, except those excluded by an exposure (04 §1 rule 5; under formula v2, 04 §1.1 item 3).
-2. The record MUST show the status, the date, the reason and the successor. The
-   successor's record MUST show the predecessor. Neither record includes the other's
+2. The record MUST show the status, the date, the reason and the successor (`null` when the
+   retirement named none). The successor's record MUST show the predecessor. Neither record includes the other's
    receipts in its figures.
 3. A successor's record shows its lineage (01 §6 item 6) and its `lineage_age_days` (§6).
    It MUST NOT show or count its predecessor's jobs. Records never merge.

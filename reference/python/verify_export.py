@@ -101,6 +101,7 @@ def layer2(entries):
     sources = {}  # source_id -> {"key":..., "tools": set}
     identities = {}  # identity id -> {"agent_key", "recovery_key", "type"}
     retired = {}  # identity id -> seq of retirement entry
+    successors = set()  # identity ids already named as a successor
     by_hash = {}  # entry_hash -> entry
     panels = {}  # dispute hash -> set of reviewers
     settled = {}  # receipt hash -> "countersign" or "lapsed"
@@ -351,8 +352,25 @@ def layer2(entries):
             one_role(e, "recovery", lambda key: rid in identities and identities[rid]["recovery_key"] == key,
                      "retirement: signed by the retired identity's recovery key",
                      "STATED %s §6" % MANUAL)
-            b.check("retirement: successor enrolled first", "STATED %s §6" % MANUAL,
-                    body.get("successor") in identities, w)
+            succ = body.get("successor")
+            if succ is None:
+                # No successor named: the identity retires alone and is linked to none (01 §6 item 1).
+                b.check("retirement: with no successor named, no successor signature", "STATED %s §6" % MANUAL,
+                        len(sig_keys(e, "successor")) == 0, w)
+            else:
+                b.check("retirement: successor enrolled first", "STATED %s §6" % MANUAL,
+                        succ in identities, w)
+                # As the ledger refuses (01 §6): a new, active identity of the same type, not already a successor.
+                b.check("retirement: the successor is a different identity", "STATED %s §6" % MANUAL, succ != rid, w)
+                b.check("retirement: the successor is active", "STATED %s §6" % MANUAL, active(succ), w)
+                b.check("retirement: the successor is the same type", "STATED %s §6" % MANUAL,
+                        (identities.get(succ) or {}).get("type") == (identities.get(rid) or {}).get("type"), w)
+                b.check("retirement: the successor is not already a successor", "STATED %s §6" % MANUAL,
+                        succ not in successors, w)
+                successors.add(succ)
+                # Owner decision 2026-12-07 (drift row 84): no succession without the successor's own signature.
+                one_role(e, "successor", lambda key: ident_key_ok(succ, key),
+                         "retirement: a named successor signs with its own working key", "STATED %s §6" % MANUAL)
             retired[rid] = seq
         elif k == "flag":
             one_role(e, "agent", lambda key: ident_key_ok(body.get("by"), key),

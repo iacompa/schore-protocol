@@ -124,7 +124,8 @@ export function replay(entries) {
       review_decision: [['reviewer', S.ids.get(b.reviewer)?.pub]],
       handoff: [['from', S.ids.get(b.from)?.pub], ['to', S.ids.get(b.to)?.pub]],
       subscription: [['agent', S.ids.get(b.agent)?.pub]],
-      retirement: [['recovery', S.ids.get(b.retired)?.recovery]],
+      // A named successor co-signs with its own working key; successor null: recovery alone (spec 01 §6).
+      retirement: [['recovery', S.ids.get(b.retired)?.recovery], ...(b.successor === null ? [] : [['successor', S.ids.get(b.successor)?.pub]])],
       membership: [['org', S.ids.get(b.org)?.pub], ['member', S.ids.get(b.member)?.pub]],
       membership_end: [['party', S.ids.get(b.by)?.pub]],
       payment: [['source', S.sources.get(b.source_id)?.pub]],
@@ -198,7 +199,7 @@ export function replay(entries) {
       case 'retirement': {
         const i = S.ids.get(b.retired);
         if (i) { i.active = false; i.successor = b.successor; }
-        const s = S.ids.get(b.successor);
+        const s = b.successor === null ? undefined : S.ids.get(b.successor);
         if (s) s.predecessor = b.retired;
         break;
       }

@@ -4,9 +4,9 @@
     "v": 1,
     "ledger": "https://schore.ai",
     "seq": 900,
-    "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb",
+    "head_hash": "f252a12fd4ad32af4522055af327c44db82921676fa2538391e8a7f8780cbb7a",
     "entries": 900,
-    "export_sha256": "4d0df9805b4d7d832116fd8e18aa2351165aece7d466e291d3794421d3af0fd6",
+    "export_sha256": "7062117ca2de15dd56c693d622c55138f5056d59edf72494b9b1683b60618130",
     "previous": null,
     "status": "first",
     "detail": null,
@@ -14,6 +14,6 @@
   },
   "signature": {
     "key": "DiTzNoV-4gZPpsxljSEe2OTKnchv-yXB_u-ocIPsu0Y",
-    "sig": "VBClFfnKsLPb3FPNCcyFDU9w2W0kxMm9K3tI_4rLuxiZacKGh7KEqvjK61cm_RJvvk1YzPpOZnSIfOvsk19sBw"
+    "sig": "ezhgUtW4caZxilsQ70s3Mx-v4-mkQ2jZ2uxr7i4w7Fu0fEjPBgK2NFfH3cXju1h47t1sZqegnSTUnVXCG2I0Dg"
   }
 }

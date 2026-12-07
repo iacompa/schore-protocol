@@ -548,7 +548,8 @@ class Reputation:
                 kid = S.key_id(S.b64url_decode(b["agent_key"], 32))
                 self.ids[kid] = {"type": b.get("type"), "enrolled_at": b.get("enrolled_at")}
             elif k == "retirement":
-                self.predecessor[b.get("successor")] = b.get("retired")
+                if b.get("successor") is not None:  # successor null links no identity (spec/01 §6 item 1)
+                    self.predecessor[b.get("successor")] = b.get("retired")
                 self.retired.add(b.get("retired"))
             elif k == "membership":
                 self.current.pop((b.get("org"), b.get("member")), None)

@@ -3,7 +3,7 @@
  "as_of": "2026-03-01T00:00:00Z",
  "head": {
   "seq": 900,
-  "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb"
+  "head_hash": "f252a12fd4ad32af4522055af327c44db82921676fa2538391e8a7f8780cbb7a"
  },
  "formula_version": 1,
  "tools": {
@@ -41,7 +41,7 @@
      "recall": {
       "version": "2.0",
       "previous_version": "1.0",
-      "entry": "b882834ed0007ac389346f50ce0097eb6a562b4ab36f083ff3d6a6c77f199e85"
+      "entry": "b46d1da07e42b08936917efcf4b4df456a3edd3202d2934dc5d4d7b6479e83ea"
      },
      "lapsed_abandoned": null,
      "lapsed_abandoned_pct": null,
@@ -316,7 +316,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "9d4f69da800cf8701b9e8d85b534667a05fca354ebf4e366ba7fd50ff8b0d353",
+     "entry": "14655e6ede8905ee0463fc99db4176cdc81c1c4947277852183e8c8d46c180f2",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -324,7 +324,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "ba135da219258eed0448232e6deba7adeaf10dc5f79516f590784a2f7ee403a4",
+     "entry": "0c4cd0c172b35b20f8677558914b73cf471e6e04b46ed71cbf83350eefcc7b0a",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -332,7 +332,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "8a5fe56bffda7e7879a2aef9ebf9493aef43147c681ff715d20eaeda92850d15",
+     "entry": "78e98cdcb5bc1b7dcd14026a0b49a24aa00288b9e1e5480bf5dac26d2ec9f04c",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -340,7 +340,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "859b7c6c35f289ab8c3936b76c2eb206315a0e263b9569893fce59b759d108bc",
+     "entry": "3622146a23e4b76b3e75c53761376c7d84d0ff320ce40747dc66b42a6f82a1ca",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -348,7 +348,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "872df314298b1c51982393fd6a01515b5a2b9b44cc473b9100a398f1c4583685",
+     "entry": "f60019a080b625eae9c27351650b57fdc3923e0dc5e121f1892914bc05c4bc4f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -356,7 +356,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "2eeef0f0656f1549b35f5d1eb7f848623f648746c0f8898f611afc2e5cec1ef6",
+     "entry": "8eaaeae2b82dffe35129b8ec4859910d38f280a8cfa444a51d375d11d8bccd47",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -556,7 +556,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "98605fadfb3a03ad214b244ba72d04bcd8148104e2bbc3373996a39bf3f895d4",
+     "entry": "2a65dae37cc41dae96a71fb49d9cd52087ba243aad9eba98953bbc55cba5bda3",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -881,7 +881,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "ca341c8e1ada41d03ed0d877ae62cad6ff9fa5e7100293a5735f6cad0f356d70",
+     "entry": "b3e0b33080ccb898a2a88f5f10405b1e2ec48ba0077c525fccbcc0290aa90a02",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -889,7 +889,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "5632c0a57210f47a00f67b416f86bf1139f68b9f70ab625443628960246a566f",
+     "entry": "2ee551838bb5bf5700eb99f6d23ea580ee909ccaa0ef46d56aa886b185188e85",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -897,7 +897,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "6a026f642c7cda374d65d7c103eb6bb7df194045daddc084e642305d52c628b1",
+     "entry": "44c940e4fbd18f51cd8eb3e76bdc4a2a6c30c056791406951f9fbb6033ad59b7",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -905,7 +905,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "5a2de5a59bd42c2a203f3f659042bb23e7182434c91c89e4d5cc1d6c99d01d91",
+     "entry": "51ae7f207d50e49e710ca38191c7045a759308f6386b4548d92c665117593566",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -913,7 +913,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "e8281f4aa4ecf888865d6f1cdc962bad0a5fa965e7ad69751c8a117c3f65dbba",
+     "entry": "6153d27f350933f1190912623b467d71d805b16520b73901e76974e8f107d8c6",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -921,7 +921,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "095676bc15179dcaf0584a05a5ac201f8d22a5dbad7a235c6a69cf158684d511",
+     "entry": "3de7406b5884a428421346248c9c7f3d9eac9e6a4871bb1b3390f89628501cf3",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1379,7 +1379,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "76e113e3d0e2eec24198f74645674be357e9ba10d93b6555427160a1fee5b408",
+     "entry": "5bf6ea6e4f9276272891b98c75cf87aadb4f553890ade64738ca2e6732862e32",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1387,7 +1387,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "bde02da0fdd27e27c15c4a9b6ceac4b66a3126fb5ff11260a95d6da9f0843099",
+     "entry": "674f6cfa37f6580bf3a327b838f32a23212198d5b90fcc374c65d0594be14422",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1395,7 +1395,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "1378b5ae058b0baf83e91ba42cdfe8a98627c1c5d4c61ff0db0d571de0ddba56",
+     "entry": "217df4457b226b28681ba368bed92a343f20176f3367436fc0eef06fb476cfaa",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1403,7 +1403,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "4f8f01beb6fad11e36b3e08a445d664e82dc2d029cef297c850a20fd16c0ff4e",
+     "entry": "b1cf657fdac6a262b94a65041e211ea0a6f444af7f7ac9cf7d94ce6e9ddf6933",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1411,7 +1411,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "e2d89d53ea9dbf418e2da12d8eb12e6a3bc993f55bca5aea2e0d4c85f5150df9",
+     "entry": "b9f2f151b2a581c3764c2959d76d7c03d5f49c88063318402bb0abed4da0492d",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1540,7 +1540,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "bf79a54069f295f4480c5308a93fcb2830505b9424638de75133a72e7b4ab85f",
+     "entry": "590c534d33f6575a75cb403783ead9de1cb4db9afec200207315274374afe473",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1548,7 +1548,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "7c09f79df21a41eecc93040dc20a1506ace4fa21243caf299bc631baa044883f",
+     "entry": "6fb15cc5b823960989635073378aafecff1180991839eb3298d378bb6cc7699a",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1556,7 +1556,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "923b5773d54061da1444c1f4fecc69ab52922083e31e2d16c31bf166d556fe62",
+     "entry": "6d60dffa0b145540ced00c2a1c3c6ca4a0dd0f63e7ffefe9edba771068dcd61d",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1564,7 +1564,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "8ae0154b36b64a6f0e5f0d73be4da5e69eb7888ca02e099d0e6e8da0fc041f05",
+     "entry": "a9cf9fd02ce58193ebcc68c67decdd3751a7b560d0bee95a4bafff76837fd4ef",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1572,7 +1572,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "d75f7ebb71dbffd7004fcca13249867d49c36941b415bfcab382567b044415d9",
+     "entry": "6900a3c5b55a6bffa9b4cb9da5ee9cf799a0035e890f3fc505ad05ca155638cc",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1580,7 +1580,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "faaa400b4d63f8a0d3377f37facfcd8d084ecd5b1923756944ce97fbb75cafca",
+     "entry": "10efdfb8d7e8e44eb42fdc28d08fd8a72b4a8a99f5d851227e74a0c89a4d57b1",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1588,7 +1588,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "488477c5f22ff6307a67a968571de5bb4b8571e650761bfa271e5fc301526395",
+     "entry": "bc91a1715ca56498487c3f1c3ab72fc53860245c81a0c460946c5e26d2da7326",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1596,7 +1596,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "b2b43bb3434ac0d2ba76de125b3248be892da1e9ca7d80e69c98a50391b29ddc",
+     "entry": "1bfd07b33e6131a7f39053fa559c6d928e36503342116e9ec1e6527029ddea4e",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1604,7 +1604,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "1465a82a3675f90671691fb9616ef67ef6335a8a670a2628d9c2bbb36f7083cc",
+     "entry": "5055aeb092c69c57db6b17654647181c4e58b5771448bbda8eb1eea415f6ec7d",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1612,7 +1612,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "309fbf55878ffc725c6d6f7d9393bb6ce30a06542b81656420872a252651f3ac",
+     "entry": "73e4b11e0cefdc8e6ce683d06238af5eab3d5ecf78b3ef4cf1d831dd6da647da",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1741,7 +1741,7 @@
    "members": [],
    "recent": [
     {
-     "entry": "cc3f423c869a7b2c3a5cd53ab7db0f2a4fa5668d22823ea9620ab53f1f7a0d12",
+     "entry": "37939407b52ecc8b309b4961a8ecc3b48f0d08f546fbde859d876a83ef91cf1e",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -2711,7 +2711,7 @@
  },
  "stats": {
   "entries": 900,
-  "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb",
+  "head_hash": "f252a12fd4ad32af4522055af327c44db82921676fa2538391e8a7f8780cbb7a",
   "receipts": 426,
   "counted_receipts": 396,
   "ledger_test_receipts": 24,

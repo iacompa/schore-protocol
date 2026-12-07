@@ -411,7 +411,7 @@ export function build() {
   // Retirement: the retiring identity is replaced by its successor, signed with the RECOVERY key.
   for (let i = 0; i < 4; i++) job('sample-source-a', 'retiring', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed' });
   const rt = { v: 1, retired: id('retiring'), successor: id('successor'), reason: 'compromised', effective_at: tick(60) };
-  write('retirement', rt, [sig(agents.retiring.r, 'recovery', 'retirement', rt)]);
+  write('retirement', rt, [sig(agents.retiring.r, 'recovery', 'retirement', rt), sig(agents.successor.w, 'successor', 'retirement', rt)]);
   job('sample-source-a', 'successor', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed' });
 
   // Exposure: the exposed identity's key appeared in public. Receipts that finished at or after

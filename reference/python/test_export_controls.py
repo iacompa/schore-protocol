@@ -20,6 +20,11 @@ Controls:
   - a skipped panel draw: the chain stops at the dispute that needed one
   - a countersign by the receipt's own agent after its window lapsed
                                         -> layers 1 pass; layer 2 or 3 must fail
+  Succession (drift row 84):
+  - the sample chain cut after its retirement, with the successor signature removed (rehashed)
+                                        -> layer 1 passes, layer 2 must fail
+  - a retirement naming no successor, recovery signature only
+                                        -> layers 1-2 pass (positive twin)
 """
 
 import copy
@@ -175,6 +180,39 @@ def main():
                               "signed_at": t[-1]["recorded_at"]}, seed, "agent")
     record("countersign after lapse: layer 1 passes", not S.verify_chain(t)[1])
     record("countersign after lapse: layer 2 refuses it", stated_failures(t) > 0)
+
+    # ---- succession needs the successor's own signature (drift row 84, 2026-12-07) ----
+    i = next(j for j, e in enumerate(base) if e["kind"] == "retirement")
+    record("sample retirement names a successor and carries its signature",
+           base[i]["body"].get("successor") is not None
+           and [s.get("role") for s in base[i]["signatures"]] == ["recovery", "successor"])
+    # The chain ends at the retirement, so re-hashing cannot break later references.
+    t = copy.deepcopy(base[:i + 1])
+    record("the chain up to the retirement verifies (control)", not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    t[i]["signatures"] = [s for s in t[i]["signatures"] if s.get("role") != "successor"]
+    rehash(t)
+    rules, _ = V.layer2(t)
+    record("unsigned successor link: layer 1 passes", not S.verify_chain(t)[1])
+    record("unsigned successor link: layer 2 refuses it, and only for that",
+           stated_failures(t) == 1
+           and rules.rules["retirement: a named successor signs with its own working key"][2] == 1)
+    t = copy.deepcopy(base[:i])
+    append(t, "retirement", dict(base[i]["body"], successor=None), sample_seed("retiring:recovery"), "recovery",
+           base[i]["recorded_at"])
+    record("retirement with no successor, recovery signature only: layers 1-2 pass",
+           not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    # Self-succession: the retiring identity names itself and co-signs with its own working key.
+    t = copy.deepcopy(base[:i])
+    self_body = dict(base[i]["body"], successor=base[i]["body"]["retired"])
+    append(t, "retirement", self_body, sample_seed("retiring:recovery"), "recovery", base[i]["recorded_at"])
+    sig, pub = ed25519_sign(sample_seed("retiring:working"), S.message("retirement", self_body))
+    t[-1]["signatures"].append({"role": "successor", "key": S.b64url_encode(pub), "sig": S.b64url_encode(sig)})
+    rehash(t)
+    rules, _ = V.layer2(t)
+    record("self-succession: layer 1 passes", not S.verify_chain(t)[1])
+    record("self-succession: layer 2 refuses it (a different, active identity)",
+           rules.rules["retirement: the successor is a different identity"][2] == 1
+           and rules.rules["retirement: the successor is active"][2] == 0)
 
     bad = [n for n, ok in results if not ok]
     print("controls passed %d / %d" % (len(results) - len(bad), len(results)))

@@ -5,9 +5,9 @@
     "key": "sc1gwx377ah5do7cexyzjivbbjrai",
     "v": 1
   },
-  "entry_hash": "77aa49994831f3bf115083a1fb64a34497de64975f91f2aa2e0f398a61e8983b",
+  "entry_hash": "32be0b7405443a096e32b0f07a55b6eaa5b2b9e3ced3d62a54ef59f6106a630c",
   "kind": "exposure",
-  "prev_hash": "fe6a13322f4347ba19127b2c7179c37077acbc15bc8e00f98238006eb42210f3",
+  "prev_hash": "ab9d637bdf4c7ce6503eceb3400feb1fe0aad3f5293ac51169f3b84775af7730",
   "recorded_at": "2026-01-14T23:21:40Z",
   "seq": 822,
   "signatures": [

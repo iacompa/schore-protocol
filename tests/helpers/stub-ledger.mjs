@@ -46,9 +46,12 @@ export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_E
       return [201, { kind: 'countersign', entry_hash: (++n).toString(16).padStart(64, '0'), seq: n }];
     },
     retirements: (b, s) => {
-      const i = ids.get(b.retired), succ = ids.get(b.successor);
-      if (!i || !succ) return [400, 'retired and successor must be enrolled'];
-      if (!(s.length === 1 && sigBy(s, 'recovery', i.recovery, 'retirement', b))) return [400, 'recovery signature does not verify'];
+      const i = ids.get(b.retired), succ = b.successor === null ? null : ids.get(b.successor);
+      if (!i || succ === undefined) return [400, 'retired and successor must be enrolled'];
+      // spec 01 §6 item 1: recovery, then (when a successor is named) the successor's working key.
+      if (succ && !s.some((x) => x && x.role === 'successor')) return [400, "a retirement that names a successor needs the successor's own signature"];
+      const want = succ ? 2 : 1;
+      if (!(s.length === want && sigBy(s, 'recovery', i.recovery, 'retirement', b) && (!succ || sigBy(s, 'successor', succ.pub, 'retirement', b)))) return [400, 'retirement signatures do not verify'];
       i.status = b.reason === 'rotated' ? 'retired' : 'compromised';
       return [201, { kind: 'retirement' }];
     },

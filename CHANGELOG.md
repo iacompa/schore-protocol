@@ -7,6 +7,21 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: a successor signs its own succession (drift row 84)
+
+Owner decision. A `retirement` that names a `successor` MUST also be signed by that successor
+with its own working key (role `successor`, after `recovery`); without it the ledger refuses the
+entry with "a retirement that names a successor needs the successor's own signature".
+`successor` may now be `null`: the identity retires alone, signed by its recovery key, and no
+identity is linked (01 §6 items 1, 2, 6, 9; 02 §6; 05; 08; 09). This rule changed in place
+while the text is a draft (10 §1 item 2). Schemas, both reference verifiers (JS core and
+Python), the kit (`retire --proposal`, `accept-succession`), the recompute tool and both
+sample ledgers are updated; the sample retirements are now co-signed, so
+`vectors/sample-ledger*.ndjson`, their expected files and the examples are regenerated
+(SAMPLE data). The Python verifier also checks, as the ledger does, that a named successor is a
+different, active identity of the same type and not already a successor. No retirement exists
+on the staging chain, so no recorded entry is affected.
+
 ### 2026-12-07: chains of work, claims, completion basis, engagements, formula v3 (draft)
 
 Staging draft. Formula v3 is published and not switched on anywhere; under formula v1 and

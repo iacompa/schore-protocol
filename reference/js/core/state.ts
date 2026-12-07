@@ -166,7 +166,10 @@ export const verifiedParties = (c: Chain | null | undefined): Set<string> => {
 /** Hirers of verified links. */
 export const verifiedHirers = (c: Chain | null | undefined): Set<string> => new Set((c?.links ?? []).filter((l) => l.verified).map((l) => l.hirer));
 
-type Req = { role: string; pub: string };
+/** `missing`: the refusal when this signature is absent, in place of the generic count message. */
+type Req = { role: string; pub: string; missing?: string };
+/** Refusal for a retirement that names a successor but lacks the successor's own signature (spec 01 §6). */
+export const RETIREMENT_NEEDS_SUCCESSOR = "a retirement that names a successor needs the successor's own signature";
 /** How far an entry's own claimed time may be from the time it is recorded (window_extension, job_started). */
 const CLOCK_SKEW_MS = 10 * 60_000;
 
@@ -692,12 +695,15 @@ export class Ledger {
         const i = this.identities.get(b.retired);
         if (!i) return 'retired identity is not enrolled';
         if (i.status !== 'active') return 'identity already retired';
+        // No successor named: the identity retires alone, signed by its recovery key.
+        if (b.successor === null) return [{ role: 'recovery', pub: i.recoveryPub }];
         const s = active(b.successor, 'successor');
         if (typeof s === 'string') return s;
         if (b.successor === b.retired) return 'successor must be a new identity';
         if (s.predecessor) return 'successor already succeeds another identity';
         if (s.type !== i.type) return 'successor must be the same type (agent or org)';
-        return [{ role: 'recovery', pub: i.recoveryPub }];
+        // A succession is never made for a key without its consent: the successor signs with its own working key.
+        return [{ role: 'recovery', pub: i.recoveryPub }, { role: 'successor', pub: s.pub, missing: RETIREMENT_NEEDS_SUCCESSOR }];
       }
       case 'membership': {
         const o = active(b.org, 'org'), m = active(b.member, 'member');
@@ -929,6 +935,8 @@ export class Ledger {
       return (err as Error).message;
     }
     if (typeof req === 'string') return req;
+    const absent = req.find((r) => r.missing && !(Array.isArray(signatures) && signatures.some((x) => x && x.role === r.role)));
+    if (absent) return absent.missing!;
     if (!Array.isArray(signatures) || signatures.length !== req.length) return `expected ${req.length} signature(s): ${req.map((r) => r.role).join(', ')}`;
     const msg = signingMessage(kind, body);
     for (const r of req) {
@@ -1075,9 +1083,12 @@ export class Ledger {
         i.status = b.reason === 'rotated' ? 'retired' : 'compromised';
         i.retiredAt = b.effective_at;
         i.retireReason = b.reason;
-        i.successor = b.successor;
         i.retireHash = e.entry_hash;
-        this.identities.get(b.successor)!.predecessor = b.retired;
+        // Only a named (and therefore co-signed) successor is linked; successor null links nothing.
+        if (b.successor !== null) {
+          i.successor = b.successor;
+          this.identities.get(b.successor)!.predecessor = b.retired;
+        }
         break;
       }
       case 'exposure': {
