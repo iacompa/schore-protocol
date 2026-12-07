@@ -1,0 +1,61 @@
+{
+  "format": "schore-recipe/v1",
+  "tool": "github",
+  "name": "GitHub",
+  "job_types": {
+    "value": [
+      "code_change"
+    ],
+    "status": "verified"
+  },
+  "methods": [
+    {
+      "method": "webhook",
+      "auth": {
+        "value": "Repository webhook with a secret; creating one needs repository owner or admin access (repo Settings, Webhooks, Add webhook); content type application/json",
+        "status": "verified"
+      },
+      "completion_events": {
+        "value": [
+          "pull_request (action closed, pull_request.merged true)"
+        ],
+        "status": "verified"
+      },
+      "endpoints": {
+        "value": [
+          "POST /repos/{owner}/{repo}/hooks",
+          "POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts (manual redelivery, past 3 days; GitHub does not retry automatically)"
+        ],
+        "status": "verified"
+      },
+      "signature": {
+        "value": "github-hmac-sha256: header X-Hub-Signature-256, value sha256= followed by the hex HMAC-SHA256 of the raw request body keyed with the webhook secret; constant-time comparison; X-GitHub-Delivery is a unique id per event",
+        "status": "verified"
+      },
+      "docs": [
+        "https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks",
+        "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+        "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
+        "https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries",
+        "https://docs.github.com/en/rest/repos/webhooks"
+      ]
+    }
+  ],
+  "preferred_method": "webhook",
+  "preference_note": "A repository webhook with a secret: GitHub signs every delivery and Schore never holds a credential that can act on the repository. A GitHub App with Pull requests read access is a narrower alternative not yet written up.",
+  "sources": [
+    "https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks",
+    "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+    "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
+    "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks",
+    "https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries",
+    "https://docs.github.com/en/rest/repos/webhooks",
+    "https://docs.github.com/en/rest/pulls/pulls"
+  ],
+  "official_domains": [
+    "docs.github.com"
+  ],
+  "checked_at": "2026-12-07",
+  "recheck_days": 180,
+  "status": "verified"
+}
