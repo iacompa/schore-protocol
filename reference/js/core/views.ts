@@ -6,9 +6,9 @@
 // v1 number is what it always was. Under formula v2 a job counts from the moment its terms
 // are signed: completion = completed ÷ started, and a lapsed (abandoned) job is an outcome.
 import { keyIdFromPub } from './crypto.ts';
-import { avgInt, avgTenths, completionRangePct, fmtTenths, isV2, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
+import { avgInt, avgTenths, basisWeighted, completionRangePct, credibilityPpm, fmtTenths, isV2, isV3, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
 import { JOB_TYPES, type JobOutcome, type JobType } from './schema.ts';
-import type { Identity, Job, Ledger, Receipt } from './state.ts';
+import { startOf, verifiedHirers, verifiedParties, type Chain, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
 
 export const asOfDay = (d = new Date()) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
 
@@ -105,8 +105,185 @@ export function isRingJob(L: Ledger, j: Pick<Job, 'agent' | 'counterparty'>): bo
 /** A job's weight in averages, in millionths: ring_weight_ppm for a ring job under v2, else 1,000,000. */
 export const jobWeightPpm = (L: Ledger, j: Job): number => (isV2(L.formula) && isRingJob(L, j) ? L.formula.ring_weight_ppm : 1_000_000);
 
-const scorable = (L: Ledger, j: Job): Scorable => ({ outcome: j.outcome!, ratings: j.receipt?.countersign?.ratings ?? null, finished_at: j.at!, weight_ppm: jobWeightPpm(L, j) });
-const score = (L: Ledger, jobs: Job[], asOf: string) => fmtTenths(scoreTenths(L.formula!, jobs.map((j) => scorable(L, j)), asOf));
+/**
+ * A job in a score average. Formula v3 adds two things, both computed at as_of and neither
+ * touching an entry: the basis weight multiplies the job's weight (ring discount included), and
+ * an agent-targeted claim on the job pulls its quality toward a blocked outcome (spec 04 §12).
+ */
+const scorable = (L: Ledger, j: Job, asOf: string): Scorable => {
+  const f = L.formula!;
+  if (!isV3(f)) return { outcome: j.outcome!, ratings: j.receipt?.countersign?.ratings ?? null, finished_at: j.at!, weight_ppm: jobWeightPpm(L, j) };
+  return { outcome: j.outcome!, ratings: j.receipt?.countersign?.ratings ?? null, finished_at: j.at!, weight_ppm: basisWeighted(jobWeightPpm(L, j), f.basis_weight_ppm[j.basis]), claim_w_ppm: jobClaimWeightPpm(L, j, asOf) };
+};
+const score = (L: Ledger, jobs: Job[], asOf: string) => fmtTenths(scoreTenths(L.formula!, jobs.map((j) => scorable(L, j, asOf)), asOf));
+
+// ---------------- claims and credibility (formula v3, spec 04 §12, spec 06 §7) ----------------
+
+const resolvedAt = (L: Ledger, entryHash: string) => L.byHash.get(entryHash)!.body.at as string;
+/**
+ * A party's resolved claims as of `asOf`: claim_filed entries it filed (upheld / not upheld by a
+ * panel) plus disputes it opened (a dispute result `uphold` means the claim was NOT upheld;
+ * `correct` or `remove` means it was). Open items count in neither. `days` null = all time;
+ * otherwise only resolutions in (asOf − days, asOf].
+ */
+export function claimRecord(L: Ledger, party: string, asOf: string, days: number | null = null): { upheld: number; not_upheld: number } {
+  const lo = days === null ? null : minusDays(asOf, days);
+  const inside = (t: string) => t <= asOf && (lo === null || t > lo);
+  let upheld = 0, not = 0;
+  for (const h of L.claimOrder) {
+    const c = L.claims.get(h)!;
+    if (c.by !== party || !c.resolved || !inside(c.resolved.at)) continue;
+    if (c.resolved.result === 'upheld') upheld++; else not++;
+  }
+  for (const d of L.disputes.values()) {
+    if (d.by !== party || d.status !== 'resolved' || !d.result || !inside(resolvedAt(L, d.result.hash))) continue;
+    if (d.result.result === 'uphold') not++; else upheld++;
+  }
+  return { upheld, not_upheld: not };
+}
+/** Credibility of a party at asOf, in millionths, under formula v3; null under v1 and v2. */
+export function credibility(L: Ledger, party: string, asOf: string): number | null {
+  const f = L.formula!;
+  if (!isV3(f)) return null;
+  const days = f.credibility.window === 'all' ? null : f.credibility.window === 'long' ? f.window_long_days : f.window_short_days;
+  const r = claimRecord(L, party, asOf, days);
+  return credibilityPpm(r.upheld, r.not_upheld, f.credibility);
+}
+/** The weight of one claim at asOf: upheld 1,000,000; not upheld 0; open = the claimant's credibility (never below the floor). */
+export function claimWeightPpm(L: Ledger, c: { by: string; resolved?: { result: string; at: string } }, asOf: string): number {
+  if (c.resolved && c.resolved.at <= asOf) return c.resolved.result === 'upheld' ? 1_000_000 : 0;
+  return credibility(L, c.by, asOf) ?? 0;
+}
+/** Formula v3: the largest weight among agent-targeted claims filed (by asOf) on this job's receipt against its worker. */
+export function jobClaimWeightPpm(L: Ledger, j: Job, asOf: string): number {
+  if (!j.receipt || !isV3(L.formula)) return 0;
+  let w = 0;
+  for (const h of L.claimOrder) {
+    const c = L.claims.get(h)!;
+    if (c.target !== j.receipt.hash || c.side !== 'agent' || c.against !== j.agent || c.at > asOf) continue;
+    w = Math.max(w, claimWeightPpm(L, c, asOf));
+  }
+  return w;
+}
+/**
+ * A party's claims figures. against: claims filed against it of the given side (agent-targeted for
+ * a worker, org-targeted for a hirer), with `weighted_ppm` = the sum of their weights (v3, else
+ * null). filed: its resolved claims and disputes (the credibility inputs, all time).
+ */
+export function claimsFigures(L: Ledger, party: string, asOf: string) {
+  let open = 0, upheld = 0, notUpheld = 0, w = 0;
+  for (const h of L.claimOrder) {
+    const c = L.claims.get(h)!;
+    if (c.against !== party || c.at > asOf) continue;
+    if (c.resolved && c.resolved.at <= asOf) { if (c.resolved.result === 'upheld') upheld++; else notUpheld++; } else open++;
+    w += claimWeightPpm(L, c, asOf);
+  }
+  const filed = claimRecord(L, party, asOf);
+  return {
+    claims_against: { open, upheld, not_upheld: notUpheld, weighted_ppm: isV3(L.formula) ? w : null },
+    claims_filed: filed,
+    credibility_ppm: credibility(L, party, asOf),
+  };
+}
+
+// ---------------- chains of work: selection record and summaries (spec 02 §3.8, 05 §9) ----------------
+
+/** The chain recorded on a receipt (v3), or null. */
+export const chainOf = (r: Receipt | undefined): Chain | null => (r && r.body.v === 3 ? r.body.chain ?? null : null);
+/**
+ * Selection record: the outcomes of work this party delegated on VERIFIED links (it was the hirer).
+ * A fixed-size object; the worker's job never enters the hirer's own record.
+ */
+export function selection(L: Ledger, party: string) {
+  const f = L.formula!;
+  const xs = countedJobs(L, (j) => j.production && verifiedHirers(chainOf(j.receipt)).has(party));
+  const r = rates(xs, f.min_cohort);
+  return { delegated: r.started, completed: r.completed, completion_pct: r.completion_pct };
+}
+/** The constant-size chain summary every entry read carries; full links need ?detail=chain. */
+export function chainSummary(r: Receipt) {
+  const c = chainOf(r);
+  if (!c) return null;
+  return { originator: c.originator, responsible: c.responsible, worker: r.body.agent, links: c.links.length, verified_links: c.links.filter((l) => l.verified).length };
+}
+/** Probation label for a source registered with source_registered v2 (spec 02 §5.1): "new source" until approved_at + probation_days. */
+export function sourceStatus(L: Ledger, sourceId: string, asOf: string): { new_source: boolean; probation_until: string | null } {
+  const s = L.sources.get(sourceId);
+  if (!s?.qualification) return { new_source: false, probation_until: null };
+  const until = new Date(Date.parse(s.approvedAt) + s.qualification.probation_days * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  return { new_source: asOf < until, probation_until: until };
+}
+
+// ---------------- two-sided records: the client record of a hirer (spec 05 §9.2) ----------------
+
+/** Every party a job was between: its worker, a co-signed identity counterparty, and every party on a verified link. */
+export function jobParties(L: Ledger, j: Job): Set<string> {
+  const out = verifiedParties(chainOf(j.receipt));
+  out.add(j.agent);
+  if (j.counterparty && j.counterparty.startsWith('sc1')) out.add(j.counterparty);
+  return out;
+}
+/**
+ * A hirer's client record: jobs it gave (a co-signed counterparty on the start, or a hirer on a
+ * verified link), whether they were paid and paid on time, claims against it (org-targeted,
+ * credibility-weighted under v3), its own claims and their honesty, and the trajectory of the
+ * work it commissioned. Same windows and labels as agent records.
+ */
+export function clientRecord(L: Ledger, org: string, asOf: string) {
+  if (!L.identities.has(org)) return null;
+  const f = L.formula!;
+  const given = countedJobs(L, (j) => j.production && j.agent !== org && (j.counterparty === org || verifiedHirers(chainOf(j.receipt)).has(org)));
+  const count = (days: number | null) => inWindow(given, asOf, days).length;
+  const onTime = isV3(f) ? f.payment_on_time_days : null;
+  let paid = 0, paidOnTime = 0;
+  for (const j of given) {
+    const pay = j.receipt?.payment ? L.payments.get(j.receipt.payment) : undefined;
+    if (!pay || pay.refunded || pay.paid_at > asOf) continue;
+    paid++;
+    if (onTime !== null && Date.parse(pay.paid_at) <= Date.parse(j.at!) + onTime * DAY_MS) paidOnTime++;
+  }
+  const cf = claimsFigures(L, org, asOf);
+  return {
+    jobs_given: { all: given.length, d90: isV2(f) ? count(f.window_long_days) : null, d30: isV2(f) ? count(f.window_short_days) : null },
+    paid, paid_on_time: onTime === null ? null : paidOnTime, payment_on_time_days: onTime,
+    ...cf,
+    trajectory: trajectory(L, given, asOf),
+  };
+}
+
+// ---------------- pair history (derived; zero score or formula effect, spec 05 §10.3) ----------------
+
+/** Pair history of two parties: context only. Nothing here feeds a score, a rate or a weight. */
+export function pairHistory(L: Ledger, a: string, b: string, asOf: string) {
+  if (!L.identities.has(a) || !L.identities.has(b) || a === b) return null;
+  const engs = L.engagementOrder.map((h) => L.engagements.get(h)!).filter((g) => g.body.parties.includes(a) && g.body.parties.includes(b) && g.body.at <= asOf);
+  const jobs = countedJobs(L, (j) => j.production && (() => { const p = jobParties(L, j); return p.has(a) && p.has(b); })());
+  const firsts = [...engs.map((g) => g.body.start), ...jobs.map((j) => j.started_at ?? j.at!)].sort();
+  const since = firsts[0] ?? null;
+  const periods = engs.reduce((n, g) => n + g.periods.filter((p) => p.at <= asOf).length, 0);
+  const gaps: { from: string; to: string | null }[] = [];
+  for (const g of engs) {
+    let open: string | null = null;
+    for (const st of g.states.filter((x) => x.at <= asOf)) {
+      if (st.state === 'paused') open = st.effective_at;
+      else if (open !== null) { gaps.push({ from: open, to: st.effective_at }); open = null; }
+    }
+    if (open !== null) gaps.push({ from: open, to: null });
+  }
+  return {
+    pair: [a, b].sort(), as_of: asOf,
+    pair_since: since, age_days: since ? Math.max(0, Math.floor((Date.parse(asOf) - Date.parse(since)) / DAY_MS)) : null,
+    engagements: engs.map((g) => {
+      const end = g.states.find((x) => x.state === 'ended' && x.at <= asOf);
+      return { entry: g.hash, engagement_id: g.body.engagement_id, pair_kind: g.body.pair_kind, cadence: g.body.cadence, basis: g.body.basis, start: g.body.start, state: end ? 'ended' : g.states.filter((x) => x.at <= asOf).reduce((s, x) => (x.state === 'paused' ? 'paused' : 'active'), 'active' as string), ended_at: end ? end.effective_at : null };
+    }),
+    periods_completed: periods,
+    continuity: { present: periods, gaps },
+    jobs_by_type: JOB_TYPES.map((jt) => { const x = jobs.filter((j) => j.job_type === jt); return { job_type: jt, jobs: x.length, completed: x.filter((j) => j.outcome === 'completed').length }; }).filter((x) => x.jobs > 0),
+    trajectory: trajectory(L, jobs, asOf),
+    note: 'Pair history is context only: it adds no score points and no formula weight.',
+  };
+}
 /**
  * Σ over completed terminal jobs of tier weight (tenths) × job weight (ppm), divided by 1e6 and
  * rounded half up. Under v1 every weight is 1,000,000, so this is the plain sum.
@@ -511,7 +688,8 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     countersign: countersignHabits(all),
     memberships: orgs,
     members,
-    recent: all.slice(-10).reverse().map((r) => ({ entry: r.hash, tool: r.body.tool, job_type: r.body.job_type, outcome: L.outcome(r), standing: L.standing(r), finished_at: r.body.finished_at, runtime: r.body.runtime.software })),
+    // The entry read holds each receipt's details (finished_at, basis, chain); this list stays short.
+    recent: all.slice(-10).reverse().map((r) => ({ entry: r.hash, tool: r.body.tool, job_type: r.body.job_type, outcome: L.outcome(r), standing: L.standing(r), runtime: r.body.runtime.software })),
     as_of: asOf,
     // ---- reputation layer ----
     formula_version: f.version,
@@ -523,6 +701,9 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     tenure: tenure(L, id, jobs, asOf),
     /** Why a v2 figure is null: only under formula v1. */
     unavailable: v2 ? null : { windows: NEEDS_V2, trajectory: NEEDS_V2 },
+    // ---- two-sided records and chains (fixed size) ----
+    ...claimsFigures(L, id, asOf),
+    selection: selection(L, id),
   };
 }
 
@@ -642,7 +823,7 @@ export function board(L: Ledger, month: string, job: JobType | 'overall') {
       return {
         agent, label: L.identities.get(agent)?.label ?? agent, verified_jobs: x.length,
         completion_pct: rates(x, f.min_cohort).completion_pct!,
-        score_tenths: scoreTenths(f, x.map((j) => scorable(L, j)), asOf)!,
+        score_tenths: scoreTenths(f, x.map((j) => scorable(L, j, asOf)), asOf)!,
         points_tenths: pointsTenths(L, x),
         avg_seconds: avgInt(rx.reduce((a, r) => a + r.body.duration_sec, 0), rx.length),
       };
@@ -811,6 +992,8 @@ export function sourceRecord(L: Ledger, id: string, asOf: string, base: string) 
     agent_agreement_pct: rated ? pct(agreed.length, signed.length) : null,
     agent_agreement_range: rated ? completionRangePct(agreed.length, signed.length) : null,
     disputes: { receipts_disputed: disputed.length, resolved: results.length, outcome_changed: changed, upheld: results.length - changed, open: disputed.length - results.length },
+    // source_registered v2: how it qualified and the "new source" label while in probation.
+    qualification: s.qualification ?? null, source_status: sourceStatus(L, s.id, asOf),
     explain: 'Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source\'s receipt. Production receipts only.',
     url: `${base}/sources/${s.id}`,
     as_of: asOf,

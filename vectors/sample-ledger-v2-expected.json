@@ -383,7 +383,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-22T08:28:03Z",
      "runtime": "sample-runtime"
     },
     {
@@ -392,7 +391,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-20T08:24:20Z",
      "runtime": "sample-runtime"
     },
     {
@@ -401,7 +399,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-18T08:45:18Z",
      "runtime": "sample-runtime"
     },
     {
@@ -410,7 +407,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-16T08:11:17Z",
      "runtime": "sample-runtime"
     },
     {
@@ -419,7 +415,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T08:30:08Z",
      "runtime": "sample-runtime"
     },
     {
@@ -428,7 +423,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T08:56:22Z",
      "runtime": "sample-runtime"
     },
     {
@@ -437,7 +431,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-10T08:12:14Z",
      "runtime": "sample-runtime"
     },
     {
@@ -446,7 +439,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-08T08:58:41Z",
      "runtime": "sample-runtime"
     },
     {
@@ -455,7 +447,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-06T08:29:32Z",
      "runtime": "sample-runtime"
     },
     {
@@ -464,7 +455,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-04T08:45:32Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -564,7 +554,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc16iqfzpg2vxakk3pr3to2q2uv2h": {
    "id": "sc16iqfzpg2vxakk3pr3to2q2uv2h",
@@ -762,7 +768,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-23T08:35:48Z",
      "runtime": "sample-runtime"
     },
     {
@@ -771,7 +776,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-22T09:05:35Z",
      "runtime": "sample-runtime"
     },
     {
@@ -780,7 +784,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-20T08:57:38Z",
      "runtime": "sample-runtime"
     },
     {
@@ -789,7 +792,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T08:48:16Z",
      "runtime": "sample-runtime"
     },
     {
@@ -798,7 +800,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-18T09:15:45Z",
      "runtime": "sample-runtime"
     },
     {
@@ -807,7 +808,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-08-16T08:43:09Z",
      "runtime": "sample-runtime"
     },
     {
@@ -816,7 +816,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-15T08:45:25Z",
      "runtime": "sample-runtime"
     },
     {
@@ -825,7 +824,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T08:53:52Z",
      "runtime": "sample-runtime"
     },
     {
@@ -834,7 +832,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-08-12T09:58:15Z",
      "runtime": "sample-runtime"
     },
     {
@@ -843,7 +840,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-11T08:40:12Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -943,7 +939,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc17wh6vzx2hayfsualvmlbovhq3v": {
    "id": "sc17wh6vzx2hayfsualvmlbovhq3v",
@@ -1134,7 +1146,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-13T05:05:36Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1143,7 +1154,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-11T15:41:13Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1152,7 +1162,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-10T03:39:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1161,7 +1170,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-08T13:53:47Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1170,7 +1178,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-07T00:17:55Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1179,7 +1186,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-05T12:05:38Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1188,7 +1194,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-03T22:49:27Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1197,7 +1202,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-11-02T08:56:21Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1206,7 +1210,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-10-31T20:22:56Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1215,7 +1218,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-10-30T06:21:16Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1313,7 +1315,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1zblkrv6pvbyp5r76yc4mv5sfty": {
    "id": "sc1zblkrv6pvbyp5r76yc4mv5sfty",
@@ -1511,7 +1529,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-19T09:21:11Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1520,7 +1537,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-17T09:41:11Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1529,7 +1545,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-15T10:31:49Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1538,7 +1553,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-07-13T09:12:34Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1547,7 +1561,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-11T09:31:22Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1556,7 +1569,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-09T10:05:00Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1565,7 +1577,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-08T09:21:23Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1574,7 +1585,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-06T09:32:49Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1583,7 +1593,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-04T10:20:08Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1592,7 +1601,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-07-02T09:46:25Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1690,7 +1698,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 2,
+    "not_upheld": 1
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1wmzr3sfuxrf4bsccv2gsmzjj7j": {
    "id": "sc1wmzr3sfuxrf4bsccv2gsmzjj7j",
@@ -1881,7 +1905,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-21T09:02:08Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1890,7 +1913,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T09:42:50Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1899,7 +1921,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-17T08:53:24Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1908,7 +1929,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T09:42:32Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1917,7 +1937,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T11:04:56Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1926,7 +1945,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-10T10:12:41Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1935,7 +1953,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-07T09:27:01Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1944,7 +1961,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-08-05T08:07:40Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1953,7 +1969,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-03T08:49:24Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1962,7 +1977,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-31T09:31:07Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -2060,7 +2074,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1f7v4i6eyvyutygk45uerb5oeru": {
    "id": "sc1f7v4i6eyvyutygk45uerb5oeru",
@@ -2251,7 +2281,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-21T09:27:26Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2260,7 +2289,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T10:46:52Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2269,7 +2297,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-17T09:14:27Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2278,7 +2305,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T10:20:51Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2287,7 +2313,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T12:14:51Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2296,7 +2321,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-10T11:04:17Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2305,7 +2329,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-07T10:00:26Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2314,7 +2337,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-08-05T08:29:54Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2323,7 +2345,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-03T09:18:00Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2332,7 +2353,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-31T10:39:42Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -2430,7 +2450,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1hwp3p2tdxnnvabpdohdct6udu5": {
    "id": "sc1hwp3p2tdxnnvabpdohdct6udu5",
@@ -2621,7 +2657,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-21T09:51:03Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2630,7 +2665,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T11:22:10Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2639,7 +2673,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-17T10:12:32Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2648,7 +2681,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T11:03:14Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2657,7 +2689,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T13:06:34Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2666,7 +2697,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-10T12:12:37Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2675,7 +2705,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-07T10:30:44Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2684,7 +2713,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-08-05T08:46:12Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2693,7 +2721,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-03T09:40:43Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2702,7 +2729,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-31T11:42:22Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -2800,7 +2826,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1b3ehyq6lxdd3tulhamjmu5ay73": {
    "id": "sc1b3ehyq6lxdd3tulhamjmu5ay73",
@@ -2991,7 +3033,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-11T10:42:38Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3000,7 +3041,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-10T11:31:13Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3009,7 +3049,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-06-09T10:36:29Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3018,7 +3057,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-09T10:10:24Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3027,7 +3065,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-06-08T09:40:31Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3036,7 +3073,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-06-07T12:20:11Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3045,7 +3081,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-07T11:13:41Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3054,7 +3089,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-06T08:51:28Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3063,7 +3097,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-06-05T13:04:29Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3072,7 +3105,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-06-05T12:06:47Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -3170,7 +3202,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1m3o3p4shv5dvhbo6mmnrimcxx7": {
    "id": "sc1m3o3p4shv5dvhbo6mmnrimcxx7",
@@ -3358,7 +3406,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1alzmi5waybnkg5k6owkozxdqha": {
    "id": "sc1alzmi5waybnkg5k6owkozxdqha",
@@ -3549,7 +3613,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-22T10:26:44Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3558,7 +3621,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-08-19T11:39:40Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3567,7 +3629,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-16T10:10:19Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3576,7 +3637,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T12:18:09Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3585,7 +3645,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-11T09:24:45Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3594,7 +3653,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-08T11:33:24Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3603,7 +3661,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-06T10:11:05Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3612,7 +3669,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-08-03T10:46:33Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3621,7 +3677,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-31T13:11:10Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3630,7 +3685,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-07-29T13:31:37Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -3728,7 +3782,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1wfunw3yugaa7ajkaxyhm3cy7vm": {
    "id": "sc1wfunw3yugaa7ajkaxyhm3cy7vm",
@@ -3920,7 +3990,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-23T09:14:46Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3929,7 +3998,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-21T10:43:47Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3938,7 +4006,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T12:28:17Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3947,7 +4014,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-17T11:14:03Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3956,7 +4022,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-15T09:52:36Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3965,7 +4030,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-13T08:45:27Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3974,7 +4038,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-11T10:26:34Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3983,7 +4046,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-09T08:33:20Z",
      "runtime": "sample-runtime"
     },
     {
@@ -3992,7 +4054,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-08-07T11:33:31Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4001,7 +4062,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-05T09:14:39Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -4099,7 +4159,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1tmqom7m3orrxqkh3hztrrifefo": {
    "id": "sc1tmqom7m3orrxqkh3hztrrifefo",
@@ -4287,7 +4363,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-26T17:55:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4296,7 +4371,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-05-26T10:32:39Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4305,7 +4379,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-26T09:42:43Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4314,7 +4387,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-26T09:22:19Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4323,7 +4395,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-26T08:41:10Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -4421,7 +4492,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1r3ayhqfmx3paviqqpbc4xfrvrl": {
    "id": "sc1r3ayhqfmx3paviqqpbc4xfrvrl",
@@ -4608,7 +4695,23 @@
     },
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1icgouats7edky3lmn5pkldurlq": {
    "id": "sc1icgouats7edky3lmn5pkldurlq",
@@ -4777,7 +4880,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1hfbsxkgrcytimfpjhpf33tof73": {
    "id": "sc1hfbsxkgrcytimfpjhpf33tof73",
@@ -4965,7 +5084,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-27T11:47:21Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4974,7 +5092,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-05-27T11:06:58Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4983,7 +5100,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-27T10:55:19Z",
      "runtime": "sample-runtime"
     },
     {
@@ -4992,7 +5108,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-27T10:40:18Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5001,7 +5116,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-27T10:00:56Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5010,7 +5124,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-27T08:47:20Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -5108,7 +5221,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1clleituq4nptj5bbbb7jsrnqqp": {
    "id": "sc1clleituq4nptj5bbbb7jsrnqqp",
@@ -5296,7 +5425,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-05-29T13:52:55Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5305,7 +5433,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-29T12:47:20Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5314,7 +5441,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-29T11:39:40Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5323,7 +5449,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-29T10:56:11Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5332,7 +5457,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-29T09:49:15Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5341,7 +5465,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-05-29T08:45:29Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -5457,7 +5580,23 @@
     },
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1pu7ym7qib4cuargcythftsohhk": {
    "id": "sc1pu7ym7qib4cuargcythftsohhk",
@@ -5648,7 +5787,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-22T09:34:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5657,7 +5795,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-20T09:21:29Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5666,7 +5803,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-18T09:56:28Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5675,7 +5811,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-16T09:36:36Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5684,7 +5819,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-14T11:51:21Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5693,7 +5827,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T14:13:44Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5702,7 +5835,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-10T13:14:18Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5711,7 +5843,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-08T10:24:22Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5720,7 +5851,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-06T09:50:30Z",
      "runtime": "sample-runtime"
     },
     {
@@ -5729,7 +5859,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-04T09:25:01Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -5845,7 +5974,23 @@
     },
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   },
   "sc1f2be6y3dbholnfb67nq5vo2zt7": {
    "id": "sc1f2be6y3dbholnfb67nq5vo2zt7",
@@ -6033,7 +6178,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-19T12:44:33Z",
      "runtime": "sample-runtime"
     },
     {
@@ -6042,7 +6186,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-16T10:48:20Z",
      "runtime": "sample-runtime"
     },
     {
@@ -6051,7 +6194,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-12T15:14:02Z",
      "runtime": "sample-runtime"
     },
     {
@@ -6060,7 +6202,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-09T08:54:16Z",
      "runtime": "sample-runtime"
     },
     {
@@ -6069,7 +6210,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-08-06T11:02:46Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -6167,7 +6307,23 @@
     "lineage_record": null,
     "lineage_record_reason": null
    },
-   "unavailable": null
+   "unavailable": null,
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
+   }
   }
  },
  "sources": {
@@ -6198,6 +6354,11 @@
     "outcome_changed": 0,
     "upheld": 0,
     "open": 1
+   },
+   "qualification": null,
+   "source_status": {
+    "new_source": false,
+    "probation_until": null
    },
    "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
    "url": "https://schore.ai/sources/sample-v2-source-a",
@@ -6230,6 +6391,11 @@
     "outcome_changed": 0,
     "upheld": 0,
     "open": 0
+   },
+   "qualification": null,
+   "source_status": {
+    "new_source": false,
+    "probation_until": null
    },
    "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
    "url": "https://schore.ai/sources/sample-v2-source-r",

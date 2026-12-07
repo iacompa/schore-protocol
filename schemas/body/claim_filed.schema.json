@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/claim_filed.schema.json",
+  "title": "Entry body: claim_filed",
+  "description": "A claim about one production receipt (spec 06 §7). Agent-targeted claims (agent_failed, not_delivered) are filed by a verified hirer in the job's chain against the worker; org-targeted claims (hirer_non_payment, hirer_blocked_work) by the worker against a verified hirer. Signed by the claimant (role claimant). Standing rules not expressible here: those parties, one open claim per (target, by), at within 600 seconds of recorded_at. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "target",
+    "by",
+    "against",
+    "claim",
+    "evidence_ref",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "target": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "by": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "against": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "claim": {
+      "enum": [
+        "agent_failed",
+        "not_delivered",
+        "hirer_non_payment",
+        "hirer_blocked_work"
+      ]
+    },
+    "evidence_ref": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

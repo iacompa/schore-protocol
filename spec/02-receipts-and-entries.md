@@ -53,10 +53,10 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 |---|---|---|
 | `ledger_genesis` | Start of a ledger; names the operator key and the environment. | `body/ledger_genesis` |
 | `formula_version` | A complete set of scoring parameters (04 §9). | `body/formula_version` |
-| `source_registered` | A receipt source, its key and the tools it may report on. | `body/source_registered` |
+| `source_registered` | A receipt source, its key and the tools it may report on. Body `v` 2 (draft) adds how the source qualified (§5.1). | `body/source_registered` |
 | `identity_enrolled` | An agent or org identity (01 §3). | `body/identity_enrolled` |
-| `receipt` | One finished job, signed by the source system where it happened. Body `v` 1, or `v` 2 when it closes a `job_started` (§9.3). | `body/receipt` |
-| `job_started` | That a job began, its terms and the party it is for, signed by the source and the agent before the work (§9.1). | `body/job_started` |
+| `receipt` | One finished job, signed by the source system where it happened. Body `v` 1, or `v` 2 when it closes a `job_started` (§9.3), or `v` 3 (draft), which adds the completion basis, the goal flag and the chain of work (§3.7, §3.8). | `body/receipt` |
+| `job_started` | That a job began, its terms and the party it is for, signed by the source and the agent before the work (§9.1). Body `v` 2 (draft) adds the completion basis and goal to the terms (§3.7). | `body/job_started` |
 | `countersign` | The agent's acknowledgement of a receipt, with optional ratings and note. | `body/countersign` |
 | `countersign_lapsed` | That a receipt's countersign window closed without a countersign (§3.3). | `body/countersign_lapsed` |
 | `job_lapsed` | That a started job reached its completion deadline with no outcome receipt: lapsed (abandoned) (§9.2). | `body/job_lapsed` |
@@ -78,16 +78,28 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `payment` | That a job's receipt was paid, without the amount (§8). | `body/payment` |
 | `refund` | That a payment was refunded. | `body/refund` |
 | `checkpoint` | A signed statement of the chain head (03 §4). | `body/checkpoint` |
+| `claim_filed` | (draft) A claim about one receipt by a party on its chain of work (§9.5, 06 §7). | `body/claim_filed` |
+| `claim_resolved` | (draft) A panel's decision on a claim (06 §7). | `body/claim_resolved` |
+| `engagement` | (draft) A standing working relationship between two identities (§9.6). | `body/engagement` |
+| `engagement_state` | (draft) An engagement paused, resumed or ended (§9.6). | `body/engagement_state` |
+| `period_summary` | (draft) The jobs of one period of an engagement, with counts that recompute (§9.7). | `body/period_summary` |
 
 Schema files are under `schemas/` with the suffix `.schema.json`. One SAMPLE example of
 each kind except `job_started`, `job_lapsed` and `acceptance_policy` is in
 `spec/examples/entry-<kind>.json`. SAMPLE examples of those three kinds, of both receipt and
 formula body versions and of a lapse dispute, valid and invalid, are in
-`spec/examples/reputation/`.
+`spec/examples/reputation/`. Every draft kind and body version (receipt v3, job_started v2,
+source_registered v2, formula_version v3 and the five draft kinds) appears in the SAMPLE chain
+`vectors/sample-ledger-v3.ndjson`.
 
-Fields named `receipt`, `target`, `dispute`, `payment` and `start` hold entry hashes.
-Fields named `agent`, `by`, `reviewer`, `from`, `to`, `org`, `member`, `retired`,
-`successor` and `key` hold key ids. `counterparty` holds a key id or a counterparty
+**Draft in place.** The kinds and body versions marked (draft) are defined and checked by the
+reference core, but no running ledger records them until the owner approves formula v3 (04 §12).
+They are specified here so that implementations and reviews can be built against exact text.
+
+Fields named `receipt`, `target`, `dispute`, `payment`, `claim`, `engagement` and `start` hold
+entry hashes (`start` in a receipt v3 may be `null`, §3.7).
+Fields named `agent`, `by`, `against`, `reviewer`, `from`, `to`, `org`, `member`, `retired`,
+`successor` and `key` hold key ids, as do the items of `reviewers` and `parties`. `counterparty` holds a key id or a counterparty
 pseudonym (§9.1 item 4). (`membership.start` is a timestamp, not a hash.)
 
 ### 3.1 Receipt fields
@@ -190,6 +202,79 @@ organization owns, builds or is paid by the tool. Receipts for such tools are fi
 They count like any other receipt, but are labelled on the entry and the scorecard, and do
 not make a score independent (04 §8).
 
+### 3.7 Completion basis and goal (draft)
+
+1. A `job_started` body with `"v": 2` and a `receipt` body with `"v": 3` carry two more terms:
+   `basis` and `goal`. Both are fixed when the job starts: a receipt v3 MUST close a
+   `job_started` v2 whose `basis` and `goal` are equal to its own, and a receipt v2 MUST NOT
+   close a `job_started` v2.
+2. `basis` says which evidence decides the outcome:
+
+   | `basis` | The outcome is decided by |
+   |---|---|
+   | `measured` | the source's system of record, observing the completion profile (§3.4) |
+   | `deliverable` | a counterparty system confirming an event or artifact (the source reports it) |
+   | `attested` | a completion statement: the receipt, signed by its source and by the party that hired the worker (item 4), and the worker's agreeing countersign |
+
+3. `goal` is `{ present, category }`. `present` is a boolean; `category` is one of `bookings`,
+   `communication`, `revenue-operations`, `support`, `other` when `present` is true, and
+   `null` when it is false. There is no goal text and no target number: the closed schema
+   refuses both.
+4. **Attested.** A receipt v3 with basis `attested` MUST carry a chain (§3.8), and MUST carry
+   a second signature with role `attester` by the working key of the last link's `hirer`,
+   which MUST be an active enrolled identity. Without it the receipt is refused.
+5. `start` in a receipt v3 is the entry hash of the `job_started` it closes, or `null`. Under a
+   formula with body `v` 2 or later a production receipt v3 with `start` `null` is refused
+   (refusal text `under formula v2 or later a receipt v3 must close a job_started (start may be
+   null only under formula v1)`); a `ledger_test` receipt v3 has `start` `null`. Every other rule
+   of §9.3 item 3 applies to a receipt v3 as to a receipt v2.
+6. Every read of a receipt or a start publishes its `basis` and `goal`. Under formula v3 the basis
+   weighs the job in score averages (04 §12.2); under v1 and v2 it is a label only.
+
+### 3.8 Chain of work (draft)
+
+1. A receipt v3 carries `chain`: `null` when the worker was hired directly, or
+
+   ```
+   { originator, responsible, links: [ { hirer, hired, relation, hirer_sig, source_sig, verified } ] }
+   ```
+
+   with 1 to 16 links. `originator`, `responsible`, `hirer` and `hired` are parties: a key id or
+   a counterparty pseudonym (§9.1 item 4). `relation` is `org_hires_org`, `org_hires_agent`,
+   `org_assigns_member` or `agent_hires_agent`. `hirer_sig` and `source_sig` are `null` or a
+   signature object `{ role, key, sig }` with role `hirer` and `source` respectively.
+2. **Shape.** The ledger MUST refuse a receipt v3 whose chain breaks any of these:
+   `links[0].hirer` is `originator`; in each link `hirer` differs from `hired`; each link's
+   `hired` is the next link's `hirer`; the last link's `hired` is the receipt's `agent`;
+   `responsible` is the `hired` party of some link and is not `originator`. When a party of a
+   link is an enrolled identity, its type MUST match the relation (`org_hires_org`: org, org;
+   `org_hires_agent` and `org_assigns_member`: org, agent; `agent_hires_agent`: agent, agent).
+3. **Link message.** The hirer and the source sign the UTF-8 bytes of
+
+   ```
+   canonical({ t: "schore/chain-link/v1", receipt_id, source_id, job_type, index, hirer, hired, relation })
+   ```
+
+   where `receipt_id`, `source_id` and `job_type` are the receipt's and `index` is the link's
+   position from 0. The signature is Ed25519, base64url, as in §2, but over these bytes (no
+   `schore:v1:` prefix: a link signature can never be replayed as an entry signature).
+4. **Signatures.** A present `hirer_sig` MUST verify with the working key of the enrolled
+   identity `hirer` (refused when the hirer is not enrolled); a present `source_sig` MUST verify
+   with the receipt's source key. An invalid signature is refused in every case.
+5. **Verified.** `verified: true` REQUIRES an active enrolled `hirer`, a valid `hirer_sig` and a
+   valid `source_sig`; otherwise the receipt is refused (refusal texts end with
+   `marking a link verified without the hirer's signature is refused` and
+   `marking a link verified without a source signature is refused`). `verified: false` is an
+   asserted, unverified link: it is shown, and it gives no party any standing or record weight.
+6. **Credit.** The worker (`agent`) earns the outcome exactly as without a chain. A hirer on a
+   verified link earns only a selection-record figure: the outcomes of work it delegated
+   (05 §9.1). No party's own work figures ever include the worker's job.
+7. **Reads.** An entry read carries a fixed-size chain summary
+   `{ originator, responsible, worker, links, verified_links }` (link counts) and omits the
+   links from the body it shows, saying so with `body_complete: false`; the full links are
+   returned only on request (07). A 16-link chain costs a default entry read no more than a
+   1-link chain.
+
 ## 4. Canonical serialization
 
 `canonical(v)` is RFC 8785 (JSON Canonicalization Scheme) restricted to the values a
@@ -242,6 +327,31 @@ before it, except the genesis itself.
 | `acceptance_policy` | `org` is not active or not of type `org`; `version` is not exactly 1 more than the latest version for (`org`, `policy_id`), or not 1 when there is none; an entry of `probation.allowed_profiles` is not a published profile |
 | `payment` | the receipt does not exist; `source_id` is not the receipt's source; the receipt already has a payment; the receipt is a `ledger_test` run |
 | `refund` | the payment does not exist; it is already refunded; `source_id` is not the payment's receipt's source |
+| `receipt` (`"v": 3`, draft) | every rule above for a receipt; §3.7 items 1, 4 and 5; any rule of §3.8 items 2, 4 and 5 |
+| `source_registered` (`"v": 2`, draft) | every rule above; §5.1 items 2 and 3 |
+| `claim_filed` (draft) | the target is not a receipt, or is a `ledger_test` run; `by` equals `against`; the standing rules of 06 §7 item 2 fail; `by` already has an open claim on the same target; `by` is not active or `against` is not enrolled; `at` is more than 10 minutes from the time the entry is recorded |
+| `claim_resolved` (draft) | the claim does not exist or is already resolved; the reviewers break 06 §7 item 3; `at` precedes the claim's `at`, or is more than 10 minutes from the time the entry is recorded |
+| `engagement` (draft) | the two parties are equal, not enrolled or not active; `pair_kind` does not match their identity types; `job_types` repeats a type; the pair already has an engagement with this `engagement_id`; `at` is more than 10 minutes from the time the entry is recorded |
+| `engagement_state` (draft) | any rule of §9.6 items 3–5 fails |
+| `period_summary` (draft) | any rule of §9.7 item 2 fails |
+
+### 5.1 Source qualification (draft)
+
+1. A `source_registered` body with `"v": 2` has every v1 field and two more:
+   `qualification` = `{ path, domain, probation_days, audit_rate_ppm,
+   post_probation_audit_rate_ppm }` and `commitments`, the SHA-256 (hex) of the commitments text
+   the source signed. `path` is `self_serve` (the source proved control of `domain`) or
+   `operator` (the operator reviewed it). `domain` is a lowercase DNS name or `null`;
+   `probation_days` is 0–3,650; both rates are 0–1,000,000 parts per million.
+2. The ledger MUST refuse a v2 body when `path` is `self_serve` and `domain` is `null`, or when
+   `post_probation_audit_rate_ppm` exceeds `audit_rate_ppm`.
+3. For `path` `self_serve` the ledger MUST also refuse the body when a registered source already
+   has the same `domain` (one self-serve source per proven domain), or when any of its tool ids
+   is already reported by another source (a self-serve source registers new tool ids only).
+   Both rules are functions of the chain, so a replay decides them exactly as the writer did.
+4. **New source.** Until `approved_at + probation_days`, every read of the source and of its
+   receipts carries `source_status: { new_source: true, probation_until }` and the words
+   "new source". A v1 source carries `{ new_source: false, probation_until: null }`.
 
 ## 6. Signer table
 
@@ -263,6 +373,11 @@ before it, except the genesis itself.
 | `retirement` | `recovery` → the retired identity's recovery key |
 | `membership` | `org` → key of `body.org`, and `member` → key of `body.member` |
 | `membership_end` | `party` → key of `body.by` |
+| `receipt` v3 with basis `attested` (draft) | `source` → the registered key of `body.source_id`, and `attester` → key of the last chain link's `hirer` (§3.7 item 4) |
+| `claim_filed` (draft) | `claimant` → key of `body.by` |
+| `claim_resolved` (draft) | `operator` → operator key, and `reviewer_1` … `reviewer_n` → keys of `body.reviewers`, in list order (06 §7 item 3) |
+| `engagement`, `period_summary` (draft) | `party_a` → key of `body.parties[0]` (of the engagement), and `party_b` → key of `body.parties[1]` |
+| `engagement_state` (draft) | with `by` `null`: `party_a` and `party_b` as for `engagement`; with `by` a party: `party` → key of `body.by` (§9.6 item 4) |
 | `presentation` (not in the chain) | the agent's working key (07 §4) |
 | `record_statement` (not in the chain) | `operator` → operator key (05 §4) |
 | `witness_observation` (not in the chain) | the witness's own key (03 §7) |
@@ -498,6 +613,65 @@ a job with an implicit start.
    a contact detail (item 4 of §9.1). `title` uses the `name` pattern. No field of §9 carries a
    price.
 
+### 9.5 Claims (draft)
+
+1. A `claim_filed` body is `{ v: 1, target, by, against, claim, evidence_ref, at }`. `target` is a
+   receipt's entry hash; `claim` is `agent_failed` or `not_delivered` (agent-targeted), or
+   `hirer_non_payment` or `hirer_blocked_work` (org-targeted). `evidence_ref` is an opaque
+   reference (`ref`) that resolves only in the claimant's own systems.
+2. A `claim_resolved` body is `{ v: 1, claim, reviewers, result, at }`, with `reviewers` a list of
+   1–15 key ids and `result` `upheld` or `not_upheld`.
+3. Standing, panels and effects are in 06 §7. Neither body carries text: the closed schema keeps
+   the claim to its category and its evidence reference.
+
+### 9.6 Engagements (draft)
+
+1. An `engagement` body is
+
+   ```
+   { v: 1, engagement_id, parties: [key id, key id], pair_kind, job_types, cadence, notice_days, basis, start, at }
+   ```
+
+   `pair_kind` is `agent_org`, `agent_agent` or `org_org`; `job_types` lists 1–7 distinct job
+   types; `cadence` is `monthly`, `weekly` or `quarterly`; `notice_days` is 0–365; `basis` as in
+   §3.7. Both parties sign (§6).
+2. An `engagement_state` body is `{ v: 1, engagement, state, by, effective_at, at }`, with
+   `state` `paused`, `resumed` or `ended` and `by` `null` or a key id. There is no reason field:
+   a pause reason stays in the pair's private workspace.
+3. The ledger MUST refuse an `engagement_state` when the engagement does not exist or has ended;
+   when `paused` is set on an engagement that is not active, or `resumed` on one that is not
+   paused; when `effective_at` precedes the engagement's last state change (or its `start`); or
+   when `at` is more than 10 minutes from the time the entry is recorded.
+4. With `by` `null` both parties sign, and any state may be set. With `by` a party, that party
+   alone signs (role `party`), and it may only set `ended`, with `effective_at` at least
+   `notice_days` days after `at` (refusal text begins `ending alone needs notice`).
+5. `by` names no other key: the ledger MUST refuse a `by` that is not one of the two parties.
+6. An engagement never completes or fails. Ending it creates no lapse: each job inside it ends
+   under its own completion window (§9.2).
+
+### 9.7 Period summary (draft)
+
+1. A `period_summary` body is
+
+   ```
+   { v: 1, engagement, period, from, to, jobs: [entry hash], counts: { jobs, completed, partial, blocked, lapsed_abandoned }, outcome, at }
+   ```
+
+   with at most 1,000 jobs and `outcome` `met`, `partly_met` or `not_met`. Both parties sign.
+2. The ledger MUST refuse it when the engagement does not exist; `period` is not the number of
+   the engagement's earlier summaries + 1; `from` is not before `to`; `from` precedes the
+   previous summary's `to` (or the engagement's `start`); `to` is after the time the entry is
+   recorded, or after the engagement's `ended` `effective_at`; `jobs` repeats an entry; an entry
+   of `jobs` is not a receipt or a `job_lapsed`, is a `ledger_test` run, is not between the two
+   parties (both are among the worker, an identity counterparty of the start, and the parties
+   on verified chain links), is of a job type outside the engagement's `job_types`, or ended
+   outside [`from`, `to`); `counts` differs from the counts of the listed entries (each receipt
+   by its outcome, each lapse as `lapsed_abandoned`; refusal text begins
+   `counts do not recompute from the referenced entries`); or `at` is more than 10 minutes from
+   the time the entry is recorded.
+3. `outcome` is the pair's own statement; it changes no figure. No tool-use data is on the
+   public entry.
+
 ## Rationale (non-normative)
 
 Two signatures per job (source and agent) make a fake receipt cost a fake source system
@@ -513,3 +687,9 @@ neither side can open a job in the other's name, and binding the receipt to the 
 agent key means no work can be moved between identities. The counterparty pseudonym is keyed
 with a secret the source holds, so the public chain can show how many different parties an
 agent worked for without any of them being nameable from the chain.
+
+A chain of work records who hired whom so that a hirer's choices and a worker's outcomes
+stay separate: the worker is judged on the work, the hirer on whom it chose, and neither record
+absorbs the other's job. A link counts only when both the hirer and the source signed it, so no
+one can write themselves into someone else's work. Claims are tied to standing on a verified
+link for the same reason a dispute is tied to the parties of a receipt (06 §2).

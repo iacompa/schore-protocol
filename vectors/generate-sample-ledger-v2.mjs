@@ -392,7 +392,7 @@ export function examples() {
     'job_started-terms-no-complete-days.json': inv('job_started', 'terms.complete_days is required on a start', { ...st, terms: drop(st.terms, 'complete_days') }),
     'receipt-v2-no-start.json': inv('receipt', 'a v2 receipt must name its start', drop(r2, 'start')),
     'receipt-v1-with-start.json': inv('receipt', 'a v1 receipt has no start field', { ...r1, start: r2.start }),
-    'receipt-v3.json': inv('receipt', 'v is 1 or 2', { ...r2, v: 3 }),
+    'receipt-v3.json': inv('receipt', 'a v3 receipt also carries chain, and its terms carry basis and goal (spec 02 §3.7, §3.8)', { ...r2, v: 3 }),
     'receipt-v2-outcome-lapsed.json': inv('receipt', 'a source never writes the lapsed outcome', { ...r2, outcome: 'lapsed' }),
     'job_lapsed-extra-field.json': inv('job_lapsed', 'a field the body does not list', { ...jl, reason: 'x' }),
     'job_lapsed-complete-days-31.json': inv('job_lapsed', 'complete_days is 1..30', { ...jl, complete_days: 31 }),

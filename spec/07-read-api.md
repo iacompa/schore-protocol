@@ -32,7 +32,9 @@ A conforming ledger MUST serve:
 | `GET /v1/agents.json`, `GET /v1/agents/{agent_id}.json` | Identity list; one Agent Track Record (05). |
 | `GET /v1/agents/{agent_id}/statement` | A signed record statement (05 §4). |
 | `GET /v1/sources.json`, `GET /v1/sources/{source_id}.json` | Receipt sources and their own record (04 §7). |
-| `GET /v1/entries/{entry_hash}` | One entry with its signatures; for a receipt also its standing, countersign and disputes. |
+| `GET /v1/entries/{entry_hash}` | One entry with its signatures; for a receipt also its standing, countersign and disputes, and (draft) its `basis`, `goal`, `source_status`, claims and a fixed-size chain summary (02 §3.8 item 7). A receipt's chain links are left out of the shown body (`body_complete: false`); `?detail=chain` returns the whole body and `chain_links`. Any other `detail` value is a 400. |
+| `GET /v1/orgs/{id}.json`, `GET /v1/orgs/{id}.md` | (draft) One identity's client record (05 §9.2) and selection record (05 §9.1). |
+| `GET /v1/pairs/{a}/{b}` | (draft) The pair history of two identities (05 §10). Context only; no score effect. |
 | `GET /v1/recalls` | Recall notices (06 §6). |
 | `GET /v1/formula` | Every formula version, every parameter. |
 | `GET /v1/export` | The whole chain as NDJSON (03 §3). |
@@ -130,6 +132,10 @@ principles (§1).
    | `POST /v1/payments` | `payment` |
    | `POST /v1/refunds` | `refund` |
    | `POST /v1/acceptance-policies` | `acceptance_policy` |
+   | `POST /v1/claims` | `claim_filed` (draft) |
+   | `POST /v1/engagements` | `engagement` (draft) |
+   | `POST /v1/engagement-states` | `engagement_state` (draft) |
+   | `POST /v1/period-summaries` | `period_summary` (draft) |
 
    Operator kinds (`ledger_genesis`, `formula_version`, `countersign_lapsed`,
    `job_lapsed`, `panel_drawn`, `dispute_resolved`, `recall_notice`, `exposure`,

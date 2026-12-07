@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/claim_resolved.schema.json",
+  "title": "Entry body: claim_resolved",
+  "description": "A panel's decision on a claim (spec 06 §7.3), signed by the operator and by every listed reviewer (roles reviewer_1 … reviewer_n, in list order). Standing rules not expressible here: the list has exactly panel_size distinct active identities, none a party to the claim, each with at least reviewer_min_jobs counted jobs of the job type. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "claim",
+    "reviewers",
+    "result",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "claim": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "reviewers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 15,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/keyId"
+      }
+    },
+    "result": {
+      "enum": [
+        "upheld",
+        "not_upheld"
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 // Strict schemas for every entry body. Unknown fields are refused, never trimmed:
 // this allow-list is what makes "metadata only" enforceable rather than polite.
-import { HASH_RE, ISO_RE, KEYID_RE, PUBKEY_RE } from './crypto.ts';
+import { HASH_RE, ISO_RE, KEYID_RE, PUBKEY_RE, SIG_RE } from './crypto.ts';
 import { PROFILE_RE } from './profiles.ts';
 
 type Check = (v: unknown, path: string) => string | null;
@@ -99,6 +99,34 @@ export const COMPLETE_DAYS = { min: 1, max: 30 } as const;
 export const CP_RE = /^cp_[a-z2-7]{26}$/;
 const counterparty: Check = (v, p) => (typeof v === 'string' && (KEYID_RE.test(v) || CP_RE.test(v)) ? null : `${p}: expected an identity key id (sc1…) or a counterparty pseudonym (cp_…)`);
 
+/**
+ * Completion basis (spec 02 §3.7): which evidence decides the outcome. measured: a system of
+ * record observed it per the completion profile; deliverable: a counterparty system confirmed an
+ * event or artifact; attested: the parties signed a completion statement.
+ */
+export const BASES = ['measured', 'deliverable', 'attested'] as const;
+export type Basis = (typeof BASES)[number];
+/** Coarse public goal categories. Goal TEXT and any numeric TARGET never enter the ledger. */
+export const GOAL_CATEGORIES = ['bookings', 'communication', 'revenue-operations', 'support', 'other'] as const;
+/** goal: { present, category }; present=false needs category null, present=true needs a category. */
+const goal: Check = (v, p) => {
+  const e = obj({ present: bool, category: nullable(oneOf(GOAL_CATEGORIES)) })(v, p);
+  if (e) return e;
+  const g = v as { present: boolean; category: string | null };
+  return g.present === (g.category !== null) ? null : `${p}.category: required when present is true, null when present is false`;
+};
+/** Receipt v3 terms: v1 terms plus the completion basis and the goal flag and category. */
+const termsV3 = obj({ profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days), basis: oneOf(BASES), goal });
+/** A party in a chain of work: an identity key id or a counterparty pseudonym. */
+const party = counterparty;
+/** A signature carried inside a body (chain links): the same shape as an envelope signature. */
+const innerSig = (role: string): Check => obj({ role: lit(role), key: pubkey, sig: str(SIG_RE, 'Ed25519 signature, base64url') });
+export const CHAIN_RELATIONS = ['org_hires_org', 'org_hires_agent', 'org_assigns_member', 'agent_hires_agent'] as const;
+export const CHAIN_MAX_LINKS = 16;
+const chainLink = obj({ hirer: party, hired: party, relation: oneOf(CHAIN_RELATIONS), hirer_sig: nullable(innerSig('hirer')), source_sig: nullable(innerSig('source')), verified: bool });
+/** Who hired whom (spec 02 §3.8): written once on the receipt that closes the job. */
+const chain = obj({ originator: party, responsible: party, links: arr(chainLink, CHAIN_MAX_LINKS, 1) });
+
 const receiptV1Fields = {
   receipt_id: ref, source_id: slug, agent: keyId, tool: slug, tool_version: nullable(str(VERSION, 'version')),
   job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7), tool_calls: int(0, 100000),
@@ -120,6 +148,17 @@ const formulaFields = (outcome_milli: Check) => ({
   recall_min_jobs: int(1, 100000), recall_score_drop_tenths: int(1, 50), recall_completion_drop_pct: int(1, 100),
   earnings_min_paid_jobs: int(1, 100000), earnings_min_businesses: int(1, 100000),
 });
+
+const sourceV1Fields = { source_id: slug, name: str(NAME, 'name'), source_key: pubkey, tools: arr(tool, 50), environment: oneOf(['local-dev', 'staging', 'production']), approved_at: iso };
+const DOMAIN = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+export const QUALIFICATION_PATHS = ['self_serve', 'operator'] as const;
+const qualification: Check = (v, p) => {
+  const e = obj({ path: oneOf(QUALIFICATION_PATHS), domain: nullable(str(DOMAIN, 'lowercase domain name')), probation_days: int(0, 3650), audit_rate_ppm: int(0, 1_000_000), post_probation_audit_rate_ppm: int(0, 1_000_000) })(v, p);
+  if (e) return e;
+  const q = v as { path: string; domain: string | null; audit_rate_ppm: number; post_probation_audit_rate_ppm: number };
+  if (q.path === 'self_serve' && q.domain === null) return `${p}.domain: a self-serve source proves control of a domain`;
+  return q.post_probation_audit_rate_ppm > q.audit_rate_ppm ? `${p}.post_probation_audit_rate_ppm: may not exceed audit_rate_ppm` : null;
+};
 
 /** One rule of an acceptance policy (see acceptance_policy below). */
 export const POLICY_WINDOWS = ['all', '90d', '30d'] as const;
@@ -151,6 +190,16 @@ export const inlinePolicy = obj(policyTiers);
 export const RECEIPT_CLAIMS = ['outcome_wrong', 'not_my_job', 'measurement_wrong'] as const;
 export const LAPSE_CLAIMS = ['lapse_not_agent_fault'] as const;
 
+const startFields = { start_id: ref, source_id: slug, agent: keyId, tool: slug, job_type: oneOf(JOB_TYPES), counterparty };
+const startTermsV1 = { profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days), complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max) };
+
+/** Claims (spec 06 §7). Agent-targeted claims are filed by a hirer; org-targeted ones by the worker. */
+export const AGENT_CLAIMS = ['agent_failed', 'not_delivered'] as const;
+export const ORG_CLAIMS = ['hirer_non_payment', 'hirer_blocked_work'] as const;
+export const ENGAGEMENT_CADENCES = ['monthly', 'weekly', 'quarterly'] as const;
+export const PAIR_KINDS = ['agent_org', 'agent_agent', 'org_org'] as const;
+export const PERIOD_OUTCOMES = ['met', 'partly_met', 'not_met'] as const;
+
 export const BODY: Record<string, Check> = {
   ledger_genesis: obj({ v: lit(1), operator_key: pubkey, name: lit('Schore'), environment: oneOf(['local-dev', 'staging', 'production']), created_at: iso }),
   formula_version: byVersion(
@@ -163,9 +212,23 @@ export const BODY: Record<string, Check> = {
         trajectory_min_jobs: int(1, 100000), trajectory_delta_pct: int(1, 100),
         ring_weight_ppm: int(0, 1_000_000),
       }),
+      // v3: every v2 parameter, plus completion-basis weights, the credibility function and the payment window.
+      3: obj({
+        v: lit(3), ...formulaFields(obj({ completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000), lapsed: int(0, 1000) })),
+        window_long_days: int(1, 3650), window_short_days: int(1, 3650),
+        trajectory_min_jobs: int(1, 100000), trajectory_delta_pct: int(1, 100),
+        ring_weight_ppm: int(0, 1_000_000),
+        basis_weight_ppm: obj({ measured: int(0, 1_000_000), deliverable: int(0, 1_000_000), attested: int(0, 1_000_000) }),
+        credibility: obj({ prior: int(1, 1000), floor_ppm: int(1, 1_000_000), window: oneOf(['all', 'long', 'short']) }),
+        payment_on_time_days: int(1, 365),
+      }),
     },
   ),
-  source_registered: obj({ v: lit(1), source_id: slug, name: str(NAME, 'name'), source_key: pubkey, tools: arr(tool, 50), environment: oneOf(['local-dev', 'staging', 'production']), approved_at: iso }),
+  source_registered: byVersion(obj({ v: lit(1), ...sourceV1Fields }), {
+    // v2 (spec 02 §5.1): how the source qualified (self-serve domain proof or operator review),
+    // its probation and spot-audit rates, and the hash of its signed commitments.
+    2: obj({ v: lit(2), ...sourceV1Fields, qualification, commitments: hash }),
+  }),
   identity_enrolled: obj({
     v: lit(1), agent_key: pubkey, recovery_key: pubkey, label: str(LABEL, 'label (letters, digits, space . _ -)'),
     type: oneOf(['agent', 'org']), store: obj({ kind: oneOf(['exportable', 'one_way']), name: slug }),
@@ -173,12 +236,16 @@ export const BODY: Record<string, Check> = {
   }),
   // v1: a legacy receipt with an implicit start. v2: the same fields plus `start`, the hash of
   // the job_started entry it closes.
-  receipt: byVersion(obj({ v: lit(1), ...receiptV1Fields }), { 2: obj({ v: lit(2), ...receiptV1Fields, start: hash }) }),
+  // v3: terms carry the completion basis and the goal flag/category; `start` may be null only
+  // under formula v1; `chain` records who hired whom (null when the agent was hired directly).
+  receipt: byVersion(obj({ v: lit(1), ...receiptV1Fields }), {
+    2: obj({ v: lit(2), ...receiptV1Fields, start: hash }),
+    3: obj({ v: lit(3), ...receiptV1Fields, terms: termsV3, start: nullable(hash), chain: nullable(chain) }),
+  }),
   // A job counts from the moment its terms are signed: the source and the agent both sign this.
-  job_started: obj({
-    v: lit(1), start_id: ref, source_id: slug, agent: keyId, tool: slug, job_type: oneOf(JOB_TYPES), counterparty,
-    terms: obj({ profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days), complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max) }),
-    started_at: iso,
+  job_started: byVersion(obj({ v: lit(1), ...startFields, terms: obj(startTermsV1), started_at: iso }), {
+    // v2: the terms also fix the completion basis and the goal flag/category (no goal text, no target).
+    2: obj({ v: lit(2), ...startFields, terms: obj({ ...startTermsV1, basis: oneOf(BASES), goal }), started_at: iso }),
   }),
   // Operator follow-up: the start's completion deadline passed with no outcome receipt.
   job_lapsed: obj({ v: lit(1), start: hash, agent: keyId, complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max), at: iso }),
@@ -207,6 +274,21 @@ export const BODY: Record<string, Check> = {
   payment: obj({ v: lit(1), receipt: hash, source_id: slug, paid_at: iso }),
   refund: obj({ v: lit(1), payment: hash, source_id: slug, refunded_at: iso }),
   checkpoint: obj({ v: lit(1), seq: int(1, Number.MAX_SAFE_INTEGER), head_hash: hash, entries: int(1, Number.MAX_SAFE_INTEGER), at: iso }),
+  // ---- draft in place (spec 02 §9.5–§9.7): claims and engagements ----
+  claim_filed: obj({ v: lit(1), target: hash, by: keyId, against: keyId, claim: oneOf([...AGENT_CLAIMS, ...ORG_CLAIMS]), evidence_ref: ref, at: iso }),
+  // A panel's decision on a claim: every listed reviewer and the operator sign the same body.
+  claim_resolved: obj({ v: lit(1), claim: hash, reviewers: arr(keyId, 15, 1), result: oneOf(['upheld', 'not_upheld']), at: iso }),
+  engagement: obj({
+    v: lit(1), engagement_id: ref, parties: arr(keyId, 2, 2), pair_kind: oneOf(PAIR_KINDS), job_types: arr(oneOf(JOB_TYPES), JOB_TYPES.length, 1),
+    cadence: oneOf(ENGAGEMENT_CADENCES), notice_days: int(0, 365), basis: oneOf(BASES), start: iso, at: iso,
+  }),
+  // No reason field: a pause reason lives only in the pair's private workspace. `by` null = both parties sign.
+  engagement_state: obj({ v: lit(1), engagement: hash, state: oneOf(['paused', 'resumed', 'ended']), by: nullable(keyId), effective_at: iso, at: iso }),
+  period_summary: obj({
+    v: lit(1), engagement: hash, period: int(1, 100000), from: iso, to: iso, jobs: arr(hash, 1000),
+    counts: obj({ jobs: int(0, 1000), completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000), lapsed_abandoned: int(0, 1000) }),
+    outcome: oneOf(PERIOD_OUTCOMES), at: iso,
+  }),
 };
 
 export const KINDS = Object.keys(BODY);

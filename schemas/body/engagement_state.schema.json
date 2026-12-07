@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/engagement_state.schema.json",
+  "title": "Entry body: engagement_state",
+  "description": "Pauses, resumes or ends an engagement (spec 02 §9.6). by null: both parties sign (party_a, party_b); by a party: that party alone signs (role party) and may only end it, with effective_at at least notice_days after at. No reason field: reasons stay in the pair's private workspace. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "engagement",
+    "state",
+    "by",
+    "effective_at",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "engagement": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "state": {
+      "enum": [
+        "paused",
+        "resumed",
+        "ended"
+      ]
+    },
+    "by": {
+      "anyOf": [
+        {
+          "$ref": "../defs.schema.json#/$defs/keyId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effective_at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

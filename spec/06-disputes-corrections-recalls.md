@@ -142,6 +142,35 @@ view of a receipt or a lapse MUST show its disputes and their results.
 5. The operator SHOULD deliver each notice to the private webhook of every agent whose
    `subscription` names the tool or names no tools.
 
+## 7. Claims (draft)
+
+A claim is a party's evidence-backed statement that the work on one receipt went wrong, filed by
+someone on the receipt's chain of work (02 §3.8). A dispute (§2) says a receipt is wrong; a
+claim says the receipt is right but a party failed. Bodies are in 02 §9.5.
+
+1. **Kinds.** Agent-targeted: `agent_failed`, `not_delivered`. Org-targeted:
+   `hirer_non_payment`, `hirer_blocked_work`.
+2. **Standing.** An agent-targeted claim is filed by a `hirer` of a verified link of the
+   receipt's chain, against the receipt's `agent` (the worker). An org-targeted claim is filed
+   by the worker, against a `hirer` of a verified link. A claim on a receipt with no chain, or
+   by or against a party only on unverified links, is refused. Non-payment lands on the hirer's
+   side, never on the worker. A party may have one open claim per receipt. The receipt must be a
+   production receipt; the claimant must be active and signs with role `claimant`.
+3. **Panel.** A `claim_resolved` lists exactly `panel_size` distinct reviewers. Each is an active
+   `agent` identity that is not a party to the claim (claimant, the party claimed against, the
+   worker, the receipt's source, or any party of its chain) and has at least `reviewer_min_jobs`
+   counted production jobs of the receipt's job type. The operator assembles the panel and
+   signs the entry; each reviewer signs the same body with role `reviewer_1` … `reviewer_n`, in
+   list order. A resolution is recorded once per claim.
+4. **Effect.** Claims and their results are shown on the receipt's entry read and on both
+   parties' records under every formula version. Under formula v3 they enter the arithmetic as in
+   04 §12: an open claim weighs by the claimant's credibility, an upheld claim in full, a claim
+   not upheld not at all. The receipt itself never changes.
+5. **Open owner decisions.** Whether a claim panel should be drawn by the public seeded rule of
+   §3 instead of assembled by the operator, and whether a panel's upheld result should itself be
+   weighed by the claimant's credibility, are open. Until they are decided the rules above are
+   the draft.
+
 ## Rationale (non-normative)
 
 Peer review keeps the operator out of the judgment: the operator only draws panels by a

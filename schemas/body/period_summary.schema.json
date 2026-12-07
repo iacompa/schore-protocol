@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/period_summary.schema.json",
+  "title": "Entry body: period_summary",
+  "description": "One period of an engagement (spec 02 §9.7), signed by both parties. Standing rules not expressible here: periods are numbered and contiguous; every listed job is a receipt or lapse between the parties, of the engagement's job types, inside the period; counts recompute exactly from those entries. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "engagement",
+    "period",
+    "from",
+    "to",
+    "jobs",
+    "counts",
+    "outcome",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "engagement": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "period": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "from": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "to": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "jobs": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/hash"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jobs",
+        "completed",
+        "partial",
+        "blocked",
+        "lapsed_abandoned"
+      ],
+      "properties": {
+        "jobs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "lapsed_abandoned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "met",
+        "partly_met",
+        "not_met"
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -24,7 +24,26 @@
         "org",
         "member",
         "party",
-        "counterparty"
+        "counterparty",
+        "attester",
+        "claimant",
+        "party_a",
+        "party_b",
+        "reviewer_1",
+        "reviewer_2",
+        "reviewer_3",
+        "reviewer_4",
+        "reviewer_5",
+        "reviewer_6",
+        "reviewer_7",
+        "reviewer_8",
+        "reviewer_9",
+        "reviewer_10",
+        "reviewer_11",
+        "reviewer_12",
+        "reviewer_13",
+        "reviewer_14",
+        "reviewer_15"
       ]
     },
     "key": {

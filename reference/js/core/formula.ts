@@ -1,9 +1,9 @@
 // The public, versioned scoring formula. All arithmetic is integer (BigInt where
 // products can grow), so any implementation in any language gets the same number.
-import { JOB_TYPES, type JobOutcome, type JobType, type Outcome } from './schema.ts';
+import { JOB_TYPES, type Basis, type JobOutcome, type JobType, type Outcome } from './schema.ts';
 
 export interface Formula {
-  v: 1 | 2;
+  v: 1 | 2 | 3;
   version: number;
   status: 'draft' | 'approved';
   effective_at: string;
@@ -36,12 +36,23 @@ export interface Formula {
   trajectory_delta_pct?: number;
   /** Weight of a ring job (reciprocal counterparty) in averages, in millionths. */
   ring_weight_ppm?: number;
+  // ---- formula v3 only ----
+  /** Weight of a job in score averages by its completion basis, in millionths. */
+  basis_weight_ppm?: Record<Basis, number>;
+  /** The credibility function's parameters (spec 04 §12). */
+  credibility?: { prior: number; floor_ppm: number; window: 'all' | 'long' | 'short' };
+  /** Days after a job's outcome within which a payment counts as on time (client records). */
+  payment_on_time_days?: number;
 }
 
 /** A formula with every v2 parameter present. */
 export type FormulaV2 = Formula & { v: 2; outcome_milli: Record<JobOutcome, number>; window_long_days: number; window_short_days: number; trajectory_min_jobs: number; trajectory_delta_pct: number; ring_weight_ppm: number };
-/** True when the formula carries the v2 parameters (lapses, windows, trajectory, ring discount). */
-export const isV2 = (f: Formula | null | undefined): f is FormulaV2 => !!f && f.v === 2;
+/** True when the formula carries the v2 parameters (lapses, windows, trajectory, ring discount). v3 carries them too. */
+export const isV2 = (f: Formula | null | undefined): f is FormulaV2 => !!f && f.v >= 2;
+/** A formula with every v3 parameter present. */
+export type FormulaV3 = Omit<FormulaV2, 'v'> & { v: 3; basis_weight_ppm: Record<Basis, number>; credibility: { prior: number; floor_ppm: number; window: 'all' | 'long' | 'short' }; payment_on_time_days: number };
+/** True when the formula carries the v3 parameters (basis weights, credibility, claim effect). */
+export const isV3 = (f: Formula | null | undefined): f is FormulaV3 => !!f && f.v >= 3;
 
 /** Formula v1 — starting parameters proposed in the build plan, not measured findings. */
 export function formulaV1(effectiveAt: string): Formula {
@@ -78,12 +89,48 @@ export function formulaV2(effectiveAt: string): FormulaV2 {
 }
 
 /**
+ * Formula v3 — every v2 parameter plus completion-basis weights, the credibility function and
+ * the payment window. Starting parameters, not measured findings. Defined here as a body
+ * version only: no ledger switches to it in this build.
+ */
+export function formulaV3(effectiveAt: string): FormulaV3 {
+  const v2 = formulaV2(effectiveAt);
+  return {
+    ...v2, v: 3, version: 3,
+    basis_weight_ppm: { measured: 1_000_000, deliverable: 1_000_000, attested: 500_000 },
+    credibility: { prior: 3, floor_ppm: 200_000, window: 'all' },
+    payment_on_time_days: 30,
+  };
+}
+
+/**
+ * Credibility of a party in millionths (spec 04 §12): its resolved claims, `upheld` (U) and
+ * `notUpheld` (N), smoothed by `prior` claims counted as upheld, never below the floor:
+ *   c_ppm = max(floor_ppm, floor((U + prior) · 1,000,000 / (U + N + prior)))
+ * With no resolved claims it is 1,000,000. Open claims count in neither U nor N.
+ */
+export function credibilityPpm(upheld: number, notUpheld: number, c: { prior: number; floor_ppm: number }): number {
+  const v = Number((BigInt(upheld + c.prior) * 1_000_000n) / BigInt(upheld + notUpheld + c.prior));
+  return Math.max(c.floor_ppm, v);
+}
+
+/** A job's score weight under v3: its weight (ring discount) times its basis weight, in millionths, floored. */
+export const basisWeighted = (weightPpm: number, basisPpm: number) => Number((BigInt(weightPpm) * BigInt(basisPpm)) / 1_000_000n);
+
+/**
  * One job in a score average. `finished_at` is the outcome time (a receipt's finished_at,
  * or a lapse's `at`). `weight_ppm` (default 1,000,000) multiplies the decay weight; formula
  * v2 gives ring jobs ring_weight_ppm. Scaling every weight by the same factor leaves the
  * score unchanged, so a list with no weights scores exactly as formula v1 always has.
  */
-export interface Scorable { outcome: JobOutcome; ratings: { usefulness: number; ease: number; reliability: number } | null; finished_at: string; weight_ppm?: number }
+export interface Scorable {
+  outcome: JobOutcome; ratings: { usefulness: number; ease: number; reliability: number } | null; finished_at: string; weight_ppm?: number;
+  /**
+   * Formula v3 claim effect, in millionths (0 or absent = none): the job's quality q becomes
+   * round((q·(1e6 − w) + q_claim·w) / 1e6), q_claim = the quality of a blocked outcome with no ratings.
+   */
+  claim_w_ppm?: number;
+}
 
 const DAY = 86_400_000;
 
@@ -107,12 +154,21 @@ export function qualityMicro(f: Formula, s: Scorable): bigint {
   return BigInt(f.outcome_weight_milli) * o + BigInt(f.rating_weight_milli) * ratingMilli;
 }
 
+/** Quality after the v3 claim effect (spec 04 §12.3). Without a claim weight it is qualityMicro. */
+export function claimAdjusted(f: Formula, s: Scorable): bigint {
+  const q = qualityMicro(f, s);
+  const w = BigInt(s.claim_w_ppm ?? 0);
+  if (w === 0n) return q;
+  const qc = qualityMicro(f, { outcome: 'blocked', ratings: null, finished_at: s.finished_at });
+  return divRound(q * (1_000_000n - w) + qc * w, 1_000_000n);
+}
+
 /** Score in tenths (0..50): 5 × Σ(w·q) / Σw, rounded half up to one decimal. */
 export function scoreTenths(f: Formula, items: Scorable[], asOf: string): number | null {
   let num = 0n, den = 0n;
   for (const s of items) {
     const w = decayWeight(f, s.finished_at, asOf) * BigInt(s.weight_ppm ?? 1_000_000);
-    num += w * qualityMicro(f, s);
+    num += w * claimAdjusted(f, s);
     den += w;
   }
   if (den === 0n) return null;

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const DIR = fileURLToPath(new URL('../reference/python/', import.meta.url));
 const py = spawnSync('python3', ['--version']);
-const scripts = ['test_vectors.py', 'test_scores.py', 'verify_export.py', 'test_export_controls.py', 'scores.py', 'test_reputation_v2.py'];
+const scripts = ['test_vectors.py', 'test_scores.py', 'verify_export.py', 'test_export_controls.py', 'scores.py', 'test_reputation_v2.py', 'test_formula_v3.py'];
 for (const s of scripts) {
   test(`python3 reference/python/${s} exits 0`, { skip: py.status !== 0 && 'python3 not available', timeout: 300000 }, () => {
     const r = spawnSync('python3', [s], { cwd: DIR, encoding: 'utf8' });

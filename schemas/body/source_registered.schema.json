@@ -2,43 +2,155 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/source_registered.schema.json",
   "title": "Entry body: source_registered",
-  "description": "Registers a receipt source (the system where work happens) and the tools it reports on. Unknown fields are refused.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "v",
-    "source_id",
-    "name",
-    "source_key",
-    "tools",
-    "environment",
-    "approved_at"
-  ],
-  "properties": {
-    "v": {
-      "const": 1
-    },
-    "source_id": {
-      "$ref": "../defs.schema.json#/$defs/slug"
-    },
-    "name": {
-      "$ref": "../defs.schema.json#/$defs/name"
-    },
-    "source_key": {
-      "$ref": "../defs.schema.json#/$defs/publicKey"
-    },
-    "tools": {
-      "type": "array",
-      "maxItems": 50,
-      "items": {
-        "$ref": "../defs.schema.json#/$defs/tool"
+  "description": "Registers a receipt source (the system where work happens) and the tools it reports on. Two body versions: v 1, and v 2 which adds the qualification path, probation, spot-audit rates and a commitments hash (spec 02 §5.1). Unknown fields are refused.",
+  "oneOf": [
+    {
+      "title": "source_registered v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "source_id",
+        "name",
+        "source_key",
+        "tools",
+        "environment",
+        "approved_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "source_id": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "name": {
+          "$ref": "../defs.schema.json#/$defs/name"
+        },
+        "source_key": {
+          "$ref": "../defs.schema.json#/$defs/publicKey"
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "../defs.schema.json#/$defs/tool"
+          }
+        },
+        "environment": {
+          "$ref": "../defs.schema.json#/$defs/environment"
+        },
+        "approved_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        }
       }
     },
-    "environment": {
-      "$ref": "../defs.schema.json#/$defs/environment"
-    },
-    "approved_at": {
-      "$ref": "../defs.schema.json#/$defs/timestamp"
+    {
+      "title": "source_registered v2",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "source_id",
+        "name",
+        "source_key",
+        "tools",
+        "environment",
+        "approved_at",
+        "qualification",
+        "commitments"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "source_id": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "name": {
+          "$ref": "../defs.schema.json#/$defs/name"
+        },
+        "source_key": {
+          "$ref": "../defs.schema.json#/$defs/publicKey"
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "../defs.schema.json#/$defs/tool"
+          }
+        },
+        "environment": {
+          "$ref": "../defs.schema.json#/$defs/environment"
+        },
+        "approved_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        },
+        "qualification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "domain",
+            "probation_days",
+            "audit_rate_ppm",
+            "post_probation_audit_rate_ppm"
+          ],
+          "properties": {
+            "path": {
+              "enum": [
+                "self_serve",
+                "operator"
+              ]
+            },
+            "domain": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "probation_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3650
+            },
+            "audit_rate_ppm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "post_probation_audit_rate_ppm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "description": "How the source qualified (spec 02 §5.1). Not expressible here: post_probation_audit_rate_ppm may not exceed audit_rate_ppm; a self-serve domain is unique on the ledger.",
+          "if": {
+            "properties": {
+              "path": {
+                "const": "self_serve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "domain": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "commitments": {
+          "$ref": "../defs.schema.json#/$defs/hash",
+          "description": "SHA-256 of the source's signed commitments document."
+        }
+      }
     }
-  }
+  ]
 }

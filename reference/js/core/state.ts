@@ -3,7 +3,7 @@
 // seq 1 through this same code rebuilds every public number from scratch.
 import { canonical, keyIdFromPub, signingMessage, verifySig, type Signature } from './crypto.ts';
 import { isV2, type Formula } from './formula.ts';
-import { LAPSE_CLAIMS, RECEIPT_CLAIMS, validateBody, WINDOW, type JobOutcome, type JobType, type Outcome, OUTCOMES } from './schema.ts';
+import { AGENT_CLAIMS, LAPSE_CLAIMS, RECEIPT_CLAIMS, validateBody, WINDOW, type Basis, type JobOutcome, type JobType, type Outcome, OUTCOMES } from './schema.ts';
 import { PROFILES } from './profiles.ts';
 
 export interface Entry {
@@ -23,20 +23,34 @@ export interface Identity {
   retiredAt?: string; retireReason?: string; successor?: string; predecessor?: string; retireHash?: string;
   exposedAt?: string;
 }
-export interface Source { id: string; name: string; pub: string; keyId: string; tools: { id: string; name: string; category: string; first_party: boolean }[]; environment: string; hash: string }
+export interface Source {
+  id: string; name: string; pub: string; keyId: string; tools: { id: string; name: string; category: string; first_party: boolean }[]; environment: string; hash: string;
+  approvedAt: string;
+  /** source_registered v2 only: how the source qualified (spec 02 §5.1). Absent for a v1 registration. */
+  qualification?: { path: 'self_serve' | 'operator'; domain: string | null; probation_days: number; audit_rate_ppm: number; post_probation_audit_rate_ppm: number };
+  commitments?: string;
+}
+/** A party in a chain of work (key id or cp_ pseudonym) and one hiring link (spec 02 §3.8). */
+export interface ChainLink { hirer: string; hired: string; relation: string; hirer_sig: Signature | null; source_sig: Signature | null; verified: boolean }
+export interface Chain { originator: string; responsible: string; links: ChainLink[] }
+export interface Goal { present: boolean; category: string | null }
 export interface ToolInfo { id: string; name: string; category: string; sources: string[] }
 export interface Countersign { hash: string; agree: boolean; ratings: Receipt['body']['ratings'] | null; note: string | null; signed_at: string }
 export interface Receipt {
   hash: string; seq: number; recorded_at: string;
   body: {
-    /** 1: legacy receipt with an implicit start. 2: closes the job_started entry named in `start`. */
-    v: 1 | 2;
-    start?: string;
+    /**
+     * 1: legacy receipt with an implicit start. 2: closes the job_started entry named in `start`.
+     * 3: terms carry basis and goal; `start` (null only under formula v1) and `chain`.
+     */
+    v: 1 | 2 | 3;
+    start?: string | null;
+    chain?: Chain | null;
     receipt_id: string; source_id: string; agent: string; tool: string; tool_version: string | null; job_type: JobType;
     outcome: Outcome; duration_sec: number; tool_calls: number; tokens: number | null;
     runtime: { software: string; software_version: string | null; model: string | null };
     proof: string; finished_at: string; source: 'production' | 'ledger_test'; task_id: string | null;
-    terms: { profile: string; countersign_days: number };
+    terms: { profile: string; countersign_days: number; basis?: Basis; goal?: Goal };
     ratings?: { usefulness: number; ease: number; reliability: number };
   };
   countersign?: Countersign;
@@ -62,8 +76,8 @@ export interface Dispute {
 export interface Start {
   hash: string; seq: number; recorded_at: string;
   body: {
-    v: 1; start_id: string; source_id: string; agent: string; tool: string; job_type: JobType; counterparty: string;
-    terms: { profile: string; countersign_days: number; complete_days: number }; started_at: string;
+    v: 1 | 2; start_id: string; source_id: string; agent: string; tool: string; job_type: JobType; counterparty: string;
+    terms: { profile: string; countersign_days: number; complete_days: number; basis?: Basis; goal?: Goal }; started_at: string;
   };
   /** Hash of the v2 receipt that closed this start. */
   receipt?: string;
@@ -103,7 +117,48 @@ export interface Job {
   contested: boolean;
   /** seq of the entry that decides the row's order: receipt, else lapse, else start. */
   seq: number;
+  /** Completion basis from the job's signed terms; `measured` for receipts and starts before basis existed. */
+  basis: Basis;
 }
+
+/** A claim_filed entry and its resolution (spec 06 §7). */
+export interface Claim {
+  hash: string; target: string; by: string; against: string; claim: string; at: string;
+  /** agent: against the worker (agent_failed, not_delivered); org: against a hirer (hirer_non_payment, hirer_blocked_work). */
+  side: 'agent' | 'org';
+  resolved?: { result: 'upheld' | 'not_upheld'; at: string; hash: string };
+}
+/** An engagement: a signed container for an ongoing pair relationship (spec 05 §10). */
+export interface Engagement {
+  hash: string; body: { engagement_id: string; parties: [string, string]; pair_kind: string; job_types: JobType[]; cadence: string; notice_days: number; basis: Basis; start: string; at: string };
+  state: 'active' | 'paused' | 'ended';
+  states: { hash: string; state: 'paused' | 'resumed' | 'ended'; by: string | null; effective_at: string; at: string }[];
+  periods: { hash: string; period: number; from: string; to: string; jobs: string[]; counts: Record<string, number>; outcome: string; at: string }[];
+}
+
+/** The start a receipt closes: a v2 receipt's `start`, a v3 receipt's non-null `start`; null otherwise. */
+export const startOf = (b: { v: number; start?: string | null }): string | null => ((b.v === 2 || b.v === 3) && b.start ? b.start : null);
+/** The completion basis named in a receipt's or start's terms (`measured` before basis existed). */
+export const basisOf = (t: { basis?: Basis }): Basis => t.basis ?? 'measured';
+/**
+ * The bytes a chain link's hirer and the receipt's source sign (spec 02 §3.8):
+ * UTF-8 of canonical({ t: 'schore/chain-link/v1', receipt_id, source_id, job_type, index, hirer, hired, relation }).
+ */
+export function chainLinkMessage(r: { receipt_id: string; source_id: string; job_type: string }, index: number, link: { hirer: string; hired: string; relation: string }): Buffer {
+  return Buffer.from(canonical({ t: 'schore/chain-link/v1', receipt_id: r.receipt_id, source_id: r.source_id, job_type: r.job_type, index, hirer: link.hirer, hired: link.hired, relation: link.relation }), 'utf8');
+}
+/** Expected identity types per relation (checked when a party is an enrolled key). */
+const RELATION_TYPES: Record<string, [string, string]> = {
+  org_hires_org: ['org', 'org'], org_hires_agent: ['org', 'agent'], org_assigns_member: ['org', 'agent'], agent_hires_agent: ['agent', 'agent'],
+};
+/** Every party that sits on a verified link of a chain (hirers and hired). */
+export const verifiedParties = (c: Chain | null | undefined): Set<string> => {
+  const out = new Set<string>();
+  for (const l of c?.links ?? []) if (l.verified) { out.add(l.hirer); out.add(l.hired); }
+  return out;
+};
+/** Hirers of verified links. */
+export const verifiedHirers = (c: Chain | null | undefined): Set<string> => new Set((c?.links ?? []).filter((l) => l.verified).map((l) => l.hirer));
 
 type Req = { role: string; pub: string };
 /** How far an entry's own claimed time may be from the time it is recorded (window_extension, job_started). */
@@ -154,6 +209,12 @@ export class Ledger {
   payments = new Map<string, { hash: string; receipt: string; paid_at: string; refunded?: string }>();
   handoffs: { hash: string; from: string; to: string; receipt: string; at: string }[] = [];
   checkpoints: Entry[] = [];
+  /** claim_filed entries by hash (spec 06 §7), in chain order in claimOrder. */
+  claims = new Map<string, Claim>();
+  claimOrder: string[] = [];
+  /** engagements by hash (spec 05 §10), in chain order in engagementOrder. */
+  engagements = new Map<string, Engagement>();
+  engagementOrder: string[] = [];
   /** reviewer -> party -> decisions that favored that party */
   favors = new Map<string, Map<string, number>>();
   reviewerStats = new Map<string, { decisions: number; withResult: number }>();
@@ -189,7 +250,8 @@ export class Ledger {
     return !!e && (startRecordedAt ?? finishedAt) >= e;
   }
   receiptAfterExposure(r: Receipt): boolean {
-    const st = r.body.v === 2 && r.body.start ? this.starts.get(r.body.start) : undefined;
+    const sh = startOf(r.body);
+    const st = sh ? this.starts.get(sh) : undefined;
     return this.afterExposure(r.body.agent, st ? st.recorded_at : null, r.body.finished_at);
   }
   counted(r: Receipt): boolean {
@@ -307,17 +369,18 @@ export class Ledger {
         counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,
         state, outcome: state === 'open' ? null : this.outcome(r), at: r.body.finished_at, receipt: r,
         production: r.body.source === 'production', first_party: fp(r.body.source_id, r.body.tool), contested, seq: r.seq,
+        basis: basisOf(r.body.terms),
       };
     };
     for (const h of this.receiptOrder) {
       const r = this.receipts.get(h)!;
-      if (r.body.v !== 2) rows.push(fromReceipt(r, null));
+      if (!startOf(r.body)) rows.push(fromReceipt(r, null));
     }
     for (const h of this.startOrder) {
       const st = this.starts.get(h)!;
       const b = st.body;
       if (st.receipt) { rows.push(fromReceipt(this.receipts.get(st.receipt)!, st)); continue; }
-      const base = { key: st.hash, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, production: true, first_party: fp(b.source_id, b.tool), contested: false };
+      const base = { key: st.hash, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, production: true, first_party: fp(b.source_id, b.tool), contested: false, basis: basisOf(b.terms) };
       // An open start of an exposed key can never become terminal.
       // An open start recorded after its key's exposure can never count; one recorded before stays open.
       if (!st.lapse) { rows.push({ ...base, state: this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? 'not_counted' : 'open', outcome: null, at: null, seq: st.seq }); continue; }
@@ -359,6 +422,11 @@ export class Ledger {
         if (this.sources.has(b.source_id)) return `source ${b.source_id} already registered`;
         const kid = keyIdFromPub(b.source_key);
         if (this.sourceByKeyId.has(kid) || this.identities.has(kid)) return 'source key already in use';
+        // A self-serve source: one per proven domain, and never a tool id another source already reports on.
+        if (b.v === 2 && b.qualification.path === 'self_serve') {
+          for (const x of this.sources.values()) if (x.qualification?.domain === b.qualification.domain) return `domain ${b.qualification.domain} already has a self-serve source`;
+          for (const t of b.tools) if (this.tools.has(t.id)) return `tool ${t.id} is already reported by another source; a self-serve source registers new tool ids only`;
+        }
         const o = op();
         return typeof o === 'string' ? o : [...o, { role: 'source', pub: b.source_key }];
       }
@@ -380,7 +448,8 @@ export class Ledger {
         // unless the start was recorded at or after the key's exposure.
         const closable = (): Identity | null => {
           const who = this.identities.get(b.agent);
-          const st = b.v === 2 ? this.starts.get(b.start) : undefined;
+          const sh = startOf(b);
+          const st = sh ? this.starts.get(sh) : undefined;
           if (!who || who.status === 'active' || !st || st.body.agent !== b.agent) return null;
           return this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? null : who;
         };
@@ -394,12 +463,14 @@ export class Ledger {
         if (!prof) return `unknown completion profile ${b.terms.profile}`;
         if (prof.job_type !== b.job_type) return `profile ${b.terms.profile} is for ${prof.job_type} jobs, not ${b.job_type}`;
         // Started means counted, enforced: under formula v2 every production job opens with a job_started.
-        if (b.v !== 2 && b.source === 'production' && isV2(this.formula)) return 'under formula v2 a production receipt must close a job_started (receipt v2)';
+        if (b.v === 1 && b.source === 'production' && isV2(this.formula)) return 'under formula v2 a production receipt must close a job_started (receipt v2)';
+        if (b.v === 3 && b.start === null && b.source === 'production' && isV2(this.formula)) return 'under formula v2 or later a receipt v3 must close a job_started (start may be null only under formula v1)';
         if (b.v === 2 && b.source !== 'production') return 'a v2 receipt closes a production job_started; ledger_test receipts are v1';
-        if (b.v === 2) {
-          // A v2 receipt closes a start signed by the same agent key. Nothing can move a job
+        if (b.v === 3 && b.start !== null && b.source !== 'production') return 'a v3 receipt that closes a job_started is production; a ledger_test receipt v3 has start null';
+        if (startOf(b)) {
+          // A v2 or v3 receipt closes a start signed by the same agent key. Nothing can move a job
           // between identities: every field that names a party must match the start.
-          const st = this.starts.get(b.start);
+          const st = this.starts.get(startOf(b)!);
           if (!st) return 'start not found: a v2 receipt must name a job_started entry';
           if (st.body.agent !== b.agent) return 'the start belongs to another agent; a receipt can only close a start signed by the same agent key';
           if (st.body.source_id !== b.source_id) return 'the start was signed by another source';
@@ -408,11 +479,27 @@ export class Ledger {
           if (st.receipt) return 'this job already has an outcome receipt';
           if (st.lapse) return `job lapsed (abandoned) at ${this.lapses.get(st.lapse)!.at}; to contest it, dispute the lapse with evidence`;
           if (st.body.terms.profile !== b.terms.profile || st.body.terms.countersign_days !== b.terms.countersign_days) return 'receipt terms must equal the terms signed at the start';
+          // Basis and goal are fixed when the job starts: a v2 start (which names them) is closed by a v3 receipt with the same values.
+          if (b.v === 2 && st.body.v === 2) return 'a job_started v2 (with basis and goal) is closed by a receipt v3';
+          if (b.v === 3 && st.body.v !== 2) return 'a receipt v3 closes a job_started v2 (the start must fix basis and goal)';
+          if (b.v === 3 && (st.body.terms.basis !== b.terms.basis || canonical(st.body.terms.goal) !== canonical(b.terms.goal))) return 'receipt basis and goal must equal the terms signed at the start';
           if (b.finished_at < st.body.started_at) return 'job finished before it started';
           if (at && Date.parse(b.finished_at) > Date.parse(at) + CLOCK_SKEW_MS) return 'finished_at may be at most 10 minutes after the receipt is recorded';
           // Mirrors the countersign deadline: once the completion window has closed, the job is lapsed (abandoned)
           // whether or not the job_lapsed entry has been appended yet.
           if (at && at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
+        }
+        if (b.v !== 3) return [{ role: 'source', pub: s.pub }];
+        const ce = this.chainError(b, s);
+        if (ce) return ce;
+        // Attested basis: the completion statement is this receipt plus a signature of the party
+        // that hired the worker (the last link's hirer, an enrolled key); the agent's agreement is its countersign.
+        if (b.terms.basis === 'attested') {
+          if (!b.chain) return 'attested basis needs a chain whose last link names the hirer who signs the completion statement';
+          const hirer = b.chain.links[b.chain.links.length - 1].hirer;
+          const h = active(hirer, 'attesting hirer');
+          if (typeof h === 'string') return `attested basis: ${h}`;
+          return [{ role: 'source', pub: s.pub }, { role: 'attester', pub: h.pub }];
         }
         return [{ role: 'source', pub: s.pub }];
       }
@@ -592,6 +679,126 @@ export class Ledger {
         const p = this.identities.get(b.by)!;
         return [{ role: 'party', pub: p.pub }];
       }
+      case 'claim_filed': {
+        const r = this.receipts.get(b.target);
+        if (!r) return 'a claim targets a receipt';
+        if (r.body.source !== 'production') return 'test runs carry no claims';
+        if (b.by === b.against) return 'a party cannot file a claim against itself';
+        const c = r.body.v === 3 ? r.body.chain ?? null : null;
+        const hirers = verifiedHirers(c);
+        if ((AGENT_CLAIMS as readonly string[]).includes(b.claim)) {
+          if (b.against !== r.body.agent) return 'an agent-targeted claim is against the worker named on the receipt';
+          if (!hirers.has(b.by)) return 'standing to claim: only a hirer on a verified link of the receipt\'s chain may file an agent-targeted claim';
+        } else {
+          if (b.by !== r.body.agent) return 'an org-targeted claim is filed by the worker named on the receipt';
+          if (!hirers.has(b.against)) return 'an org-targeted claim is against a hirer on a verified link of the receipt\'s chain (never the worker)';
+        }
+        for (const h of this.claimOrder) { const x = this.claims.get(h)!; if (x.target === b.target && x.by === b.by && !x.resolved) return 'this party already has an open claim on this receipt'; }
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'claim `at` must be within 10 minutes of when it is recorded';
+        const i = active(b.by, 'claimant');
+        if (typeof i === 'string') return i;
+        const ag = this.identities.get(b.against);
+        if (!ag) return `party ${b.against} is not enrolled`;
+        return [{ role: 'claimant', pub: i.pub }];
+      }
+      case 'claim_resolved': {
+        const c = this.claims.get(b.claim);
+        if (!c) return 'claim not found';
+        if (c.resolved) return 'claim already resolved';
+        const f = this.formula;
+        if (!f) return 'ledger has no formula yet';
+        if (b.reviewers.length !== f.panel_size) return `a claim panel has ${f.panel_size} reviewers`;
+        if (new Set(b.reviewers).size !== b.reviewers.length) return 'reviewers must be distinct';
+        const r = this.receipts.get(c.target)!;
+        const parties = new Set<string>([c.by, c.against, r.body.agent, this.sources.get(r.body.source_id)!.keyId]);
+        const ch = r.body.v === 3 ? r.body.chain : null;
+        for (const l of ch?.links ?? []) { parties.add(l.hirer); parties.add(l.hired); }
+        if (ch) { parties.add(ch.originator); parties.add(ch.responsible); }
+        const req: Req[] = [];
+        for (let k = 0; k < b.reviewers.length; k++) {
+          const id = b.reviewers[k];
+          if (parties.has(id)) return `reviewer ${id} is a party to the claim`;
+          const i = active(id, 'reviewer');
+          if (typeof i === 'string') return i;
+          if (i.type !== 'agent') return 'reviewers are agent identities';
+          if (this.jobsInCategory(id, r.body.job_type) < f.reviewer_min_jobs) return `reviewer ${id} has fewer than ${f.reviewer_min_jobs} counted ${r.body.job_type} jobs`;
+          req.push({ role: `reviewer_${k + 1}`, pub: i.pub });
+        }
+        if (b.at < c.at) return 'a claim is resolved after it is filed';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'resolution `at` must be within 10 minutes of when it is recorded';
+        const o = op();
+        return typeof o === 'string' ? o : [...o, ...req];
+      }
+      case 'engagement': {
+        const [pa, pb] = b.parties as [string, string];
+        if (pa === pb) return 'an engagement has two different parties';
+        const a = active(pa, 'party'), c = active(pb, 'party');
+        if (typeof a === 'string') return a;
+        if (typeof c === 'string') return c;
+        const kinds = [a.type, c.type].sort().join('_');
+        const want = b.pair_kind === 'agent_org' ? 'agent_org' : b.pair_kind === 'agent_agent' ? 'agent_agent' : 'org_org';
+        if (kinds !== want) return `pair_kind ${b.pair_kind} does not match the parties (${a.type} and ${c.type})`;
+        if (new Set(b.job_types).size !== b.job_types.length) return 'job_types must be distinct';
+        if (this.dedupe.has(`e:${[pa, pb].sort().join('|')}:${b.engagement_id}`)) return 'duplicate engagement_id for this pair';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'engagement `at` must be within 10 minutes of when it is recorded';
+        return [{ role: 'party_a', pub: a.pub }, { role: 'party_b', pub: c.pub }];
+      }
+      case 'engagement_state': {
+        const g = this.engagements.get(b.engagement);
+        if (!g) return 'engagement not found';
+        if (g.state === 'ended') return 'the engagement has ended';
+        if (b.state === 'paused' && g.state !== 'active') return 'only an active engagement can be paused';
+        if (b.state === 'resumed' && g.state !== 'paused') return 'only a paused engagement can be resumed';
+        const last = g.states[g.states.length - 1];
+        if (b.effective_at < (last ? last.effective_at : g.body.start)) return 'effective_at may not precede the engagement\'s last state change (or its start)';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'state `at` must be within 10 minutes of when it is recorded';
+        const [pa, pb] = g.body.parties;
+        const ia = this.identities.get(pa)!, ib = this.identities.get(pb)!;
+        if (b.by === null) return [{ role: 'party_a', pub: ia.pub }, { role: 'party_b', pub: ib.pub }];
+        // One party alone may only end it, and only on its notice terms.
+        if (b.state !== 'ended') return 'pausing and resuming need both parties (by: null)';
+        if (b.by !== pa && b.by !== pb) return 'only a party may end an engagement';
+        const due = isoAt(Date.parse(b.at) + g.body.notice_days * DAY_MS);
+        if (b.effective_at < due) return `ending alone needs notice: effective_at at least ${g.body.notice_days} days after at (${due})`;
+        const p = active(b.by, 'party');
+        return typeof p === 'string' ? p : [{ role: 'party', pub: p.pub }];
+      }
+      case 'period_summary': {
+        const g = this.engagements.get(b.engagement);
+        if (!g) return 'engagement not found';
+        if (b.period !== g.periods.length + 1) return `period must be ${g.periods.length + 1}`;
+        if (b.from >= b.to) return 'from must be before to';
+        const prev = g.periods[g.periods.length - 1];
+        if (b.from < (prev ? prev.to : g.body.start)) return 'a period starts at or after the previous period (or the engagement start)';
+        if (at && b.to > at) return 'a period can be summarized only after it ends';
+        const end = g.states.find((x) => x.state === 'ended');
+        if (end && b.to > end.effective_at) return 'a period cannot extend past the engagement\'s end';
+        if (new Set(b.jobs).size !== b.jobs.length) return 'jobs must be distinct';
+        const pair = new Set(g.body.parties);
+        const n = { jobs: 0, completed: 0, partial: 0, blocked: 0, lapsed_abandoned: 0 };
+        for (const h of b.jobs as string[]) {
+          const r = this.receipts.get(h), l = this.lapses.get(h);
+          if (!r && !l) return `job ${h} is not a receipt or a job_lapsed entry`;
+          const st = r ? (startOf(r.body) ? this.starts.get(startOf(r.body)!) : undefined) : this.starts.get(l!.start);
+          const agent = r ? r.body.agent : l!.agent;
+          const jt = r ? r.body.job_type : st!.body.job_type;
+          const t = r ? r.body.finished_at : l!.at;
+          if (r && r.body.source !== 'production') return `job ${h} is a test run`;
+          const on = verifiedParties(r && r.body.v === 3 ? r.body.chain : null);
+          on.add(agent);
+          if (st && st.body.counterparty.startsWith('sc1')) on.add(st.body.counterparty);
+          if (![...pair].every((p) => on.has(p))) return `job ${h} is not between the engagement's parties`;
+          if (!g.body.job_types.includes(jt)) return `job ${h} is a ${jt} job, outside the engagement's job types`;
+          if (t < b.from || t >= b.to) return `job ${h} ended outside the period`;
+          n.jobs++;
+          if (l) n.lapsed_abandoned++;
+          else n[r!.body.outcome]++;
+        }
+        if (canonical(n) !== canonical(b.counts)) return `counts do not recompute from the referenced entries: expected ${canonical(n)}`;
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'summary `at` must be within 10 minutes of when it is recorded';
+        const [pa, pb] = g.body.parties;
+        return [{ role: 'party_a', pub: this.identities.get(pa)!.pub }, { role: 'party_b', pub: this.identities.get(pb)!.pub }];
+      }
       case 'payment': {
         const r = this.receipts.get(b.receipt);
         if (!r) return 'receipt not found';
@@ -610,6 +817,46 @@ export class Ledger {
       }
     }
     return `unknown kind ${kind}`;
+  }
+
+  /**
+   * Checks a receipt v3's chain (spec 02 §3.8). Shape: links[0].hirer = originator, each link's
+   * hired is the next link's hirer, the last link's hired is the worker, and the responsible
+   * party is a hired party other than the originator. Signatures: a present signature must
+   * verify (hirer_sig with the hirer's enrolled key, source_sig with the receipt's source key);
+   * verified:true needs an active enrolled hirer and both signatures. Null when sound.
+   */
+  private chainError(b: Receipt['body'], s: Source): string | null {
+    const c = b.chain;
+    if (!c) return null;
+    const L = c.links;
+    if (L[0].hirer !== c.originator) return 'chain: the first link\'s hirer must be the originator';
+    for (let k = 0; k < L.length; k++) {
+      const l = L[k];
+      if (l.hirer === l.hired) return `chain link ${k}: hirer and hired must differ`;
+      if (k + 1 < L.length && l.hired !== L[k + 1].hirer) return `chain link ${k}: its hired party must be the next link's hirer`;
+    }
+    if (L[L.length - 1].hired !== b.agent) return 'chain: the last link\'s hired party must be the worker (the receipt\'s agent)';
+    if (c.responsible === c.originator || !L.some((l) => l.hired === c.responsible)) return 'chain: responsible must be a hired party of the chain, not the originator';
+    for (let k = 0; k < L.length; k++) {
+      const l = L[k];
+      const [ht, dt] = RELATION_TYPES[l.relation];
+      const hi = this.identities.get(l.hirer), di = this.identities.get(l.hired);
+      if (hi && hi.type !== ht) return `chain link ${k}: ${l.relation} needs an ${ht} hirer`;
+      if (di && di.type !== dt) return `chain link ${k}: ${l.relation} needs an ${dt} as the hired party`;
+      const msg = chainLinkMessage(b, k, l);
+      if (l.hirer_sig) {
+        if (!hi) return `chain link ${k}: hirer_sig present but the hirer is not an enrolled identity`;
+        if (l.hirer_sig.key !== hi.pub || !verifySig(hi.pub, msg, l.hirer_sig.sig)) return `chain link ${k}: hirer_sig does not verify with the hirer's key`;
+      }
+      if (l.source_sig && (l.source_sig.key !== s.pub || !verifySig(s.pub, msg, l.source_sig.sig))) return `chain link ${k}: source_sig does not verify with the receipt's source key`;
+      if (l.verified) {
+        if (!hi || hi.status !== 'active') return `chain link ${k}: marked verified, but the hirer is not an active enrolled identity`;
+        if (!l.hirer_sig) return `chain link ${k}: marking a link verified without the hirer's signature is refused`;
+        if (!l.source_sig) return `chain link ${k}: marking a link verified without a source signature is refused`;
+      }
+    }
+    return null;
   }
 
   /** Full check of a proposed entry: schema, standing, and every required signature. */
@@ -655,7 +902,8 @@ export class Ledger {
         this.formulas.push(e);
         break;
       case 'source_registered': {
-        const s: Source = { id: b.source_id, name: b.name, pub: b.source_key, keyId: keyIdFromPub(b.source_key), tools: b.tools, environment: b.environment, hash: e.entry_hash };
+        const s: Source = { id: b.source_id, name: b.name, pub: b.source_key, keyId: keyIdFromPub(b.source_key), tools: b.tools, environment: b.environment, hash: e.entry_hash, approvedAt: b.approved_at };
+        if (b.v === 2) { s.qualification = b.qualification; s.commitments = b.commitments; }
         this.sources.set(s.id, s);
         this.sourceByKeyId.set(s.keyId, s);
         for (const t of b.tools) {
@@ -675,7 +923,7 @@ export class Ledger {
         this.receipts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, disputes: [], flags: 0, extensions: [] });
         this.receiptOrder.push(e.entry_hash);
         this.dedupe.add(`r:${b.source_id}:${b.receipt_id}`);
-        if (b.v === 2) this.starts.get(b.start)!.receipt = e.entry_hash;
+        if (startOf(b)) this.starts.get(startOf(b)!)!.receipt = e.entry_hash;
         break;
       case 'job_started':
         this.starts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b });
@@ -801,6 +1049,27 @@ export class Ledger {
         break;
       case 'checkpoint':
         this.checkpoints.push(e);
+        break;
+      case 'claim_filed':
+        this.claims.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, against: b.against, claim: b.claim, at: b.at, side: (AGENT_CLAIMS as readonly string[]).includes(b.claim) ? 'agent' : 'org' });
+        this.claimOrder.push(e.entry_hash);
+        break;
+      case 'claim_resolved':
+        this.claims.get(b.claim)!.resolved = { result: b.result, at: b.at, hash: e.entry_hash };
+        break;
+      case 'engagement':
+        this.engagements.set(e.entry_hash, { hash: e.entry_hash, body: { engagement_id: b.engagement_id, parties: b.parties, pair_kind: b.pair_kind, job_types: b.job_types, cadence: b.cadence, notice_days: b.notice_days, basis: b.basis, start: b.start, at: b.at }, state: 'active', states: [], periods: [] });
+        this.engagementOrder.push(e.entry_hash);
+        this.dedupe.add(`e:${[...b.parties].sort().join('|')}:${b.engagement_id}`);
+        break;
+      case 'engagement_state': {
+        const g = this.engagements.get(b.engagement)!;
+        g.states.push({ hash: e.entry_hash, state: b.state, by: b.by, effective_at: b.effective_at, at: b.at });
+        g.state = b.state === 'resumed' ? 'active' : b.state;
+        break;
+      }
+      case 'period_summary':
+        this.engagements.get(b.engagement)!.periods.push({ hash: e.entry_hash, period: b.period, from: b.from, to: b.to, jobs: b.jobs, counts: b.counts, outcome: b.outcome, at: b.at });
         break;
     }
   }

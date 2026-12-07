@@ -2,70 +2,210 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/job_started.schema.json",
   "title": "Entry body: job_started",
-  "description": "That a job began: its terms and the party it is for, signed by the source and the agent before the work, and by the counterparty when it is an identity's key id (spec 02 §9.1). Standing rules not expressible here: the source reports on tool, the agent is active, started_at is within 600 seconds of recorded_at and not before the agent's enrolled_at, start_id is new for the source, terms.profile is published for job_type, counterparty differs from agent, and a key-id counterparty is an enrolled, active identity that signs with role counterparty. Unknown fields are refused.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "v",
-    "start_id",
-    "source_id",
-    "agent",
-    "tool",
-    "job_type",
-    "counterparty",
-    "terms",
-    "started_at"
-  ],
-  "properties": {
-    "v": {
-      "const": 1
-    },
-    "start_id": {
-      "$ref": "../defs.schema.json#/$defs/ref"
-    },
-    "source_id": {
-      "$ref": "../defs.schema.json#/$defs/slug"
-    },
-    "agent": {
-      "$ref": "../defs.schema.json#/$defs/keyId"
-    },
-    "tool": {
-      "$ref": "../defs.schema.json#/$defs/slug"
-    },
-    "job_type": {
-      "$ref": "../defs.schema.json#/$defs/jobType"
-    },
-    "counterparty": {
-      "$ref": "../defs.schema.json#/$defs/counterparty"
-    },
-    "terms": {
+  "description": "That a job began: its terms and the party it is for, signed by the source and the agent before the work, and by the counterparty when it is an identity's key id (spec 02 §9.1). Two body versions: v 1, and v 2 whose terms add basis and goal (spec 02 §3.7). Standing rules not expressible here: the source reports on tool, the agent is active, started_at is within 600 seconds of recorded_at and not before the agent's enrolled_at, start_id is new for the source, terms.profile is published for job_type, counterparty differs from agent, and a key-id counterparty is an enrolled, active identity that signs with role counterparty. Unknown fields are refused.",
+  "oneOf": [
+    {
+      "title": "job_started v1",
       "type": "object",
-      "description": "Terms signed at the start. A v2 receipt repeats profile and countersign_days exactly (spec 02 §9.3).",
       "additionalProperties": false,
       "required": [
-        "profile",
-        "countersign_days",
-        "complete_days"
+        "v",
+        "start_id",
+        "source_id",
+        "agent",
+        "tool",
+        "job_type",
+        "counterparty",
+        "terms",
+        "started_at"
       ],
       "properties": {
-        "profile": {
-          "$ref": "../defs.schema.json#/$defs/profileId"
+        "v": {
+          "const": 1
         },
-        "countersign_days": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 30
+        "start_id": {
+          "$ref": "../defs.schema.json#/$defs/ref"
         },
-        "complete_days": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 30,
-          "description": "Days the job has to reach an outcome receipt before it lapses (abandoned) (spec 02 §9.2)."
+        "source_id": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "agent": {
+          "$ref": "../defs.schema.json#/$defs/keyId"
+        },
+        "tool": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "job_type": {
+          "$ref": "../defs.schema.json#/$defs/jobType"
+        },
+        "counterparty": {
+          "$ref": "../defs.schema.json#/$defs/counterparty"
+        },
+        "terms": {
+          "type": "object",
+          "description": "Terms signed at the start. A v2 receipt repeats profile and countersign_days exactly (spec 02 §9.3).",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "countersign_days",
+            "complete_days"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "../defs.schema.json#/$defs/profileId"
+            },
+            "countersign_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "complete_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "Days the job has to reach an outcome receipt before it lapses (abandoned) (spec 02 §9.2)."
+            }
+          }
+        },
+        "started_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
         }
       }
     },
-    "started_at": {
-      "$ref": "../defs.schema.json#/$defs/timestamp"
+    {
+      "title": "job_started v2",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "start_id",
+        "source_id",
+        "agent",
+        "tool",
+        "job_type",
+        "counterparty",
+        "terms",
+        "started_at"
+      ],
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "start_id": {
+          "$ref": "../defs.schema.json#/$defs/ref"
+        },
+        "source_id": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "agent": {
+          "$ref": "../defs.schema.json#/$defs/keyId"
+        },
+        "tool": {
+          "$ref": "../defs.schema.json#/$defs/slug"
+        },
+        "job_type": {
+          "$ref": "../defs.schema.json#/$defs/jobType"
+        },
+        "counterparty": {
+          "$ref": "../defs.schema.json#/$defs/counterparty"
+        },
+        "terms": {
+          "type": "object",
+          "description": "Terms signed at the start, including the completion basis and the goal flag and category. A v3 receipt repeats profile, countersign_days, basis and goal exactly.",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "countersign_days",
+            "complete_days",
+            "basis",
+            "goal"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "../defs.schema.json#/$defs/profileId"
+            },
+            "countersign_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "complete_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "Days the job has to reach an outcome receipt before it lapses (abandoned) (spec 02 §9.2)."
+            },
+            "basis": {
+              "enum": [
+                "measured",
+                "deliverable",
+                "attested"
+              ],
+              "description": "Completion basis (spec 02 §3.7): which evidence decides the outcome."
+            },
+            "goal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "present",
+                "category"
+              ],
+              "properties": {
+                "present": {
+                  "type": "boolean"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "bookings",
+                        "communication",
+                        "revenue-operations",
+                        "support",
+                        "other"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "description": "Whether the job served a stated goal, and its coarse public category. Goal text and any numeric target never enter the ledger.",
+              "if": {
+                "properties": {
+                  "present": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "category": {
+                    "enum": [
+                      "bookings",
+                      "communication",
+                      "revenue-operations",
+                      "support",
+                      "other"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "category": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "started_at": {
+          "$ref": "../defs.schema.json#/$defs/timestamp"
+        }
+      }
     }
-  }
+  ]
 }

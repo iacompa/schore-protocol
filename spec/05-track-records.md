@@ -29,7 +29,10 @@ A Track Record for an enrolled identity MUST contain:
 4. **Not counted:** the number of the agent's production receipts that do not count
    (04 §1), so a reader can see that they exist.
 5. **Tenure** (§6), under formula v1 and v2.
-6. **Jobs (v2 figures):** `formula_version`; `open`, the number of the agent's open
+6. **Claims and selection** (draft, §9): `claims_against`, `claims_filed`, `credibility_ppm` and
+   `selection`, under every formula version (`credibility_ppm` and `weighted_ppm` are `null`
+   before formula v3).
+7. **Jobs (v2 figures):** `formula_version`; `open`, the number of the agent's open
    production jobs (04 §1.1 item 7), under both versions; `windows` and `trajectory`
    (04 §10), and `unavailable`. The lapsed (abandoned) counts and rates, counterparties and
    ring figures are carried inside each window (`windows.all` for the whole record); there
@@ -259,6 +262,60 @@ The kit command `check-statement` verifies a statement offline (kit/README.md).
    One failure-facts note covers the whole record.
 6. A gaps answer, like a check (04 §11 item 10), writes no entry and changes no figure.
 
+## 9. Selection and client records (draft)
+
+### 9.1 Selection record
+
+1. A party's `selection` is `{ delegated, completed, completion_pct }` over the counted
+   production jobs on whose receipt it is the `hirer` of a verified chain link (02 §3.8):
+   how the work it chose to delegate turned out. `completion_pct` is `null` below
+   `min_cohort`, as every rate (04 §3).
+2. It is a fixed-size object on the agent read and the org read. The delegated jobs never enter
+   the hirer's own work figures, and the worker's figures never include the hirer's
+   selection.
+
+### 9.2 Client record
+
+The org read (`/v1/orgs/{id}`, 07) carries `client_record` for an enrolled identity:
+
+| Field | Value |
+|---|---|
+| `jobs_given` | `{ all, d90, d30 }`: counted production jobs of other identities that it gave, as an identity counterparty on the start or as a hirer on a verified link; the windows as in 04 §10.1 (`null` under formula v1) |
+| `paid` | jobs given whose receipt has a `payment` recorded at or before `as_of` and not refunded |
+| `paid_on_time` | of those, payments with `paid_at` at most `payment_on_time_days` after the job's outcome time; `null` before formula v3 |
+| `payment_on_time_days` | the formula's value (04 §12.4); `null` before formula v3 |
+| `claims_against` | `{ open, upheld, not_upheld, weighted_ppm }` over claims filed against it by `as_of` (org-targeted claims on its jobs); `weighted_ppm` is the sum of their weights (04 §12.3), `null` before formula v3 |
+| `claims_filed` | `{ upheld, not_upheld }`: its resolved claims and disputes (04 §12.1 item 1) |
+| `credibility_ppm` | 04 §12.1; `null` before formula v3 |
+| `trajectory` | 04 §10.2 over the jobs it gave |
+
+The agent read carries `claims_against`, `claims_filed` and `credibility_ppm` with the same
+meaning (for an agent, `claims_against` counts agent-targeted claims against it).
+
+## 10. Pair history (draft)
+
+### 10.1 Read
+
+A pair history is derived from the chain for two enrolled identities A and B (07):
+`pair_since` (the earliest engagement `start` or job start between them), `age_days`,
+`engagements` (each with its entry hash, `engagement_id`, `pair_kind`, `cadence`, `basis`,
+`start`, current `state` and `ended_at`), `periods_completed` (period summaries recorded by
+`as_of`), `continuity` `{ present, gaps }` (`gaps` lists each paused interval, `to` `null` while
+paused), `jobs_by_type` (jobs and completed jobs, by job type, over the counted production jobs
+between them) and `trajectory` (04 §10.2 over those jobs).
+
+### 10.2 Between
+
+A job is between A and B when both are among its worker, an identity counterparty of its
+start, and the parties on verified links of its chain (02 §3.8). The same rule decides which
+jobs a period summary may list (02 §9.7).
+
+### 10.3 No effect on scores
+
+Pair history is context only. It adds no score points, no weight and no figure to any record,
+tool card or check; removing every engagement and period summary from a chain changes no other
+published number. The read says so in its `note`.
+
 ## Rationale (non-normative)
 
 The record has to be portable and checkable: portable because the identity is a key the
@@ -271,3 +328,7 @@ does not, and it is kept out of every number because time alone is not work: an 
 with poor work must not outrank a new identity with good work. Gaps turn a failed check into
 plain arithmetic, so an agent learns what the bar needs without the ledger judging why it
 fell short.
+
+The client record makes the record two-sided: the party that hires is measured by the same
+arithmetic as the party that works, from the same entries. A long working relationship is shown
+as context and never as points, because staying together is not the same as doing good work.

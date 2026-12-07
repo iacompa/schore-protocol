@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/engagement.schema.json",
+  "title": "Entry body: engagement",
+  "description": "A standing working relationship between two identities (spec 02 §9.6), signed by both (roles party_a, party_b in list order). Standing rules not expressible here: distinct active parties, pair_kind matches their identity types, one engagement per engagement_id. Draft in place: not recorded on any running ledger until the owner approves formula v3. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "engagement_id",
+    "parties",
+    "pair_kind",
+    "job_types",
+    "cadence",
+    "notice_days",
+    "basis",
+    "start",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "engagement_id": {
+      "$ref": "../defs.schema.json#/$defs/ref"
+    },
+    "parties": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/keyId"
+      }
+    },
+    "pair_kind": {
+      "enum": [
+        "agent_org",
+        "agent_agent",
+        "org_org"
+      ]
+    },
+    "job_types": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "items": {
+        "$ref": "../defs.schema.json#/$defs/jobType"
+      }
+    },
+    "cadence": {
+      "enum": [
+        "monthly",
+        "weekly",
+        "quarterly"
+      ]
+    },
+    "notice_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    },
+    "basis": {
+      "enum": [
+        "measured",
+        "deliverable",
+        "attested"
+      ],
+      "description": "Completion basis (spec 02 §3.7): which evidence decides the outcome."
+    },
+    "start": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema": "receipt",
-  "why": "v is 1 or 2",
+  "why": "a v3 receipt also carries chain, and its terms carry basis and goal (spec 02 §3.7, §3.8)",
   "body": {
     "agent": "sc1pn2lh52p5i7dcg4twpahwafuzz",
     "duration_sec": 54,

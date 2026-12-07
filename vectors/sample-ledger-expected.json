@@ -321,7 +321,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:22:25Z",
      "runtime": "sample-runtime"
     },
     {
@@ -330,7 +329,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:09:27Z",
      "runtime": "sample-runtime"
     },
     {
@@ -339,7 +337,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:12:07Z",
      "runtime": "sample-runtime"
     },
     {
@@ -348,7 +345,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:01:40Z",
      "runtime": "sample-runtime"
     },
     {
@@ -357,7 +353,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:04:48Z",
      "runtime": "sample-runtime"
     },
     {
@@ -366,7 +361,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-09T23:53:42Z",
      "runtime": "sample-runtime"
     },
     {
@@ -375,7 +369,6 @@
      "job_type": "crm_update",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:33:10Z",
      "runtime": "sample-runtime"
     },
     {
@@ -384,7 +377,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:28:28Z",
      "runtime": "sample-runtime"
     },
     {
@@ -393,7 +385,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:27:29Z",
      "runtime": "sample-runtime"
     },
     {
@@ -402,7 +393,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:21:09Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -435,6 +425,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1dolv75akhqn7sastm4x43dk5dp": {
@@ -555,7 +561,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T18:02:23Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -589,6 +594,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1dralzumywmpr744csq2houmode": {
@@ -700,6 +721,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1ebbsnh34pk7elkbgzenildv4ev": {
@@ -849,7 +886,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:14:38Z",
      "runtime": "sample-runtime"
     },
     {
@@ -858,7 +894,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:13:28Z",
      "runtime": "sample-runtime"
     },
     {
@@ -867,7 +902,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:03:30Z",
      "runtime": "sample-runtime"
     },
     {
@@ -876,7 +910,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-10T00:06:08Z",
      "runtime": "sample-runtime"
     },
     {
@@ -885,7 +918,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-02-09T23:58:56Z",
      "runtime": "sample-runtime"
     },
     {
@@ -894,7 +926,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-02-09T23:50:44Z",
      "runtime": "sample-runtime"
     },
     {
@@ -903,7 +934,6 @@
      "job_type": "payment",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:46:15Z",
      "runtime": "sample-runtime"
     },
     {
@@ -912,7 +942,6 @@
      "job_type": "payment",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:44:25Z",
      "runtime": "sample-runtime"
     },
     {
@@ -921,7 +950,6 @@
      "job_type": "payment",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:40:28Z",
      "runtime": "sample-runtime"
     },
     {
@@ -930,7 +958,6 @@
      "job_type": "payment",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-23T18:33:14Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -963,6 +990,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1fcgcl5kkw3xopomgbu7w7y47gx": {
@@ -1101,7 +1144,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-21T06:15:07Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1110,7 +1152,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-19T00:34:21Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1119,7 +1160,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-16T21:37:05Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1128,7 +1168,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-14T19:23:55Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1137,7 +1176,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-12T18:42:26Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1146,7 +1184,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-10T16:42:25Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1155,7 +1192,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-08T07:13:30Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1164,7 +1200,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-06T06:50:20Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1173,7 +1208,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-04T06:08:58Z",
      "runtime": "sample-runtime-b"
     },
     {
@@ -1182,7 +1216,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2025-09-01T19:23:32Z",
      "runtime": "sample-runtime-b"
     }
    ],
@@ -1215,6 +1248,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1gwx377ah5do7cexyzjivbbjrai": {
@@ -1335,7 +1384,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "after_exposure",
-     "finished_at": "2026-01-14T22:08:51Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1344,7 +1392,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "after_exposure",
-     "finished_at": "2026-01-14T21:07:20Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1353,7 +1400,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T20:04:10Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1362,7 +1408,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T19:08:55Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1371,7 +1416,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T18:02:55Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1404,6 +1448,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1mpubs6cieadns3fpyohdjsdeto": {
@@ -1485,7 +1545,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-15T00:04:24Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1494,7 +1553,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:55:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1503,7 +1561,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:58:55Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1512,7 +1569,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:58:32Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1521,7 +1577,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:51:41Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1530,7 +1585,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:50:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1539,7 +1593,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:46:58Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1548,7 +1601,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:46:59Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1557,7 +1609,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:40:53Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1566,7 +1617,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:44:19Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1599,6 +1649,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1u2ity426e2zzva7j3cm5p46ed6": {
@@ -1680,7 +1746,6 @@
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "awaiting_countersign",
-     "finished_at": "2026-02-10T00:20:03Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1713,6 +1778,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1v3bxjmt4nor5ntqkpudwozd7iw": {
@@ -1844,7 +1925,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-01-12T15:14:32Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1853,7 +1933,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-12T14:03:11Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1862,7 +1941,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-12T12:59:35Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1871,7 +1949,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "contested",
-     "finished_at": "2026-01-12T12:54:34Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1880,7 +1957,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-12T07:00:47Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1889,7 +1965,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-12T00:54:27Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1898,7 +1973,6 @@
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-11T18:47:23Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1907,7 +1981,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-11T12:53:23Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1916,7 +1989,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-11T06:41:50Z",
      "runtime": "sample-runtime"
     },
     {
@@ -1925,7 +1997,6 @@
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-01-11T00:44:05Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1958,6 +2029,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 1,
+    "not_upheld": 1
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   },
   "sc1vjjx7leev6kxunsoprdvil3o5h": {
@@ -2078,7 +2165,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:59:00Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2087,7 +2173,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T18:01:37Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2096,7 +2181,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:54:23Z",
      "runtime": "sample-runtime"
     },
     {
@@ -2105,7 +2189,6 @@
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:53:09Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -2138,6 +2221,22 @@
    "unavailable": {
     "windows": "needs formula v2",
     "trajectory": "needs formula v2"
+   },
+   "claims_against": {
+    "open": 0,
+    "upheld": 0,
+    "not_upheld": 0,
+    "weighted_ppm": null
+   },
+   "claims_filed": {
+    "upheld": 0,
+    "not_upheld": 0
+   },
+   "credibility_ppm": null,
+   "selection": {
+    "delegated": 0,
+    "completed": 0,
+    "completion_pct": null
    }
   }
  },
@@ -2171,6 +2270,11 @@
     "upheld": 1,
     "open": 0
    },
+   "qualification": null,
+   "source_status": {
+    "new_source": false,
+    "probation_until": null
+   },
    "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
    "url": "https://schore.ai/sources/sample-source-a",
    "as_of": "2026-03-01T00:00:00Z"
@@ -2203,6 +2307,11 @@
     "outcome_changed": 1,
     "upheld": 0,
     "open": 1
+   },
+   "qualification": null,
+   "source_status": {
+    "new_source": false,
+    "probation_until": null
    },
    "explain": "Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source's receipt. Production receipts only.",
    "url": "https://schore.ai/sources/sample-source-b",

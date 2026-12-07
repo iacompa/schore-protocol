@@ -1,0 +1,1156 @@
+{
+ "about": "SAMPLE figures of formula v3 (DRAFT; no running ledger uses it), computed by the JS reference core from vectors/sample-ledger-v3.ndjson at as_of, plus pure-function cases. Recomputed independently by reference/python/test_formula_v3.py. Spec 04 §12.",
+ "as_of": "2026-04-01T00:00:00Z",
+ "formula": {
+  "basis_weight_ppm": {
+   "measured": 1000000,
+   "deliverable": 1000000,
+   "attested": 500000
+  },
+  "credibility": {
+   "prior": 3,
+   "floor_ppm": 200000,
+   "window": "all"
+  },
+  "outcome_milli": {
+   "completed": 1000,
+   "partial": 500,
+   "blocked": 0,
+   "lapsed": 0
+  },
+  "outcome_weight_milli": 700,
+  "rating_weight_milli": 300
+ },
+ "credibility_cases": [
+  {
+   "upheld": 0,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 0,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 750000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 750000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 500000
+  },
+  {
+   "upheld": 1,
+   "not_upheld": 1,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 800000
+  },
+  {
+   "upheld": 1,
+   "not_upheld": 1,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 800000
+  },
+  {
+   "upheld": 1,
+   "not_upheld": 1,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 666666
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 2,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 600000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 2,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 600000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 2,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 333333
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 12,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 100000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 187500
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 13,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 100000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 200000
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 2991
+  },
+  {
+   "upheld": 0,
+   "not_upheld": 1000,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 100000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 0,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 1000000
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 615384
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 615384
+  },
+  {
+   "upheld": 5,
+   "not_upheld": 5,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 545454
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 3,
+   "floor_ppm": 200000,
+   "credibility_ppm": 357142
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 3,
+   "floor_ppm": 1,
+   "credibility_ppm": 357142
+  },
+  {
+   "upheld": 2,
+   "not_upheld": 9,
+   "prior": 1,
+   "floor_ppm": 100000,
+   "credibility_ppm": 250000
+  }
+ ],
+ "basis_cases": [
+  {
+   "weight_ppm": 1000000,
+   "basis_ppm": 1000000,
+   "weighted_ppm": 1000000
+  },
+  {
+   "weight_ppm": 1000000,
+   "basis_ppm": 500000,
+   "weighted_ppm": 500000
+  },
+  {
+   "weight_ppm": 1000000,
+   "basis_ppm": 333333,
+   "weighted_ppm": 333333
+  },
+  {
+   "weight_ppm": 1000000,
+   "basis_ppm": 0,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 250000,
+   "basis_ppm": 1000000,
+   "weighted_ppm": 250000
+  },
+  {
+   "weight_ppm": 250000,
+   "basis_ppm": 500000,
+   "weighted_ppm": 125000
+  },
+  {
+   "weight_ppm": 250000,
+   "basis_ppm": 333333,
+   "weighted_ppm": 83333
+  },
+  {
+   "weight_ppm": 250000,
+   "basis_ppm": 0,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 333333,
+   "basis_ppm": 1000000,
+   "weighted_ppm": 333333
+  },
+  {
+   "weight_ppm": 333333,
+   "basis_ppm": 500000,
+   "weighted_ppm": 166666
+  },
+  {
+   "weight_ppm": 333333,
+   "basis_ppm": 333333,
+   "weighted_ppm": 111110
+  },
+  {
+   "weight_ppm": 333333,
+   "basis_ppm": 0,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 0,
+   "basis_ppm": 1000000,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 0,
+   "basis_ppm": 500000,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 0,
+   "basis_ppm": 333333,
+   "weighted_ppm": 0
+  },
+  {
+   "weight_ppm": 0,
+   "basis_ppm": 0,
+   "weighted_ppm": 0
+  }
+ ],
+ "claim_cases": [
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 0,
+   "quality_micro": 1000000,
+   "adjusted_micro": 1000000
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 1,
+   "quality_micro": 1000000,
+   "adjusted_micro": 999999
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 200000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 800000
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 600000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 400000
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 750000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 250000
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 999999,
+   "quality_micro": 1000000,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "completed",
+   "ratings": null,
+   "claim_w_ppm": 1000000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 1000000,
+   "adjusted_micro": 1000000
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 1000000,
+   "adjusted_micro": 999999
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 800000
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 400000
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 250000
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 1000000,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 1000000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 919900,
+   "adjusted_micro": 919900
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 919900,
+   "adjusted_micro": 919899
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 919900,
+   "adjusted_micro": 735920
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 919900,
+   "adjusted_micro": 367960
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 919900,
+   "adjusted_micro": 229975
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 919900,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "completed",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 919900,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 0,
+   "quality_micro": 500000,
+   "adjusted_micro": 500000
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 1,
+   "quality_micro": 500000,
+   "adjusted_micro": 500000
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 200000,
+   "quality_micro": 500000,
+   "adjusted_micro": 400000
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 600000,
+   "quality_micro": 500000,
+   "adjusted_micro": 200000
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 750000,
+   "quality_micro": 500000,
+   "adjusted_micro": 125000
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 999999,
+   "quality_micro": 500000,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "partial",
+   "ratings": null,
+   "claim_w_ppm": 1000000,
+   "quality_micro": 500000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 650000,
+   "adjusted_micro": 650000
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 650000,
+   "adjusted_micro": 649999
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 650000,
+   "adjusted_micro": 520000
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 650000,
+   "adjusted_micro": 260000
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 650000,
+   "adjusted_micro": 162500
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 650000,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 650000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 569900,
+   "adjusted_micro": 569900
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 569900,
+   "adjusted_micro": 569899
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 569900,
+   "adjusted_micro": 455920
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 569900,
+   "adjusted_micro": 227960
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 569900,
+   "adjusted_micro": 142475
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 569900,
+   "adjusted_micro": 1
+  },
+  {
+   "outcome": "partial",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 569900,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 0,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 1,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 200000,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 600000,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 750000,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 999999,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": null,
+   "claim_w_ppm": 1000000,
+   "quality_micro": 0,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 300000,
+   "adjusted_micro": 300000
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 300000,
+   "adjusted_micro": 300000
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 300000,
+   "adjusted_micro": 240000
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 300000,
+   "adjusted_micro": 120000
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 300000,
+   "adjusted_micro": 75000
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 300000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 5,
+    "ease": 5,
+    "reliability": 5
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 300000,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 0,
+   "quality_micro": 219900,
+   "adjusted_micro": 219900
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1,
+   "quality_micro": 219900,
+   "adjusted_micro": 219900
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 200000,
+   "quality_micro": 219900,
+   "adjusted_micro": 175920
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 600000,
+   "quality_micro": 219900,
+   "adjusted_micro": 87960
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 750000,
+   "quality_micro": 219900,
+   "adjusted_micro": 54975
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 999999,
+   "quality_micro": 219900,
+   "adjusted_micro": 0
+  },
+  {
+   "outcome": "blocked",
+   "ratings": {
+    "usefulness": 3,
+    "ease": 4,
+    "reliability": 4
+   },
+   "claim_w_ppm": 1000000,
+   "quality_micro": 219900,
+   "adjusted_micro": 0
+  }
+ ],
+ "ledger": {
+  "head": "2fbdea6804f2aba62f9b48e8af077199a94b240d9b0483249656015aa73ec833",
+  "entries": 86,
+  "credibility": {
+   "sc1zf2bv4o2yektfz7isfjxgij4tb": {
+    "upheld": 1,
+    "not_upheld": 1,
+    "credibility_ppm": 800000
+   },
+   "sc1zgsbkl2bslgbjzhd5bevvkrjfx": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   },
+   "sc1cq4r34dhl4srmx3gmes3wktbxa": {
+    "upheld": 0,
+    "not_upheld": 2,
+    "credibility_ppm": 600000
+   },
+   "sc1rzvaanksqt2r4gwqwiunehaocs": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   },
+   "sc1ydu2wqw365kmwyafk5nvwaxwzf": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   },
+   "sc1wv76et52oijywqujus354ug2jh": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   },
+   "sc1dfnkbacmh5fdq7yydqvondsqzs": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   },
+   "sc1gf3mrj3fuf522d4smtwkyacejz": {
+    "upheld": 0,
+    "not_upheld": 0,
+    "credibility_ppm": 1000000
+   }
+  },
+  "jobs": [
+   {
+    "job": "6e9a827ff1e3a3995d346c06ed911531b6353ace65aa414c9ddc28626e5af7f6",
+    "agent": "sc1wv76et52oijywqujus354ug2jh",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "637851d2262878e419d78b564b92f630159c503285170ad2e8110ca11e4b673d",
+    "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "10b96ac61324eb49ca8ee4079f417a9c85b676be723a3fc323fd42f4deb1d013",
+    "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "54296e2484d235758163f99ea1e60168a0b57c2814a5ee6d188328d3c71c0f66",
+    "agent": "sc1wv76et52oijywqujus354ug2jh",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "25d30d2af62bca8f5aa2f6de0c2382581b316f2e9429bb6a838aa3e9f134205f",
+    "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "a07e455b012af15ddd5b66373a714263700ffa2d797836edf361f195b2ae2614",
+    "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "02ef6a51bcf23ab641b9831ba4b841d0b34f83b9dabc3d0b82e46fffc6f643a0",
+    "agent": "sc1wv76et52oijywqujus354ug2jh",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "0567ad9f2d3d952b214830e0048f67ce3d7226fc3934b4b4df9932c8c27eeff6",
+    "agent": "sc1dfnkbacmh5fdq7yydqvondsqzs",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "9cb4c410c1d1de5a9e49ca2924455395f3c67d24ffbec3f3141ff67fa7ccd134",
+    "agent": "sc1gf3mrj3fuf522d4smtwkyacejz",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "cba921e98aab24011edc4bfe9c85d156f394886071c019655aa29f134a222057",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "9ba53c0bd5327609c99c2659e3d3be9892eb310ded73ae1ba298794fbee06d1e",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "deliverable",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "34f02bc80177f4bacfc706f50be6b7ad0185d894a82fbd1052e32edca7d0c847",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "attested",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 500000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "7ec5350f904f9be8b88d01337db51689e1083f7c51c0654f5fa897fda17914e7",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "2a95dcf4ce4775e09515e7875445ce072c6d3dec7647a14773a4438df57112fd",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "partial",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 800000
+   },
+   {
+    "job": "6ec6806179efe3afeb98f98c2caa1b20f0fa8d97d1fa592b6de9bcd39fa838f5",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "9b50fdd1abd33d81cff27d05275d61cdd51995a673d5edc5677b40fcc569bd97",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "0e1475360bd031a515291fe91469ab9991872f593bc875aaf9c74a29f1f7f06c",
+    "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 1000000
+   },
+   {
+    "job": "0ce86eaf85dc21c5b444947ee732719a4db1be8b61df414cfc8cd6063f9eb18f",
+    "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
+    "outcome": "completed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   },
+   {
+    "job": "e75c4a20c411d072eb27952edb9b868e29b50cfdb011f0da1666e6dc8aadab51",
+    "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
+    "outcome": "lapsed",
+    "basis": "measured",
+    "ring_weight_ppm": 1000000,
+    "basis_weight_ppm": 1000000,
+    "claim_w_ppm": 0
+   }
+  ],
+  "scores": {
+   "sc1cq4r34dhl4srmx3gmes3wktbxa": "3.5",
+   "sc1rzvaanksqt2r4gwqwiunehaocs": null,
+   "sc1ydu2wqw365kmwyafk5nvwaxwzf": null,
+   "sc1wv76et52oijywqujus354ug2jh": null,
+   "sc1dfnkbacmh5fdq7yydqvondsqzs": null,
+   "sc1gf3mrj3fuf522d4smtwkyacejz": null
+  }
+ }
+}

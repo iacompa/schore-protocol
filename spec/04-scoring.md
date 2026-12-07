@@ -1,6 +1,8 @@
 # Schore Protocol v1.0-draft — 04. Scoring (formula v1 and v2)
 
-Status: draft, normative for formula versions 1 and 2. Keywords as in 00 §1.
+Status: draft, normative for formula versions 1 and 2. Formula v3 (§12) is a draft body
+version: specified and checked by the reference implementations, used by no running ledger.
+Keywords as in 00 §1.
 
 Which rules apply is decided by the `v` of the latest `formula_version` body (§9). Rules
 marked **(v2)** apply only under a `"v": 2` formula. Under a `"v": 1` formula every figure is
@@ -352,9 +354,11 @@ Compares a tool version against a baseline version, task by task, over counted
    All other v2 values equal the v1 values in the table of item 1. These values are
    starting parameters, not measured findings. Once the latest formula has body `v` 2, a
    formula with body `v` 1 is refused (02 §5): a ledger never steps back to formula v1.
-3. `status` is `draft` or `approved`. The v1 and v2 entries in the reference vectors are
+3. `status` is `draft` or `approved`. The v1, v2 and v3 entries in the reference vectors are
    `draft`.
-4. Every figure is computed with the formula that is latest at the time of computing and
+4. A `formula_version` body with `"v": 3` (draft) holds every v2 parameter and the three of
+   §12.4. Under a v3 formula every v2 rule applies ("(v2)" means "v2 or later"), with §12 added.
+5. Every figure is computed with the formula that is latest at the time of computing and
    says so in `formula_version`. Changing any parameter means a new entry with a higher
    `version` (10 §3).
 
@@ -548,6 +552,79 @@ For the jobs of one window:
    part of the protocol.
 10. A check writes no entry and changes no figure.
 
+## 12. Formula v3 (draft)
+
+Formula v3 adds three things to v2, each computed at `as_of` from the chain and none changing an
+entry: completion-basis weights, the credibility of a claimant, and the effect of claims on a
+worker's score. Under formula v1 and v2 claims and bases are shown, never scored, and
+`credibility_ppm` and `claims_against.weighted_ppm` are `null`. The test vectors are
+`vectors/formula-v3-vectors.json`, from the SAMPLE chain `vectors/sample-ledger-v3.ndjson`.
+
+### 12.1 Credibility
+
+1. A party's **resolved claims** are the `claim_filed` entries it filed whose `claim_resolved`
+   is recorded at or before `as_of` (06 §7), and the disputes it opened whose
+   `dispute_resolved` is at or before `as_of` (06 §4). A claim resolved `upheld` counts in
+   `U`; `not_upheld` counts in `N`. A dispute resolved `uphold` (the entry stands) counts in
+   `N` for the party that opened it; `correct` or `remove` counts in `U`. Open claims and open
+   disputes count in neither.
+2. With `credibility.window` `all` every resolution counts; with `long` or `short`, only
+   resolutions with `at` in (`as_of` − `window_long_days` or `window_short_days`, `as_of`].
+3. The credibility of party P, in parts per million, is
+
+   ```
+   c_ppm = max(floor_ppm, floor((U + prior) · 1 000 000 / (U + N + prior)))
+   ```
+
+   A party with no resolved claims has 1,000,000. Each claim not upheld lowers it, but never
+   below `floor_ppm`: with `prior` 3 and `floor_ppm` 200,000, 12 not-upheld claims and none upheld
+   give 3/15 = 200,000, and 13 give 3/16 = 187,500, which the floor raises to 200,000.
+
+### 12.2 Basis weight
+
+A job's weight in the score average (§4) is its v2 weight (1,000,000, or `ring_weight_ppm` for a
+ring job, §10.4) multiplied by `basis_weight_ppm[basis]` of its start's basis (02 §3.7), floored:
+`w_job = floor(w_v2 · basis_weight_ppm[basis] / 1 000 000)`. Legacy jobs and jobs without a
+basis are `measured`. The decay weight multiplies `w_job` as in §4. Completion rates, counts and
+windows are unchanged: the basis weighs the score only.
+
+### 12.3 Claim effect
+
+1. For each counted job with a receipt, let the job's claims be the `claim_filed` entries with
+   an agent-targeted claim (`agent_failed`, `not_delivered`) on that receipt, `against` its
+   agent, with `at` ≤ `as_of`. The weight of one claim is 1,000,000 when it is resolved
+   `upheld`, 0 when it is resolved `not_upheld`, and the claimant's `c_ppm` (§12.1) at
+   `as_of` while it is open. The job's claim weight `w` is the largest weight among its
+   claims (0 with none).
+2. With `q` the job's quality (§4) and `q_claim` the quality of a `blocked` outcome with no
+   ratings,
+
+   ```
+   q' = round_half_up(q · (1 000 000 − w) + q_claim · w, 1 000 000)
+   ```
+
+   and the score uses `q'` in place of `q`. With `w` = 0, `q'` = `q`.
+3. The claim never changes the receipt or the job's outcome, and an open claim always weighs at
+   least `floor_ppm`. As the claimant's other claims are resolved not upheld, its credibility
+   falls and the open claim weighs less; the worker's score recovers in part, never fully
+   while the claim is open.
+4. Org-targeted claims (`hirer_non_payment`, `hirer_blocked_work`) are weighed by the same
+   function and appear on the hirer's client record as `claims_against.weighted_ppm`, the sum
+   of their weights (05 §9.2). They never touch the worker's score.
+
+### 12.4 Parameters
+
+| Parameter | v3 value | Used in |
+|---|---|---|
+| `basis_weight_ppm` | measured 1,000,000, deliverable 1,000,000, attested 500,000 | §12.2 |
+| `credibility` | `{ prior: 3, floor_ppm: 200000, window: "all" }` | §12.1 |
+| `payment_on_time_days` | 30 | 05 §9.2 |
+
+All other v3 values equal the v2 values (§9 item 2). These are starting parameters, not measured
+findings. Attested work weighs half because its outcome rests on the parties' own statement,
+not on a system of record; the value is a starting point to be checked against real claims and
+disputes before any ledger uses it.
+
 ## Rationale (non-normative)
 
 Below `min_cohort` the protocol publishes counts but no rate or score, because a rate on
@@ -566,3 +643,10 @@ ring jobs the score does not move, because equal weights cancel (§4); the
 discount shows in `weighted_points` and `effective_jobs`. On a record that mixes ring and other
 jobs the score moves toward the other jobs. Policy checks compare exact fractions because a
 bar is a promise: an agent at 89.5% has not met a 90% bar, whatever the rounded display says.
+
+Formula v3 weighs a claim by the claimant's own history of claims, so a party that keeps
+claiming without being upheld moves other records less and less, but never to zero: the floor
+keeps a real problem from vanishing because the party reporting it was wrong before. An upheld
+claim counts in full because a panel decided it on evidence. The same function applies to both
+sides, so a worker's claim against a hirer and a hirer's claim against a worker carry the same
+weight for the same history.
