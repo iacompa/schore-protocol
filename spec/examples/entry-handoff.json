@@ -1,26 +1,26 @@
 {
   "body": {
-    "at": "2026-01-12T13:52:46Z",
+    "at": "2026-01-12T14:53:12Z",
     "from": "sc1u2ity426e2zzva7j3cm5p46ed6",
     "receipt": "613f58388a690d7702b55c13fb1a577e5007662ae3bd27813c1179b072310834",
     "to": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
     "v": 1
   },
-  "entry_hash": "f828ab51db05e8dba45a59877440a09c5e8204959c283566c90018e0a50e2827",
+  "entry_hash": "200c2bcd52e103aed80aafde635b086bcbaca4e2440e8bc879741db1bf4ca59e",
   "kind": "handoff",
-  "prev_hash": "85b5471ff27af43f825e7c48f6e133a2d904745ea7352877fc3cd6bf9f88ade9",
-  "recorded_at": "2026-01-12T13:53:15Z",
-  "seq": 792,
+  "prev_hash": "14b9df80fb18ed439b32f300a9e52c708de94dfa557143e230b2cae8d7f59ea3",
+  "recorded_at": "2026-01-12T14:53:51Z",
+  "seq": 793,
   "signatures": [
     {
       "key": "3WDtJzHS_CA1rHYxrB5VUNTcpQ7OT5cNq_RVZOSfum0",
       "role": "from",
-      "sig": "bcKrGH7J-tMsbpS8CU2ZBrH1sxhtr0bJ0HIY9kzNfElrxDQseCGDK8fdmssJjikh_X2WZGdLr_gETxQxI-hFCg"
+      "sig": "xSC1ZGndpAYbQwqqmqvKKbm2IGo5tz8u9VHkpd5XQ9dNd0NTzJNpoNtieHELuP-aEq3H-TeJLykj9x4zFo9TDw"
     },
     {
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
       "role": "to",
-      "sig": "DKQeMIQ6ol8-Z8EM98EgBftlfIc_mAeFK1rLTd6lwchhpSf-iW63DbMXpMIz4h4qs6cX23UMq-Mka68xGTojAw"
+      "sig": "rgPSRnngMLd6CvBJh9WxeBtsUsbr6g4H2hWFVPCaemzg2e3SImWFijxrB_GjUGG8kWKYK0jGSn3-yj9YpqWlAA"
     }
   ]
 }

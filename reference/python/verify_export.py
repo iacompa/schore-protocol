@@ -19,11 +19,19 @@ Two layers:
     INFERRED. spec/02-receipts-and-entries.md §5-§6 now states every rule
     checked here, so each is marked STATED; any rule marked INFERRED is
     reported separately and never changes the exit status.
+  Layer 3 (operator follow-ups, spec/03-ledger-and-integrity.md §1.5): every
+    countersign_lapsed, panel_drawn, dispute_resolved and recall_notice must be,
+    canonically, one of the follow-ups the rules compute from the entries before
+    it at its own `at` (spec/02 §3.3, spec/06 §3-§6); and after each entry and the
+    follow-ups right after it, no lapse, panel draw or resolution may still be due
+    at that entry's recorded_at. Recall notices are left out of that second
+    check: when the scan runs is the operator's choice.
 
-Exit status: 0 if layer 1 and every STATED layer-2 rule pass, else 1.
+Exit status: 0 if layer 1, every STATED layer-2 rule and layer 3 pass, else 1.
 """
 
 import collections
+import hashlib
 import os
 import sys
 import urllib.request
@@ -31,6 +39,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schore as S  # noqa: E402
+import scores as C  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_EXPORT = os.path.join(HERE, "..", "..", "vectors", "sample-ledger.ndjson")
@@ -77,6 +86,7 @@ def layer2(entries):
     retired = {}  # identity id -> seq of retirement entry
     by_hash = {}  # entry_hash -> entry
     panels = {}  # dispute hash -> set of reviewers
+    settled = {}  # receipt hash -> "countersign" or "lapsed"
     roles_seen = collections.Counter()
 
     def ident_key_ok(ident_id, key):
@@ -109,6 +119,21 @@ def layer2(entries):
             operator_key = body.get("operator_key")
             one_role(e, "operator", lambda key: key == operator_key, "genesis signed by body.operator_key",
                      "STATED %s §5-§6" % MANUAL)
+        elif k == "countersign_lapsed":
+            one_role(e, "operator", lambda key: key == operator_key, "countersign_lapsed signed by genesis operator key",
+                     "STATED %s §6" % MANUAL)
+            rec = by_hash.get(body.get("receipt"))
+            is_rec = rec is not None and rec["kind"] == "receipt"
+            b.check("countersign_lapsed: body.receipt is the entry_hash of a receipt", "STATED %s §5" % MANUAL, is_rec, w)
+            b.check("countersign_lapsed: agent equals the receipt's agent", "STATED %s §5" % MANUAL,
+                    is_rec and rec["body"].get("agent") == body.get("agent"), w)
+            b.check("countersign_lapsed: receipt not countersigned or lapsed", "STATED %s §5" % MANUAL,
+                    body.get("receipt") not in settled, w)
+            b.check("countersign_lapsed: window_days is 14", "STATED %s §3.3, §5" % MANUAL,
+                    body.get("window_days") == C.COUNTERSIGN_WINDOW_DAYS, w)
+            b.check("countersign_lapsed: at is at or after the deadline", "STATED %s §3.3, §5" % MANUAL,
+                    is_rec and isinstance(body.get("at"), str) and body["at"] >= C.countersign_deadline(rec["recorded_at"]), w)
+            settled.setdefault(body.get("receipt"), "lapsed")
         elif k in ("formula_version", "panel_drawn", "dispute_resolved", "recall_notice", "checkpoint"):
             one_role(e, "operator", lambda key: key == operator_key, "%s signed by genesis operator key" % k,
                      "STATED %s §5-§6" % MANUAL)
@@ -150,6 +175,9 @@ def layer2(entries):
                     rec is not None and rec["body"].get("agent") == body.get("agent"), w)
             one_role(e, "agent", lambda key: ident_key_ok(body.get("agent"), key),
                      "countersign: agent role = enrolled key of body.agent", "STATED %s §6" % MANUAL)
+            b.check("countersign: receipt not already countersigned or lapsed", "STATED %s §3.3, §5" % MANUAL,
+                    body.get("receipt") not in settled, w)
+            settled.setdefault(body.get("receipt"), "countersign")
         elif k == "payment":
             src = sources.get(body.get("source_id"))
             one_role(e, "source", lambda key: src is not None and key == src["key"],
@@ -228,6 +256,294 @@ def layer2(entries):
     return b, roles_seen
 
 
+# ---------------------------------------------------------------------------
+# Layer 3: operator follow-ups, re-derived from the chain
+# ---------------------------------------------------------------------------
+
+FOLLOW_UP_KINDS = ("countersign_lapsed", "panel_drawn", "dispute_resolved", "recall_notice")
+DECISIONS = ("uphold", "correct", "remove")
+OUTCOMES = ("completed", "partial", "blocked")  # spec/02 §3.1 order; ties in a correction go to the first
+
+
+def sha256hex(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class FollowUpState:
+    """What the follow-up rules read, folded entry by entry: identities (type, whether
+    active, exposure), receipts (countersign or lapse, disputes), disputes (round, panel,
+    decisions, earlier reviewers), whom each reviewer's decisions favored, issued recalls."""
+
+    def __init__(self):
+        self.operator = None
+        self.F = None
+        self.ids = collections.OrderedDict()  # key id -> {"type", "active", "exposed_at"}; enrollment order
+        self.source_kid = {}  # source_id -> key id
+        self.receipts = {}  # entry hash -> {"hash", "body", "recorded_at", "cs", "lapsed", "disputes"}
+        self.order = []  # receipt hashes in chain order
+        self.disputes = collections.OrderedDict()  # entry hash -> dispute state; opening order
+        self.favors = {}  # reviewer -> {party: decisions that favored it}
+        self.recall_keys = set()
+
+    # -- counting (spec/04 §1), as the follow-up rules need it --
+    def latest_dispute(self, r):
+        return self.disputes.get(r["disputes"][-1]) if r["disputes"] else None
+
+    def counted(self, r):
+        if r["cs"] is None and r["lapsed"] is None:
+            return False
+        d = self.latest_dispute(r)
+        if d is not None and d["status"] != "resolved":
+            return False
+        if d is not None and d["result"] == "remove":
+            return False
+        if r["cs"] is not None and r["cs"].get("agree") is not True and (d is None or d["result"] is None):
+            return False
+        who = self.ids.get(r["body"]["agent"])
+        if who and who["exposed_at"] and r["body"]["finished_at"] >= who["exposed_at"]:
+            return False
+        return True
+
+    def outcome(self, r):
+        d = self.latest_dispute(r)
+        if d is not None and d["result"] == "correct" and d["corrected"]:
+            return d["corrected"]
+        return r["body"]["outcome"]
+
+    def jobs_in(self, agent, job):
+        n = 0
+        for h in self.order:
+            r = self.receipts[h]
+            b = r["body"]
+            if b["agent"] == agent and b["job_type"] == job and b["source"] == "production" and self.counted(r):
+                n += 1
+        return n
+
+    def weight_ppm(self, reviewer, job):
+        """spec/06 §4: depth of record in the category, discounted by reciprocity with the parties."""
+        F = self.F
+        depth = min(1_000_000, self.jobs_in(reviewer, job) * 1_000_000 // F["reviewer_full_weight_jobs"])
+        total = reciprocal = 0
+        for party, n in self.favors.get(reviewer, {}).items():
+            total += n
+            if self.favors.get(party, {}).get(reviewer, 0) > 0:
+                reciprocal += n
+        recip_ppm = 0 if total == 0 else reciprocal * 1_000_000 // total
+        return depth * (1_000_000 - recip_ppm) // 1_000_000
+
+    # -- fold --
+    def apply(self, e):
+        k, b = e["kind"], e["body"]
+        if k == "ledger_genesis":
+            self.operator = b.get("operator_key")
+        elif k == "formula_version":
+            self.F = b
+        elif k == "source_registered":
+            self.source_kid[b["source_id"]] = S.key_id(S.b64url_decode(b["source_key"], 32))
+        elif k == "identity_enrolled":
+            iid = S.key_id(S.b64url_decode(b["agent_key"], 32))
+            self.ids[iid] = {"type": b.get("type"), "active": True, "exposed_at": None}
+        elif k == "receipt":
+            self.receipts[e["entry_hash"]] = {"hash": e["entry_hash"], "body": b, "recorded_at": e["recorded_at"],
+                                              "cs": None, "lapsed": None, "disputes": []}
+            self.order.append(e["entry_hash"])
+        elif k == "countersign":
+            r = self.receipts.get(b.get("receipt"))
+            if r is not None and r["lapsed"] is None and r["cs"] is None:
+                r["cs"] = b
+        elif k == "countersign_lapsed":
+            r = self.receipts.get(b.get("receipt"))
+            if r is not None and r["cs"] is None and r["lapsed"] is None:
+                r["lapsed"] = b
+        elif k == "dispute_opened":
+            r = self.receipts.get(b.get("target"))
+            if r is None:
+                return
+            r["disputes"].append(e["entry_hash"])
+            self.disputes[e["entry_hash"]] = {
+                "hash": e["entry_hash"], "target": b["target"], "by": b.get("by"), "by_agent": b.get("by") == r["body"]["agent"],
+                "round": 1, "status": "awaiting_panel", "panel": None, "decisions": collections.OrderedDict(),
+                "prior": set(), "result": None, "corrected": None,
+            }
+        elif k == "panel_drawn":
+            d = self.disputes.get(b.get("dispute"))
+            if d is not None:
+                d["panel"] = list(b.get("reviewers") or [])
+                d["status"] = "in_review"
+        elif k == "review_decision":
+            d = self.disputes.get(b.get("dispute"))
+            if d is not None:
+                d["decisions"][b.get("reviewer")] = {"hash": e["entry_hash"], "decision": b.get("decision"),
+                                                     "corrected": b.get("corrected_outcome")}
+        elif k == "dispute_resolved":
+            d = self.disputes.get(b.get("dispute"))
+            if d is None:
+                return
+            d["status"], d["result"], d["corrected"] = "resolved", b.get("result"), b.get("corrected_outcome")
+            r = self.receipts[d["target"]]
+            other = self.source_kid.get(r["body"]["source_id"]) if d["by_agent"] else r["body"]["agent"]
+            for rev, dec in d["decisions"].items():
+                favored = other if dec["decision"] == "uphold" else d["by"]
+                m = self.favors.setdefault(rev, {})
+                m[favored] = m.get(favored, 0) + 1
+        elif k == "appeal":
+            d = self.disputes.get(b.get("dispute"))
+            if d is not None:
+                d["prior"].update(d["panel"] or [])
+                d.update(round=2, status="awaiting_panel", panel=None, decisions=collections.OrderedDict(),
+                         result=None, corrected=None)
+        elif k == "retirement":
+            i = self.ids.get(b.get("retired"))
+            if i is not None:
+                i["active"] = False
+        elif k == "exposure":
+            i = self.ids.get(b.get("key"))
+            if i is not None:
+                if not i["exposed_at"] or b["exposed_at"] < i["exposed_at"]:
+                    i["exposed_at"] = b["exposed_at"]
+                i["active"] = False
+        elif k == "recall_notice":
+            self.recall_keys.add((b.get("tool"), b.get("job_type"), b.get("version")))
+
+    # -- the rules --
+    def follow_ups(self, now):
+        """Every follow-up due at `now`, in the order the operator appends them."""
+        F = self.F
+        if F is None or self.operator is None:
+            return []
+        out = []
+        # spec/02 §3.3: closed countersign windows, receipts in chain order.
+        for h in self.order:
+            r = self.receipts[h]
+            if r["cs"] is None and r["lapsed"] is None and now >= C.countersign_deadline(r["recorded_at"]):
+                out.append(("countersign_lapsed", {"v": 1, "receipt": h, "agent": r["body"]["agent"],
+                                                   "window_days": C.COUNTERSIGN_WINDOW_DAYS, "at": now}))
+        # spec/06 §3-§5: panel draws and resolutions, disputes in opening order.
+        for d in self.disputes.values():
+            r = self.receipts[d["target"]]
+            job = r["body"]["job_type"]
+            if d["status"] == "awaiting_panel":
+                elig = [i for i, rec in self.ids.items()
+                        if rec["type"] == "agent" and rec["active"] and i != r["body"]["agent"] and i not in d["prior"]
+                        and self.jobs_in(i, job) >= F["reviewer_min_jobs"]]
+                if len(elig) < F["panel_size"]:
+                    continue
+                seed = d["hash"] if d["round"] == 1 else sha256hex(d["hash"] + ":round:" + str(d["round"]))
+                reviewers = [i for _, i in sorted((sha256hex(seed + ":" + i), i) for i in elig)][: F["panel_size"]]
+                out.append(("panel_drawn", {"v": 1, "dispute": d["hash"], "round": d["round"], "reviewers": reviewers,
+                                            "seed": seed, "at": now}))
+            elif d["status"] == "in_review" and d["panel"]:
+                panel = d["panel"]
+                weights = [self.weight_ppm(p, job) for p in panel]
+                W = sum(weights)
+                tally = dict.fromkeys(DECISIONS, 0)
+                votes = dict.fromkeys(DECISIONS, 0)
+                for p, wt in zip(panel, weights):
+                    dec = d["decisions"].get(p)
+                    if dec is not None:
+                        tally[dec["decision"]] += wt
+                        votes[dec["decision"]] += 1
+                result = None
+                for opt in DECISIONS:  # a weighted majority (a head count when every weight is 0)
+                    if (W > 0 and 2 * tally[opt] > W) or (W == 0 and 2 * votes[opt] > len(panel)):
+                        result = opt
+                if result is None and len(d["decisions"]) == len(panel):
+                    by = tally if W > 0 else votes
+                    best = -1
+                    for opt in DECISIONS:  # no majority: the heaviest; a tie keeps the first (uphold)
+                        if by[opt] > best:
+                            best, result = by[opt], opt
+                if result is None:
+                    continue
+                corrected = None
+                if result == "correct":
+                    c = collections.Counter(dec["corrected"] for dec in d["decisions"].values()
+                                            if dec["decision"] == "correct" and dec["corrected"])
+                    best = 0
+                    for o in OUTCOMES:
+                        if c[o] > best:
+                            best, corrected = c[o], o
+                decided = [p for p in panel if p in d["decisions"]]
+                out.append(("dispute_resolved", {
+                    "v": 1, "dispute": d["hash"], "round": d["round"], "result": result, "corrected_outcome": corrected,
+                    "decisions": [d["decisions"][p]["hash"] for p in decided],
+                    "weights_ppm": [weights[panel.index(p)] for p in decided], "at": now}))
+        # spec/06 §6: recall scan, the newest version (by first counted receipt) against the one before.
+        groups = collections.OrderedDict()
+        for h in self.order:
+            r = self.receipts[h]
+            b = r["body"]
+            if b["source"] != "production" or b.get("tool_version") is None or not self.counted(r):
+                continue
+            vs = groups.setdefault((b["tool"], b["job_type"]), collections.OrderedDict())
+            vs.setdefault(b["tool_version"], []).append({
+                "outcome": self.outcome(r), "finished_ms": C.ts_ms(b["finished_at"]),
+                "ratings": r["cs"].get("ratings") if r["cs"] is not None else None})
+        now_ms = C.ts_ms(now)
+        for (tool, job), vs in groups.items():
+            if len(vs) < 2:
+                continue
+            (prev_v, prev), (latest_v, latest) = list(vs.items())[-2:]
+            if len(latest) < F["recall_min_jobs"] or len(prev) < F["recall_min_jobs"]:
+                continue
+            if (tool, job, latest_v) in self.recall_keys:
+                continue
+            s1, s0 = C.score_tenths(F, latest, now_ms), C.score_tenths(F, prev, now_ms)
+            c1 = C.pct(sum(1 for i in latest if i["outcome"] == "completed"), len(latest))
+            c0 = C.pct(sum(1 for i in prev if i["outcome"] == "completed"), len(prev))
+            if s0 - s1 >= F["recall_score_drop_tenths"] or c0 - c1 >= F["recall_completion_drop_pct"]:
+                out.append(("recall_notice", {
+                    "v": 1, "tool": tool, "job_type": job, "version": latest_v, "previous_version": prev_v,
+                    "jobs": len(latest), "score_tenths": s1, "previous_score_tenths": s0, "completion_pct": c1,
+                    "previous_completion_pct": c0, "formula_version": F["version"], "at": now}))
+        return out
+
+
+def _name(kind, body):
+    if kind == "countersign_lapsed":
+        return "countersign_lapsed for receipt %s" % body["receipt"]
+    if "dispute" in body:
+        return "%s for dispute %s round %s" % (kind, body["dispute"], body["round"])
+    return "%s for %s/%s %s" % (kind, body.get("tool"), body.get("job_type"), body.get("version"))
+
+
+def layer3(entries):
+    """Re-derive every operator follow-up. Returns (counts, problems)."""
+    st = FollowUpState()
+    problems = []
+    counts = collections.Counter()
+    state = {"trigger": None}
+    reported = set()
+
+    def settle():
+        t = state["trigger"]
+        if t is None:
+            return
+        for kind, body in st.follow_ups(t["recorded_at"]):
+            if kind == "recall_notice" or _name(kind, body) in reported:
+                continue
+            reported.add(_name(kind, body))
+            problems.append("after seq %d (%s): missing follow-up %s" % (t["seq"], t["kind"], _name(kind, body)))
+        state["trigger"] = None
+
+    for e in entries:
+        k = e["kind"]
+        if k in FOLLOW_UP_KINDS:
+            at = e["body"].get("at")
+            want = S.canonical(e["body"])
+            ok = isinstance(at, str) and any(fk == k and S.canonical(fb) == want for fk, fb in st.follow_ups(at))
+            counts[(k, ok)] += 1
+            if not ok:
+                problems.append("seq %d (%s): not the follow-up the rules compute at this point" % (e["seq"], k))
+        else:
+            settle()
+        st.apply(e)
+        if k not in FOLLOW_UP_KINDS:
+            state["trigger"] = e
+    settle()
+    return counts, problems
+
+
 def main(argv):
     src, head_url = os.path.normpath(DEFAULT_EXPORT), DEFAULT_HEAD
     args = list(argv)
@@ -275,7 +591,15 @@ def main(argv):
             print("      basis: %s; e.g. %s" % (basis, "; ".join(ex)))
     print("  stated-rule failures   %d" % stated_fail)
 
-    ok = not problems and head_ok and stated_fail == 0
+    counts, fu_problems = layer3(entries)
+    print("\nLayer 3: operator follow-ups re-derived (spec/03 §1.5)")
+    for kind in FOLLOW_UP_KINDS:
+        print("  %-22s re-derived %4d  not re-derived %3d" % (kind, counts[(kind, True)], counts[(kind, False)]))
+    print("  problems               %d" % len(fu_problems))
+    for p in fu_problems[:20]:
+        print("    " + p)
+
+    ok = not problems and head_ok and stated_fail == 0 and not fu_problems
     print("\nRESULT: %s" % ("VERIFIED" if ok else "NOT VERIFIED"))
     return 0 if ok else 1
 

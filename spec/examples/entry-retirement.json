@@ -1,21 +1,21 @@
 {
   "body": {
-    "effective_at": "2026-01-14T16:07:19Z",
+    "effective_at": "2026-01-14T17:07:37Z",
     "reason": "compromised",
     "retired": "sc1vjjx7leev6kxunsoprdvil3o5h",
     "successor": "sc1dolv75akhqn7sastm4x43dk5dp",
     "v": 1
   },
-  "entry_hash": "0f3e34b9d1c4e19509d144a4c3ab09a33be56c3ade066f665b03d44afa8d1819",
+  "entry_hash": "7b172db6109fe3d5ae4c0927019074f5e2ebe352ad202a260cc1c78bec8b7fea",
   "kind": "retirement",
-  "prev_hash": "00308379272f87c8496ced05b27b432d0f8449d8e79e4a001937c17d2e006055",
-  "recorded_at": "2026-01-14T16:07:43Z",
-  "seq": 807,
+  "prev_hash": "6f910200f7d80180710fb0784b92f4a17a38823a0c5ff91c149ca7698b067bce",
+  "recorded_at": "2026-01-14T17:08:20Z",
+  "seq": 808,
   "signatures": [
     {
       "key": "ErWwLd2l68-taLw5Y-NfhoMssfg2TQ1sI9vDtHl1uGc",
       "role": "recovery",
-      "sig": "0Kr9D-y9uEXO5_aGU9Gvwaeic87TAObMhLF6cTzNb6mZN1BrScwdxOfny52i4-mw6NnUgZBR-VdSjxs1t5SFBw"
+      "sig": "DgZImlVTdK-fNFDqzqyjpeMUkSsPMcHjpiC5XPXMWKxke--2xQIwnoXBalkZfVn0MJqGZKiN5E1SGglVuDXpAQ"
     }
   ]
 }

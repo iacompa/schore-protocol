@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Builds vectors/sample-ledger.ndjson: a SAMPLE Schore v1 chain that exercises every
 // entry kind and every counting rule in spec/04-scoring.md (countersign agree and
-// disagree, corrected / removed / upheld disputes, an appeal that reopens a dispute,
-// exposure, retirement, handoff, membership, payment and refund, Ledger Test runs,
-// a recall notice and checkpoints).
+// disagree, a countersign just inside the 14-day window, a receipt whose window lapses,
+// corrected / removed / upheld disputes, an appeal that reopens a dispute, exposure,
+// retirement, handoff, membership, payment and refund, Ledger Test runs, a recall
+// notice and checkpoints).
 //
 // SAMPLE DATA. Every key is derived from a public label (SHA-256 of
 // "schore-sample-ledger/v1:<name>"), so anyone can re-derive it: these keys protect
@@ -12,9 +13,14 @@
 //
 // Deterministic: same code, same bytes. Usage:
 //   node vectors/generate-sample-ledger.mjs > vectors/sample-ledger.ndjson
+//   node reference/js/replay.mjs --write-expected vectors/sample-ledger-expected.json
 //   node vectors/generate-sample-ledger.mjs --examples vectors/sample-ledger-expected.json spec/examples
-// Operator follow-ups (panel_drawn, dispute_resolved, recall_notice) are computed here
-// exactly as spec/06-disputes-corrections-recalls.md describes.
+// The second step recomputes the expected figures with the JS reference core, keeping the
+// file's "about" line and its lists of checks, release check and agents.
+// Operator follow-ups (countersign_lapsed, panel_drawn, dispute_resolved, recall_notice)
+// are computed here as spec/02 §3.3 and spec/06-disputes-corrections-recalls.md describe,
+// one at a time and recomputed after each (spec/03 §1.5). This file shares no code with
+// reference/js/core.
 import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { canonical, keyIdFromPub, signingMessage } from '../kit/schore.mjs';
@@ -70,12 +76,16 @@ const S = {
   sourceKid: new Map(), // source_id -> key id
 };
 
+// Countersign window (spec/02 §3.3): 14 days from the receipt's recorded_at.
+const WINDOW_DAYS = 14;
+const deadline = (recordedAt) => iso(Date.parse(recordedAt) + WINDOW_DAYS * 86_400_000);
+
 function counted(r) {
-  if (!r.cs) return false;
+  if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it
   const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
   if (d && d.status !== 'resolved') return false;
   if (d?.result === 'remove') return false;
-  if (!r.cs.agree && !d?.result) return false;
+  if (r.cs && !r.cs.agree && !d?.result) return false;
   const who = S.ids.get(r.body.agent);
   if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return false;
   return true;
@@ -114,8 +124,9 @@ function fold(e) {
     case 'formula_version': S.formula = b; break;
     case 'source_registered': S.sourceKid.set(b.source_id, keyIdFromPub(b.source_key)); break;
     case 'identity_enrolled': S.ids.set(keyIdFromPub(b.agent_key), { pub: b.agent_key, type: b.type, status: 'active', enrolledAt: b.enrolled_at }); break;
-    case 'receipt': S.receipts.set(e.entry_hash, { body: b, cs: null, disputes: [] }); S.order.push(e.entry_hash); break;
+    case 'receipt': S.receipts.set(e.entry_hash, { hash: e.entry_hash, recorded_at: e.recorded_at, body: b, cs: null, lapsed: null, disputes: [] }); S.order.push(e.entry_hash); break;
     case 'countersign': S.receipts.get(b.receipt).cs = b; break;
+    case 'countersign_lapsed': S.receipts.get(b.receipt).lapsed = b; break;
     case 'dispute_opened': {
       const r = S.receipts.get(b.target);
       r.disputes.push(e.entry_hash);
@@ -154,6 +165,12 @@ function followUps(now) {
   const f = S.formula;
   if (!f) return [];
   const out = [];
+  // Countersign windows that have closed, receipts in chain order.
+  for (const h of S.order) {
+    const r = S.receipts.get(h);
+    if (!r.cs && !r.lapsed && now >= deadline(r.recorded_at))
+      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: WINDOW_DAYS, at: now } });
+  }
   for (const d of S.disputes.values()) {
     const r = S.receipts.get(d.target);
     if (d.status === 'awaiting_panel') {
@@ -211,7 +228,7 @@ function followUps(now) {
     const g = `${r.body.tool}|${r.body.job_type}`;
     const m = groups.get(g) ?? new Map();
     const v = m.get(r.body.tool_version) ?? { first: S.entries.findIndex((e) => e.entry_hash === h), items: [] };
-    v.items.push({ outcome: outcomeOf(r), ratings: r.cs.ratings, finished_at: r.body.finished_at });
+    v.items.push({ outcome: outcomeOf(r), ratings: r.cs?.ratings ?? null, finished_at: r.body.finished_at });
     m.set(r.body.tool_version, v);
     groups.set(g, m);
   }
@@ -233,13 +250,18 @@ function followUps(now) {
 }
 
 let OP;
-/** Append an entry, then every operator follow-up it triggers (as the reference ledger does). */
+/**
+ * Append an entry, then every operator follow-up due at its time, one at a time: compute,
+ * append the first, recompute (spec/03 §1.5). `at` of every follow-up is the trigger's time.
+ */
 function write(kind, body, signatures) {
   const e = append(kind, body, signatures);
-  for (let guard = 0; guard < 20; guard++) {
-    const next = followUps(iso(clockMs));
-    if (!next.length) break;
-    for (const f of next) append(f.kind, f.body, [sig(OP, 'operator', f.kind, f.body)]);
+  const now = e.recorded_at;
+  for (let guard = 0; ; guard++) {
+    if (guard > 500) throw new Error('follow-ups do not settle');
+    const [f] = followUps(now);
+    if (!f) break;
+    append(f.kind, f.body, [sig(OP, 'operator', f.kind, f.body)]);
   }
   return e;
 }
@@ -314,8 +336,12 @@ export function build() {
   // A disagreeing countersign that nobody disputes: contested, never counted.
   const contested = receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'blocked' });
   countersign('subject', contested, { agree: false, note: 'The booking was made; the source missed the confirmation event.' });
-  // A receipt that is never countersigned: awaiting countersign, never counted.
-  receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed' });
+  // A failed job the agent never countersigns: its 14-day window lapses (spec/02 §3.3), the
+  // operator appends countersign_lapsed, and it counts as the source reported it, unrated.
+  const lapsing = receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'blocked' });
+  // A job countersigned late, a few minutes before its window closes (below).
+  tick(3600);
+  const late = receipt('sample-source-b', SRC_B, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed' });
 
   const dispute = (target, byName, byKey, byRole, claim, proposed) => {
     const body = { v: 1, target, by: byName === 'source-a' ? SRC_A.id : id(byName), claim, proposed_outcome: proposed, evidence_ref: `sample-evidence-${target.slice(0, 8)}`, at: tick(60) };
@@ -389,6 +415,13 @@ export function build() {
   for (const v of ['1.0', '2.0']) for (let i = 0; i < 12; i++)
     job('sample-source-a', 'test-runner', { tool: 'sample-booking', version: v, job: 'booking', outcome: v === '2.0' && i % 2 === 0 ? 'blocked' : 'completed', source: 'ledger_test', task: 'sample-task-book-slot' });
 
+  // The late countersign lands five minutes before the window closes, and is accepted. The
+  // first receipt's window closed an hour earlier: the lapse is appended right after it.
+  setClock(iso(Date.parse(deadline(late.recorded_at)) - 300_000));
+  const lateCs = countersign('subject', late);
+  if (lateCs.recorded_at >= deadline(late.recorded_at)) throw new Error('late countersign missed its window');
+  if (!S.receipts.get(lapsing.entry_hash).lapsed) throw new Error('expected the first receipt to lapse');
+
   // A mid-chain checkpoint.
   const cp1 = { v: 1, seq: S.seq, head_hash: S.head, entries: S.seq, at: tick(60) };
   write('checkpoint', cp1, [sig(OP, 'operator', 'checkpoint', cp1)]);
@@ -396,6 +429,10 @@ export function build() {
   // Version 2.0 of the booking tool starts failing: the recall scan issues a notice.
   setClock('2026-02-10T00:00:00Z');
   for (let i = 0; i < 12; i++) job('sample-source-a', i % 2 ? 'reviewer-1' : 'reviewer-2', { tool: 'sample-booking', version: '2.0', job: 'booking', outcome: i % 3 === 0 ? 'completed' : 'blocked' });
+
+  // A receipt that is not countersigned yet, still inside its window at the end of the
+  // chain: awaiting countersign, not counted.
+  receipt('sample-source-a', SRC_A, 'helper', { tool: 'sample-crm', version: null, job: 'crm_update', outcome: 'completed' });
 
   const cp2 = { v: 1, seq: S.seq, head_hash: S.head, entries: S.seq, at: tick(60) };
   write('checkpoint', cp2, [sig(OP, 'operator', 'checkpoint', cp2)]);

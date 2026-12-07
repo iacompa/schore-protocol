@@ -89,6 +89,44 @@ def ts_ms(s):
 
 DAY_MS = 86_400_000
 
+
+def iso(ms):
+    """integer milliseconds since the epoch -> 'YYYY-MM-DDTHH:MM:SSZ' (whole seconds)."""
+    d = datetime.datetime.fromtimestamp(ms // 1000, tz=datetime.timezone.utc)
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# spec/02 §3.3: the countersign window, in days from the receipt's recorded_at.
+COUNTERSIGN_WINDOW_DAYS = 14
+
+
+def countersign_deadline(recorded_at):
+    return iso(ts_ms(recorded_at) + COUNTERSIGN_WINDOW_DAYS * DAY_MS)
+
+
+def pct(part, whole):
+    return 0 if whole == 0 else round_half_up(100 * part, whole)
+
+
+def score_tenths(F, rows, as_of_ms):
+    """§4: score in integer tenths. rows carry outcome, ratings (or None), finished_ms."""
+    table = F["decay_table_ppm"]
+    unit = F["decay_unit_days"]
+    num = den = 0
+    for r in rows:
+        age = max(0, (as_of_ms - r["finished_ms"]) // DAY_MS)  # floor; later the same day -> 0
+        w = table[min(age // unit, len(table) - 1)]
+        o = F["outcome_milli"][r["outcome"]]
+        rt = r["ratings"]
+        if rt is None:
+            q = 1000 * o
+        else:
+            rr = round_half_up(1000 * (rt["usefulness"] + rt["ease"] + rt["reliability"]), 15)
+            q = F["outcome_weight_milli"] * o + F["rating_weight_milli"] * rr
+        num += w * q
+        den += w
+    return round_half_up(50 * num, 1_000_000 * den)
+
 # ---------------------------------------------------------------------------
 # §1 which receipts count
 # ---------------------------------------------------------------------------
@@ -112,10 +150,13 @@ class Ledger:
         self.formula_entries = len(fv)
         self.F = fv[-1]["body"]
 
-        # Countersigns by the agent named on the receipt (§1.1).
+        # Countersigns by the agent named on the receipt (§1.1), and lapses of the
+        # countersign window (spec/02 §3.3), in chain order. Whichever comes first
+        # settles the receipt: the ledger refuses a countersign after a lapse and a
+        # lapse after a countersign.
         self.countersigns = collections.defaultdict(list)
         for e in entries:
-            if e["kind"] == "countersign":
+            if e["kind"] in ("countersign", "countersign_lapsed"):
                 rec = self.by_hash.get(e["body"].get("receipt"))
                 if rec is not None and rec["kind"] == "receipt" and rec["body"].get("agent") == e["body"].get("agent"):
                     self.countersigns[e["body"]["receipt"]].append(e)
@@ -153,12 +194,12 @@ class Ledger:
         h, b = e["entry_hash"], e["body"]
         cs = self.countersigns.get(h, [])
         if not cs:
-            self.not_counted["no countersign"] += 1
+            self.not_counted["no countersign or lapse"] += 1
             return
         if len(cs) > 1:
             # READING: §1 speaks of "the countersign"; with several, the first
             # in chain order is used. Recorded so it is visible if it happens.
-            self.notes.append("receipt %s has %d countersigns" % (h[:12], len(cs)))
+            self.notes.append("receipt %s has %d countersigns or lapses" % (h[:12], len(cs)))
         c = cs[0]
         latest_res = None
         disputes = self.disputes.get(h, [])
@@ -171,8 +212,11 @@ class Ledger:
             if latest_res.get("result") == "remove":  # §1.3
                 self.not_counted["removed"] += 1
                 return
+        # A lapsed receipt counts as the source reported it, with no ratings
+        # (spec/02 §3.3, 04 §1); disputes and exposure apply as to any other.
+        lapsed = c["kind"] == "countersign_lapsed"
         # §1.4: agreed, or a dispute about it was resolved.
-        if c["body"].get("agree") is not True and latest_res is None:
+        if not lapsed and c["body"].get("agree") is not True and latest_res is None:
             self.not_counted["contested, no ruling"] += 1
             return
         # §1.5: work finished at or after the agent key's exposure does not count.
@@ -190,7 +234,7 @@ class Ledger:
             "finished_ms": ts_ms(b["finished_at"]),
             # READING: §4 does not say where ratings come from; they are the
             # countersign's ratings (the only place ratings appear).
-            "ratings": c["body"].get("ratings"),
+            "ratings": None if lapsed else c["body"].get("ratings"),
         })
 
     def production(self, pred=lambda r: True):
@@ -201,23 +245,7 @@ class Ledger:
     # -----------------------------------------------------------------------
 
     def score_tenths(self, rows, as_of_ms):
-        F = self.F
-        table = F["decay_table_ppm"]
-        unit = F["decay_unit_days"]
-        num = den = 0
-        for r in rows:
-            age = max(0, (as_of_ms - r["finished_ms"]) // DAY_MS)  # floor; later the same day -> 0
-            w = table[min(age // unit, len(table) - 1)]
-            o = F["outcome_milli"][r["outcome"]]
-            rt = r["ratings"]
-            if rt is None:
-                q = 1000 * o
-            else:
-                rr = round_half_up(1000 * (rt["usefulness"] + rt["ease"] + rt["reliability"]), 15)
-                q = F["outcome_weight_milli"] * o + F["rating_weight_milli"] * rr
-            num += w * q
-            den += w
-        return round_half_up(50 * num, 1_000_000 * den)
+        return score_tenths(self.F, rows, as_of_ms)
 
     # -----------------------------------------------------------------------
     # §3 per job type, and the shared "rated" block used by §6

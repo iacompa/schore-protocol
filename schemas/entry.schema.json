@@ -28,6 +28,7 @@
         "identity_enrolled",
         "receipt",
         "countersign",
+        "countersign_lapsed",
         "flag",
         "dispute_opened",
         "panel_drawn",
@@ -160,6 +161,22 @@
         "properties": {
           "body": {
             "$ref": "body/countersign.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "countersign_lapsed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/countersign_lapsed.schema.json"
           }
         }
       }

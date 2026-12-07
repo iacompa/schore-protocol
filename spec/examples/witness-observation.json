@@ -3,10 +3,10 @@
   "body": {
     "v": 1,
     "ledger": "https://schore.ai",
-    "seq": 895,
-    "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0",
-    "entries": 895,
-    "export_sha256": "ca989294d9fc169be0070029bf4b63b16ecbeb83b19b5ffea8a73bb2280d4559",
+    "seq": 899,
+    "head_hash": "08f4db9da60b0ae1d1e989dbf3b0ca632151f5b9ac8495007fec389a3e707173",
+    "entries": 899,
+    "export_sha256": "ced70f644b0989d5ca0483f8d3d866fa9f7755bc5dd7151711abe3c3f9f7e945",
     "previous": null,
     "status": "first",
     "detail": null,
@@ -14,6 +14,6 @@
   },
   "signature": {
     "key": "DiTzNoV-4gZPpsxljSEe2OTKnchv-yXB_u-ocIPsu0Y",
-    "sig": "UfTMxh4Yn81cqJE-3eltYqNE5biwUO2y-JFlKocP8XidDFXjwqRHcJRPZpGhPlynpoyF1ijBU-fl6bPoB8y8Bg"
+    "sig": "f0NZ7XhSNQ5U7Xy2YAbSCfApiMXcfJM4gymluVZQN6G7KIXsva04_OiWHLaVlaFEQu0bHO5EXGiy4PdPO-1kAQ"
   }
 }

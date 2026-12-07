@@ -12,6 +12,14 @@ Controls:
   - a countersign appended for a real receipt, correctly hashed and validly
     signed, but by a fresh key that is not the receipt's agent
                                         -> layer 1 passes, layer 2 must fail
+  Operator follow-ups (layer 3), each signed with the SAMPLE operator key (derived
+  from a public label, so it protects nothing) and correctly hashed:
+  - a forged panel: the first panel_drawn with its reviewers reordered
+  - an early lapse: a countersign window lapsed 13 days after its receipt
+  - a skipped lapse: the chain stops where a countersign_lapsed was due
+  - a skipped panel draw: the chain stops at the dispute that needed one
+  - a countersign by the receipt's own agent after its window lapsed
+                                        -> layers 1 pass; layer 2 or 3 must fail
 """
 
 import copy
@@ -22,6 +30,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schore as S  # noqa: E402
+import scores as C  # noqa: E402
 import verify_export as V  # noqa: E402
 
 
@@ -36,6 +45,24 @@ def ed25519_sign(seed, msg):
     R = S._point_compress(S._scalar_mult(r, S.BASE))
     k = S._sha512_int(R + A + msg) % S.L
     return R + ((r + k * a) % S.L).to_bytes(32, "little"), A
+
+
+def sample_seed(name):
+    """SAMPLE key seeds of vectors/generate-sample-ledger.mjs: SHA-256 of a public label."""
+    return hashlib.sha256(("schore-sample-ledger/v1:" + name).encode("utf-8")).digest()
+
+
+def append(entries, kind, body, seed, role, recorded_at=None):
+    sig, pub = ed25519_sign(seed, S.message(kind, body))
+    entries.append({"seq": 0, "kind": kind, "recorded_at": recorded_at or entries[-1]["recorded_at"], "body": body,
+                    "signatures": [{"role": role, "key": S.b64url_encode(pub), "sig": S.b64url_encode(sig)}],
+                    "prev_hash": "", "entry_hash": ""})
+    rehash(entries)
+    return S.b64url_encode(pub)
+
+
+def followup_problems(entries):
+    return V.layer3(entries)[1]
 
 
 def stated_failures(entries):
@@ -94,6 +121,55 @@ def main():
     _, p = S.verify_chain(t)
     record("forged countersign: layer 1 passes (it is validly signed)", not p)
     record("forged countersign: layer 2 refuses the key for role agent", stated_failures(t) > 0)
+
+    # ---- operator follow-ups ----
+    op_seed = sample_seed("operator")
+    record("sample operator seed reproduces the genesis operator key",
+           S.b64url_encode(S.ed25519_public_from_seed(op_seed)) == base[0]["body"]["operator_key"])
+    record("untouched export: layer 3 clean", followup_problems(base) == [])
+
+    i = next(j for j, e in enumerate(base) if e["kind"] == "panel_drawn")
+    t = copy.deepcopy(base[:i])
+    body = dict(base[i]["body"], reviewers=list(reversed(base[i]["body"]["reviewers"])))
+    append(t, "panel_drawn", body, op_seed, "operator", base[i]["recorded_at"])
+    p3 = followup_problems(t)
+    record("forged panel: layers 1-2 pass", not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    record("forged panel: layer 3 refuses it", any("seq %d (panel_drawn): not the follow-up" % (i + 1) in x for x in p3))
+    twin = copy.deepcopy(base[: i + 1])
+    record("forged panel twin: the true panel in the same place passes layer 3", followup_problems(twin) == [])
+
+    settled = {e["body"]["receipt"] for e in base if e["kind"] in ("countersign", "countersign_lapsed")}
+    awaiting = [e for e in base if e["kind"] == "receipt" and e["entry_hash"] not in settled][-1]
+    t = copy.deepcopy(base)
+    at = C.iso(C.ts_ms(awaiting["recorded_at"]) + 13 * C.DAY_MS)
+    append(t, "countersign_lapsed", {"v": 1, "receipt": awaiting["entry_hash"], "agent": awaiting["body"]["agent"],
+                                     "window_days": 14, "at": at}, op_seed, "operator", at)
+    record("early lapse: layer 1 passes", not S.verify_chain(t)[1])
+    record("early lapse: layer 2 refuses it (before the deadline)", stated_failures(t) > 0)
+    record("early lapse: layer 3 refuses it", any("(countersign_lapsed): not the follow-up" in x for x in followup_problems(t)))
+
+    j = next(k for k, e in enumerate(base) if e["kind"] == "countersign_lapsed")
+    lapsed = base[j]["body"]["receipt"]
+    t = copy.deepcopy(base[:j])
+    p3 = followup_problems(t)
+    record("skipped lapse: layers 1-2 pass", not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    record("skipped lapse: layer 3 reports it missing",
+           any("missing follow-up countersign_lapsed for receipt %s" % lapsed in x for x in p3))
+    record("skipped lapse twin: with the lapse in place layer 3 is clean", followup_problems(copy.deepcopy(base[: j + 1])) == [])
+
+    t = copy.deepcopy(base[:i])
+    record("skipped panel draw: layer 3 reports it missing",
+           any("missing follow-up panel_drawn for dispute %s" % base[i]["body"]["dispute"] in x for x in followup_problems(t)))
+
+    t = copy.deepcopy(base)
+    agent = base[j]["body"]["agent"]
+    names = ["reviewer-1", "reviewer-2", "reviewer-3", "subject", "helper", "retiring", "successor", "exposed", "org", "test-runner"]
+    seed = next(sample_seed(n + ":working") for n in names
+                if S.key_id(S.ed25519_public_from_seed(sample_seed(n + ":working"))) == agent)
+    append(t, "countersign", {"v": 1, "receipt": lapsed, "agent": agent, "agree": True, "ratings": None, "note": None,
+                              "signed_at": t[-1]["recorded_at"]}, seed, "agent")
+    record("countersign after lapse: layer 1 passes", not S.verify_chain(t)[1])
+    record("countersign after lapse: layer 2 refuses it", stated_failures(t) > 0)
 
     bad = [n for n, ok in results if not ok]
     print("controls passed %d / %d" % (len(results) - len(bad), len(results)))

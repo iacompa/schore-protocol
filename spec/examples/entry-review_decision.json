@@ -1,23 +1,23 @@
 {
   "body": {
-    "at": "2026-01-12T13:09:21Z",
+    "at": "2026-01-12T14:11:02Z",
     "corrected_outcome": "completed",
     "decision": "correct",
-    "dispute": "c0972ee0effb4e81db050f4432b3b68f41e29049d319c01dae56ca440b0012aa",
-    "reviewer": "sc17t6vostdpkofp46ieojv7bowww",
+    "dispute": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+    "reviewer": "sc1ebbsnh34pk7elkbgzenildv4ev",
     "round": 1,
     "v": 1
   },
-  "entry_hash": "0878d48c0fede8ebc24044d150262627d78406f981c0d39448a8e8f8fdc5e4ac",
+  "entry_hash": "797388de380dab89ad1177f8fbc6cbd207ed55279dda5ef7643927af67cff53c",
   "kind": "review_decision",
-  "prev_hash": "af9833a8ff73d865b7b4c0855297a4cebac35843ea04af2b2aaa1d1fb031e409",
-  "recorded_at": "2026-01-12T13:10:13Z",
-  "seq": 770,
+  "prev_hash": "a33e7b9a6c2f9f16f731ad2ea1e70224e03b9d6e56e7cb85aae384b1319251e6",
+  "recorded_at": "2026-01-12T14:11:22Z",
+  "seq": 771,
   "signatures": [
     {
-      "key": "e1aDVpQKUa8uv_TCw9RUNcwmQFPn50Pmv72qI9cLPfs",
+      "key": "jJcuv5SueJQHoSz3sY4N_P0nbBK4k5Kv9_w_IvSEwfE",
       "role": "reviewer",
-      "sig": "qv-U7fOSAGvQMR7_KjEFEWJb4UyR6s8GBnsdSplzYHodc8qJ3DTaLUPXgwYDTgOA2DBfx0q0TTKlxJVVOXj7BQ"
+      "sig": "hbjs97gJq7ZA22SSUfLnaXrqcf6o_1ZPrO8jgei7TRmumldEX3Dg6hxMa63AbnIwA1GMcdrX8gwZ6Nqfw_dlAA"
     }
   ]
 }

@@ -10,8 +10,8 @@ specification is complete enough to implement.
 | `schore.py` | base64url, key ids, canonical JSON, signing messages, entry hashes, Ed25519 verification, AES-256-GCM, opening `schore-key/v1` files, chain verification |
 | `test_vectors.py` | known-answer tests from FIPS 197, SP 800-38D and RFC 8032; every vector in `vectors/test-vectors.json`; negative controls |
 | `test_scores.py` | golden completion ranges; the never-narrower property over every k ≤ n ≤ 400 in exact rational arithmetic; helper checks |
-| `verify_export.py` | verifies an export: chain, signatures, and the signer table of spec 02 §6 |
-| `test_export_controls.py` | tampered copies of an export that `verify_export.py` must reject |
+| `verify_export.py` | verifies an export: chain, signatures, the signer table of spec 02 §6, and every operator follow-up re-derived from the chain, none missing (spec 03 §1.5) |
+| `test_export_controls.py` | tampered copies of an export that `verify_export.py` must reject, including forged and missing follow-ups |
 | `scores.py` | recomputes tool-card and Agent Track Record figures from an export and compares them with an expected file or a live ledger |
 
 ## Running

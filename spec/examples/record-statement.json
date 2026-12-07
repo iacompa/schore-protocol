@@ -7,25 +7,25 @@
     "status": "active",
     "as_of": "2026-03-01T00:00:00Z",
     "formula_version": 1,
-    "verified_jobs": 29,
+    "verified_jobs": 31,
     "rated": true,
-    "completion_pct": 76,
+    "completion_pct": 74,
     "completion_range": {
-      "low": 57,
-      "high": 88
+      "low": 56,
+      "high": 87
     },
     "sources": 2,
     "by_type": [
       {
         "job_type": "booking",
-        "verified_jobs": 29,
-        "completed": 22
+        "verified_jobs": 31,
+        "completed": 23
       }
     ],
-    "summary_line": "Rated for booking (29 jobs, 57–88% completed).",
+    "summary_line": "Rated for booking (31 jobs, 56–87% completed).",
     "chain": {
-      "seq": 895,
-      "head_hash": "662c4ea3f5c6b14f28eba5575c90edad77a5716fb0be98b25779eb33fe0d43f0"
+      "seq": 899,
+      "head_hash": "08f4db9da60b0ae1d1e989dbf3b0ca632151f5b9ac8495007fec389a3e707173"
     },
     "issued_at": "2026-03-01T09:00:00Z",
     "valid_until": "2026-03-08T09:00:00Z",
@@ -34,6 +34,6 @@
   "signature": {
     "role": "operator",
     "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
-    "sig": "POjyqDuQRfgMgZpJq05kAAxbqIMVdDXPfkR00reQ8IGuxwl6TVXVWp9gSKoOYr0WFa1r9wYSC2MdcpgcRLs7CQ"
+    "sig": "j1ZqwHp9qqfNfaSaC68tMRgKitTF51NJyMHY8CXhKcTbLH7KswxThlxtD29vY-BSUAdUy7WRIG2oLwkcRS9ZDA"
   }
 }

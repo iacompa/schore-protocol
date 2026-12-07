@@ -20,7 +20,8 @@ test('the generator is deterministic: it rebuilds the committed file byte for by
 
 test('every entry kind of spec/02 appears at least once', () => {
   const kinds = new Set(entries.map((e) => e.kind));
-  assert.equal(kinds.size, 22);
+  assert.equal(kinds.size, 23);
+  assert.ok(kinds.has('countersign_lapsed'));
 });
 
 test('the chain verifies: every hash link, signature and signer role; head matches the expected head', () => {
@@ -70,8 +71,11 @@ test('negative controls: deliberately wrong formulas do NOT match', () => {
     const S2 = { ...S, formula: f(S.formula) };
     assert.ok(compare(rc.compute(S2, X.as_of)).bad.length > 0, `${name} should produce mismatches`);
   }
-  // as_of a year later: decay moves the scores.
-  assert.ok(compare(rc.compute(S, '2027-03-01T00:00:00Z')).bad.length > 0, 'a different as_of should move scores');
+  // A much later as_of moves the scores. (Halving decay is shift-invariant: moving as_of by
+  // a year scales every weight by about the same factor, so the one-decimal scores of this
+  // sample barely move. Past the end of the decay table every job weighs the same, which
+  // changes the mix; 2031 puts every sample job there.)
+  assert.ok(compare(rc.compute(S, '2031-03-01T00:00:00Z')).bad.length > 0, 'a different as_of should move scores');
 });
 
 test('negative controls: tampering is detected', () => {

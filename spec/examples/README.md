@@ -11,7 +11,7 @@ verifies with the sample keys, and every entry is a line of the sample chain.
 
 | Files | Object | Schema |
 |---|---|---|
-| `entry-<kind>.json` (22) | one entry of each kind | `schemas/entry.schema.json` |
+| `entry-<kind>.json` (23) | one entry of each kind | `schemas/entry.schema.json` |
 | `write-request-receipt.json`, `write-request-countersign.json` | write requests with private context | `schemas/write-request.schema.json` |
 | `source-request.json` | a pre-signed source registration | `schemas/source-request.schema.json` |
 | `presentation.json`, `verify-request.json` | proof before the job | `schemas/presentation.schema.json`, `schemas/verify-request.schema.json` |

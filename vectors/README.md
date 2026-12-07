@@ -7,13 +7,14 @@ behind every signature are derived from public seeds; they protect nothing.
 | File | What it is | Made by |
 |---|---|---|
 | `test-vectors.json` | Canonical JSON, signing messages, signatures, key id, a three-entry chain, and a `schore-key/v1` key file with must-refuse variants (spec 08 §2) | `generate.mjs` |
-| `sample-ledger.ndjson` | A deterministic chain of 895 entries using all 22 entry kinds and every counting rule (spec 08 §3) | `generate-sample-ledger.mjs` |
+| `sample-ledger.ndjson` | A deterministic chain of 899 entries using all 23 entry kinds and every counting rule (spec 08 §3), including a countersign window that lapses and a countersign just inside its window | `generate-sample-ledger.mjs` |
 | `sample-ledger-expected.json` | Figures for that chain at `as_of = 2026-03-01T00:00:00Z`: tool cards, Agent Track Records, sources, 28 check responses, a release check | the reference ledger implementation (see below) |
 
 ## Regenerating
 
 ```
 node vectors/generate-sample-ledger.mjs > vectors/sample-ledger.ndjson
+node reference/js/replay.mjs --write-expected vectors/sample-ledger-expected.json
 node vectors/generate-sample-ledger.mjs --examples vectors/sample-ledger-expected.json spec/examples
 ```
 
@@ -24,9 +25,10 @@ do that only on purpose, and explain the change.
 
 ## Where the expected figures come from
 
-`sample-ledger-expected.json` was computed by the reference ledger's own server code,
-replaying `sample-ledger.ndjson` entry by entry. That code is not in this repository.
-The figures are reproduced here by code that shares nothing with it:
+`sample-ledger-expected.json` is computed by the reference ledger's own protocol code,
+`reference/js/core` (the second regeneration step above), replaying
+`sample-ledger.ndjson` entry by entry. The figures are reproduced by code that shares
+nothing with it:
 `tools/recompute/recompute.mjs` (Node) and `reference/python/scores.py` (Python). The
 evidence that the rules in `spec/04-scoring.md` are implementable is that agreement.
 

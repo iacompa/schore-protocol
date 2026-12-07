@@ -15,15 +15,21 @@ import { createHash, sign } from 'node:crypto';
 const real = readFileSync(new URL('../vectors/sample-ledger.ndjson', import.meta.url), 'utf8');
 const lines = real.split('\n').filter(Boolean).map((l) => JSON.parse(l));
 /**
- * A fully valid chain with a different history, as an operator holding its own key could
- * produce: one recorded_at changed (it is hashed but not signed), every later hash
- * recomputed, and every checkpoint re-signed with the (sample) operator key.
+ * A chain with a different history, as an operator holding only its own key could produce:
+ * one recorded_at changed (it is hashed but not signed), every later hash recomputed, and
+ * every checkpoint re-signed with the (sample) operator key.
+ * It stays fully valid only if no later agent- or source-signed body names an entry whose
+ * hash changed: the last receipt (still awaiting countersign, moved by one second) is such
+ * an entry. Rewriting an early entry leaves later countersigns pointing at hashes that no
+ * longer exist; replay then finds receipts never countersigned and lapses missing.
  */
-function rewritten(atSeq) {
+const lastReceipt = lines.filter((e) => e.kind === 'receipt').pop();
+const oneSecondLater = (t) => new Date(Date.parse(t) + 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+function rewritten(atSeq = lastReceipt.seq, to = oneSecondLater(lastReceipt.recorded_at)) {
   const op = sampleKey('operator');
   let prev = '0'.repeat(64);
   return lines.map((e) => {
-    const x = { ...e, recorded_at: e.seq === atSeq ? '2025-01-01T00:00:01Z' : e.recorded_at, prev_hash: prev };
+    const x = { ...e, recorded_at: e.seq === atSeq ? to : e.recorded_at, prev_hash: prev };
     if (x.kind === 'checkpoint') {
       x.body = { ...x.body, head_hash: prev };
       x.signatures = [{ role: 'operator', key: op.pub, sig: sign(null, signingMessage('checkpoint', x.body), op.key).toString('base64url') }];
@@ -34,7 +40,7 @@ function rewritten(atSeq) {
   }).join('\n') + '\n';
 }
 let serve = 'real', L;
-const text = () => (serve === 'real' ? real : serve === 'truncated' ? real.split('\n').slice(0, 40).join('\n') + '\n' : serve === 'damaged' ? real.replace('"outcome":"completed"', '"outcome":"blocked"') : rewritten(5));
+const text = () => (serve === 'real' ? real : serve === 'truncated' ? real.split('\n').slice(0, 40).join('\n') + '\n' : serve === 'damaged' ? real.replace('"outcome":"completed"', '"outcome":"blocked"') : rewritten());
 before(async () => { L = await startStubLedger({ exportText: text }); });
 after(() => L.close());
 const dir = mkdtempSync(join(tmpdir(), 'schore-witness-'));
@@ -52,9 +58,12 @@ test('first sight, then the same chain again, are consistent', async () => {
 });
 
 test('a rewritten history is caught, even though every signature in it is valid', async () => {
-  const forged = rewritten(5);
-  // The forged chain passes every internal check: links, signatures, signer roles, checkpoints.
-  assert.equal(verifyExport(forged).ok, true);
+  const forged = rewritten();
+  // The forged chain passes every internal check: links, signatures, signer roles,
+  // checkpoints and operator follow-ups.
+  assert.deepEqual(verifyExport(forged).problems, []);
+  // An early rewrite strands every later reference, which replay alone already catches.
+  assert.ok(verifyExport(rewritten(5, '2025-01-01T00:00:01Z')).problems.some((p) => /missing follow-up countersign_lapsed/.test(p)));
   assert.notEqual(forged, real);
   serve = 'rewritten';
   const o = await observe(dir, L.base);
