@@ -16,17 +16,23 @@ listed, scored, disputed and recalled under exactly the same rules as everyone e
   (spec 07 §1 item 2a).
 - No rule in the specification names or exempts a particular tool, source, agent or
   operator.
-- Scoring parameters change only through a new formula version, published here with its
-  measured effect before it is appended to the chain.
+- Rankings are never for sale.
+- Scores are never pay-to-improve.
+- Scoring-formula changes are always public and versioned: a change to a parameter or to
+  the arithmetic is a new formula version, published here with its measured effect
+  before it is appended to the chain (`spec/10-governance-and-versioning.md` §3).
+  Nobody, including the maintainers, moves the goalposts quietly.
 - Anyone may implement the protocol and run a ledger; the specification does not depend
   on the reference ledger.
 
 ## How decisions are made
 
-1. Proposals are made in public, as issues or pull requests.
-2. Maintainers review against `CONTRIBUTING.md` and `spec/10-governance-and-versioning.md`.
-   A normative change is merged only with passing tests, updated vectors where needed,
-   and an entry in `CHANGELOG.md`.
+1. Anyone proposes a change in public, as an issue or pull request on this repository
+   (`CONTRIBUTING.md`, `spec/10-governance-and-versioning.md` §2).
+2. The maintainers, IA COMPA LLC, decide whether a proposal is merged. They review
+   against `CONTRIBUTING.md` and `spec/10-governance-and-versioning.md`. A normative
+   change is merged only with passing tests, updated vectors where needed, and an entry
+   in `CHANGELOG.md`.
 3. Maintainers state the reason for every rejected normative proposal in the proposal's
    thread.
 4. While the specification is a draft, maintainers may change it in place; each change

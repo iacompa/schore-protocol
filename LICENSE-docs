@@ -7,9 +7,11 @@ Attribution 4.0 International License:
 
   - everything under spec/ (the specification text and its examples)
   - everything under paper/
+  - everything under examples/ (SAMPLE event mappings for tool makers)
   - the Markdown documentation files in the repository root and in other folders
-    (README.md, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md, CHANGELOG.md,
-    CODE_OF_CONDUCT.md and the README.md files of kit/, vectors/ and reference/python/)
+    (README.md, COMPATIBLE.md, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md,
+    CHANGELOG.md, CODE_OF_CONDUCT.md and the README.md files of kit/, vectors/,
+    reference/, tools/conformance/ and their subfolders)
 
 You are free to share (copy and redistribute the material in any medium or format)
 and adapt (remix, transform, and build upon the material) for any purpose, even

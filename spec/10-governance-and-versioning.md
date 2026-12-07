@@ -15,6 +15,18 @@ Status: draft, normative. Keywords as in 00 §1. The process for contributors is
 4. Additive changes that old verifiers can ignore safely (a new optional read endpoint, a
    new SHOULD) are minor versions of this text. New fields in a body are not additive,
    because bodies are closed (02 §1.3); they need a new body version (`"v": 2`).
+5. **Stability.** This item restates items 2 to 4 for implementers; it adds no rule.
+   - Within protocol version `v1`, this text may gain: editorial fixes; clarifications
+     that do not change what any implementation must do; new non-normative examples and
+     SAMPLE data; new SHOULDs; new optional read endpoints (item 4).
+   - Within `v1`, none of these change: the signing message (02 §2), the entry hash
+     (02 §1), canonical JSON (02 §4), key ids (01 §2), the key-file format (01 §5), the
+     meaning of an existing field, the field list of an existing body version (bodies
+     are closed, 02 §1.3), or any rule whose change would make a previously valid entry
+     invalid. Changing any of them is a new protocol version (item 3).
+   - While this text is a draft (item 2), its rules can still change in place; every
+     such change is listed in `CHANGELOG.md`. `GOVERNANCE.md` states that from the first
+     non-draft release, a breaking change requires a new protocol version.
 
 ## 2. Proposing a change
 
