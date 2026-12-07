@@ -169,10 +169,12 @@ claim says the receipt is right but a party failed. Bodies are in 02 §9.5.
    parties' records under every formula version. Under formula v3 they enter the arithmetic as in
    04 §12: an open claim weighs by the claimant's credibility, an upheld claim in full, a claim
    not upheld not at all. The receipt itself never changes.
-5. **Open owner decisions.** Whether a claim panel should be drawn by the public seeded rule of
-   §3 instead of assembled by the operator, and whether a panel's upheld result should itself be
-   weighed by the claimant's credibility, are open. Until they are decided the rules above are
-   the draft.
+5. **Owner decisions (2026-12-07).** (a) A claim panel must be drawn by the public seeded rule of
+   §3 before any ledger records claims; no operator-assembled panels once claims exist. Item 3's
+   operator-assembled panel is the draft until that rule is specified for claims and built.
+   (b) An upheld claim weighs in full, not by the claimant's credibility (item 4 as written).
+   (c) A claim unresolved 30 days after it is filed closes as unresolved: it counts as neither
+   upheld nor not upheld for credibility, and the receipt stands. (a) and (c) are not built yet.
 
 ## Rationale (non-normative)
 
