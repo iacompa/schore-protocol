@@ -2,10 +2,10 @@
   "schema": "job_lapsed",
   "why": "a field the body does not list",
   "body": {
-    "agent": "sc1zblkrv6pvbyp5r76yc4mv5sfty",
-    "at": "2026-06-07T09:52:00Z",
+    "agent": "sc1tmqom7m3orrxqkh3hztrrifefo",
+    "at": "2026-05-29T08:00:35Z",
     "complete_days": 2,
-    "start": "025e6c6ea54b8810d969c5864378cd3025f1d06daa56b1076f585d844f157fce",
+    "start": "d84832900c8da3111082569c0885c61b02aabd2810808efeaad06b90686ae7cd",
     "v": 1,
     "reason": "x"
   }

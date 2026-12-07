@@ -45,11 +45,11 @@
     "v": 1,
     "version": 2
   },
-  "entry_hash": "28f5113d7f1b0c00cd5b301546df289befa227c7e65354034b8b6a943b4dada6",
+  "entry_hash": "adbae13e0ead401318479de7e3a5f92d1a8c9c4428950a5ebf4da0b9092194cb",
   "kind": "acceptance_policy",
-  "prev_hash": "10bb657711ae6c64d2c628ba0603147ebf6a32b5608c76d33f2186a77a1d2450",
+  "prev_hash": "64d93547d32f4ab6b1cac30f857524fcccb79eaf989adbd4df6e5c879a2ad15a",
   "recorded_at": "2026-08-27T09:02:54Z",
-  "seq": 1567,
+  "seq": 1631,
   "signatures": [
     {
       "key": "zWhjUgKcCAPB-Qk51O74qTIn-iGMor8Ye7RofOY9bHc",

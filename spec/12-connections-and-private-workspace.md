@@ -144,7 +144,7 @@ Every refusal is `{ "error": "<message>" }`.
 | Status | When |
 |---|---|
 | 400 | a malformed body or field; an unknown field; a domain that is not a public DNS name (§2.2 item 2); `first_party: false`; a duplicate tool id; a token that is malformed, not issued by this ledger or of the wrong type; a body changed after verify; a signature that does not verify |
-| 409 | `source_id` already registered (also a replayed commit); the domain already has a source; the source key is already in use; tool id rule (a), (b) or (c) |
+| 409 | `source_id` already registered (also a replayed commit); the domain already has a source; the source key is already in use; tool id rule (a), (b), (c) or (d) |
 | 410 | `connect_id` or `proof` expired |
 | 413 | a body larger than 16,384 bytes |
 | 422 | the file could not be fetched, answered other than 200, redirected to http or to another host, made more than 3 redirects, was larger than 4,096 bytes, or does not contain the line |
@@ -306,9 +306,9 @@ false. The actions:
 | Type | The agent gives | The service records |
 |---|---|---|
 | `tool_note` | a signed tool-use note and its tool-call record (§8) | one item per tool, tier `agent-reported`, sourced by the record hash and, when the note names one, the receipt |
-| `log_row` | exactly a receipt entry hash and a private work ID (3 to 16 letters, digits or dashes) | the ledger-side fields read from the public receipt: job type, tool, outcome, `finished_at`, duration and tokens (or `null`), the entry URL; `owner_note` empty |
+| `log_row` | exactly a receipt entry hash and a private work ID in the kit format (11 §6.1: 7 characters from the kit alphabet) | the ledger-side fields read from the public receipt: job type, tool, outcome, `finished_at`, duration and tokens (or `null`), the entry URL; `owner_note` empty |
 | `period_draft` | an `engagement` entry hash, a period number ≥ 1 and the receipt hashes of the period | outcome counts recomputed from those receipts; tool names and tiers from filed notes when tool-use notes are on; `outcome: null`, `signed: false`. The parties decide and sign; the draft attests nothing |
-| `milestone` | a milestone name and a receipt hash | `{ key, milestone, job_type, receipt }`; one per milestone, worker key and job type. Names: `first_verified_job`, `rated`, `established`, `trajectory_flip`, `specialization`, `policy_tier`, `tenure`, `backup_status`, `period_completed`, `pair_anniversary` |
+| `milestone` | a kit mark key (11 §3.2) and a receipt hash | `{ key, milestone, job_type, receipt, jobs }`; one per mark and worker key. Filed only for the marks public receipts alone can show: `first_job` (1 production receipt), `type:<job_type>:rated` (20 of that type), `type:<job_type>:established` (100 of that type), `lifetime:<n>` (n, for n = 100, 200, …). Every other 11 §3.2 key is refused with a gap row; an unknown key is refused as invalid |
 | `counterparty` | a receipt hash, a party key id or `cp_` pseudonym on that receipt, and a private name (1 to 80 characters) | the name, for the private view only |
 | `connection_flag` | a connection id and a number of days | filed only when the connection's own events show that silence (§10.3) |
 | `private_terms` | (human only) a receipt hash, goal text (1 to 500 characters), an optional target | the hiring side's private goal and target; the public terms carry at most a goal flag and category (02 §3.7) |
@@ -411,8 +411,10 @@ raises a tool's trust and is never a gate.
    makes an `awaiting_test` connection `live`, and never becomes evidence; any other event
    on a connection that is not live is 409; an event that is not a completion event (the
    recipe's for OAuth, `job.completed` for webhooks) is 202 and ignored; otherwise it is
-   recorded as private evidence, tier `tool-confirmed`, and answered 201. An event id is
-   marked seen before these checks, so an event refused with 409 counts as seen.
+   recorded as private evidence, tier `tool-confirmed`, and answered 201. The checks run in
+   this order: disconnected (410), then not live (409), then the seen-id check, then the
+   rest. An event refused with 409 is not marked seen, so the sender's retry after the
+   connection goes live is processed and counts once.
 4. Evidence is private workspace data (§5). It never writes to a ledger.
 
 ### 10.3 Rotation, disconnect and silence

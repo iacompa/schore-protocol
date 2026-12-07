@@ -5,19 +5,19 @@
     "claim": "lapse_not_agent_fault",
     "evidence_ref": "sample-v2-evidence-1",
     "proposed_outcome": null,
-    "target": "0518ce8144ca37f1304c68bc931819a9973d4406440fd1ca5ee88633b6053850",
+    "target": "3332d511d89273542a24f7accb4a9fcb230a9ff0fd3232509474c74862e92993",
     "v": 1
   },
-  "entry_hash": "050ee7b5f1a2ea39434908873fa37034b36d56139152ef07ec20e06950500e1b",
+  "entry_hash": "db88dfe42cd698200b29f103928cf08c6fda699d56ca2632e07b2b35f7cea940",
   "kind": "dispute_opened",
-  "prev_hash": "8ac4827d904b057494e1fb7695f35ead5c315f8e1a48d230b611b9fa8c30baa1",
+  "prev_hash": "f47a4ad61ff5fad1e1ed95a56e4606bc0e93bea643805542b823c5d0af6dbb6e",
   "recorded_at": "2026-08-26T09:01:40Z",
-  "seq": 1549,
+  "seq": 1613,
   "signatures": [
     {
       "key": "D6NWI2JcY8DHm2JdwkRK9B0UawFtn1dz1M2i9Xg_yss",
       "role": "agent",
-      "sig": "HeXWOZcPohiFnFoMscJd1fBAbfvHi7rDCf6VmB84GYkbsIgAugP5mBqD4A7Z6uoOXXXNgbWy6HsLeamlPH-VAA"
+      "sig": "kwi33WO3V9IziI0icQAbffEIN9xNdPVjB2aiNKM88no5A0OJ_Ht__rOx4deYQMGIV6QdUbUJQztEDZCwEnNqDw"
     }
   ]
 }

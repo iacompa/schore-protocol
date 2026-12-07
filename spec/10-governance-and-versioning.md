@@ -39,6 +39,17 @@ Status: draft, normative. Keywords as in 00 §1. The process for contributors is
    fails under the old rule or the new one, as appropriate.
 3. A change is accepted only when this repository's tests pass with it and the reference
    implementations agree.
+4. **Draft in place, and promotion.** A kind, body version, formula version or section
+   marked (draft) inside a normative document (for example 02 §1 "Draft in place", 04 §12)
+   is exact text that implementations can build and test against, but no running ledger
+   records or applies it. It is promoted, and loses the (draft) mark, only by one change
+   that: (a) states what is promoted; (b) is approved by the owner of the reference ledger,
+   which then appends any formula entry to the chain (§3); (c) passes this repository's
+   tests, the conformance suite and both reference implementations with the draft text
+   switched on; (d) regenerates every example and vector that the promoted text affects,
+   keeping SAMPLE labels on sample content; and (e) is listed in `CHANGELOG.md`. Until
+   then, a (draft) rule can change in place like any draft rule (§1 item 2). A draft that
+   is dropped is removed in one change listed the same way.
 
 ## 3. Formula versions
 

@@ -219,7 +219,8 @@ The one notification that is not a milestone. Its purpose is that nobody earns a
    leading `'`, so spreadsheet software does not run it.
 4. At a job close, or with a milestone note, the agent MAY ask once: "Want me to add this
    one to your log?" The kit asks at most once per receipt and once per milestone note.
-5. No Schore service hosts or reads the log.
+5. No Schore service hosts or reads the kit's log file. (A party MAY keep a log row in its
+   own private workspace, spec 12 §7.3; that row uses the same work-ID format, §6.1.)
 
 ## 7. Tool-use notes
 

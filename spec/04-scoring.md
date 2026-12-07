@@ -456,8 +456,8 @@ For the jobs of one window:
    did not sign. A counterparty pseudonym is never part of a ring; it rests on the honesty of
    the registered source, which is approved and audited (02 §9.1 item 4).
 6. **Limit.** Only two-party rings are detected (X works for C and C works for X, over
-   lineages). A ring of three or more parties (X for C, C for D, D for X) is not detected
-   by this rule and is out of scope for this version.
+   lineages). Rings of three or more parties (X for C, C for D, D for X) are not detected
+   yet: this rule does not see them, and they are out of scope for this version.
 
 ## 11. Acceptance policy check
 
