@@ -5,13 +5,26 @@ No value describes a real agent, tool, repository, person or job.
 
 Each JSON file takes one platform webhook event and shows:
 
-- `fields_used`: the event fields a source reads, and the receipt field each becomes;
+- `event_selectors`: the fields that only tell a source which event it received (GitHub
+  `action`, GitLab `object_kind`); they choose the mapping and are not copied into a
+  receipt;
+- `fields_used`: the event fields a source reads, and the receipt field each becomes.
+  This is a whitelist: **every event field not listed in `fields_used` is dropped**,
+  including fields this file does not mention and fields a platform adds later;
 - `fields_from_the_source`: receipt fields the event does not carry, which the source
   must take from its own records;
-- `fields_dropped`: event fields that never enter a receipt, and the class of
-  spec 02 §7.1 that rules them out;
-- `samples`: a SAMPLE event (every dropped value is the string `SAMPLE-DROPPED`) and
-  the receipt body a source would sign for it.
+- `fields_dropped`: event fields that are dropped for a reason worth stating, and the
+  class of spec 02 §7.1 that rules them out. The list names the dangerous fields; it
+  does not limit the whitelist above. A path with `[]` means every element of an array
+  (`builds[].user`); a path that names an object drops all of it
+  (`object_attributes.variables`, whose CI variables can hold credentials);
+- `samples`: a SAMPLE event and the receipt body a source would sign for it. A sample
+  event shows only the fields this file names; every dropped value is the string
+  `SAMPLE-DROPPED`.
+
+`tests/event-mappings.test.mjs` holds the whitelist: every field of a sample event must
+be a selector, used or dropped, and a receipt value that matches the value of any event
+field outside `fields_used` fails the test.
 
 | File | Platform event |
 |---|---|

@@ -12,7 +12,7 @@ import { sampleKey } from '../../vectors/generate-sample-ledger.mjs';
 const SAMPLE_EXPORT = new URL('../../vectors/sample-ledger.ndjson', import.meta.url);
 const EXPECTED = JSON.parse(readFileSync(new URL('../../vectors/sample-ledger-expected.json', import.meta.url), 'utf8'));
 
-export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_EXPORT, 'utf8') } = {}) {
+export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_EXPORT, 'utf8'), port = 0 } = {}) {
   const ids = new Map(); // key id -> {pub, recovery, label, type, status}
   const receipts = new Map(); // hash -> {agent, countersigned}
   const requests = []; // raw request bodies (for key-material checks)
@@ -97,7 +97,7 @@ export async function startStubLedger({ exportText = () => readFileSync(SAMPLE_E
     }
     send(404, { error: 'not found' });
   });
-  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  await new Promise((ok, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', ok); });
   const base = `http://127.0.0.1:${server.address().port}`;
   return { base, ids, receipts, requests, source, close: () => new Promise((ok) => server.close(ok)) };
 }

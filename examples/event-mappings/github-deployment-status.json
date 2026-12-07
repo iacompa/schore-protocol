@@ -1,6 +1,9 @@
 {
   "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
   "platform_event": "GitHub webhook deployment_status, action created",
+  "event_selectors": [
+    "action"
+  ],
   "fields_used": {
     "deployment_status.state": "success -> completed, failure or error -> blocked (candidate); pending, queued, in_progress produce no receipt yet",
     "deployment_status.created_at": "finished_at"

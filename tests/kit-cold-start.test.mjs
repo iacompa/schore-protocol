@@ -80,6 +80,7 @@ test('(b) countersign: the Python kit opens the JS kit\'s key file and the stub 
 });
 
 test('(b) automatic countersign, both kits: a match is signed, a mismatch writes nothing and says why', { skip }, async () => {
+  const shapes = [];
   for (const kit of [jsKit, pyKit]) {
     const h = await fileReceipt({ outcome: 'blocked' });
     const miss = await kit('countersign', h, '--auto', '--expect-tool', 'sample-booking', '--expect-outcome', 'completed');
@@ -91,7 +92,11 @@ test('(b) automatic countersign, both kits: a match is signed, a mismatch writes
     const ok = JSON.parse((await kit('countersign', h, '--auto', '--expect-tool', 'sample-booking', '--expect-outcome', 'blocked')).out);
     assert.equal(ok.countersigned, true);
     assert.equal(L.receipts.get(h).countersigned, true);
+    shapes.push({ miss: m, ok: { ...ok, entry_hash: typeof ok.entry_hash, seq: typeof ok.seq } });
   }
+  // The two kits return the same shape: same keys, no key set to null where the other leaves it out.
+  assert.deepEqual(shapes[1], shapes[0]);
+  console.log(`[evidence] auto countersign, JS and Python: same result shape ${JSON.stringify(shapes[0])}`);
 });
 
 test('no request the kits sent carries key material', { skip }, () => {

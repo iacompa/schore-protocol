@@ -9,36 +9,49 @@ Stability: what may and may not change within protocol version `v1` is stated in
 
 ### 2026-12-07: conformance runner, compatibility criteria, Python kit, event mappings
 
-No normative rule changed; no vector, schema or sample-ledger byte changed.
+One wording change in normative text, which the owner must confirm while spec prose
+changes are paused: spec 10 §1 item 5 (below). No vector, schema or sample-ledger byte
+changed.
 
-- **Stability note** (spec 10 §1 item 5). Restates §1 items 2–4: what may change within
-  `v1` and what may not, and that a draft can still change in place.
+- **Stability** (spec 10 §1 item 5). Restates §1 items 2–4: what may change within `v1`
+  and what may not, and that a draft can still change in place. It also fixes, within
+  `v1`, the key-file format (01 §5) and the derivation of key ids (01 §2), which items
+  2–4 do not name.
 - **Governance** (`GOVERNANCE.md`). Names the maintainers (IA COMPA LLC) as the ones who
   decide; states that rankings are never for sale, scores are never pay-to-improve, and
   formula changes are always public and versioned.
 - **Conformance runner** (`tools/conformance/run.mjs`, `npm run conformance`). Runs the
   checks of spec 08 in one command with PASS/FAIL and a non-zero exit on failure. By
   default it checks the reference implementations of all five classes; with
-  `--vectors`, `--verifier` and `--scorer` it checks another implementation's Verifier
-  and Scorer through command contracts (`tools/conformance/README.md`, with GitHub
-  Actions and GitLab CI snippets). The Scorer check compares 83 values of the expected
-  file and reports the 1,481 it does not compare. Tests: `tests/conformance.test.mjs`,
-  with deliberately broken stand-ins that must fail.
+  `--vectors`, `--verifier` and `--scorer` it checks another implementation through
+  command contracts (`tools/conformance/README.md`, with GitHub Actions and GitLab CI
+  snippets). Every run also generates fresh inputs (`tools/conformance/fresh.mjs`): a
+  throwaway key with freshly signed items and a chain, a small freshly keyed ledger with
+  tampered copies, and random `as_of` times, with answers computed live by
+  `tools/recompute`, so answers cannot be looked up in this repository. The Scorer check
+  is partial: it compares a subset of the expected file's values, prints how many it
+  compared and did not (counted in code, each leaf once), and is not a conformance
+  result. A `--timeout` that is not a whole number of seconds is a usage error (exit 2).
+  Tests: `tests/conformance.test.mjs`, with deliberately broken stand-ins that must
+  fail, including an independent reviewer's lookup cheats.
 - **`COMPATIBLE.md`**: what an implementation must pass to call itself
-  Schore-compatible, how a claim names its class and text version, and what does not
-  count.
+  Schore-compatible (today only as a Verifier), how a claim names its class and text
+  version, what a Verifier pass cannot distinguish, and what does not count.
 - **Agent kit.** `kit/schore.mjs check <tool> <job_type>` (and `check()`): the check
   call in one command. New Python kit `kit/python/schore_kit.py` (standard library
-  only): `check`, `countersign`, `auto_countersign`, opening the JS kit's key file.
-  JSDoc-typed example `kit/examples/quickstart.mjs`. Cold-start section in
-  `kit/README.md`. Tests: `tests/kit-cold-start.test.mjs`,
+  only): `check`, `countersign`, `auto_countersign` (same result shape as the JS kit),
+  opening the JS kit's key file. JSDoc-typed example `kit/examples/quickstart.mjs`.
+  Cold-start section in `kit/README.md`, runnable as written against a local stub
+  ledger (`tools/stub-ledger/stub.mjs`, SAMPLE data, not a conforming ledger). Tests:
+  `tests/kit-cold-start.test.mjs`, `tests/kit-readme.test.mjs`,
   `kit/python/test_schore_kit.py`.
 - **Event mappings** (`examples/event-mappings/`, SAMPLE). GitHub and GitLab CI, merge
-  and deployment events mapped to receipt fields, with the fields dropped and why. No
-  v1 job type or profile fits this work; the README says so and a test checks it.
+  and deployment events mapped to receipt fields. `fields_used` is a whitelist: every
+  other event field is dropped, among them GitLab CI variables and job users; a test
+  fails if a receipt value comes from a field outside it. No v1 job type or profile
+  fits this work; the README says so and a test checks it.
 - **Spec structure test** (`tests/spec-structure.test.mjs`): every spec document has
-  numbered sections in order, and every `NN §x.y` reference resolves (376 references
-  before this change and 437 after, 0 broken both times).
+  numbered sections in order, and every `NN §x.y` reference resolves.
 - Licence: `LICENSE-docs` names `examples/` and `COMPATIBLE.md` explicitly.
 
 ### 2026-12-07: job terms, a window the parties choose, first-party label

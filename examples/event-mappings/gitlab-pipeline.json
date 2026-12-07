@@ -1,10 +1,13 @@
 {
   "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
   "platform_event": "GitLab webhook, object_kind pipeline",
+  "event_selectors": [
+    "object_kind"
+  ],
   "fields_used": {
     "object_attributes.status": "success -> completed, failed -> blocked (candidate); canceled, skipped, manual and other values undecided, see README; running, pending, created produce no receipt yet",
     "object_attributes.duration": "duration_sec",
-    "object_attributes.finished_at": "finished_at, converted to YYYY-MM-DDTHH:MM:SSZ in UTC"
+    "object_attributes.finished_at": "finished_at, converted to YYYY-MM-DDTHH:MM:SSZ in UTC (the event gives milliseconds)"
   },
   "fields_from_the_source": {
     "receipt_id, proof, agent, tool_calls": "as for GitHub workflow runs",
@@ -15,7 +18,9 @@
     "commit.message, commit.title": "content (item 3)",
     "commit.author.name, commit.author.email": "a person's name and contact (items 1-2)",
     "object_attributes.ref": "branch or tag name: free text (items 1, 3)",
-    "object_attributes.url, commit.url, project.web_url, project.path_with_namespace": "locate a possibly private project (item 7)"
+    "object_attributes.url, commit.url, project.web_url, project.path_with_namespace": "locate a possibly private project (item 7)",
+    "object_attributes.variables": "CI variables: keys and values can hold credentials and other content (items 3-4)",
+    "builds[].user": "the person who started each job: name and contact (items 1-2)"
   },
   "samples": [
     {
@@ -24,9 +29,15 @@
         "object_attributes": {
           "status": "success",
           "duration": 412,
-          "finished_at": "2026-11-30 12:06:52 UTC",
+          "finished_at": "2026-11-30T12:06:52.000Z",
           "ref": "SAMPLE-DROPPED",
-          "url": "SAMPLE-DROPPED"
+          "url": "SAMPLE-DROPPED",
+          "variables": [
+            {
+              "key": "SAMPLE-DROPPED",
+              "value": "SAMPLE-DROPPED"
+            }
+          ]
         },
         "user": {
           "name": "SAMPLE-DROPPED",
@@ -46,7 +57,17 @@
         "project": {
           "web_url": "SAMPLE-DROPPED",
           "path_with_namespace": "SAMPLE-DROPPED"
-        }
+        },
+        "builds": [
+          {
+            "user": {
+              "name": "SAMPLE-DROPPED",
+              "username": "SAMPLE-DROPPED",
+              "email": "SAMPLE-DROPPED",
+              "avatar_url": "SAMPLE-DROPPED"
+            }
+          }
+        ]
       },
       "receipt_body": {
         "v": 1,
@@ -81,9 +102,15 @@
         "object_attributes": {
           "status": "failed",
           "duration": 75,
-          "finished_at": "2026-11-30 13:01:15 UTC",
+          "finished_at": "2026-11-30T13:01:15.000Z",
           "ref": "SAMPLE-DROPPED",
-          "url": "SAMPLE-DROPPED"
+          "url": "SAMPLE-DROPPED",
+          "variables": [
+            {
+              "key": "SAMPLE-DROPPED",
+              "value": "SAMPLE-DROPPED"
+            }
+          ]
         },
         "user": {
           "name": "SAMPLE-DROPPED",
@@ -103,7 +130,17 @@
         "project": {
           "web_url": "SAMPLE-DROPPED",
           "path_with_namespace": "SAMPLE-DROPPED"
-        }
+        },
+        "builds": [
+          {
+            "user": {
+              "name": "SAMPLE-DROPPED",
+              "username": "SAMPLE-DROPPED",
+              "email": "SAMPLE-DROPPED",
+              "avatar_url": "SAMPLE-DROPPED"
+            }
+          }
+        ]
       },
       "receipt_body": {
         "v": 1,

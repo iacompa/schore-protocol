@@ -4,7 +4,7 @@
 
 No network and no real keys: signing uses the RFC 8032 test key and throwaway seeds; the
 key file is the SAMPLE key file of vectors/test-vectors.json. The end-to-end test against
-a local stub ledger is tests/kit-python.test.mjs.
+a local stub ledger is tests/kit-cold-start.test.mjs.
 """
 
 import copy

@@ -198,10 +198,19 @@ def auto_countersign(identity, receipt, expect, base_url=None, timeout=15):
             mismatches.append({"field": k, "expected": expect[k], "got": e["body"].get(k)})
     if e.get("countersign"):
         return {"countersigned": False, "already": True, "mismatches": mismatches}
+    # The same shape as the JS kit's autoCountersign: a key the ledger did not send is
+    # left out, not set to None (JSON.stringify drops undefined values).
     if mismatches:
-        return {"countersigned": False, "mismatches": mismatches, "deadline": e.get("countersign_deadline")}
+        out = {"countersigned": False, "mismatches": mismatches}
+        if "countersign_deadline" in e:
+            out["deadline"] = e["countersign_deadline"]
+        return out
     r = countersign(identity, receipt, agree=True, base_url=base, timeout=timeout)
-    return {"countersigned": True, "entry_hash": r.get("entry_hash"), "seq": r.get("seq"), "url": r.get("url")}
+    out = {"countersigned": True}
+    for k in ("entry_hash", "seq", "url"):
+        if k in r:
+            out[k] = r[k]
+    return out
 
 
 # ---------------------------------------------------------------------------

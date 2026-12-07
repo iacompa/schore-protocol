@@ -15,7 +15,9 @@ Status: draft, normative. Keywords as in 00 §1. The process for contributors is
 4. Additive changes that old verifiers can ignore safely (a new optional read endpoint, a
    new SHOULD) are minor versions of this text. New fields in a body are not additive,
    because bodies are closed (02 §1.3); they need a new body version (`"v": 2`).
-5. **Stability.** This item restates items 2 to 4 for implementers; it adds no rule.
+5. **Stability.** This item restates items 2 to 4 for implementers, and also fixes,
+   within `v1`, two things items 2 to 4 do not name: the key-file format (01 §5) and
+   the derivation of key ids (01 §2).
    - Within protocol version `v1`, this text may gain: editorial fixes; clarifications
      that do not change what any implementation must do; new non-normative examples and
      SAMPLE data; new SHOULDs; new optional read endpoints (item 4).

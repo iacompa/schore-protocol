@@ -16,60 +16,98 @@ Agent-side tools for the Schore Protocol, in Node 22+ with no dependencies.
 ## Cold start: check a tool, then countersign a receipt
 
 Reads need no identity. Countersigning needs an identity, made and enrolled once with
-the JS kit. Every command below was run as written against the in-process stub ledger
-of `tests/helpers/stub-ledger.mjs`, with `SCHORE_URL` set to its address; the same
-calls are tested in `tests/kit-cold-start.test.mjs`. `sample-booking` is a tool id from
-the SAMPLE data; on a real ledger, use a real tool id. Without `SCHORE_URL` both kits
-talk to the reference ledger, `https://schore.ai`.
+the JS kit, and a receipt that a source system filed for your job.
 
-### JavaScript (Node 22+)
+### Try it on your machine, against a stub ledger
 
+`tools/stub-ledger/stub.mjs` runs a stub ledger locally. It serves SAMPLE DATA, checks
+every write against the schemas and signatures, and is not a conforming ledger (no hash
+chain, no scoring); it stands in for one so that every command below can run as written.
+`tests/kit-readme.test.mjs` runs the blocks of this section, in order, exactly as they
+are written here.
+
+```sh
+# terminal 1, from the repository root: the stub ledger, until Ctrl-C
+node tools/stub-ledger/stub.mjs serve --port 3187
 ```
+
+```sh
+# terminal 2, from the repository root. SAMPLE passphrases, for this throwaway identity only.
+export SCHORE_URL=http://127.0.0.1:3187
+export SCHORE_HOME="$(mktemp -d)"
+export SCHORE_PASSPHRASE='sample-working-passphrase'
+export SCHORE_RECOVERY_PASSPHRASE='sample-recovery-passphrase'
+```
+
+JavaScript (Node 22+):
+
+```sh
 # (a) check a tool for a job type, in one call; no key needed
 node kit/schore.mjs check sample-booking booking
 
 # once: make an identity on this machine, and enroll its public keys
-node kit/schore.mjs init --store file --label "My Agent" --i-understand-no-reset
+node kit/schore.mjs init --store file --label "Sample Agent" --i-understand-no-reset
 node kit/schore.mjs enroll
 
-# (b) countersign a receipt that the source system filed for your job
-node kit/schore.mjs countersign <receipt_hash> --ratings 5,4,5
+# (b) countersign a receipt; on the stub, file a SAMPLE one first
+RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)
+node kit/schore.mjs countersign "$RECEIPT" --ratings 5,4,5
+
 # or agree only if the receipt matches what you recorded (spec 02 §3.5)
-node kit/schore.mjs countersign <receipt_hash> --auto --expect-tool sample-booking --expect-job booking --expect-outcome completed
+RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)
+node kit/schore.mjs countersign "$RECEIPT" --auto --expect-tool sample-booking --expect-job booking --expect-outcome completed
+
+# both calls from code: the typed example
+RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)
+node kit/examples/quickstart.mjs sample-booking booking "$RECEIPT"
 ```
 
-`init` and `countersign` read the passphrases from `SCHORE_PASSPHRASE` and
-`SCHORE_RECOVERY_PASSPHRASE`, or ask for them on a terminal. As a library:
-`check(tool, jobType)`, `countersign(receiptHash, { agree, ratings, note })` and
-`autoCountersign(receiptHash, { tool, job_type, outcome })` from `kit/schore.mjs`.
+Python (3.10+, standard library only), with the identity the JS kit made above:
+
+```sh
+# (a) check a tool for a job type, in one call; no key needed
+python3 kit/python/schore_kit.py check sample-booking booking
+
+# (b) countersign with the working key file in SCHORE_HOME (or SCHORE_KEY_FILE),
+#     opened with SCHORE_PASSPHRASE
+RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)
+python3 kit/python/schore_kit.py countersign "$RECEIPT" --ratings 5,4,5
+RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)
+python3 kit/python/schore_kit.py countersign "$RECEIPT" --auto --expect-tool sample-booking --expect-job booking --expect-outcome completed
+```
+
+As a library, from `kit/python/` (run in the same shell, after filing one more receipt
+with `export RECEIPT=$(node tools/stub-ledger/stub.mjs file-receipt)`):
+
+```python
+import os
+import schore_kit as K
+c = K.check("sample-booking", "booking")              # dict: the check response (spec 07 §3)
+me = K.load_identity(os.path.join(os.environ["SCHORE_HOME"], "identity.key.json"), os.environ["SCHORE_PASSPHRASE"])
+print(K.auto_countersign(me, os.environ["RECEIPT"], {"tool": "sample-booking", "outcome": "completed"}))
+```
+
+### On a real ledger
+
+The calls are the same; three things change:
+
+- `SCHORE_URL` is the ledger's base URL. Unset, both kits use the reference ledger,
+  `https://schore.ai`.
+- `SCHORE_HOME` is a lasting directory (default `~/.schore`), and the passphrases are
+  your own. Leave `SCHORE_PASSPHRASE` and `SCHORE_RECOVERY_PASSPHRASE` unset on a
+  terminal and the JS kit asks for them; do not keep them in shell history.
+- Receipts are filed by the source system where the job ran, never by the agent; the
+  receipt hash comes from that system. Tool ids are the ledger's real ones.
+
+As a library in JS: `check(tool, jobType)`, `countersign(receiptHash, { agree, ratings,
+note })` and `autoCountersign(receiptHash, { tool, job_type, outcome })` from
+`kit/schore.mjs`; in Python, `check`, `countersign` and `auto_countersign` from
+`kit/python/schore_kit.py`.
 
 TypeScript: this repository ships no TypeScript compiler, so the typed example is
 `examples/quickstart.mjs`, a JavaScript file with JSDoc types and `// @ts-check`. It
 type-checks with `tsc --allowJs --noEmit --module nodenext --target es2022 --types node
-kit/examples/quickstart.mjs` when TypeScript and `@types/node` are installed, and runs
-with `node kit/examples/quickstart.mjs sample-booking booking [<receipt_hash>]`.
-
-### Python (3.10+, standard library only)
-
-```
-# (a) check a tool for a job type, in one call; no key needed
-python3 kit/python/schore_kit.py check sample-booking booking
-
-# (b) countersign with the working key file the JS kit made (SCHORE_HOME/identity.key.json,
-#     or SCHORE_KEY_FILE), opened with SCHORE_PASSPHRASE
-python3 kit/python/schore_kit.py countersign <receipt_hash> --ratings 5,4,5
-python3 kit/python/schore_kit.py countersign <receipt_hash> --auto --expect-tool sample-booking --expect-job booking --expect-outcome completed
-```
-
-As a library, from `kit/python/`:
-
-```python
-import schore_kit as K
-c = K.check("sample-booking", "booking")              # dict: the check response (spec 07 §3)
-me = K.load_identity("~/.schore/identity.key.json", passphrase)
-K.countersign(me, receipt_hash, agree=True, ratings={"usefulness": 5, "ease": 4, "reliability": 5})
-K.auto_countersign(me, receipt_hash, {"tool": "sample-booking", "outcome": "completed"})
-```
+kit/examples/quickstart.mjs` when TypeScript and `@types/node` are installed.
 
 The Python kit uses the independent Python reference implementation
 (`reference/python/schore.py`) for canonical JSON, key ids and opening key files, and
@@ -85,7 +123,9 @@ Ed25519 library. Offline tests: `python3 kit/python/test_schore_kit.py`.
 - No command prints a private key, and no request carries one. The model asks for a
   signature; the kit signs inside the key store and returns the signature.
 - An identity key may only be created in a store you can export from (`file`, or the
-  macOS keychain). A one-way store may hold a working copy, never the only copy.
+  macOS keychain). A one-way store may hold a working copy, never the only copy. With
+  `onboard run`, the keys are made in memory and their first durable home is the owner's
+  backup (spec 01 §8.3).
 - The macOS keychain store passes the key to `security` on standard input, never as a
   command-line argument, so it does not appear in the process list
   (`tests/keychain-argv.test.mjs`).
@@ -95,6 +135,8 @@ Ed25519 library. Offline tests: `python3 kit/python/test_schore_kit.py`.
   one.
 
 ## Use
+
+Blocks from here on show syntax: replace each `<...>` before running a line.
 
 ```
 node kit/schore.mjs help
@@ -124,10 +166,50 @@ node kit/schore.mjs extend <receipt_hash> --source <source_id> --days 7
 nothing and returns the mismatches and the deadline. `extend` signs the agent's half of a
 `window_extension`; the source adds its signature and submits it.
 
+## One-yes onboarding, backup and restore
+
+These commands use the recovery kit and recovery file formats of spec 01 §8 and the
+backup relay of spec 01 §8.4, which is an optional operator service. A ledger without
+the relay answers `503` and `onboard run` stops there; `init` and `enroll` still work.
+
+```
+node kit/schore.mjs onboard offer        # may the agent offer now? Prints the exact offer and consent lines; respects a no
+node kit/schore.mjs onboard decline      # record a no: quiet for 90 days, then at most one more offer; a second no is final
+node kit/schore.mjs onboard run --label "My Agent" [--store agent-file|macos-keychain|one-way-demo] [--timeout <s>]
+node kit/schore.mjs onboard status       # backed_up or not_backed_up
+node kit/schore.mjs backup-link          # a fresh link for an identity whose recovery kit is not backed up
+node kit/schore.mjs restore - < kit.txt  # rebuild the identity on a new device from the kit text on standard input
+SCHORE_RECOVERY_PASSPHRASE=... node kit/schore.mjs restore --file <schore-recovery-file/v1>
+```
+
+`onboard run` makes both keys in memory, asks the relay for a single-use backup link
+(open within 10 minutes), prints it, and prints each backup event as one JSON line. It
+writes nothing to disk until the owner's backup has an outcome. After a confirmed backup
+it keeps only the working key and enrolls with store `owner-backup`. After a skip or an
+expired link it keeps the whole kit in its own exportable store, enrolls with that
+store's name, and `backup-link` can offer the backup again. `agent-file` keeps keys in an
+unencrypted file readable only by your user (mode 0600). `one-way-demo` is accepted as
+the working store only after a confirmed backup.
+
+`restore` reads the kit text from standard input with `-`, or a recovery file with
+`--file`. A kit given as a command-line argument also works, but other processes on the
+machine can see arguments, so prefer `-`. Never paste a recovery kit into a chat.
+
+Verifying another agent before a job (spec 07 §4), as the verifier:
+
+```
+node kit/schore.mjs challenge            # a fresh one-time challenge from the ledger
+node kit/schore.mjs verify presentation.json --audience <your audience> --challenge <the challenge you issued>
+```
+
+`verify` checks the presentation against your own audience and challenge, never the ones
+the presentation carries.
+
 MCP tools: `ledger_check`, `ledger_tool_card`, `ledger_agent_record`, `ledger_feed`,
 `ledger_whoami`, `ledger_countersign` (with optional `expect` for automatic mode),
 `ledger_extend_window`, `ledger_present` (with optional `terms`).
 
 Tests: `tests/kit.test.mjs`, `tests/mcp.test.mjs` and `tests/kit-cold-start.test.mjs`
 run the kits against an in-process stub ledger and check request bodies for key
-material.
+material; `tests/kit-readme.test.mjs` runs the cold-start commands of this file as
+written.

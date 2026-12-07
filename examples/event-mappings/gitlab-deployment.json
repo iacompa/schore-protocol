@@ -1,9 +1,12 @@
 {
   "about": "SAMPLE DATA. A worked mapping from one platform event to Schore receipt fields, for tool makers. Not a published mapping: no v1 job type or completion profile covers this work, so the ledger refuses these receipts (spec 02 §3.4 item 2). See examples/event-mappings/README.md.",
   "platform_event": "GitLab webhook, object_kind deployment",
+  "event_selectors": [
+    "object_kind"
+  ],
   "fields_used": {
     "status": "success -> completed, failed -> blocked (candidate); canceled and blocked undecided, see README; running produces no receipt yet",
-    "status_changed_at": "finished_at, converted to UTC"
+    "status_changed_at": "finished_at, converted to UTC (the event gives an ISO 8601 time with milliseconds and an offset)"
   },
   "fields_from_the_source": {
     "duration_sec": "the source's own measure from the start of the deployment job",
@@ -21,7 +24,7 @@
       "event": {
         "object_kind": "deployment",
         "status": "success",
-        "status_changed_at": "2026-11-30 19:10:03 +0000",
+        "status_changed_at": "2026-11-30T20:10:03.000+01:00",
         "user": {
           "name": "SAMPLE-DROPPED",
           "username": "SAMPLE-DROPPED",
@@ -69,7 +72,7 @@
       "event": {
         "object_kind": "deployment",
         "status": "failed",
-        "status_changed_at": "2026-11-30 20:00:41 +0000",
+        "status_changed_at": "2026-11-30T21:00:41.000+01:00",
         "user": {
           "name": "SAMPLE-DROPPED",
           "username": "SAMPLE-DROPPED",
