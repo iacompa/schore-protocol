@@ -15,6 +15,7 @@
 import {
   createHash, createPrivateKey, createPublicKey, createCipheriv, createDecipheriv,
   generateKeyPairSync, randomBytes, pbkdf2Sync, sign as edSign, verify as edVerify,
+  diffieHellman, hkdfSync,
 } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, readdirSync, unlinkSync, renameSync } from 'node:fs';
 import { createServer as createNetServer, connect as netConnect } from 'node:net';
@@ -848,13 +849,48 @@ function takeRunLock() {
 }
 const releaseRunLock = () => { try { if (JSON.parse(readFileSync(lockPath(), 'utf8')).pid === process.pid) unlinkSync(lockPath()); } catch {} };
 
-/** The run's side of a fresh-link request: issue link n+1, print it, hand it to the waiting `backup-link` over loopback. */
+// A fresh-link request is answered only while it is young and its asking process is alive, so a request file
+// left behind by a killed `backup-link` never replaces the link the owner already has.
+export const REISSUE_MAX_AGE_S = 90;
+const REISSUE_INFO = 'schore-reissue/v1';
+const x25519Raw = (pub) => pub.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64url');
+const x25519Pub = (raw) => createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), Buffer.from(raw, 'base64url')]), format: 'der', type: 'spki' });
+const reissueKey = (priv, peerRaw, nonce) =>
+  Buffer.from(hkdfSync('sha256', diffieHellman({ privateKey: priv, publicKey: x25519Pub(peerRaw) }), Buffer.from(nonce), REISSUE_INFO, 32));
+/** Seal the reply to the asker's one-time X25519 key: whoever else binds the loopback port gets only ciphertext. */
+export function sealReissueReply(reply, askerPubRaw, nonce) {
+  const eph = generateKeyPairSync('x25519');
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', reissueKey(eph.privateKey, askerPubRaw, nonce), iv);
+  c.setAAD(Buffer.from(`${REISSUE_INFO}:${nonce}`));
+  const ct = Buffer.concat([c.update(JSON.stringify(reply), 'utf8'), c.final()]);
+  return { v: 2, nonce, epk: x25519Raw(eph.publicKey), iv: iv.toString('base64url'), ct: Buffer.concat([ct, c.getAuthTag()]).toString('base64url') };
+}
+export function openReissueReply(msg, askerPriv, nonce) {
+  const buf = Buffer.from(msg.ct, 'base64url');
+  const d = createDecipheriv('aes-256-gcm', reissueKey(askerPriv, msg.epk, nonce), Buffer.from(msg.iv, 'base64url'));
+  d.setAAD(Buffer.from(`${REISSUE_INFO}:${nonce}`));
+  d.setAuthTag(buf.subarray(-16));
+  return JSON.parse(Buffer.concat([d.update(buf.subarray(0, -16)), d.final()]).toString('utf8'));
+}
+/** Why a request file must be ignored, or null if it may be answered. */
+export function staleReissueRequest(req, nowMs = Date.now()) {
+  if (!req || req.v !== 2 || !Number.isSafeInteger(req.port) || typeof req.nonce !== 'string' || typeof req.pub !== 'string') return 'unreadable or old-format request';
+  const age = (nowMs - Date.parse(req.requested_at)) / 1000;
+  if (!(age >= -5 && age <= REISSUE_MAX_AGE_S)) return `request is ${Number.isFinite(age) ? Math.round(age) + ' s' : 'of unknown age'} old`;
+  if (!Number.isSafeInteger(req.pid) || req.pid === process.pid || !pidAlive(req.pid)) return 'the asking backup-link is no longer running';
+  return null;
+}
+
+/** The run's side of a fresh-link request: issue link n+1, print it, hand it (sealed) to the waiting `backup-link` over loopback. */
 function reissueWatcher({ onboardingId, W, kitText, emit }) {
   return async () => {
     if (!existsSync(reissuePath())) return null;
     let req = null;
     try { req = JSON.parse(readFileSync(reissuePath(), 'utf8')); } catch {}
     try { unlinkSync(reissuePath()); } catch {}
+    const stale = staleReissueRequest(req);
+    if (stale) { emit({ event: 'reissue-ignored', reason: stale, hint: 'No fresh link was made; the current link still works.' }); return null; }
     let reply;
     try {
       const { sealed, k } = sealKit(kitText(), W.key_id);
@@ -868,8 +904,8 @@ function reissueWatcher({ onboardingId, W, kitText, emit }) {
       reply = { error: e.message };
       return null;
     } finally {
-      if (req && Number.isSafeInteger(req.port)) await new Promise((ok) => {
-        const s = netConnect(req.port, '127.0.0.1', () => s.end(JSON.stringify({ nonce: req.nonce, ...reply }) + '\n'));
+      await new Promise((ok) => {
+        const s = netConnect(req.port, '127.0.0.1', () => s.end(JSON.stringify(sealReissueReply(reply, req.pub, req.nonce)) + '\n'));
         s.on('close', ok); s.on('error', ok);
       });
     }
@@ -878,27 +914,32 @@ function reissueWatcher({ onboardingId, W, kitText, emit }) {
 
 /** `backup-link` while the first `onboard run` is still waiting: ask that run for a fresh link (only it holds the keys). */
 async function reissueFromRunningRun({ waitS = 60, emit = line } = {}) {
-  const nonce = randomBytes(16).toString('base64url'); // one-time; it only proves the answer comes from a process of this user
+  const nonce = randomBytes(16).toString('base64url');
+  const me = generateKeyPairSync('x25519'); // one-time: only this process can open the run's reply
   let done;
   const answered = new Promise((ok) => { done = ok; });
   const srv = createNetServer((sock) => {
     let buf = '';
-    sock.on('data', (d) => { buf += d; if (buf.length > 4096) sock.destroy(); });
-    sock.on('end', () => { try { const m = JSON.parse(buf); if (m.nonce === nonce) done(m); } catch {} });
+    sock.on('data', (d) => { buf += d; if (buf.length > 8192) sock.destroy(); });
+    sock.on('end', () => { try { const m = JSON.parse(buf); if (m.nonce === nonce) done(openReissueReply(m, me.privateKey, nonce)); } catch {} });
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const cleanup = () => { try { unlinkSync(reissuePath()); } catch {} };
+  const onSignal = (sig) => { cleanup(); process.exit(sig === 'SIGINT' ? 130 : 143); };
+  process.once('SIGINT', onSignal); process.once('SIGTERM', onSignal);
   try {
     ensureDir(onbDir());
-    writeSecretFile(reissuePath(), JSON.stringify({ v: 1, requested_at: isoNow(), port: srv.address().port, nonce }));
-    const m = await Promise.race([answered, new Promise((ok) => setTimeout(() => ok(null), waitS * 1000))]);
+    writeSecretFile(reissuePath(), JSON.stringify({ v: 2, requested_at: isoNow(), pid: process.pid, port: srv.address().port, nonce, pub: x25519Raw(me.publicKey) }));
+    const m = await Promise.race([answered, new Promise((ok) => setTimeout(() => ok(null), Math.min(waitS, REISSUE_MAX_AGE_S) * 1000))]);
     if (!m) throw new Error('the waiting "onboard run" did not answer; is it still running?');
     if (m.error) throw new Error(`the waiting "onboard run" could not make a fresh link: ${m.error}`);
     const out = linkLine(m.link, { link_number: m.link_number, expires_at: m.expires_at, reissued: true, note: 'The waiting "onboard run" issued this link and is watching it; the previous link no longer works.' });
     emit(out);
     return out;
   } finally {
+    process.off('SIGINT', onSignal); process.off('SIGTERM', onSignal);
     srv.close();
-    try { unlinkSync(reissuePath()); } catch {}
+    cleanup();
   }
 }
 

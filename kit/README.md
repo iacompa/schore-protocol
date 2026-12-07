@@ -196,7 +196,10 @@ An offer that gets no yes counts as asked: after it, the kit allows no new offer
 days, at most two offers ever, and a second no is final. `backup-link` asks a running
 `onboard run` for a fresh link (only that run holds the keys), or, after the run has
 ended, issues one for an identity whose kit is not backed up; once the owner saves it,
-the local copy of the kit is erased.
+the local copy of the kit is erased. The running `onboard run` answers a request only
+while it is under 90 seconds old and its `backup-link` process is still alive, and it
+seals the reply to a one-time X25519 key of that process, so nothing else on the machine
+can read the link from the loopback port.
 
 `restore` reads the kit text from standard input with `-`, or a recovery file with
 `--file`. A kit given as a command-line argument is refused, because other processes on
