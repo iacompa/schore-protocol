@@ -364,8 +364,10 @@ log (11 §6.2) is a separate file that no service hosts.
    service records a share for that receipt and organization: tool names and provenance
    tiers only. Never configuration, keys, prompts, other clients or figures. A tool already
    shared for that receipt and organization is not shared again.
-3. Notes are checked against the rules when an agent's note is filed, when a draft note is
-   approved, and, for every note already filed, when a rule is added.
+3. Notes are checked against the rules when a note is filed (an agent's note or an
+   owner-entered tool alike), when a draft note is approved, and, for every note already
+   filed, when a rule is added. So the outcome does not depend on whether the rule or the
+   note came first.
 4. A share is visible in the private view of every account that has linked the
    organization's key, on that job. It is never scored, never part of a public read, and
    never required by a default flow.
