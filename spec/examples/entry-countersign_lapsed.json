@@ -1,21 +1,21 @@
 {
   "body": {
     "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
-    "at": "2026-01-26T14:02:26Z",
-    "receipt": "a600300322db5d6dad2c31320d4dbe97ee51f26e05781ccee45619aff728cfe3",
+    "at": "2026-01-27T14:02:26Z",
+    "receipt": "53c5dfcb8673b779e3e073c5327cf580349f7fc4372c5d0c7606591f7c6bf79f",
     "v": 1,
-    "window_days": 14
+    "window_days": 10
   },
-  "entry_hash": "eab61ecb2f8be18310d40d86832c9c42b1fdeef28c953637c2da413be181a647",
+  "entry_hash": "12fa0821699bafce813d996bfec4741c16928c1351ed3704787791349724a2e6",
   "kind": "countersign_lapsed",
-  "prev_hash": "2116ba15937897ae06350ab295f7362bf2b34dc4628c881c207e5e46dd0c504d",
-  "recorded_at": "2026-01-26T14:02:44Z",
-  "seq": 871,
+  "prev_hash": "436108e53282411777b6c4fbb2e1b20745ec3154f14945a5c72edef6570954ad",
+  "recorded_at": "2026-01-27T14:02:44Z",
+  "seq": 872,
   "signatures": [
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "6MrYyojKEnE1e0s_CTqNesDEztCli-O6lN-qp7FnnqBEhq6e7BmYBPxHs9g2gBhon7RaocXf5_ACY0Bqv88RAA"
+      "sig": "TEiNwFnY7th1PZmC7199eoNcthiw3tyZqgNcqrv-DKBC-wTLimWm1r_wXOz7NQEbGZJotnMYM1HaFbQFoevDBw"
     }
   ]
 }

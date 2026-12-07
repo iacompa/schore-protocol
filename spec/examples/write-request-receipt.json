@@ -19,13 +19,17 @@
     "proof": "sample-proof-0346",
     "finished_at": "2026-01-04T23:51:27Z",
     "source": "production",
-    "task_id": null
+    "task_id": null,
+    "terms": {
+      "profile": "booking/v1",
+      "countersign_days": 14
+    }
   },
   "signatures": [
     {
       "role": "source",
       "key": "OWbFHCbsKjnnu-_SzYCr-2yMknVvk78PoL5ujFhgxek",
-      "sig": "EZMM_TgoRj7vOuLnMOOIz94YHkYmhGVsVZvr-pGS_sDlbTGC2jamWmi9D7sNYfm1N96dSEtXLO_MexaPGzLsAQ"
+      "sig": "evJ_XXBYE-B920qglOxc0Qe54eOXlM7Q9dHB7BIJSSjBt4MweW223vO-H4u428wzvFYe0LmtlRgJvNip3MnWDg"
     }
   ],
   "private": {

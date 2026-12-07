@@ -27,6 +27,9 @@
     "signed_at": {
       "$ref": "defs.schema.json#/$defs/timestamp"
     },
+    "terms": {
+      "$ref": "defs.schema.json#/$defs/terms"
+    },
     "signature": {
       "type": "string"
     },

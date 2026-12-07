@@ -20,7 +20,7 @@ test('initialize, tools/list, ledger_check, ledger_countersign, unknown tool', a
   const env = { ...process.env, SCHORE_HOME: home, SCHORE_URL: L.base, SCHORE_PASSPHRASE: 'mcp-working-passphrase', SCHORE_RECOVERY_PASSPHRASE: 'mcp-recovery-passphrase' };
   const me = JSON.parse(spawnSync(process.execPath, [join(ROOT, 'kit/schore.mjs'), 'init', '--label', 'MCP Agent', '--i-understand-no-reset'], { env }).stdout.toString()).key_id;
   await new Promise((ok) => spawn(process.execPath, [join(ROOT, 'kit/schore.mjs'), 'enroll'], { env }).on('close', ok));
-  const body = { v: 1, receipt_id: 'mcp-test-0001', source_id: 'sample-source-a', agent: me, tool: 'sample-booking', tool_version: '1.0', job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 5, tokens: 900, runtime: { software: 'mcp-test', software_version: null, model: null }, proof: 'mcp-test-proof', finished_at: isoNow(), source: 'production', task_id: null };
+  const body = { v: 1, receipt_id: 'mcp-test-0001', source_id: 'sample-source-a', agent: me, tool: 'sample-booking', tool_version: '1.0', job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 5, tokens: 900, runtime: { software: 'mcp-test', software_version: null, model: null }, proof: 'mcp-test-proof', finished_at: isoNow(), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 } };
   const sig = sign(null, signingMessage('receipt', body), L.source.key).toString('base64url');
   const h = (await (await fetch(L.base + '/v1/receipts', { method: 'POST', body: JSON.stringify({ body, signatures: [{ role: 'source', key: L.source.pub, sig }], private: { workspace: 'ws_sample_0001', reviews_enabled: true, errors: { count: 0, recoverable: 0 } } }) })).json()).entry_hash;
 

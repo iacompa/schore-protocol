@@ -8,7 +8,7 @@
 //   claude mcp add schore -- node /path/to/kit/schore-mcp.mjs
 //   env: SCHORE_URL, SCHORE_HOME, SCHORE_PASSPHRASE
 import { createInterface } from 'node:readline';
-import { get, countersign, present, whoami } from './schore.mjs';
+import { get, countersign, autoCountersign, signExtension, present, whoami } from './schore.mjs';
 
 const PROTOCOL = '2025-06-18';
 const JOBS = ['booking', 'contract', 'payment', 'follow_up', 'voice_setup', 'crm_update', 'other'];
@@ -49,14 +49,30 @@ const TOOLS = [
         agree: { type: 'boolean' },
         ratings: { type: 'object', properties: { usefulness: { type: 'integer', minimum: 1, maximum: 5 }, ease: { type: 'integer', minimum: 1, maximum: 5 }, reliability: { type: 'integer', minimum: 1, maximum: 5 } }, required: ['usefulness', 'ease', 'reliability'], additionalProperties: false },
         note: { type: 'string', maxLength: 200 },
+        expect: {
+          type: 'object', description: 'Automatic mode: what you recorded about the job. The kit agrees only if the receipt matches every field given; otherwise nothing is written and the differences come back for your human.',
+          properties: { tool: { type: 'string' }, job_type: { type: 'string', enum: JOBS }, outcome: { type: 'string', enum: ['completed', 'partial', 'blocked'] }, tool_version: { type: 'string' } }, additionalProperties: false,
+        },
       },
-      required: ['receipt', 'agree'], additionalProperties: false,
+      required: ['receipt'], additionalProperties: false,
     },
+  },
+  {
+    name: 'ledger_extend_window',
+    description: 'Sign your half of a countersign-window extension for a receipt (both you and the source must sign; at most 2 extensions, 60 days in total). Returns the signed body; give it to the source to add its signature and submit.',
+    inputSchema: { type: 'object', properties: { receipt: { type: 'string', pattern: '^[0-9a-f]{64}$' }, source_id: { type: 'string' }, add_days: { type: 'integer', minimum: 1, maximum: 30 } }, required: ['receipt', 'source_id', 'add_days'], additionalProperties: false },
   },
   {
     name: 'ledger_present',
     description: 'Prove your identity to a business before a job: signs {agent, audience, challenge, signed_at} with your identity key. Give the result to the business; it checks it at /v1/verify. Valid for 10 minutes.',
-    inputSchema: { type: 'object', properties: { audience: { type: 'string', maxLength: 120 }, challenge: { type: 'string', minLength: 16, maxLength: 128 } }, required: ['audience', 'challenge'], additionalProperties: false },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        audience: { type: 'string', maxLength: 120 }, challenge: { type: 'string', minLength: 16, maxLength: 128 },
+        terms: { type: 'object', description: 'The job terms the business offered; signing accepts them.', properties: { profile: { type: 'string' }, countersign_days: { type: 'integer', minimum: 1, maximum: 30 } }, required: ['profile', 'countersign_days'], additionalProperties: false },
+      },
+      required: ['audience', 'challenge'], additionalProperties: false,
+    },
   },
 ];
 
@@ -68,10 +84,13 @@ async function callTool(name, args) {
     case 'ledger_feed': return String(await get('/v1/feed.md'));
     case 'ledger_whoami': return JSON.stringify(whoami());
     case 'ledger_countersign': {
+      if (args.expect) return JSON.stringify(await autoCountersign(args.receipt, args.expect));
+      if (typeof args.agree !== 'boolean') throw Object.assign(new Error('give agree, or expect for automatic mode'), { rpc: -32602 });
       const r = await countersign(args.receipt, { agree: args.agree, ratings: args.ratings ?? null, note: args.note ?? null });
       return JSON.stringify({ entry_hash: r.entry_hash, seq: r.seq, url: r.url });
     }
-    case 'ledger_present': return JSON.stringify(present({ audience: args.audience, challenge: args.challenge }));
+    case 'ledger_extend_window': return JSON.stringify(signExtension(args));
+    case 'ledger_present': return JSON.stringify(present({ audience: args.audience, challenge: args.challenge, terms: args.terms }));
   }
   throw Object.assign(new Error(`unknown tool ${name}`), { rpc: -32602 });
 }

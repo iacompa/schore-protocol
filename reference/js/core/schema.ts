@@ -1,6 +1,7 @@
 // Strict schemas for every entry body. Unknown fields are refused, never trimmed:
 // this allow-list is what makes "metadata only" enforceable rather than polite.
 import { HASH_RE, ISO_RE, KEYID_RE, PUBKEY_RE } from './crypto.ts';
+import { PROFILE_RE } from './profiles.ts';
 
 type Check = (v: unknown, path: string) => string | null;
 
@@ -65,10 +66,15 @@ export function screenNote(note: string): string | null {
 const note: Check = (v, p) => (typeof v !== 'string' ? `${p}: expected string` : screenNote(v));
 
 const ratings = obj({ usefulness: int(1, 5), ease: int(1, 5), reliability: int(1, 5) });
-const tool = obj({ id: slug, name: str(NAME, 'tool name'), category: oneOf(TOOL_CATEGORIES) });
+/** first_party: the source owns, builds or is paid by this tool (spec 02 §3.6). */
+const tool = obj({ id: slug, name: str(NAME, 'tool name'), category: oneOf(TOOL_CATEGORIES), first_party: bool });
+/** Countersign window limits (spec 02 §3.3). */
+export const WINDOW = { default_days: 7, min_days: 1, max_days: 30, max_extensions: 2, max_total_days: 60 } as const;
+/** The job's terms, agreed before the job and fixed in the receipt (spec 02 §3.4). */
+const terms = obj({ profile: str(PROFILE_RE, 'completion profile id, e.g. booking/v1'), countersign_days: int(WINDOW.min_days, WINDOW.max_days) });
 
 export const BODY: Record<string, Check> = {
-  ledger_genesis: obj({ v: lit(1), operator_key: pubkey, name: lit('Schore'), environment: oneOf(['local-dev', 'production']), created_at: iso }),
+  ledger_genesis: obj({ v: lit(1), operator_key: pubkey, name: lit('Schore'), environment: oneOf(['local-dev', 'staging', 'production']), created_at: iso }),
   formula_version: obj({
     v: lit(1), version: int(1, 1000), status: oneOf(['draft', 'approved']), effective_at: iso,
     outcome_milli: obj({ completed: int(0, 1000), partial: int(0, 1000), blocked: int(0, 1000) }),
@@ -81,7 +87,7 @@ export const BODY: Record<string, Check> = {
     recall_min_jobs: int(1, 100000), recall_score_drop_tenths: int(1, 50), recall_completion_drop_pct: int(1, 100),
     earnings_min_paid_jobs: int(1, 100000), earnings_min_businesses: int(1, 100000),
   }),
-  source_registered: obj({ v: lit(1), source_id: slug, name: str(NAME, 'name'), source_key: pubkey, tools: arr(tool, 50), environment: oneOf(['local-dev', 'production']), approved_at: iso }),
+  source_registered: obj({ v: lit(1), source_id: slug, name: str(NAME, 'name'), source_key: pubkey, tools: arr(tool, 50), environment: oneOf(['local-dev', 'staging', 'production']), approved_at: iso }),
   identity_enrolled: obj({
     v: lit(1), agent_key: pubkey, recovery_key: pubkey, label: str(LABEL, 'label (letters, digits, space . _ -)'),
     type: oneOf(['agent', 'org']), store: obj({ kind: oneOf(['exportable', 'one_way']), name: slug }),
@@ -92,12 +98,13 @@ export const BODY: Record<string, Check> = {
     job_type: oneOf(JOB_TYPES), outcome: oneOf(OUTCOMES), duration_sec: int(0, 86400 * 7), tool_calls: int(0, 100000),
     tokens: nullable(int(0, 1_000_000_000)),
     runtime: obj({ software: slug, software_version: nullable(str(VERSION, 'version')), model: nullable(slug) }),
-    proof: ref, finished_at: iso, source: oneOf(['production', 'ledger_test']), task_id: nullable(slug),
+    proof: ref, finished_at: iso, source: oneOf(['production', 'ledger_test']), task_id: nullable(slug), terms,
   }),
   countersign: obj({ v: lit(1), receipt: hash, agent: keyId, agree: bool, ratings: nullable(ratings), note: nullable(note), signed_at: iso }),
   flag: obj({ v: lit(1), target: hash, by: keyId, reason: oneOf(['looks_wrong', 'possible_private_data', 'duplicate']), at: iso }),
   dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf(['outcome_wrong', 'not_my_job', 'measurement_wrong']), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
-  countersign_lapsed: obj({ v: lit(1), receipt: hash, agent: keyId, window_days: int(1, 365), at: iso }),
+  countersign_lapsed: obj({ v: lit(1), receipt: hash, agent: keyId, window_days: int(WINDOW.min_days, WINDOW.max_total_days), at: iso }),
+  window_extension: obj({ v: lit(1), receipt: hash, agent: keyId, source_id: slug, add_days: int(1, WINDOW.max_days), at: iso }),
   panel_drawn: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewers: arr(keyId, 15), seed: hash, at: iso }),
   review_decision: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewer: keyId, decision: oneOf(['uphold', 'correct', 'remove']), corrected_outcome: nullable(oneOf(OUTCOMES)), at: iso }),
   dispute_resolved: obj({ v: lit(1), dispute: hash, round: int(1, 2), result: oneOf(['uphold', 'correct', 'remove']), corrected_outcome: nullable(oneOf(OUTCOMES)), decisions: arr(hash, 15), weights_ppm: arr(int(0, 1_000_000), 15), at: iso }),

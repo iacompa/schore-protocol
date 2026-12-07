@@ -24,8 +24,8 @@
     ],
     "summary_line": "Rated for booking (31 jobs, 56–87% completed).",
     "chain": {
-      "seq": 899,
-      "head_hash": "08f4db9da60b0ae1d1e989dbf3b0ca632151f5b9ac8495007fec389a3e707173"
+      "seq": 900,
+      "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb"
     },
     "issued_at": "2026-03-01T09:00:00Z",
     "valid_until": "2026-03-08T09:00:00Z",
@@ -34,6 +34,6 @@
   "signature": {
     "role": "operator",
     "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
-    "sig": "j1ZqwHp9qqfNfaSaC68tMRgKitTF51NJyMHY8CXhKcTbLH7KswxThlxtD29vY-BSUAdUy7WRIG2oLwkcRS9ZDA"
+    "sig": "yRTaBMWVgpoRglVGs3b_viQk3qqGWutCueytsXx933qXiWAYcUldP-WlLFCHW29db4BlJIOLrhaIr0H-olczBw"
   }
 }

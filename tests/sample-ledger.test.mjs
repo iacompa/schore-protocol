@@ -20,7 +20,8 @@ test('the generator is deterministic: it rebuilds the committed file byte for by
 
 test('every entry kind of spec/02 appears at least once', () => {
   const kinds = new Set(entries.map((e) => e.kind));
-  assert.equal(kinds.size, 23);
+  assert.equal(kinds.size, 24);
+  assert.ok(kinds.has('window_extension'));
   assert.ok(kinds.has('countersign_lapsed'));
 });
 

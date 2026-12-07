@@ -1,0 +1,27 @@
+{
+  "body": {
+    "add_days": 12,
+    "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
+    "at": "2026-01-12T15:06:13Z",
+    "receipt": "26f7290e4e729b65f472168e69e25a3a18f1c8d0d0bd48f9ee09f5ef4dc072ac",
+    "source_id": "sample-source-b",
+    "v": 1
+  },
+  "entry_hash": "b696675836229f99b71185845937b0591934c96f58d7ebd8a404205eff59cf74",
+  "kind": "window_extension",
+  "prev_hash": "26f7290e4e729b65f472168e69e25a3a18f1c8d0d0bd48f9ee09f5ef4dc072ac",
+  "recorded_at": "2026-01-12T15:07:09Z",
+  "seq": 769,
+  "signatures": [
+    {
+      "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
+      "role": "agent",
+      "sig": "Ycgj4donjmUYjtBnL5JQ4DxCLOKvaaG6kH-fVoJ1bEadXmX76QOW_FPogCk_uT37BewNpHX78S0pOPEWUhyJDQ"
+    },
+    {
+      "key": "OWbFHCbsKjnnu-_SzYCr-2yMknVvk78PoL5ujFhgxek",
+      "role": "source",
+      "sig": "QmPuz_9NwsD_y_cyAcds9Rsbg1Tk8ORAnSrHxnUkWJzND3d34KMDuo1GziOHssKiL8sHIcE2OjAprMRyo76XBw"
+    }
+  ]
+}

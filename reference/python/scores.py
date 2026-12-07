@@ -96,12 +96,48 @@ def iso(ms):
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-# spec/02 §3.3: the countersign window, in days from the receipt's recorded_at.
-COUNTERSIGN_WINDOW_DAYS = 14
+# spec/02 §3.4: published completion profiles, profile id -> the job type it is for.
+PROFILES = {"booking/v1": "booking", "crm_update/v1": "crm_update", "follow_up/v1": "follow_up",
+            "payment/v1": "payment", "contract/v1": "contract"}
+# spec/02 §3.3: countersign window limits.
+WINDOW_MIN_DAYS, WINDOW_MAX_DAYS = 1, 30
+MAX_EXTENSIONS, MAX_TOTAL_DAYS = 2, 60
+EXTENSION_SKEW_MS = 10 * 60 * 1000
 
 
-def countersign_deadline(recorded_at):
-    return iso(ts_ms(recorded_at) + COUNTERSIGN_WINDOW_DAYS * DAY_MS)
+def window_days(receipt_body, extensions):
+    """spec/02 §3.3 item 2: terms.countersign_days plus the add_days of every extension."""
+    return receipt_body["terms"]["countersign_days"] + sum(x["add_days"] for x in extensions)
+
+
+def countersign_deadline(recorded_at, days):
+    """The instant a window of `days` days from `recorded_at` closes."""
+    return iso(ts_ms(recorded_at) + days * DAY_MS)
+
+
+def extension_refusal(rec, prior, settled, e):
+    """The first spec/02 §3.3 rule a window_extension entry `e` for receipt entry `rec` breaks, or
+    None. `prior` is the receipt's accepted extensions; `settled` is truthy once it is
+    countersigned or lapsed. Keys: agent, source, settled, count, total, deadline, skew."""
+    b = e["body"]
+    if rec["body"].get("agent") != b.get("agent"):
+        return "agent"
+    if rec["body"].get("source_id") != b.get("source_id"):
+        return "source"
+    if settled:
+        return "settled"
+    if len(prior) >= MAX_EXTENSIONS:
+        return "count"
+    add = b.get("add_days")
+    if not isinstance(add, int) or window_days(rec["body"], prior) + add > MAX_TOTAL_DAYS:
+        return "total"
+    dl = countersign_deadline(rec["recorded_at"], window_days(rec["body"], prior))
+    at = b.get("at")
+    if not isinstance(at, str) or at >= dl or e["recorded_at"] >= dl:
+        return "deadline"
+    if abs(ts_ms(at) - ts_ms(e["recorded_at"])) > EXTENSION_SKEW_MS:
+        return "skew"
+    return None
 
 
 def pct(part, whole):
@@ -150,15 +186,41 @@ class Ledger:
         self.formula_entries = len(fv)
         self.F = fv[-1]["body"]
 
+        # Sources' first-party tools (spec/02 §3.6): source_id -> tool ids it declared first_party.
+        self.first_party = {}
+        self.source_tools = {}
+        self.source_order = []
+        for e in entries:
+            if e["kind"] == "source_registered":
+                sid = e["body"]["source_id"]
+                self.first_party[sid] = {t["id"] for t in e["body"]["tools"] if t.get("first_party") is True}
+                self.source_tools[sid] = {t["id"] for t in e["body"]["tools"]}
+                if sid not in self.source_order:
+                    self.source_order.append(sid)
+
         # Countersigns by the agent named on the receipt (§1.1), and lapses of the
         # countersign window (spec/02 §3.3), in chain order. Whichever comes first
         # settles the receipt: the ledger refuses a countersign after a lapse and a
-        # lapse after a countersign.
+        # lapse after a countersign. A countersign recorded at or after the receipt's
+        # deadline (terms plus the extensions recorded before it) is refused too.
         self.countersigns = collections.defaultdict(list)
+        self.extensions = collections.defaultdict(list)
         for e in entries:
+            if e["kind"] == "window_extension":
+                # Fold only an extension the rules accept (spec/02 §3.3), as the ledger does.
+                rec = self.by_hash.get(e["body"].get("receipt"))
+                h = e["body"].get("receipt")
+                if rec is not None and rec["kind"] == "receipt" and \
+                        extension_refusal(rec, self.extensions[h], bool(self.countersigns.get(h)), e) is None:
+                    self.extensions[h].append(e["body"])
             if e["kind"] in ("countersign", "countersign_lapsed"):
                 rec = self.by_hash.get(e["body"].get("receipt"))
                 if rec is not None and rec["kind"] == "receipt" and rec["body"].get("agent") == e["body"].get("agent"):
+                    if e["kind"] == "countersign":
+                        days = window_days(rec["body"], self.extensions[e["body"]["receipt"]])
+                        if e["recorded_at"] >= countersign_deadline(rec["recorded_at"], days):
+                            self.notes.append("countersign seq %d after its deadline: ignored" % e["seq"])
+                            continue
                     self.countersigns[e["body"]["receipt"]].append(e)
 
         # Disputes per receipt (target), chain order. A dispute's state is the
@@ -228,6 +290,7 @@ class Ledger:
         if latest_res is not None and latest_res.get("result") == "correct":
             outcome = latest_res.get("corrected_outcome")
         self.counted.append({
+            "first_party": b["tool"] in self.first_party.get(b["source_id"], set()),
             "hash": h, "tool": b["tool"], "tool_version": b.get("tool_version"), "job_type": b["job_type"],
             "agent": b["agent"], "source_id": b["source_id"], "source": b["source"], "outcome": outcome,
             "duration_sec": b["duration_sec"], "tool_calls": b["tool_calls"], "tokens": b.get("tokens"),
@@ -271,6 +334,9 @@ class Ledger:
             "label": self.label(n),
             "tokens_measured_jobs": m,
             "sources": len({r["source_id"] for r in rows}),
+            # spec/04 §3: first-party receipts (spec/02 §3.6) count, but do not make a score independent.
+            "first_party_jobs": sum(1 for r in rows if r["first_party"]),
+            "independent": sum(1 for r in rows if not r["first_party"]) >= self.F["min_cohort"],
         }
         if rated:
             lo, hi = completion_range(k, n)
@@ -286,6 +352,11 @@ class Ledger:
             row.update({k_: None for k_ in ("completion_pct", "completion_range", "avg_seconds",
                                             "avg_tool_calls", "avg_tokens", "score")})
         return row, k
+
+    def first_party_sources(self, tool):
+        """spec/04 §3: the sources reporting `tool` that declared it first-party, in registration order."""
+        reporting = [sid for sid in self.source_order if tool in self.source_tools[sid]]
+        return [sid for sid in reporting if tool in self.first_party.get(sid, set())]
 
     def tool_card(self, tool, as_of_ms):
         rows = self.production(lambda r: r["tool"] == tool)
@@ -329,7 +400,22 @@ class Ledger:
         # sources): §6 gives no order for by_type[].
         out["by_type"] = sorted((jt, n, c, len(srcs[jt])) for jt, (n, c) in by.items())
         out["summary_line"] = self.summary_line(by)
+        out["countersign"] = self.countersign_habits(agent)
         return out
+
+    def countersign_habits(self, agent):
+        """spec/05 §1: over every production receipt naming the agent, counted or not."""
+        rs = [e for e in self.entries if e["kind"] == "receipt" and e["body"]["agent"] == agent
+              and e["body"]["source"] == "production"]
+        days = sorted(e["body"]["terms"]["countersign_days"] for e in rs)
+        lapsed = {h for h, cs in self.countersigns.items() if cs and cs[0]["kind"] == "countersign_lapsed"}
+        return {
+            "receipts": len(rs),
+            # the lower median: the middle value, or the lower of the two middle values
+            "median_window_days": days[(len(days) - 1) // 2] if days else None,
+            "extended": sum(1 for e in rs if self.extensions.get(e["entry_hash"])),
+            "lapsed": sum(1 for e in rs if e["entry_hash"] in lapsed),
+        }
 
     def summary_line(self, by):
         mc = self.F["min_cohort"]
@@ -415,12 +501,15 @@ def main(argv):
     print("as_of: tools.json %s, agents.json %s" % (tools_doc.get("as_of"), agents_doc.get("as_of")))
 
     tool_fields = ("verified_jobs", "rated", "label", "completion_pct", "completion_range", "avg_seconds",
-                   "avg_tool_calls", "avg_tokens", "tokens_measured_jobs", "sources", "score")
+                   "avg_tool_calls", "avg_tokens", "tokens_measured_jobs", "sources", "score",
+                   "first_party_jobs", "independent")
     for t in tools_doc["tools"]:
         card = get("/v1/tools/%s.json" % t["tool"])
         as_of_ms = ts_ms(card["as_of"])  # use the as_of the API reports
         jobs, versions = L.tool_card(t["tool"], as_of_ms)
         pub_jobs = {j["job_type"]: j for j in card.get("jobs", [])}
+        cmp("tool.first_party_sources", t["tool"], L.first_party_sources(t["tool"]), card.get("first_party_sources"))
+        cmp("tool.min_cohort", t["tool"], L.F["min_cohort"], card.get("min_cohort"))
         cmp("job rows present", t["tool"], sorted(jobs), sorted(pub_jobs))
         for jt in sorted(set(jobs) | set(pub_jobs)):
             mine, theirs = jobs.get(jt, {}), pub_jobs.get(jt, {})
@@ -433,7 +522,7 @@ def main(argv):
                 cmp("version." + f, "%s@%s" % (t["tool"], v), versions.get(v, {}).get(f), pub_v.get(v, {}).get(f))
 
     agent_fields = ("verified_jobs", "rated", "label_quality", "completion_pct", "completion_range", "score",
-                    "sources.count", "by_type", "summary_line")
+                    "sources.count", "by_type", "summary_line", "countersign")
     for a in agents_doc["agents"]:
         rec = get("/v1/agents/%s.json" % a["id"])
         as_of_ms = ts_ms(rec.get("as_of") or agents_doc["as_of"])

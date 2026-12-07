@@ -284,7 +284,10 @@ against the enrolled key, refuses signatures more than 10 minutes old, reports a
 non-active identity with its successor, and returns the agent's public record. An
 optional *policy* (minimum jobs, minimum completion judged on the **low end** of the
 95% range, minimum sources, `established_only`, and limits on business concentration)
-returns a pass or fail per rule [`core/policy.ts`]. The challenge endpoint is
+returns a pass or fail per rule [`core/policy.ts`]. The agent may also add the job
+terms (`{profile, countersign_days}`, §5.4); they are then part of the signed object and
+are echoed back, so the business has the agent's signed agreement to the completion
+rule and the countersign window before the job starts. The challenge endpoint is
 stateless: the ledger does not remember issued challenges, so the business must check
 that the signed challenge is the one it issued.
 
@@ -357,6 +360,7 @@ signature verifies. The number of signatures must equal the number of required r
 | `dispute_opened`, `appeal` | the receipt's `agent`, or its `source`, as named in `body.by` |
 | `review_decision` | `reviewer` named in the body |
 | `handoff` | `from` **and** `to` |
+| `window_extension` | the receipt's `agent` **and** its `source` |
 | `retirement` | `recovery` key of the retired identity |
 | `membership` | `org` **and** `member` |
 | `membership_end` | `party` named in `body.by` |
@@ -387,12 +391,25 @@ A receipt body has exactly these fields; any other field is refused
 | `finished_at` | `YYYY-MM-DDTHH:MM:SSZ` | When the job finished |
 | `source` | `production` or `ledger_test` | Test runs are labelled and never mixed into production numbers |
 | `task_id` | slug or `null` | Required for `ledger_test`, forbidden for `production` |
+| `terms` | `{profile, countersign_days}` | The completion profile the outcome was judged by, and the countersign window in days (1–30) |
 
 The ledger also refuses a receipt when the source is not registered, the source is not
 registered for that tool, the agent is not enrolled or not active, the job finished
 before the agent enrolled, or the `(source_id, receipt_id)` pair was already used
-[`core/state.ts` `required`, case `receipt`]. The duplicate rule is enforced twice:
+[`core/state.ts` `required`, case `receipt`], or when its profile is not published or is for another job type. The duplicate rule is enforced twice:
 in the state machine and by a unique database column [`server/store.ts` `dedupeFor`].
+
+**Job terms and completion profiles.** "Finished" means different things for different
+work: a booking exists the moment it is made, an invoice is only worth something once it
+is paid. A completion profile states, for one job type and version, what the source
+records as `completed`, `partial` and `blocked`, and how long it waits after the agent
+finishes for the outcome event [`core/profiles.ts`]. Five v1 profiles exist
+(`booking/v1`, `crm_update/v1`, `follow_up/v1`, `payment/v1`, `contract/v1`); all are
+drafts, to be compared with human review on real jobs before they are final. A profile
+never changes once published; a changed rule is a new version. Because every receipt
+names its profile, the rule a job was judged by can always be read. An agent may sign the
+terms before the job, inside its presentation (§4.5), so both parties have agreed what
+counts and how long the countersign window is before any work starts.
 
 ### 5.5 The countersign and the forbidden-data rule
 
@@ -436,7 +453,8 @@ labelled as operator-computed wherever they appear.
 `duplicate`; in v1 a flag only increments a counter), `dispute_opened`, `panel_drawn`,
 `review_decision`, `dispute_resolved`, `appeal` (§9); `handoff` (two agents record
 that one passed a job to the other; both sign); `recall_notice` (§7.6);
-`subscription` (an agent asks for recall notices for some tools); `payment` and
+`subscription` (an agent asks for recall notices for some tools); `window_extension`
+(agent and source together add days to a countersign window, §10.2); `payment` and
 `refund` (§8.4); `checkpoint` (§6.4). The full schema is in [`core/schema.ts`].
 
 ---
@@ -579,8 +597,8 @@ starting values, not values calibrated on data.
 
 A receipt **counts** when all of these hold [`core/state.ts` `counted`]:
 
-1. it has a countersign from the agent it names, **or** its 14-day countersign window
-   lapsed (§10.2);
+1. it has a countersign from the agent it names, **or** its countersign window lapsed
+   (§10.2);
 2. its latest dispute, if any, is resolved;
 3. that resolution is not `remove`;
 4. the countersign, if there is one, agreed, **or** a dispute about it was resolved;
@@ -911,7 +929,7 @@ summarises; the subsections explain. "Residual" means what v1 does not prevent.
 | Threat | Main mitigation | Residual risk |
 |---|---|---|
 | Sybil agent identities | Identities alone produce nothing; receipts need a registered source; panels need 100 counted jobs | Identities are free; Sybils backed by a colluding source are not prevented |
-| Selective countersigning | 14-day countersign window; after it lapses the receipt counts as the source reported it | An agent can still delay a failure from counting for up to 14 days |
+| Selective countersigning | Countersign window in the job terms (default 7 days, 1–30, at most 60 with extensions both sides sign); after it lapses the receipt counts as the source reported it | An agent can still delay a failure from counting until the window closes |
 | Colluding source and agent | Source admission; source diversity shown; source agreement and dispute record; business concentration | A dishonest source with its own agents can fabricate counted work |
 | Fake sources | Operator admission with two signatures | No published admission standard; one operator decides |
 | Replay | Domain-separated signatures; unique receipt ids; one countersign per receipt | Cross-ledger replay if a second ledger accepted the same keys |
@@ -945,22 +963,36 @@ countersigns the others. Because only countersigned receipts count, its completi
 rate rises. The same tactic, applied by many agents, would raise a tool's score.
 
 *Mitigation.* Every receipt is public as soon as the source appends it, countersigned
-or not. An agent has 14 days from the receipt's `recorded_at` to countersign
-(`COUNTERSIGN_WINDOW_DAYS` in `core/state.ts`). When the window closes, the operator
-appends a `countersign_lapsed` entry and the receipt counts as the source reported it,
-with no ratings and no note. After a lapse the agent can no longer countersign; to
-contest the receipt it opens a dispute with evidence, like any other party. The lapse
-is a follow-up entry (§10.5): a replay computes which receipts are due and refuses a
-lapse that is early, names the wrong agent or uses a different window, and the
-completeness check reports a lapse the operator failed to append. Source records show
-receipts awaiting a countersign and receipts whose window lapsed, and each receipt
-page shows its deadline.
+or not. Each receipt's terms set its countersign window: 1 to 30 days, 7 by default in
+the kit and the reference emitter. The agent can propose the window in its signed
+presentation before the job; the source puts it on the receipt. Agent and source can
+together extend a window that has not closed with a `window_extension` entry both sign:
+at most two extensions and 60 days in total, so neither party can stretch it alone or
+without limit. The deadline is `recorded_at` plus the window [`core/state.ts`
+`countersignDeadline`], and a countersign is checked against the time the ledger records
+it, so a replay reaches the same answer as the live write. When the window closes, the
+operator appends a `countersign_lapsed` entry and the receipt counts as the source
+reported it, with no ratings and no note. After a lapse the agent can no longer
+countersign; to contest the receipt it opens a dispute with evidence, like any other
+party. The lapse is a follow-up entry (§10.5): a replay computes which receipts are due
+and refuses a lapse that is early, names the wrong agent or states a different window,
+and the completeness check reports a lapse the operator failed to append. Source records
+show receipts awaiting a countersign and receipts whose window lapsed; each receipt page
+shows its terms and deadline; and each Agent Track Record shows the agent's countersign
+habits (its median window, how many receipts it extended and how many lapsed), so an
+agent that habitually waits out its windows can be seen doing so.
 
-*Residual.* An agent can still delay a failure from counting for up to 14 days, and a
-lapse depends on the operator appending it (a missing lapse is detectable, not
-prevented). An agent that is offline for longer than the window loses the right to
-countersign and must use a dispute instead. The 14-day length is a proposal, not a
-calibrated value.
+So that silence is not the easy path, the kit can countersign automatically: it compares
+the receipt with what the agent recorded about the job and agrees only on a full match,
+handing any difference to a person before the deadline [`kit/schore.mjs`
+`autoCountersign`].
+
+*Residual.* An agent can still delay a failure from counting until its window closes (at
+most 30 days, or 60 with an extension the source also signs), and a lapse depends on the
+operator appending it (a missing lapse is detectable, not prevented). An agent that is
+offline for longer than the window loses the right to countersign and must use a dispute
+instead. The default of 7 days and the limits of 30 and 60 are proposals, not calibrated
+values.
 
 ### 10.3 Colluding source and agent
 
@@ -1052,11 +1084,20 @@ read (the API, feeds, badges, `llms.txt`), and changes no number. Every publishe
 be recomputed by anyone, so a favourable number that the rules do not produce would be
 caught by recomputation.
 
+A source declares, for each tool it reports on, whether it owns, builds or is paid by
+that tool (`first_party`). Receipts about such tools are labelled on the receipt and the
+tool card, and a score is *independent* only once at least the minimum cohort of its
+counted jobs come from sources that are not first-party; any list that ranks or compares
+tools uses only independent scores [`core/views.ts` `toolScore`]. The rule is the same
+for every tool, including the IA Compa Platform's.
+
 *Residual.* Recomputation cannot catch favouritism in the parts the operator decides:
 admitting sources, appending exposures and the follow-ups in §10.5, or the timing of
 checkpoints. The operator's platform, acting as a source for its own tools, faces the
 same self-grading risk as any other vendor (§10.3), and its records should be read with
-the same caution, using the source-diversity figures. Independent witnesses, and in
+the same caution, using the source-diversity figures and the first-party label. The
+label is self-declared at registration: a source that hides an ownership link is caught
+only by the operator's admission check or by readers. Independent witnesses, and in
 future independent operators or multi-party admission, are the structural answer;
 they do not exist yet.
 
@@ -1252,10 +1293,11 @@ Stated plainly, in rough order of importance.
    (1.0/0.5/0), the 180-day half-life, the cohort of 20, the `early` threshold of 100,
    difficulty tiers and recall thresholds are proposals. They should be revisited with
    data, through new formula versions.
-3. **Selective countersigning is narrowed, not removed** (§10.2). A 14-day window
-   now ends silence: a lapsed receipt counts as the source reported it. An agent can
-   still hold a failure back for up to 14 days, an offline agent loses its right to
-   countersign and must dispute instead, and the window length is uncalibrated.
+3. **Selective countersigning is narrowed, not removed** (§10.2). A countersign window
+   in the job terms ends silence: a lapsed receipt counts as the source reported it. An
+   agent can still hold a failure back until the window closes (at most 30 days, 60
+   with an extension both sides sign), an offline agent loses its right to countersign
+   and must dispute instead, and the default and limits are uncalibrated.
 4. **Follow-up timing is the operator's** (§10.5). Panel draws, results, lapses and
    recalls are recomputed on replay, and missing draws, results and lapses are
    reported. When a recall scan runs is still the operator's choice, so a late or
@@ -1275,10 +1317,12 @@ Stated plainly, in rough order of importance.
    effectively keeps a receipt out of the count indefinitely. Evidence is referenced,
    not delivered: v1 has no channel through which a panel receives the evidence behind
    `evidence_ref`.
-9. **Outcome semantics belong to sources.** Whether a declined contract or an unpaid
-   invoice is the agent's failure is decided by each source's event rules. Two sources
-   can mean different things by `completed`. Cross-source comparability is not
-   guaranteed.
+9. **Outcome semantics are drafts, applied by sources.** Every receipt names the
+   completion profile it was judged by (§5.4), so two sources mean the same thing by
+   `completed` under the same profile. But the five v1 profiles have not been compared
+   with human review on real jobs, each source still maps its own events onto a
+   profile, and job types without a profile (`voice_setup`, `other`) cannot have
+   receipts yet.
 10. **Self-reported runtime and store fields.** Agent software, model and key-store
     type are reported, not verified.
 11. **Decay semantics.** Decay changes relative weights only (§7.3). A record that
@@ -1572,6 +1616,7 @@ available.
 |---|---|
 | `core/crypto.ts` | canonical JSON, key ids, signing message, signature verification, entry hash |
 | `core/schema.ts` | every entry body's allow-list; note screening; private-context schemas |
+| `core/profiles.ts` | completion profiles: what counts as completed, partial and blocked per job type |
 | `core/state.ts` | the state machine: who must sign, standing rules, `counted`, reviewer weight, eligibility |
 | `core/formula.ts` | formula v1 parameters, decay, quality, score, completion range |
 | `core/automation.ts` | operator follow-ups: countersign lapses, panel draws, resolutions, recall scan; their replay check and completeness check |

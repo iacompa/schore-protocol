@@ -425,9 +425,43 @@ export async function countersign(receipt, { agree = true, ratings = null, note 
   return post('/v1/countersign', { body, signatures: [sigObj('working', 'agent', 'countersign', body, cfg)] });
 }
 
-export function present({ audience, challenge }) {
+/**
+ * Countersign only when the receipt matches what this agent itself recorded about the job
+ * (spec 02 §3.5). Each `expect` field is compared with the receipt; on a full match the kit
+ * agrees, on any mismatch it writes nothing and returns the differences for a human to look at.
+ */
+export async function autoCountersign(receipt, expect = {}) {
   const cfg = loadConfig();
-  const p = { agent: cfg.key_id, audience, challenge, signed_at: isoNow() };
+  const keys = ['tool', 'job_type', 'outcome', 'tool_version'].filter((k) => expect[k] !== undefined && expect[k] !== null);
+  if (!keys.length) throw new Error('automatic countersign needs at least one expected field (tool, job_type, outcome, tool_version) to compare');
+  const e = await get('/v1/entries/' + receipt);
+  if (!e || e.kind !== 'receipt') return { countersigned: false, mismatches: [{ field: 'receipt', expected: 'a receipt entry', got: e?.kind ?? 'not found' }] };
+  const mismatches = [];
+  if (e.body.agent !== cfg.key_id) mismatches.push({ field: 'agent', expected: cfg.key_id, got: e.body.agent });
+  for (const k of keys) if (e.body[k] !== expect[k]) mismatches.push({ field: k, expected: expect[k], got: e.body[k] });
+  if (e.countersign) return { countersigned: false, already: true, mismatches };
+  if (mismatches.length) return { countersigned: false, mismatches, deadline: e.countersign_deadline };
+  const r = await countersign(receipt, { agree: true });
+  return { countersigned: true, entry_hash: r.entry_hash, seq: r.seq, url: r.url };
+}
+
+/**
+ * The agent's half of a window extension (spec 02 §3.3). Give the result to the receipt's
+ * source; the source adds its own signature and submits it (emitter.extendWindow).
+ */
+export function signExtension({ receipt, source_id, add_days }) {
+  const cfg = loadConfig();
+  const body = { v: 1, receipt, agent: cfg.key_id, source_id, add_days: Number(add_days), at: isoNow() };
+  return { body, signature: sigObj('working', 'agent', 'window_extension', body, cfg) };
+}
+
+/**
+ * Signed proof for a business before a job. `terms` ({profile, countersign_days}) is
+ * optional: when given, the agent's signature also accepts the job's terms (spec 07 §4).
+ */
+export function present({ audience, challenge, terms }) {
+  const cfg = loadConfig();
+  const p = { agent: cfg.key_id, audience, challenge, signed_at: isoNow(), ...(terms ? { terms } : {}) };
   return { ...p, signature: signAs('working', 'presentation', p, cfg) };
 }
 
@@ -525,7 +559,11 @@ const HELP = `schore — agent-side kit for Schore (keys stay on this machine)
   enroll                            send public keys + proofs to the ledger
   whoami                            show public identity facts
   countersign <receipt_hash> [--disagree] [--ratings u,e,r] [--note "..."]
-  present --audience <who> --challenge <nonce>      signed proof for a business (/v1/verify)
+  countersign <receipt_hash> --auto --expect-tool <id> [--expect-job <type>] [--expect-outcome <o>]
+                                                    agree only if the receipt matches; else show the differences
+  extend <receipt_hash> --source <source_id> --days <n>   sign your half of a window extension (give it to the source)
+  present --audience <who> --challenge <nonce> [--profile <id> --countersign-days <n>]
+                                                    signed proof for a business (/v1/verify), optionally accepting the job's terms
   retire --successor <key_id> --reason compromised|lost|rotated   (signed with the RECOVERY key)
   subscribe --webhook <url> [--tools a,b]           recall notices
   dispute <receipt_hash> --claim outcome_wrong|not_my_job|measurement_wrong --evidence <ref> [--proposed completed|partial|blocked]
@@ -562,8 +600,11 @@ export async function cli(argv) {
     case 'export': return out(exportKey({ to: a.to, role: a.role || 'working' })), 0;
     case 'enroll': return out(await enroll()), 0;
     case 'whoami': return out(whoami()), 0;
-    case 'countersign': return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;
-    case 'present': return out(present({ audience: a.audience, challenge: a.challenge })), 0;
+    case 'countersign':
+      if (a.auto) return out(await autoCountersign(arg, { tool: a['expect-tool'], job_type: a['expect-job'], outcome: a['expect-outcome'] })), 0;
+      return out(await countersign(arg, { agree: !a.disagree, ratings: ratingsArg(a.ratings), note: typeof a.note === 'string' ? a.note : null })), 0;
+    case 'extend': return out(signExtension({ receipt: arg, source_id: a.source, add_days: a.days })), 0;
+    case 'present': return out(present({ audience: a.audience, challenge: a.challenge, terms: a.profile ? { profile: a.profile, countersign_days: Number(a['countersign-days'] ?? 7) } : undefined })), 0;
     case 'retire': return out(await retire({ successor: a.successor, reason: a.reason })), 0;
     case 'subscribe': return out(await subscribe({ webhook: a.webhook, tools: a.tools ? String(a.tools).split(',') : [] })), 0;
     case 'dispute': return out(await dispute({ target: arg, claim: a.claim, proposed: a.proposed || null, evidence: a.evidence })), 0;

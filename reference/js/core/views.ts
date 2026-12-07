@@ -20,6 +20,13 @@ export interface JobScore {
   completion_range: { low: number; high: number } | null;
   /** Distinct receipt sources behind these jobs. */
   sources: number;
+  /** Jobs reported by a source that owns, builds or is paid by the tool (spec 02 §3.6). */
+  first_party_jobs: number;
+  /**
+   * True when at least min_cohort of these jobs come from independent sources. Spec 04 §3 (independence and ranking):
+   * a ranked list or comparison of tools includes only tools where this is true.
+   */
+  independent: boolean;
   avg_seconds: number | null;
   avg_tool_calls: string | null;
   avg_tokens: number | null;
@@ -48,6 +55,8 @@ export function jobScore(L: Ledger, rs: Receipt[], job: JobType, asOf: string, t
     completion_pct: rated ? pct(completed.length, n) : null,
     completion_range: rated ? completionRangePct(completed.length, n) : null,
     sources: new Set(rs.map((r) => r.body.source_id)).size,
+    first_party_jobs: rs.filter((r) => L.firstParty(r)).length,
+    independent: rs.filter((r) => !L.firstParty(r)).length >= f.min_cohort,
     avg_seconds: rated ? avgInt(rs.reduce((a, r) => a + r.body.duration_sec, 0), n) : null,
     avg_tool_calls: rated ? fmtTenths(avgTenths(rs.reduce((a, r) => a + r.body.tool_calls, 0), n)) : null,
     avg_tokens: rated && tok.length ? avgInt(tok.reduce((a, r) => a + (r.body.tokens ?? 0), 0), tok.length) : null,
@@ -77,6 +86,7 @@ export function toolCard(L: Ledger, tool: string, asOf: string) {
   const tests = L.countedReceipts((r) => r.body.tool === tool && r.body.source === 'ledger_test').length;
   return {
     tool: t.id, name: t.name, category: t.category, reported_by: t.sources,
+    first_party_sources: t.sources.filter((sid) => L.sources.get(sid)?.tools.find((x) => x.id === t.id)?.first_party),
     verified_jobs: all.length, agents: new Set(all.map((r) => r.body.agent)).size,
     jobs,
     versions: [...versions.entries()].map(([version, rs]) => ({
@@ -88,6 +98,7 @@ export function toolCard(L: Ledger, tool: string, asOf: string) {
     ledger_test_runs: tests,
     as_of: asOf,
     formula_version: L.formula!.version,
+    min_cohort: L.formula!.min_cohort,
   };
 }
 
@@ -211,10 +222,27 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     referrals: { handed_to_others: ref(handedOut), received_from_others: ref(received) },
     reviews: rev ? { decisions: rev.decisions, agreed_with_panel_result: rev.withResult } : { decisions: 0, agreed_with_panel_result: 0 },
     not_counted: all.filter((r) => !L.counted(r)).length,
+    countersign: countersignHabits(all),
     memberships: orgs,
     members,
     recent: all.slice(-10).reverse().map((r) => ({ entry: r.hash, tool: r.body.tool, job_type: r.body.job_type, outcome: L.outcome(r), standing: L.standing(r), finished_at: r.body.finished_at, runtime: r.body.runtime.software })),
     as_of: asOf,
+  };
+}
+
+/**
+ * How an agent uses its countersign windows (spec 05 §1): the window lengths it accepted,
+ * how often windows were extended, and how often it let one lapse. A long or often-extended
+ * window can delay a failure from counting, so it is shown, not hidden.
+ */
+function countersignHabits(all: Receipt[]) {
+  const prodRs = all.filter((r) => r.body.source === 'production');
+  const days = prodRs.map((r) => r.body.terms.countersign_days).sort((a, b) => a - b);
+  return {
+    receipts: prodRs.length,
+    median_window_days: days.length ? days[Math.floor((days.length - 1) / 2)] : null,
+    extended: prodRs.filter((r) => r.extensions.length > 0).length,
+    lapsed: prodRs.filter((r) => r.lapsed).length,
   };
 }
 
@@ -271,7 +299,7 @@ export function listTools(L: Ledger, asOf: string) {
         tool: t.id, name: t.name, category: t.category, verified_jobs: all.length,
         jobs: JOB_TYPES.filter((j) => all.some((r) => r.body.job_type === j)).map((j) => {
           const s = toolScore(L, t.id, j, asOf);
-          return { job_type: j, rated: s.rated, score: s.score, verified_jobs: s.verified_jobs, avg_seconds: s.avg_seconds, avg_tokens: s.avg_tokens, recall: !!s.recall };
+          return { job_type: j, rated: s.rated, score: s.score, verified_jobs: s.verified_jobs, avg_seconds: s.avg_seconds, avg_tokens: s.avg_tokens, recall: !!s.recall, first_party_jobs: s.first_party_jobs, independent: s.independent };
         }),
       };
     });

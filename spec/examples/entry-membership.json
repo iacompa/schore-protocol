@@ -2,24 +2,24 @@
   "body": {
     "member": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
     "org": "sc1dralzumywmpr744csq2houmode",
-    "start": "2026-01-12T14:54:51Z",
+    "start": "2026-01-12T15:55:31Z",
     "v": 1
   },
-  "entry_hash": "4265646333239efcdfb6b9ea37ffce775c0d44c8c92752cf0a6b13def4abc25f",
+  "entry_hash": "a76ecb63513c5830a67b82b0fc21ca01eaefb73c40f680a43c1897b652226fb0",
   "kind": "membership",
-  "prev_hash": "200c2bcd52e103aed80aafde635b086bcbaca4e2440e8bc879741db1bf4ca59e",
-  "recorded_at": "2026-01-12T14:55:46Z",
-  "seq": 794,
+  "prev_hash": "9b6870429294c402873c14c4c57aa49e206f063b5d56d526c2a055b550489b18",
+  "recorded_at": "2026-01-12T15:56:26Z",
+  "seq": 795,
   "signatures": [
     {
       "key": "sbnjY5u4iSdbb0DVgldjPNk1FRM0JHcGocwkLOD6skI",
       "role": "org",
-      "sig": "Xck4i-xGGbs-0i3Szvuf_pTn9sBCRh7tqMORBWZBG-V1L-qBVCrSkQQv8CboQbB7BM5F5cxpHt4GnaI2513uCQ"
+      "sig": "8PrV1bp7d_rQA9RVNyCdt-o5Odd84rpdZvlS3XO-inPUMVnjsBy8PR8FzTjvG9yVhCMrA-GE6Hbw_aUh2kirCg"
     },
     {
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
       "role": "member",
-      "sig": "yHH4C1WlhZ28hyfq45ipCv-crxQqVn2tkypcLv6kR7WsD5PsL2C690qnf4HnzdV9gQoTq9skmVPguz_v9IW5DQ"
+      "sig": "n_-Ahba-UgkJViL0hMfa5goymzq9EGlgl5zwGYy4_i2wOjmpjzoO9ltoo9YiLeqgHg9NEE5Hl-vKJwgckhXxCg"
     }
   ]
 }

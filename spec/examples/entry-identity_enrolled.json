@@ -12,9 +12,9 @@
     "type": "agent",
     "v": 1
   },
-  "entry_hash": "287a13962e2faa1945de4a5f9e8e76555e5374e296fc6e1f9adb8f3052dc1bf9",
+  "entry_hash": "f6b32ae04cc8866e003a79c71fa8a2fa5024f6bf4f3c160d72d8350db7d68128",
   "kind": "identity_enrolled",
-  "prev_hash": "3f3343c465fa7187be8e9efd09ddd9ed4c1c511c5ceeb42e138fb56fdb6cb7f7",
+  "prev_hash": "749688101e3420c96c8e126af6ef557e8157baaa568a2d581ca3c7448c90b0d2",
   "recorded_at": "2025-01-01T00:05:26Z",
   "seq": 5,
   "signatures": [

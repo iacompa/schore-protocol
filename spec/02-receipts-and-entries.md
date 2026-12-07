@@ -49,6 +49,7 @@ Schemas in `schemas/`; this document fixes their meaning and the rules between e
 | `receipt` | One finished job, signed by the source system where it happened. | `body/receipt` |
 | `countersign` | The agent's acknowledgement of a receipt, with optional ratings and note. | `body/countersign` |
 | `countersign_lapsed` | That a receipt's countersign window closed without a countersign (§3.3). | `body/countersign_lapsed` |
+| `window_extension` | Days added to a receipt's countersign window by its agent and source together (§3.3). | `body/window_extension` |
 | `flag` | An active identity's request that an entry be looked at; changes no figure. | `body/flag` |
 | `dispute_opened` | A party's evidence-backed claim that a receipt is wrong (06). | `body/dispute_opened` |
 | `panel_drawn` | The reviewers drawn for a dispute round (06). | `body/panel_drawn` |
@@ -90,6 +91,7 @@ and `key` hold key ids.
 | `finished_at` | when the job finished, measured by the source |
 | `source` | `production` for real work, `ledger_test` for a canonical test run |
 | `task_id` | the test task for `ledger_test`; `null` for `production` |
+| `terms` | `{profile, countersign_days}`: the completion profile the outcome was judged by (§3.4) and the countersign window in days, 1–30 (§3.3) |
 
 A receipt MUST be signed by its source system. A receipt states facts measured by the
 source; nothing the agent signs can change them (§3.2, 06).
@@ -102,16 +104,75 @@ and `signed_at`. It adds the agent's view; it never edits the receipt.
 
 ### 3.3 Countersign window
 
-1. An agent has `COUNTERSIGN_WINDOW_DAYS` = 14 days from a receipt's `recorded_at` to
-   countersign it. The deadline is `recorded_at` + 14 × 86,400 seconds, written in the
-   same timestamp format.
-2. Once the deadline has passed and the receipt has no countersign, the operator MUST
+1. Every receipt carries `terms.countersign_days`, an integer from 1 to 30. The kit and
+   the reference emitter use 7 when the parties did not choose (`WINDOW.default_days`).
+2. A receipt's window is `terms.countersign_days` plus the `add_days` of its
+   `window_extension` entries. Its deadline is `recorded_at` + window × 86,400 seconds,
+   written in the same timestamp format.
+3. A `countersign` is accepted only if the time the ledger records it is before the
+   deadline. The check uses the entry's own `recorded_at`, so a replay reaches the same
+   answer as the live write (03 §1.6).
+4. Once the deadline has passed and the receipt has no countersign, the operator MUST
    append a `countersign_lapsed` follow-up (03 §1.5) with body
-   `{v: 1, receipt, agent, window_days: 14, at}`, where `agent` is the receipt's agent
-   and `at` is the time the operator computed it.
-3. A lapsed receipt counts as the source reported it, with no ratings and no note
+   `{v: 1, receipt, agent, window_days, at}`, where `agent` is the receipt's agent,
+   `window_days` is the receipt's window (item 2) and `at` is the time the operator
+   computed it.
+5. A lapsed receipt counts as the source reported it, with no ratings and no note
    (04 §1). The agent can no longer countersign it; to contest it, the agent opens a
    dispute (06 §2), exactly as for any other receipt.
+6. **Extensions.** A `window_extension` body is
+   `{v: 1, receipt, agent, source_id, add_days, at}`, with `add_days` from 1 to 30. It
+   MUST be signed by both the receipt's agent and the receipt's source: neither party can
+   lengthen the window alone. A receipt has at most 2 extensions (`WINDOW.max_extensions`)
+   and a window of at most 60 days in total (`WINDOW.max_total_days`). An extension is
+   accepted only before the deadline it extends, and only if `at` is within 10 minutes
+   of the time the ledger records it.
+7. **Finishing early.** No entry is needed: a countersign before the deadline ends the
+   window.
+
+### 3.4 Job terms and completion profiles
+
+1. `terms.profile` names a completion profile: `<job_type>/v<n>`, matching
+   `^[a-z_]{1,24}/v[0-9]{1,3}$`. A profile states, for one job type and version, what
+   the source records as `completed`, `partial` and `blocked`, and how long the source
+   waits after the agent finishes for the outcome event.
+2. The ledger MUST refuse a receipt whose profile is not published, or whose profile is
+   for a different job type than the receipt's `job_type`.
+3. A profile, once published, never changes. A changed rule is a new version
+   (`booking/v2`); receipts keep the profile they name, so the rule a job was judged by
+   can always be read.
+4. The v1 profiles (normative text in `reference/js/core/profiles.ts`) are all `draft`:
+   they are to be compared with human review on real jobs before they are final.
+
+   | Profile | Wait | Completed | Partial | Blocked |
+   |---|---|---|---|---|
+   | `booking/v1` | 0 | a booking exists in the source system for this job when the agent finishes | (none) | no booking exists |
+   | `crm_update/v1` | 0 | the record change the job asked for is saved | (none) | nothing was saved |
+   | `follow_up/v1` | 15 minutes | the message was delivered within the wait | (none) | it bounced or failed, or no delivery within the wait |
+   | `payment/v1` | 7 days | the invoice was paid or the payment succeeded within the wait | the invoice was sent but not paid within the wait | the payment failed, or no invoice was sent |
+   | `contract/v1` | 14 days | the contract was signed within the wait | it was viewed or questioned but not signed within the wait | it was declined, or nothing happened within the wait |
+
+   Job types without a profile (`voice_setup`, `other`) cannot have receipts until one
+   is published.
+5. **Agreeing the terms before the job.** An agent MAY include `terms` in its
+   presentation (07 §4). The terms are then part of what it signs, and a source SHOULD
+   put exactly those terms on the receipt. A source that cannot honour the agent's
+   profile SHOULD decline to record the job rather than use other terms.
+
+### 3.5 Automatic countersign (non-normative)
+
+So that no person has to answer every receipt, an agent's software may countersign on its
+own: it compares the receipt with what the agent recorded about the job (tool, job type,
+outcome, tool version) and agrees only when every compared field matches. On any
+difference it writes nothing and hands the differences and the deadline to a person. The
+reference kit does this with `countersign --auto`.
+
+### 3.6 First-party sources
+
+Each tool in a `source_registered` body carries `first_party`: `true` when the source's
+organization owns, builds or is paid by the tool. Receipts for such tools are first-party.
+They count like any other receipt, but are labelled on the entry and the scorecard, and do
+not make a score independent (04 §8).
 
 ## 4. Canonical serialization
 
@@ -142,9 +203,10 @@ before it, except the genesis itself.
 | `formula_version` | its `version` is not greater than the latest formula's `version` |
 | `source_registered` | `source_id` is already registered; the source key is already a source key or an identity key |
 | `identity_enrolled` | any rule of 01 §3.4 fails |
-| `receipt` | the source is not registered, or not registered for `tool`; the agent is not active; `finished_at` precedes the agent's `enrolled_at`; the source already has a receipt with this `receipt_id`; `source` is `ledger_test` without `task_id`, or `production` with one |
-| `countersign` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is already countersigned; its countersign window has lapsed (§3.3); `agree` is false and `ratings` is not null; the agent is not active |
-| `countersign_lapsed` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is countersigned or already lapsed; `window_days` is not 14; `at` is before the deadline (§3.3); or the body differs from the follow-up the rules compute at this position (03 §1.5) |
+| `receipt` | the source is not registered, or not registered for `tool`; the agent is not active; `finished_at` precedes the agent's `enrolled_at`; the source already has a receipt with this `receipt_id`; `source` is `ledger_test` without `task_id`, or `production` with one; `terms.profile` is not a published profile, or is for another job type (§3.4) |
+| `countersign` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is already countersigned; a `countersign_lapsed` exists for the receipt, or the time the entry is recorded is at or after the receipt's deadline (§3.3); `agree` is false and `ratings` is not null; the agent is not active |
+| `countersign_lapsed` | the receipt does not exist; `agent` is not the receipt's agent; the receipt is countersigned or already lapsed; `window_days` is not the receipt's window (§3.3 item 2); `at` is before the deadline (§3.3); or the body differs from the follow-up the rules compute at this position (03 §1.5) |
+| `window_extension` | the receipt does not exist; `agent` or `source_id` is not the receipt's; the receipt is countersigned or lapsed; it already has 2 extensions; the window would exceed 60 days; `at` or the time the entry is recorded is at or after the deadline; `at` is more than 10 minutes from the time the entry is recorded |
 | `flag` | the target entry does not exist; `by` is not active |
 | `dispute_opened` | the target is not a receipt; the receipt's latest dispute is not resolved; `by` is neither the receipt's agent (who must be active) nor the key id of the receipt's source |
 | `review_decision` | the dispute is not in review for that `round`; the reviewer is not on its panel or has already decided; `corrected_outcome` is set for a decision other than `correct`, or missing for `correct`; the reviewer is not active |
@@ -176,6 +238,7 @@ before it, except the genesis itself.
 | `dispute_opened`, `appeal` | `agent` → key of the receipt's agent, or `source` → key of the receipt's source, whichever `body.by` names |
 | `review_decision` | `reviewer` → key of `body.reviewer` |
 | `handoff` | `from` → key of `body.from`, and `to` → key of `body.to` |
+| `window_extension` | `agent` → key of `body.agent`, and `source` → the registered key of `body.source_id` |
 | `retirement` | `recovery` → the retired identity's recovery key |
 | `membership` | `org` → key of `body.org`, and `member` → key of `body.member` |
 | `membership_end` | `party` → key of `body.by` |

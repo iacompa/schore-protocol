@@ -1,20 +1,20 @@
 {
   "body": {
     "evidence_ref": "sample-evidence-exposure",
-    "exposed_at": "2026-01-14T19:03:31Z",
+    "exposed_at": "2026-01-14T20:04:11Z",
     "key": "sc1gwx377ah5do7cexyzjivbbjrai",
     "v": 1
   },
-  "entry_hash": "d6b89e1144cd832083ed93755f668d574e33e5cdeaf8b67fb02d335239daf10d",
+  "entry_hash": "77aa49994831f3bf115083a1fb64a34497de64975f91f2aa2e0f398a61e8983b",
   "kind": "exposure",
-  "prev_hash": "6d52535394db27fb7e2e14160b1645d52c91116b94e67ab11e9c6c0277f5cbca",
-  "recorded_at": "2026-01-14T22:21:00Z",
-  "seq": 821,
+  "prev_hash": "fe6a13322f4347ba19127b2c7179c37077acbc15bc8e00f98238006eb42210f3",
+  "recorded_at": "2026-01-14T23:21:40Z",
+  "seq": 822,
   "signatures": [
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "YCiSiJmLNn5xtCiLhC8OsxnU1Cgh4GDL0qy2CPLyPDZWfmKMZ0gpe0LKzLO3JMydO3tGW9VxVFgvurwUuMvpAQ"
+      "sig": "s3IOkmhC_KKSxGLQ3wmd0RVQHcyzHCC6h2lVStYq-S41fFpz7udHswkoI906FCqmRsiI3d0_vADYjaUAGOreBw"
     }
   ]
 }

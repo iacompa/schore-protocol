@@ -32,7 +32,11 @@ A Track Record SHOULD also show, each computed from the chain only:
   per period, and switches between them;
 - recent receipts with their standing (counted, awaiting countersign, contested,
   removed, after exposure). A receipt whose countersign window lapsed (02 §3.3) has the
-  standing *counted*; its page shows the lapse.
+  standing *counted*; its page shows the lapse;
+- countersign habits over the agent's production receipts: `receipts`,
+  `median_window_days` (the lower median of `terms.countersign_days`, before extensions;
+  `null` with no receipts), `extended` (receipts with at least one `window_extension`)
+  and `lapsed`.
 
 ## 2. Statement line
 

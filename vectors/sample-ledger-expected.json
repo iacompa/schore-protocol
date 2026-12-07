@@ -2,8 +2,8 @@
  "about": "Expected values for vectors/sample-ledger.ndjson, computed by the reference ledger implementation (the operator's server core) at as_of. SAMPLE DATA. record_url and url fields use the reference ledger base URL as a placeholder; they are not checks.",
  "as_of": "2026-03-01T00:00:00Z",
  "head": {
-  "seq": 899,
-  "head_hash": "08f4db9da60b0ae1d1e989dbf3b0ca632151f5b9ac8495007fec389a3e707173"
+  "seq": 900,
+  "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb"
  },
  "formula_version": 1,
  "tools": {
@@ -15,6 +15,7 @@
     "sample-source-a",
     "sample-source-b"
    ],
+   "first_party_sources": [],
    "verified_jobs": 363,
    "agents": 6,
    "jobs": [
@@ -30,15 +31,17 @@
       "high": 89
      },
      "sources": 2,
+     "first_party_jobs": 0,
+     "independent": true,
      "avg_seconds": 63,
      "avg_tool_calls": "6.1",
-     "avg_tokens": 1092,
-     "tokens_measured_jobs": 250,
+     "avg_tokens": 1090,
+     "tokens_measured_jobs": 249,
      "latest_note": "Confirmations came back fast; one retry on a busy slot.",
      "recall": {
       "version": "2.0",
       "previous_version": "1.0",
-      "entry": "bcdd336be52bdcdcaa83b4cc1a833292f0891e37cf60cf9d6fa6e163f43d31b5"
+      "entry": "b882834ed0007ac389346f50ce0097eb6a562b4ab36f083ff3d6a6c77f199e85"
      }
     }
    ],
@@ -59,13 +62,17 @@
    "not_counted": 3,
    "ledger_test_runs": 24,
    "as_of": "2026-03-01T00:00:00Z",
-   "formula_version": 1
+   "formula_version": 1,
+   "min_cohort": 20
   },
   "sample-crm": {
    "tool": "sample-crm",
    "name": "Sample CRM",
    "category": "crm",
    "reported_by": [
+    "sample-source-a"
+   ],
+   "first_party_sources": [
     "sample-source-a"
    ],
    "verified_jobs": 27,
@@ -83,6 +90,8 @@
       "high": 95
      },
      "sources": 1,
+     "first_party_jobs": 27,
+     "independent": false,
      "avg_seconds": 60,
      "avg_tool_calls": "5.5",
      "avg_tokens": 1217,
@@ -102,13 +111,17 @@
    "not_counted": 3,
    "ledger_test_runs": 0,
    "as_of": "2026-03-01T00:00:00Z",
-   "formula_version": 1
+   "formula_version": 1,
+   "min_cohort": 20
   },
   "sample-payments": {
    "tool": "sample-payments",
    "name": "Sample Payments",
    "category": "payments",
    "reported_by": [
+    "sample-source-b"
+   ],
+   "first_party_sources": [
     "sample-source-b"
    ],
    "verified_jobs": 6,
@@ -123,6 +136,8 @@
      "completion_pct": null,
      "completion_range": null,
      "sources": 1,
+     "first_party_jobs": 6,
+     "independent": false,
      "avg_seconds": null,
      "avg_tool_calls": null,
      "avg_tokens": null,
@@ -142,7 +157,8 @@
    "not_counted": 0,
    "ledger_test_runs": 0,
    "as_of": "2026-03-01T00:00:00Z",
-   "formula_version": 1
+   "formula_version": 1,
+   "min_cohort": 20
   }
  },
  "agents": {
@@ -260,15 +276,21 @@
     }
    },
    "reviews": {
-    "decisions": 2,
-    "agreed_with_panel_result": 2
+    "decisions": 3,
+    "agreed_with_panel_result": 3
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 135,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "216bedd11794c8a3dabc79d035504961382b0f8af425b49caa496196c3b7b862",
+     "entry": "9d4f69da800cf8701b9e8d85b534667a05fca354ebf4e366ba7fd50ff8b0d353",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -277,7 +299,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "281582872ca0f1c0f7f590defc167222c5bbc87c49a3174c01b7a6ff561a3f21",
+     "entry": "ba135da219258eed0448232e6deba7adeaf10dc5f79516f590784a2f7ee403a4",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -286,7 +308,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "11b6b5d529c0a734fffe06fcb92ddf9fee98d0142d32fcde755f507237f54f16",
+     "entry": "8a5fe56bffda7e7879a2aef9ebf9493aef43147c681ff715d20eaeda92850d15",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -295,7 +317,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "a5d2330fc5c6c4c710a88c5a9f8d6810004d9c154ae850b6edc67590477def91",
+     "entry": "859b7c6c35f289ab8c3936b76c2eb206315a0e263b9569893fce59b759d108bc",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -304,7 +326,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "e97dc655dbc2affa539ea6003289a8970b95b72a43c7e73ed8668d91e5994fa9",
+     "entry": "872df314298b1c51982393fd6a01515b5a2b9b44cc473b9100a398f1c4583685",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -313,7 +335,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "15bd02283fe89e9acf0c3c13c2f9b6bbeef1156b409909eb19011c61879053ac",
+     "entry": "2eeef0f0656f1549b35f5d1eb7f848623f648746c0f8898f611afc2e5cec1ef6",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -322,7 +344,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "634c0e0e51144a6d99e77cc95fdddcf0e7e52b1ac546df40a336df2a3f81d6c0",
+     "entry": "ec66db0732aab07eab995c8fb595dcbf472f704ae57a8d5fca56e1b06dc0be96",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "blocked",
@@ -331,7 +353,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "45dcaf7718e7e23fd0ba750379cb3b84cd80f8e6a55716e74816f6afa1f21d0f",
+     "entry": "dd635be60892c89f7697b0056182d9c30da81a26c4f95d69a643063e58040d58",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -340,7 +362,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "bae420f6e7e98ddad47de9be4bfd38881ee66261193d355363ac081570780089",
+     "entry": "cfd68b69feec2a467bbeca3266826c7cd8d6ac4bdb81afdd0ffff0410b2e3ffe",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -349,7 +371,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "b04aea6443850b9c854466415177867768462277cf1af4179b18685bdccaeae6",
+     "entry": "e6c2314afba073e8af99e513a8a32914ed8eda7fc7d6357bc5ca76aae9afc60d",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -404,8 +426,8 @@
      {
       "name": "sample-runtime",
       "jobs": 1,
-      "first": "2026-01-14T17:01:43Z",
-      "last": "2026-01-14T17:01:43Z",
+      "first": "2026-01-14T18:02:23Z",
+      "last": "2026-01-14T18:02:23Z",
       "tokens": null,
       "tokens_measured_jobs": 0
      }
@@ -414,12 +436,12 @@
      {
       "name": "sample-model",
       "jobs": 1,
-      "first": "2026-01-14T17:01:43Z",
-      "last": "2026-01-14T17:01:43Z"
+      "first": "2026-01-14T18:02:23Z",
+      "last": "2026-01-14T18:02:23Z"
      }
     ],
-    "first_job": "2026-01-14T17:01:43Z",
-    "last_job": "2026-01-14T17:01:43Z"
+    "first_job": "2026-01-14T18:02:23Z",
+    "last_job": "2026-01-14T18:02:23Z"
    },
    "by_type": [
     {
@@ -456,16 +478,22 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 1,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "5ca649736a8c0a6be80ec38a4d187dbe2c6331180828e43ddde969b2c6eacea8",
+     "entry": "98605fadfb3a03ad214b244ba72d04bcd8148104e2bbc3373996a39bf3f895d4",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:01:43Z",
+     "finished_at": "2026-01-14T18:02:23Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -535,13 +563,19 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 0,
+    "median_window_days": null,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [
     {
      "member": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
      "member_label": "Sample Agent",
-     "start": "2026-01-12T14:54:51Z",
-     "end": "2026-01-13T14:55:46Z"
+     "start": "2026-01-12T15:55:31Z",
+     "end": "2026-01-13T15:56:26Z"
     }
    ],
    "recent": [],
@@ -661,15 +695,21 @@
     }
    },
    "reviews": {
-    "decisions": 4,
-    "agreed_with_panel_result": 4
+    "decisions": 3,
+    "agreed_with_panel_result": 3
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 117,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "2544889d8feed4225958882e9f62fd6733cf0739af49c7a2d3ae19a6786de1f4",
+     "entry": "ca341c8e1ada41d03ed0d877ae62cad6ff9fa5e7100293a5735f6cad0f356d70",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -678,7 +718,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "313da987909b19439c09756476753b4fcc5951a37f7b95be87d25be8c9444d12",
+     "entry": "5632c0a57210f47a00f67b416f86bf1139f68b9f70ab625443628960246a566f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -687,7 +727,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "5ecdeebee0eaab28e2ac98e1e08f0bdf013764b2f8cbcbbe03627c3c44f50051",
+     "entry": "6a026f642c7cda374d65d7c103eb6bb7df194045daddc084e642305d52c628b1",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -696,7 +736,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "d3db74e4053bd5a9f89ae7202904378d830361cf3a5e45b9257383adf7dfb183",
+     "entry": "5a2de5a59bd42c2a203f3f659042bb23e7182434c91c89e4d5cc1d6c99d01d91",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -705,7 +745,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "eb2c3cdb195f399f82e2ee6480d7c1b4c49b7a3560fa7f647842dc77a0fbf9a1",
+     "entry": "e8281f4aa4ecf888865d6f1cdc962bad0a5fa965e7ad69751c8a117c3f65dbba",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -714,7 +754,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "a6016ad0aa337376356fb4e4e7aee2e8dcfa615e58fd2e7579055c3cabfe50b1",
+     "entry": "095676bc15179dcaf0584a05a5ac201f8d22a5dbad7a235c6a69cf158684d511",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -723,7 +763,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "0977dbbafefc4d86beff6f31fcf1a139a12322d881765da994aabcc5f9aea81e",
+     "entry": "b2ac7f75627fea77805d7128c497127d9cf529c28ea800ec3a58e6f81c949cce",
      "tool": "sample-payments",
      "job_type": "payment",
      "outcome": "completed",
@@ -732,7 +772,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "fbb0e5786c941a2d59a5e470024098a32c06daf80b705228ade5be45e8fe2bdf",
+     "entry": "ea01493a5ac073625796e0f10f0397d449231b69271413bf8dd82fda615a9828",
      "tool": "sample-payments",
      "job_type": "payment",
      "outcome": "completed",
@@ -741,7 +781,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "1e74647faea6a025494e82fba1b6d866f74f9a50b458a7b9665a5a37ee2a28b5",
+     "entry": "eddef08df7a7f4df4c330b5d6adfe4e45ebb37a3ecbcae7dde135299eed2bd34",
      "tool": "sample-payments",
      "job_type": "payment",
      "outcome": "completed",
@@ -750,7 +790,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "8ce1529cb69a4638a457ce6b9796ec3b68babbf5e15fba22ddbacfb7e41bb497",
+     "entry": "761f31e6dc79d0ba64f6454781da60804bbfd08729e0a06dfd1859d7238f2858",
      "tool": "sample-payments",
      "job_type": "payment",
      "outcome": "completed",
@@ -875,11 +915,17 @@
     "agreed_with_panel_result": 2
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 105,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "e9967912369744990af261278dd73e99232ffb33793bde924df63a494a8b9856",
+     "entry": "c00b94450878761726a697b570bd9438646196545a8690ee4cd1f511016e9644",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -888,7 +934,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "81d803f4072163ae292995bfc861e551f11519069d407754c507483ac6517be2",
+     "entry": "ce3bb11bd5eee9904e4df4b0d94de9c417f8d1a39b66b658b0cd3945f1f98226",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -897,7 +943,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "2fce2309fd195457e184ada0a2003096a573999b07de90ac801dceb1dd33a0a2",
+     "entry": "83feb6505c62290bcc66b72a8fcca9f041c6da25602aa364f945c6d16d9c1581",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -906,7 +952,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "24950631187e13ea17f96da65c286c5a29a74b8e5f242136bc2a3aafe4eb9aca",
+     "entry": "ee102e2b43ce6b854811348240cb60f79bcdd876490b07027f3b593135d25143",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -915,7 +961,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "4a787a3cc5bdf49d6d59ffee2c949532532ba87f36484bf272cb270b4395b21d",
+     "entry": "43e90f993feb9b5398606bcc71ff7fac8be839a562fad32a630f2ad29ec8f4d3",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -924,7 +970,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "203b71d58a3afe55d1c4913ecc0e933203387b89c41163770776a4cb464fcbfb",
+     "entry": "27a95bc494422bee0529682bf29cb2a3f9da85393de023eb76ff5b7ec6b12e6b",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -933,7 +979,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "e5a16a276ccea2ee98c4e487b8f251df278567a6fa12408d8aa5062ddbff8916",
+     "entry": "250a10ba43c67f33317d2a25e76822e31d9ba3f434be5fc71dbddbadb8d6f0df",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -942,7 +988,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "4f2154dfb1a40856fb44cbed51f09cd648a719ffdbdc4a61f164459e8a8a31fd",
+     "entry": "e8d2c03b03133370f1da8f62b2d94246baafaac85ed0fa5ecea545d0eddccf1e",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -951,7 +997,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "8478696f0392838414e3dfd25183139e5b1f6dff3af1fd4bd2078f28f49d1dc2",
+     "entry": "6b161552d5b255d5298ca656bdde5b0d60dbc0cc67b726be5fb6d90a1043d12f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -960,7 +1006,7 @@
      "runtime": "sample-runtime-b"
     },
     {
-     "entry": "4db0bf2b61abdf5a311b9b0bb4e6ea96821f18b21adb9fbfd11201ca5765c987",
+     "entry": "feb5135635e9bab89d04f3689c7e41c79f2e813e3ea6b10b9a477fabacf8de06",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -982,7 +1028,7 @@
    "enrolled_at": "2025-01-01T00:11:46Z",
    "retired_at": null,
    "retire_reason": null,
-   "exposed_at": "2026-01-14T19:03:31Z",
+   "exposed_at": "2026-01-14T20:04:11Z",
    "successor": null,
    "predecessor": null,
    "statement": "Sample Exposed — new on Schore — not enough verified work yet",
@@ -1015,8 +1061,8 @@
      {
       "name": "sample-runtime",
       "jobs": 3,
-      "first": "2026-01-14T17:02:15Z",
-      "last": "2026-01-14T19:03:30Z",
+      "first": "2026-01-14T18:02:55Z",
+      "last": "2026-01-14T20:04:10Z",
       "tokens": 2481,
       "tokens_measured_jobs": 2
      }
@@ -1025,12 +1071,12 @@
      {
       "name": "sample-model",
       "jobs": 3,
-      "first": "2026-01-14T17:02:15Z",
-      "last": "2026-01-14T19:03:30Z"
+      "first": "2026-01-14T18:02:55Z",
+      "last": "2026-01-14T20:04:10Z"
      }
     ],
-    "first_job": "2026-01-14T17:02:15Z",
-    "last_job": "2026-01-14T19:03:30Z"
+    "first_job": "2026-01-14T18:02:55Z",
+    "last_job": "2026-01-14T20:04:10Z"
    },
    "by_type": [
     {
@@ -1067,52 +1113,58 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 2,
+   "countersign": {
+    "receipts": 5,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "a26e5d5fb9bc294f077746e15295ee96253913857217e3994de009b6a10ba7ef",
+     "entry": "76e113e3d0e2eec24198f74645674be357e9ba10d93b6555427160a1fee5b408",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "after_exposure",
-     "finished_at": "2026-01-14T21:08:11Z",
+     "finished_at": "2026-01-14T22:08:51Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "2f14703f5bb3ae3be9cb4c0074aac7fecd8bb943bfe2bc9878c32cf7e4ab1f9f",
+     "entry": "bde02da0fdd27e27c15c4a9b6ceac4b66a3126fb5ff11260a95d6da9f0843099",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "after_exposure",
-     "finished_at": "2026-01-14T20:06:40Z",
+     "finished_at": "2026-01-14T21:07:20Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "6273439b54778acd102092e0b202ad6568ea7dcfa74a8716b3ffd9b449ab8828",
+     "entry": "1378b5ae058b0baf83e91ba42cdfe8a98627c1c5d4c61ff0db0d571de0ddba56",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T19:03:30Z",
+     "finished_at": "2026-01-14T20:04:10Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "becd9b52c57f2e25460807ee73b10d40ee667cadd63e37c9e30a2fdc2f2c9d92",
+     "entry": "4f8f01beb6fad11e36b3e08a445d664e82dc2d029cef297c850a20fd16c0ff4e",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T18:08:15Z",
+     "finished_at": "2026-01-14T19:08:55Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "5dfcd6aa1effd88f8dad9a736ad95edb47a04e15019482c704eda8b75f621b65",
+     "entry": "e2d89d53ea9dbf418e2da12d8eb12e6a3bc993f55bca5aea2e0d4c85f5150df9",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:02:15Z",
+     "finished_at": "2026-01-14T18:02:55Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1182,97 +1234,103 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 0,
+    "median_window_days": null,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "a47bc7d5c4b3a6d23108f6449366828c98e4dbb2f0ef1479d48fd7e575ebb446",
+     "entry": "bf79a54069f295f4480c5308a93fcb2830505b9424638de75133a72e7b4ab85f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T23:03:44Z",
+     "finished_at": "2026-01-15T00:04:24Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "0f0edfeba9d2c8849b64a4a6a9939f31eb36caf98d7a19153906003e444cbf51",
+     "entry": "7c09f79df21a41eecc93040dc20a1506ace4fa21243caf299bc631baa044883f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:55:13Z",
+     "finished_at": "2026-01-14T23:55:53Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "2a47ae276dae7ccd05c1d82208d4a22cf86ddfc51fabfa18623737da37cc0b04",
+     "entry": "923b5773d54061da1444c1f4fecc69ab52922083e31e2d16c31bf166d556fe62",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:58:15Z",
+     "finished_at": "2026-01-14T23:58:55Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "989d0561a40b7a43948cffca9db5bf48d9ef91c51f37fdaa62ad54a0395d2277",
+     "entry": "8ae0154b36b64a6f0e5f0d73be4da5e69eb7888ca02e099d0e6e8da0fc041f05",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:57:52Z",
+     "finished_at": "2026-01-14T23:58:32Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "4b5f253ca811a11f94bb979c9a5d1a3c96bdb8c1cfa552c2b77faa69317cebd2",
+     "entry": "d75f7ebb71dbffd7004fcca13249867d49c36941b415bfcab382567b044415d9",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:51:01Z",
+     "finished_at": "2026-01-14T23:51:41Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "77f8adb3191b18611169c8908bd5034930f9e0f5e921b1a5106b9b5c5438db2c",
+     "entry": "faaa400b4d63f8a0d3377f37facfcd8d084ecd5b1923756944ce97fbb75cafca",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:50:13Z",
+     "finished_at": "2026-01-14T23:50:53Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "11dde4e10c985f5e6301ce87ed11858c824b7a406f1a9109ff392553dfb214af",
+     "entry": "488477c5f22ff6307a67a968571de5bb4b8571e650761bfa271e5fc301526395",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:46:18Z",
+     "finished_at": "2026-01-14T23:46:58Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "4e36eaab4058dbe2208b93ead76d32352c4416eb32a8415dacb194a674123952",
+     "entry": "b2b43bb3434ac0d2ba76de125b3248be892da1e9ca7d80e69c98a50391b29ddc",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:46:19Z",
+     "finished_at": "2026-01-14T23:46:59Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "e1ef8e87eea1bed2e25c599e81bfd76f72e2a606b9e09f356d95fe5b82c500c0",
+     "entry": "1465a82a3675f90671691fb9616ef67ef6335a8a670a2628d9c2bbb36f7083cc",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:40:13Z",
+     "finished_at": "2026-01-14T23:40:53Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "6932aa3e1e43569e9c78a499dc0bc3121a85861930de271e602bf70f482f1cc5",
+     "entry": "309fbf55878ffc725c6d6f7d9393bb6ce30a06542b81656420872a252651f3ac",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
      "standing": "standing",
-     "finished_at": "2026-01-14T22:43:39Z",
+     "finished_at": "2026-01-14T23:44:19Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1342,11 +1400,17 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 1,
+   "countersign": {
+    "receipts": 1,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "d725728ecac79b41a5971120154897f9cc5c4a4691de508ef1a52d4b1ca7e84e",
+     "entry": "cc3f423c869a7b2c3a5cd53ab7db0f2a4fa5668d22823ea9620ab53f1f7a0d12",
      "tool": "sample-crm",
      "job_type": "crm_update",
      "outcome": "completed",
@@ -1396,9 +1460,9 @@
    "avg_seconds_completed": 65,
    "avg_tokens_completed": 1112,
    "lifetime": {
-    "tokens": 24143,
-    "jobs_with_tokens": 21,
-    "jobs_without_tokens": 10,
+    "tokens": 22415,
+    "jobs_with_tokens": 20,
+    "jobs_without_tokens": 11,
     "software_switches": 0,
     "model_switches": 0,
     "software": [
@@ -1406,9 +1470,9 @@
       "name": "sample-runtime",
       "jobs": 31,
       "first": "2026-01-04T23:51:27Z",
-      "last": "2026-01-12T14:17:59Z",
-      "tokens": 24143,
-      "tokens_measured_jobs": 21
+      "last": "2026-01-12T15:14:32Z",
+      "tokens": 22415,
+      "tokens_measured_jobs": 20
      }
     ],
     "models": [
@@ -1416,11 +1480,11 @@
       "name": "sample-model",
       "jobs": 31,
       "first": "2026-01-04T23:51:27Z",
-      "last": "2026-01-12T14:17:59Z"
+      "last": "2026-01-12T15:14:32Z"
      }
     ],
     "first_job": "2026-01-04T23:51:27Z",
-    "last_job": "2026-01-12T14:17:59Z"
+    "last_job": "2026-01-12T15:14:32Z"
    },
    "by_type": [
     {
@@ -1457,27 +1521,33 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 3,
+   "countersign": {
+    "receipts": 34,
+    "median_window_days": 7,
+    "extended": 1,
+    "lapsed": 1
+   },
    "memberships": [
     {
      "org": "sc1dralzumywmpr744csq2houmode",
      "org_label": "Sample Org",
-     "start": "2026-01-12T14:54:51Z",
-     "end": "2026-01-13T14:55:46Z"
+     "start": "2026-01-12T15:55:31Z",
+     "end": "2026-01-13T15:56:26Z"
     }
    ],
    "members": [],
    "recent": [
     {
-     "entry": "80a28648be5f28a3364ea5ee2e7822fc18a7a2efaa31fc787ef5018d7cae9e7e",
+     "entry": "3b1a254d6b5065a25649d186ff168c01b25c405fa24775c160423896e26d4461",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "partial",
      "standing": "standing",
-     "finished_at": "2026-01-12T14:17:59Z",
+     "finished_at": "2026-01-12T15:14:32Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "9059290c0aa188f000fa58b19b99cc6db4d33e29cd2173ef6ff7658056f1b512",
+     "entry": "26f7290e4e729b65f472168e69e25a3a18f1c8d0d0bd48f9ee09f5ef4dc072ac",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1486,7 +1556,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "a600300322db5d6dad2c31320d4dbe97ee51f26e05781ccee45619aff728cfe3",
+     "entry": "53c5dfcb8673b779e3e073c5327cf580349f7fc4372c5d0c7606591f7c6bf79f",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1495,7 +1565,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "8fe7bf5f94db8b13545b0aeb1ecb1a36f8e0db7360cf70e8b7013e9fd4a61992",
+     "entry": "d35482684679f926084651ed5d7bb4670f7bbea68fbf58183c18cd4949c754fe",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1504,7 +1574,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "7a986724468dd649ea5c0b1d2b1ddbb90424a3208bc709038692a16fbfa63d76",
+     "entry": "0812b4350fb769946d7df12781a9f17b0724094a6ba0a778840857a7d544da36",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1513,7 +1583,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "3e092b7eae8231ab406a4666895ec52e9e3ddf55a7532b0e781a43d945d695e9",
+     "entry": "3c609c511b71839a552205a585777e7bf90d187a8abad407b522d1605a26cce6",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1522,7 +1592,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "2f0457894e92c085a0398dbc78a26630508fc8ca150881b343b589acec29e5cf",
+     "entry": "9b2510ec4486f956018688b598c444d2139b676a659f685669044c1988299ead",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "blocked",
@@ -1531,7 +1601,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "3b4f405fbd0505ae061b3375e0536c214fcfacf59f03ea0210f6404ee96a92ed",
+     "entry": "652f3497651c2a3d309661a4417bc919d637ef37a9edb31ee5926928bdb805de",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1540,7 +1610,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "613f58388a690d7702b55c13fb1a577e5007662ae3bd27813c1179b072310834",
+     "entry": "8f994670c9eb2a087ddf3e60e781a95d098e23c7a87e626ad6c13f763a18e770",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
@@ -1549,7 +1619,7 @@
      "runtime": "sample-runtime"
     },
     {
-     "entry": "0e7420a45b06153094a4cb03e30be6dd75645c1c9e2ba9f4efe7acf2189368dc",
+     "entry": "191360607396961fd52a20f3ad9bbbd9d3c77e88cb3a553428501e36c39a2632",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "partial",
@@ -1569,7 +1639,7 @@
    "recovery_public_key": "ErWwLd2l68-taLw5Y-NfhoMssfg2TQ1sI9vDtHl1uGc",
    "status": "compromised",
    "enrolled_at": "2025-01-01T00:09:58Z",
-   "retired_at": "2026-01-14T17:07:37Z",
+   "retired_at": "2026-01-14T18:08:17Z",
    "retire_reason": "compromised",
    "exposed_at": null,
    "successor": "sc1dolv75akhqn7sastm4x43dk5dp",
@@ -1604,8 +1674,8 @@
      {
       "name": "sample-runtime",
       "jobs": 4,
-      "first": "2026-01-14T16:52:29Z",
-      "last": "2026-01-14T16:58:20Z",
+      "first": "2026-01-14T17:53:09Z",
+      "last": "2026-01-14T17:59:00Z",
       "tokens": 1429,
       "tokens_measured_jobs": 2
      }
@@ -1614,12 +1684,12 @@
      {
       "name": "sample-model",
       "jobs": 4,
-      "first": "2026-01-14T16:52:29Z",
-      "last": "2026-01-14T16:58:20Z"
+      "first": "2026-01-14T17:53:09Z",
+      "last": "2026-01-14T17:59:00Z"
      }
     ],
-    "first_job": "2026-01-14T16:52:29Z",
-    "last_job": "2026-01-14T16:58:20Z"
+    "first_job": "2026-01-14T17:53:09Z",
+    "last_job": "2026-01-14T17:59:00Z"
    },
    "by_type": [
     {
@@ -1656,43 +1726,49 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "countersign": {
+    "receipts": 4,
+    "median_window_days": 7,
+    "extended": 0,
+    "lapsed": 0
+   },
    "memberships": [],
    "members": [],
    "recent": [
     {
-     "entry": "e5e7c3aacfe3cd3a2358638410669c0d1676c32be4eeeab1f501fde7cd06d3bd",
+     "entry": "656bac0b78c470ab34b16ae208e65ab875ca4c6e7563a74983393d8dc8262d38",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T16:58:20Z",
+     "finished_at": "2026-01-14T17:59:00Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "f9c92ba45552009be0c9a1cb03682cc1ac82ca211123111bed5958bbfbb50378",
+     "entry": "b06d6a5e1b240588bde7fa678a4dc85b87400d729efd8e0ba9b7c20711aff383",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T17:00:57Z",
+     "finished_at": "2026-01-14T18:01:37Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "a05026056a9356ba9147837e0ca7e85c486219b3d06689f520c9aa30326163cf",
+     "entry": "cc4387f8976741f751e8de4539744618b6e145205bae983110e158aa0c8f524d",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T16:53:43Z",
+     "finished_at": "2026-01-14T17:54:23Z",
      "runtime": "sample-runtime"
     },
     {
-     "entry": "03dbfc31d8ab01dd0beb112feaac0dd167fb1a3c86fa161fcab6289c5d13a79d",
+     "entry": "164e26967e877c780ccc69c036ab5eea6c99f89a4e1513f9b2f0125b6f07fa10",
      "tool": "sample-booking",
      "job_type": "booking",
      "outcome": "completed",
      "standing": "standing",
-     "finished_at": "2026-01-14T16:52:29Z",
+     "finished_at": "2026-01-14T17:53:09Z",
      "runtime": "sample-runtime"
     }
    ],
@@ -1705,7 +1781,7 @@
    "name": "Sample Source A",
    "environment": "local-dev",
    "key_id": "sc14ybbkedn7dyifhs7z3a35k5g6p",
-   "registered_entry": "afdaf46e20c2bcc4f2abe9c357cc8fe3388aad1f626e4e791198bfc5fef14646",
+   "registered_entry": "63573edec0803bee334e1a4ce6a0c257f14bd4809ccc9580bf4f6341c573d154",
    "tools": [
     "sample-booking",
     "sample-crm"
@@ -1738,7 +1814,7 @@
    "name": "Sample Source B",
    "environment": "local-dev",
    "key_id": "sc1obc2ht2xypojrqlp4gdyrcfhmg",
-   "registered_entry": "3f3343c465fa7187be8e9efd09ddd9ed4c1c511c5ceeb42e138fb56fdb6cb7f7",
+   "registered_entry": "749688101e3420c96c8e126af6ef557e8157baaa568a2d581ca3c7448c90b0d2",
    "tools": [
     "sample-booking",
     "sample-payments"
@@ -1782,8 +1858,8 @@
    },
    "sources": 2,
    "avg_seconds": 63,
-   "avg_tokens": 1092,
-   "tokens_measured_jobs": 250,
+   "avg_tokens": 1090,
+   "tokens_measured_jobs": 249,
    "recall": "version 2.0 is under a recall notice (scores dropped vs 1.0)",
    "as_of": "2026-03-01T00:00:00Z",
    "formula_version": 1,
@@ -2101,8 +2177,8 @@
   "note": "Ledger Test runs are labeled test runs and never mix into production scores."
  },
  "stats": {
-  "entries": 899,
-  "head_hash": "08f4db9da60b0ae1d1e989dbf3b0ca632151f5b9ac8495007fec389a3e707173",
+  "entries": 900,
+  "head_hash": "460130fbcf878ba622a05673a921badac15c5cadcd8e387f459365a5bf3d23cb",
   "receipts": 426,
   "counted_receipts": 396,
   "ledger_test_receipts": 24,

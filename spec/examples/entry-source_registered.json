@@ -8,18 +8,20 @@
     "tools": [
       {
         "category": "booking",
+        "first_party": false,
         "id": "sample-booking",
         "name": "Sample Booking"
       },
       {
         "category": "crm",
+        "first_party": true,
         "id": "sample-crm",
         "name": "Sample CRM"
       }
     ],
     "v": 1
   },
-  "entry_hash": "afdaf46e20c2bcc4f2abe9c357cc8fe3388aad1f626e4e791198bfc5fef14646",
+  "entry_hash": "63573edec0803bee334e1a4ce6a0c257f14bd4809ccc9580bf4f6341c573d154",
   "kind": "source_registered",
   "prev_hash": "6cc4a8cf0813a7030cdced9181ffba47b3818dc65afe8c44e2e83663e4749ef3",
   "recorded_at": "2025-01-01T00:02:50Z",
@@ -28,12 +30,12 @@
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "Ol05R8eKI1DwZlJ7V2y12Cf_CMD7Oe4_8IwJmWumL1X3wah6rKO2btIls_5HxaTXd5nCUT3kfG7OeazLZQPCBQ"
+      "sig": "dC8zejEIA0pPdYpbhroj6VOdCavXMJgmh-qjONXlU6A9XoUPF9OIrmc2mY6AHIMTAwlZY85YANG18njKrmklAQ"
     },
     {
       "key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
       "role": "source",
-      "sig": "Nunxg5xWAQWHwQ0qX8wy7aUyk9e3xw1G9sYACK6kGwr0LrrV5HSxFgStdl24uTvspOkdw_SNx8xi756zK03QBg"
+      "sig": "ygtTz8AsWNupPqVgIdMP6rOsSnFClOo2SXpWUwxmDOTFhu_Uhi-s_2-l3fSBSZlHq6Pg_5VorkwHiDJuyjAHBg"
     }
   ]
 }

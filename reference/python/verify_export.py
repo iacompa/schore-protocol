@@ -87,6 +87,11 @@ def layer2(entries):
     by_hash = {}  # entry_hash -> entry
     panels = {}  # dispute hash -> set of reviewers
     settled = {}  # receipt hash -> "countersign" or "lapsed"
+    extensions = collections.defaultdict(list)  # receipt hash -> window_extension bodies, chain order
+
+    def deadline(rec):
+        """spec/02 §3.3: recorded_at + (terms.countersign_days + extensions) days."""
+        return C.countersign_deadline(rec["recorded_at"], C.window_days(rec["body"], extensions[rec["entry_hash"]]))
     roles_seen = collections.Counter()
 
     def ident_key_ok(ident_id, key):
@@ -129,11 +134,33 @@ def layer2(entries):
                     is_rec and rec["body"].get("agent") == body.get("agent"), w)
             b.check("countersign_lapsed: receipt not countersigned or lapsed", "STATED %s §5" % MANUAL,
                     body.get("receipt") not in settled, w)
-            b.check("countersign_lapsed: window_days is 14", "STATED %s §3.3, §5" % MANUAL,
-                    body.get("window_days") == C.COUNTERSIGN_WINDOW_DAYS, w)
+            b.check("countersign_lapsed: window_days is the receipt's window", "STATED %s §3.3, §5" % MANUAL,
+                    is_rec and body.get("window_days") == C.window_days(rec["body"], extensions[rec["entry_hash"]]), w)
             b.check("countersign_lapsed: at is at or after the deadline", "STATED %s §3.3, §5" % MANUAL,
-                    is_rec and isinstance(body.get("at"), str) and body["at"] >= C.countersign_deadline(rec["recorded_at"]), w)
+                    is_rec and isinstance(body.get("at"), str) and body["at"] >= deadline(rec), w)
             settled.setdefault(body.get("receipt"), "lapsed")
+        elif k == "window_extension":
+            rec = by_hash.get(body.get("receipt"))
+            is_rec = rec is not None and rec["kind"] == "receipt"
+            src = sources.get(body.get("source_id"))
+            one_role(e, "agent", lambda key: ident_key_ok(body.get("agent"), key),
+                     "window_extension: agent role = enrolled key of body.agent", "STATED %s §6" % MANUAL)
+            one_role(e, "source", lambda key: src is not None and key == src["key"],
+                     "window_extension: source role = registered key of body.source_id", "STATED %s §6" % MANUAL)
+            b.check("window_extension: agent and source_id are the receipt's", "STATED %s §3.3, §5" % MANUAL,
+                    is_rec and rec["body"].get("agent") == body.get("agent") and rec["body"].get("source_id") == body.get("source_id"), w)
+            b.check("window_extension: receipt not countersigned or lapsed", "STATED %s §3.3, §5" % MANUAL,
+                    body.get("receipt") not in settled, w)
+            prior = extensions[body.get("receipt")]
+            reason = C.extension_refusal(rec, prior, settled.get(body.get("receipt")), e) if is_rec else "receipt"
+            for rule, key in (("window_extension: at most 2 per receipt", "count"),
+                              ("window_extension: window stays at most 60 days", "total"),
+                              ("window_extension: at and recorded_at before the deadline", "deadline"),
+                              ("window_extension: at within 10 minutes of recorded_at", "skew")):
+                b.check(rule, "STATED %s §3.3, §5" % MANUAL, is_rec and reason != key, w)
+            # Like the ledger, fold only an extension the rules accept.
+            if reason is None:
+                prior.append(body)
         elif k in ("formula_version", "panel_drawn", "dispute_resolved", "recall_notice", "checkpoint"):
             one_role(e, "operator", lambda key: key == operator_key, "%s signed by genesis operator key" % k,
                      "STATED %s §5-§6" % MANUAL)
@@ -147,6 +174,8 @@ def layer2(entries):
                      "STATED %s §6" % MANUAL)
             sources[body.get("source_id")] = {"key": body.get("source_key"),
                                               "tools": {t.get("id") for t in body.get("tools") or []}}
+            b.check("source_registered: every tool declares first_party (true or false)", "STATED %s §3.6" % MANUAL,
+                    all(isinstance(t.get("first_party"), bool) for t in body.get("tools") or []), w)
         elif k == "identity_enrolled":
             one_role(e, "agent", lambda key: key == body.get("agent_key"), "identity_enrolled: agent role = body.agent_key",
                      "STATED %s §6" % MANUAL)
@@ -167,6 +196,12 @@ def layer2(entries):
                     src is not None and body.get("tool") in src["tools"], w)
             b.check("receipt: agent is an enrolled identity", "STATED %s §5-§6" % MANUAL,
                     body.get("agent") in identities, w)
+            terms = body.get("terms") or {}
+            b.check("receipt: terms.profile is a published profile for its job_type", "STATED %s §3.4, §5" % MANUAL,
+                    C.PROFILES.get(terms.get("profile")) == body.get("job_type"), w)
+            days = terms.get("countersign_days")
+            b.check("receipt: terms.countersign_days is 1-30", "STATED %s §3.3" % MANUAL,
+                    isinstance(days, int) and not isinstance(days, bool) and C.WINDOW_MIN_DAYS <= days <= C.WINDOW_MAX_DAYS, w)
         elif k == "countersign":
             rec = by_hash.get(body.get("receipt"))
             b.check("countersign: body.receipt is the entry_hash of a receipt", "STATED %s §5-§6" % MANUAL,
@@ -177,6 +212,8 @@ def layer2(entries):
                      "countersign: agent role = enrolled key of body.agent", "STATED %s §6" % MANUAL)
             b.check("countersign: receipt not already countersigned or lapsed", "STATED %s §3.3, §5" % MANUAL,
                     body.get("receipt") not in settled, w)
+            b.check("countersign: recorded before the receipt's deadline", "STATED %s §3.3, §5" % MANUAL,
+                    rec is not None and rec["kind"] == "receipt" and e["recorded_at"] < deadline(rec), w)
             settled.setdefault(body.get("receipt"), "countersign")
         elif k == "payment":
             src = sources.get(body.get("source_id"))
@@ -271,7 +308,7 @@ def sha256hex(text):
 
 class FollowUpState:
     """What the follow-up rules read, folded entry by entry: identities (type, whether
-    active, exposure), receipts (countersign or lapse, disputes), disputes (round, panel,
+    active, exposure), receipts (countersign or lapse, window extensions, disputes), disputes (round, panel,
     decisions, earlier reviewers), whom each reviewer's decisions favored, issued recalls."""
 
     def __init__(self):
@@ -345,12 +382,19 @@ class FollowUpState:
             self.ids[iid] = {"type": b.get("type"), "active": True, "exposed_at": None}
         elif k == "receipt":
             self.receipts[e["entry_hash"]] = {"hash": e["entry_hash"], "body": b, "recorded_at": e["recorded_at"],
-                                              "cs": None, "lapsed": None, "disputes": []}
+                                              "cs": None, "lapsed": None, "disputes": [], "extensions": []}
             self.order.append(e["entry_hash"])
         elif k == "countersign":
             r = self.receipts.get(b.get("receipt"))
-            if r is not None and r["lapsed"] is None and r["cs"] is None:
+            # A countersign at or after the deadline is refused (spec/02 §3.3); it settles nothing.
+            if r is not None and r["lapsed"] is None and r["cs"] is None and e["recorded_at"] < self.deadline(r):
                 r["cs"] = b
+        elif k == "window_extension":
+            r = self.receipts.get(b.get("receipt"))
+            # Like the ledger, fold only an extension the rules accept (spec/02 §3.3).
+            if r is not None and C.extension_refusal({"body": r["body"], "recorded_at": r["recorded_at"]}, r["extensions"],
+                                                   r["cs"] is not None or r["lapsed"] is not None, e) is None:
+                r["extensions"].append(b)
         elif k == "countersign_lapsed":
             r = self.receipts.get(b.get("receipt"))
             if r is not None and r["cs"] is None and r["lapsed"] is None:
@@ -405,6 +449,12 @@ class FollowUpState:
         elif k == "recall_notice":
             self.recall_keys.add((b.get("tool"), b.get("job_type"), b.get("version")))
 
+    def window_days(self, r):
+        return C.window_days(r["body"], r["extensions"])
+
+    def deadline(self, r):
+        return C.countersign_deadline(r["recorded_at"], self.window_days(r))
+
     # -- the rules --
     def follow_ups(self, now):
         """Every follow-up due at `now`, in the order the operator appends them."""
@@ -415,9 +465,9 @@ class FollowUpState:
         # spec/02 §3.3: closed countersign windows, receipts in chain order.
         for h in self.order:
             r = self.receipts[h]
-            if r["cs"] is None and r["lapsed"] is None and now >= C.countersign_deadline(r["recorded_at"]):
+            if r["cs"] is None and r["lapsed"] is None and now >= self.deadline(r):
                 out.append(("countersign_lapsed", {"v": 1, "receipt": h, "agent": r["body"]["agent"],
-                                                   "window_days": C.COUNTERSIGN_WINDOW_DAYS, "at": now}))
+                                                   "window_days": self.window_days(r), "at": now}))
         # spec/06 §3-§5: panel draws and resolutions, disputes in opening order.
         for d in self.disputes.values():
             r = self.receipts[d["target"]]

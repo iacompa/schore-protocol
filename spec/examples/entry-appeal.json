@@ -1,21 +1,21 @@
 {
   "body": {
-    "at": "2026-01-12T14:50:17Z",
+    "at": "2026-01-12T15:50:57Z",
     "by": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
-    "dispute": "1d9db2f1c047f5c159d1cc506671617fd0f088ad25981aed547040244064f75e",
+    "dispute": "b2da922453572043587ab21e99af38e2994c1a6ad2f9a010826b079182dacb44",
     "evidence_ref": "sample-evidence-appeal",
     "v": 1
   },
-  "entry_hash": "a168797536c2fd3dcc790513f08fdc623bd11fc32b1b4f61e5e401e83dc4cb62",
+  "entry_hash": "cf8eb960c9332e78d46b4b4c0800b1b1b505043f043453b9879b4494604825b3",
   "kind": "appeal",
-  "prev_hash": "0565992c00a7314f6fe5f36690116c4af9dc8823033bc4c535833723d485389c",
-  "recorded_at": "2026-01-12T14:50:54Z",
-  "seq": 791,
+  "prev_hash": "21bb94571249ca7073b46543e13d8bc82ef5c312e7c526dc7194e3efbe7915c4",
+  "recorded_at": "2026-01-12T15:51:34Z",
+  "seq": 792,
   "signatures": [
     {
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
       "role": "agent",
-      "sig": "etVRcncvH2Vc4hp_4wELgiXMrtEEGuWVfojHM6NspYQMpMP26U6wPlOW8ChIOyGXq2X6u4cOj71Fl3WuWtH_Cg"
+      "sig": "xzfi-77r0PeqxRxu7DHhCkJFhn6W7bAbknsm7RGebvh3bNKgoEHz6sCoCgMuzkCLJXV82sMig4pdIzQG3GVaCQ"
     }
   ]
 }

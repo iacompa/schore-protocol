@@ -15,22 +15,26 @@
     "source": "production",
     "source_id": "sample-source-a",
     "task_id": null,
+    "terms": {
+      "countersign_days": 7,
+      "profile": "booking/v1"
+    },
     "tokens": 366,
     "tool": "sample-booking",
     "tool_calls": 10,
     "tool_version": "1.0",
     "v": 1
   },
-  "entry_hash": "151a80f1a3bf88e04ac0473567e0a4bded6e1fa5317b61f694988e8143388418",
+  "entry_hash": "8d337476e69aa248cac0a17181fadbfdc1a3f3a98ea21b314a4244d16257d3a8",
   "kind": "receipt",
-  "prev_hash": "8e3ec480608267dfe55dabdfc171af38a886d59bb60908c22f64ea0cb324e688",
+  "prev_hash": "7789fc79f710895577360c77365021703a6604165e5b441e0e2d36db4f4d718b",
   "recorded_at": "2025-02-01T00:00:55Z",
   "seq": 15,
   "signatures": [
     {
       "key": "bm4mvspWkMS1_y5bWq0VRMm3ic_xJwL74vTaaeuJAYU",
       "role": "source",
-      "sig": "1IznHaCe6LnYCRPYWG9Kt8bXIDTWOmtPWylEVZk6uEXVqu3ZgJIVDxyJT-u5nTmATFKSuiXVKwVtuqYBwSDRDw"
+      "sig": "ufYdAQ_S4-wrt8zvphJ6vrU-Gjyo6N-rzZV7guvz7IRIbRv3UNdqPwl9jimW5UyWAvXKTGThklImIgnvXZzgCQ"
     }
   ]
 }

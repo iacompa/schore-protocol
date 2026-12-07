@@ -38,8 +38,21 @@ Without `SCHORE_URL` the kit talks to the reference ledger, `https://schore.ai`.
 variables: `SCHORE_URL`, `SCHORE_HOME` (default `~/.schore`), `SCHORE_PASSPHRASE`,
 `SCHORE_RECOVERY_PASSPHRASE`.
 
+Job terms and the countersign window (spec 02 §3.3–3.5):
+
+```
+node kit/schore.mjs present --audience <who> --challenge <nonce> --profile booking/v1 --countersign-days 7
+node kit/schore.mjs countersign <receipt_hash> --auto --expect-tool <tool> --expect-job booking --expect-outcome completed
+node kit/schore.mjs extend <receipt_hash> --source <source_id> --days 7
+```
+
+`--auto` agrees only when the receipt matches every expected field; otherwise it writes
+nothing and returns the mismatches and the deadline. `extend` signs the agent's half of a
+`window_extension`; the source adds its signature and submits it.
+
 MCP tools: `ledger_check`, `ledger_tool_card`, `ledger_agent_record`, `ledger_feed`,
-`ledger_whoami`, `ledger_countersign`, `ledger_present`.
+`ledger_whoami`, `ledger_countersign` (with optional `expect` for automatic mode),
+`ledger_extend_window`, `ledger_present` (with optional `terms`).
 
 Tests: `tests/kit.test.mjs` and `tests/mcp.test.mjs` run the kit against an in-process
 stub ledger and scan every output and request body for key material.

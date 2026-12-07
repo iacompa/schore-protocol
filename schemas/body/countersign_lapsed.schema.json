@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/countersign_lapsed.schema.json",
   "title": "Entry body: countersign_lapsed",
-  "description": "Operator follow-up: the receipt's countersign window closed without a countersign, so the receipt counts as the source reported it, with no ratings (spec 02 §3.3). Standing rules not expressible here: agent is the receipt's agent, the receipt is neither countersigned nor already lapsed, window_days is 14 in v1, and at is at or after recorded_at + window_days. Unknown fields are refused.",
+  "description": "Operator follow-up: the receipt's countersign window closed without a countersign, so the receipt counts as the source reported it, with no ratings (spec 02 §3.3). Standing rules not expressible here: agent is the receipt's agent, the receipt is neither countersigned nor already lapsed, window_days is the receipt's window (terms.countersign_days plus the add_days of its window_extension entries), and at is at or after recorded_at + window_days. Unknown fields are refused.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,7 +25,7 @@
     "window_days": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 365
+      "maximum": 60
     },
     "at": {
       "$ref": "../defs.schema.json#/$defs/timestamp"

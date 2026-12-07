@@ -1,7 +1,7 @@
 {
   "body": {
     "v": 1,
-    "receipt": "8eba602e0e9986c80c3abc0a37b4a97feb23649f550387be75c97ea307abf100",
+    "receipt": "1d33ce133a3b58092ebb5a4c5f5a624434f7c83f3d0d575b2b09e3a61904914d",
     "agent": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
     "agree": true,
     "ratings": {
@@ -16,7 +16,7 @@
     {
       "role": "agent",
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
-      "sig": "vQIoEOAoptR3urcSawJF50hJtl5CZboUXsmFI2uYO6FCJm03acug8I7CBJy8SDP6MyYuwTMIigaCVNL6i5QyAg"
+      "sig": "XYXB0XKfLTG3neQ9rkBbvDsMcqYC8Drhb4tD0APxMHQcW1ev8-_rv-ZOrfGCeaGpaqnhAYzQB3rJ8Avb5ytkAQ"
     }
   ]
 }

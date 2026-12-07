@@ -1,22 +1,22 @@
 {
   "body": {
     "agent": "sc1u2ity426e2zzva7j3cm5p46ed6",
-    "at": "2026-01-13T14:57:04Z",
+    "at": "2026-01-13T15:57:44Z",
     "tools": [
       "sample-booking"
     ],
     "v": 1
   },
-  "entry_hash": "63b82bbde2ecd5b06120564c9d29a514e2a5ae2c7daebe7727457ecac16246c6",
+  "entry_hash": "a6949e10b8de0592e719d0234ee375580535165db6b8feeab215cc8d5cf48bca",
   "kind": "subscription",
-  "prev_hash": "542be4f51639f4afe1949295037a941abb0ed1a682210e30f7ce8cc58b29e971",
-  "recorded_at": "2026-01-13T14:58:00Z",
-  "seq": 796,
+  "prev_hash": "54eb150b0eb81af8e5d3a016f5b2d09cedb2da4c9d0654db94cba1f473be7c97",
+  "recorded_at": "2026-01-13T15:58:40Z",
+  "seq": 797,
   "signatures": [
     {
       "key": "3WDtJzHS_CA1rHYxrB5VUNTcpQ7OT5cNq_RVZOSfum0",
       "role": "agent",
-      "sig": "QFFf530iEdG89iM3Z_mki69E5-lKmoIGH96HZu6hE6X1fpDBpe_DjEcaca9mf91LtUUT-cgwZSevzwnuwNWCBA"
+      "sig": "4Dug5f2wj5XqjwpVL6NjN2QgfiJWCkyoAOY3Brck4dx6db5l88jkcUwCeMLXTT1mzfTF2j_G1stW0G3f8yXsBQ"
     }
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/window_extension.schema.json",
+  "title": "Entry body: window_extension",
+  "description": "Days added to a receipt's countersign window, signed by both the receipt's agent (role agent) and the receipt's source (role source) (spec 02 §3.3). Standing rules not expressible here: agent and source_id are the receipt's; the receipt is neither countersigned nor lapsed; it has fewer than 2 extensions; the window stays at most 60 days in total; at and the time the entry is recorded are before the deadline; at is within 10 minutes of the time the entry is recorded. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "receipt",
+    "agent",
+    "source_id",
+    "add_days",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "receipt": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "agent": {
+      "$ref": "../defs.schema.json#/$defs/keyId"
+    },
+    "source_id": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "add_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

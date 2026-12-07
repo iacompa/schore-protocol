@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Builds vectors/sample-ledger.ndjson: a SAMPLE Schore v1 chain that exercises every
 // entry kind and every counting rule in spec/04-scoring.md (countersign agree and
-// disagree, a countersign just inside the 14-day window, a receipt whose window lapses,
-// corrected / removed / upheld disputes, an appeal that reopens a dispute, exposure,
+// disagree, a countersign just inside a window both parties extended, a receipt whose
+// 10-day window lapses, first-party tools, corrected / removed / upheld disputes, an appeal that reopens a dispute, exposure,
 // retirement, handoff, membership, payment and refund, Ledger Test runs, a recall
 // notice and checkpoints).
 //
@@ -17,6 +17,8 @@
 //   node vectors/generate-sample-ledger.mjs --examples vectors/sample-ledger-expected.json spec/examples
 // The second step recomputes the expected figures with the JS reference core, keeping the
 // file's "about" line and its lists of checks, release check and agents.
+// Every receipt carries terms (spec/02 §3.4): the v1 completion profile of its job type
+// and a countersign window, 7 days unless the story needs another.
 // Operator follow-ups (countersign_lapsed, panel_drawn, dispute_resolved, recall_notice)
 // are computed here as spec/02 §3.3 and spec/06-disputes-corrections-recalls.md describe,
 // one at a time and recomputed after each (spec/03 §1.5). This file shares no code with
@@ -76,9 +78,10 @@ const S = {
   sourceKid: new Map(), // source_id -> key id
 };
 
-// Countersign window (spec/02 §3.3): 14 days from the receipt's recorded_at.
-const WINDOW_DAYS = 14;
-const deadline = (recordedAt) => iso(Date.parse(recordedAt) + WINDOW_DAYS * 86_400_000);
+// Countersign window (spec/02 §3.3): the receipt's terms.countersign_days plus the add_days
+// of its window_extension entries, counted from the receipt's recorded_at.
+const windowDays = (r) => r.body.terms.countersign_days + r.extensions.reduce((a, x) => a + x.add_days, 0);
+const deadline = (r) => iso(Date.parse(r.recorded_at) + windowDays(r) * 86_400_000);
 
 function counted(r) {
   if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it
@@ -124,9 +127,10 @@ function fold(e) {
     case 'formula_version': S.formula = b; break;
     case 'source_registered': S.sourceKid.set(b.source_id, keyIdFromPub(b.source_key)); break;
     case 'identity_enrolled': S.ids.set(keyIdFromPub(b.agent_key), { pub: b.agent_key, type: b.type, status: 'active', enrolledAt: b.enrolled_at }); break;
-    case 'receipt': S.receipts.set(e.entry_hash, { hash: e.entry_hash, recorded_at: e.recorded_at, body: b, cs: null, lapsed: null, disputes: [] }); S.order.push(e.entry_hash); break;
+    case 'receipt': S.receipts.set(e.entry_hash, { hash: e.entry_hash, recorded_at: e.recorded_at, body: b, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash); break;
     case 'countersign': S.receipts.get(b.receipt).cs = b; break;
     case 'countersign_lapsed': S.receipts.get(b.receipt).lapsed = b; break;
+    case 'window_extension': S.receipts.get(b.receipt).extensions.push(b); break;
     case 'dispute_opened': {
       const r = S.receipts.get(b.target);
       r.disputes.push(e.entry_hash);
@@ -168,8 +172,8 @@ function followUps(now) {
   // Countersign windows that have closed, receipts in chain order.
   for (const h of S.order) {
     const r = S.receipts.get(h);
-    if (!r.cs && !r.lapsed && now >= deadline(r.recorded_at))
-      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: WINDOW_DAYS, at: now } });
+    if (!r.cs && !r.lapsed && now >= deadline(r))
+      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: windowDays(r), at: now } });
   }
   for (const d of S.disputes.values()) {
     const r = S.receipts.get(d.target);
@@ -278,10 +282,12 @@ export function build() {
   const fb = formulaBody(iso(clockMs));
   write('formula_version', fb, [sig(OP, 'operator', 'formula_version', fb)]);
 
-  const tool = (id, name, category) => ({ id, name, category });
-  const srcA = { v: 1, source_id: 'sample-source-a', name: 'Sample Source A', source_key: SRC_A.pub, tools: [tool('sample-booking', 'Sample Booking', 'booking'), tool('sample-crm', 'Sample CRM', 'crm')], environment: 'local-dev', approved_at: tick(60) };
+  // first_party (spec/02 §3.6): Source A builds Sample CRM and Source B builds Sample Payments,
+  // so every receipt for those two tools is first-party; Sample Booking is independent of both.
+  const tool = (id, name, category, first_party = false) => ({ id, name, category, first_party });
+  const srcA = { v: 1, source_id: 'sample-source-a', name: 'Sample Source A', source_key: SRC_A.pub, tools: [tool('sample-booking', 'Sample Booking', 'booking'), tool('sample-crm', 'Sample CRM', 'crm', true)], environment: 'local-dev', approved_at: tick(60) };
   write('source_registered', srcA, [sig(OP, 'operator', 'source_registered', srcA), sig(SRC_A, 'source', 'source_registered', srcA)]);
-  const srcB = { v: 1, source_id: 'sample-source-b', name: 'Sample Source B', source_key: SRC_B.pub, tools: [tool('sample-booking', 'Sample Booking', 'booking'), tool('sample-payments', 'Sample Payments', 'payments')], environment: 'local-dev', approved_at: tick(60) };
+  const srcB = { v: 1, source_id: 'sample-source-b', name: 'Sample Source B', source_key: SRC_B.pub, tools: [tool('sample-booking', 'Sample Booking', 'booking'), tool('sample-payments', 'Sample Payments', 'payments', true)], environment: 'local-dev', approved_at: tick(60) };
   write('source_registered', srcB, [sig(OP, 'operator', 'source_registered', srcB), sig(SRC_B, 'source', 'source_registered', srcB)]);
 
   const labels = { 'reviewer-1': 'Sample Reviewer One', 'reviewer-2': 'Sample Reviewer Two', 'reviewer-3': 'Sample Reviewer Three', subject: 'Sample Agent', helper: 'Sample Helper', retiring: 'Sample Retiring', successor: 'Sample Successor', exposed: 'Sample Exposed', org: 'Sample Org', 'test-runner': 'Sample Test Runner' };
@@ -300,6 +306,7 @@ export function build() {
       job_type: o.job, outcome: o.outcome, duration_sec: o.duration ?? 20 + rnd(90), tool_calls: o.calls ?? 2 + rnd(9), tokens: o.tokens === undefined ? (rnd(3) === 0 ? null : 300 + rnd(1500)) : o.tokens,
       runtime: { software: o.software ?? 'sample-runtime', software_version: o.swv ?? null, model: o.model === undefined ? 'sample-model' : o.model },
       proof: `sample-proof-${String(rid).padStart(4, '0')}`, finished_at, source: o.source ?? 'production', task_id: o.task ?? null,
+      terms: { profile: `${o.job}/v1`, countersign_days: o.days ?? 7 },
     };
     return write('receipt', body, [sig(srcKey, 'source', 'receipt', body)]);
   };
@@ -329,19 +336,24 @@ export function build() {
   const subj = [];
   for (let i = 0; i < 30; i++) {
     const out = i % 7 === 3 ? 'partial' : i % 11 === 5 ? 'blocked' : 'completed';
-    subj.push(job(i % 3 === 0 ? 'sample-source-b' : 'sample-source-a', 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: out },
+    subj.push(job(i % 3 === 0 ? 'sample-source-b' : 'sample-source-a', 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: out, days: i % 4 === 0 ? 14 : 7 },
       i === 29 ? { note: 'Confirmations came back fast; one retry on a busy slot.' } : {}));
     tick(3600 * 6);
   }
   // A disagreeing countersign that nobody disputes: contested, never counted.
   const contested = receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'blocked' });
   countersign('subject', contested, { agree: false, note: 'The booking was made; the source missed the confirmation event.' });
-  // A failed job the agent never countersigns: its 14-day window lapses (spec/02 §3.3), the
+  // A failed job the agent never countersigns: its 10-day window lapses (spec/02 §3.3), the
   // operator appends countersign_lapsed, and it counts as the source reported it, unrated.
-  const lapsing = receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'blocked' });
-  // A job countersigned late, a few minutes before its window closes (below).
+  const lapsing = receipt('sample-source-a', SRC_A, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'blocked', days: 10 });
+  // A job with a 3-day window that agent and source extend by 12 days together (both sign),
+  // then countersigned a few minutes before the extended window closes (below).
   tick(3600);
-  const late = receipt('sample-source-b', SRC_B, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed' });
+  const late = receipt('sample-source-b', SRC_B, 'subject', { tool: 'sample-booking', version: '1.0', job: 'booking', outcome: 'completed', days: 3 });
+  tick(3600);
+  const ext = { v: 1, receipt: late.entry_hash, agent: id('subject'), source_id: 'sample-source-b', add_days: 12, at: iso(clockMs) };
+  const extE = write('window_extension', ext, [sig(agents.subject.w, 'agent', 'window_extension', ext), sig(SRC_B, 'source', 'window_extension', ext)]);
+  if (Math.abs(Date.parse(extE.recorded_at) - Date.parse(ext.at)) > 600_000) throw new Error('extension at is not within 10 minutes of its recording');
 
   const dispute = (target, byName, byKey, byRole, claim, proposed) => {
     const body = { v: 1, target, by: byName === 'source-a' ? SRC_A.id : id(byName), claim, proposed_outcome: proposed, evidence_ref: `sample-evidence-${target.slice(0, 8)}`, at: tick(60) };
@@ -415,11 +427,16 @@ export function build() {
   for (const v of ['1.0', '2.0']) for (let i = 0; i < 12; i++)
     job('sample-source-a', 'test-runner', { tool: 'sample-booking', version: v, job: 'booking', outcome: v === '2.0' && i % 2 === 0 ? 'blocked' : 'completed', source: 'ledger_test', task: 'sample-task-book-slot' });
 
-  // The late countersign lands five minutes before the window closes, and is accepted. The
-  // first receipt's window closed an hour earlier: the lapse is appended right after it.
-  setClock(iso(Date.parse(deadline(late.recorded_at)) - 300_000));
+  // The late countersign lands five minutes before the extended window (15 days) closes,
+  // and is accepted; without the extension it would have been refused. The lapsing
+  // receipt's 10-day window closed days earlier: no entry was written since, so its lapse
+  // is appended right after this countersign.
+  const lateR = S.receipts.get(late.entry_hash);
+  if (windowDays(lateR) !== 15) throw new Error('expected the late receipt to have a 15-day window');
+  setClock(iso(Date.parse(deadline(lateR)) - 300_000));
   const lateCs = countersign('subject', late);
-  if (lateCs.recorded_at >= deadline(late.recorded_at)) throw new Error('late countersign missed its window');
+  if (lateCs.recorded_at >= deadline(lateR)) throw new Error('late countersign missed its window');
+  if (lateCs.recorded_at < iso(Date.parse(late.recorded_at) + 3 * 86_400_000)) throw new Error('late countersign should need the extension');
   if (!S.receipts.get(lapsing.entry_hash).lapsed) throw new Error('expected the first receipt to lapse');
 
   // A mid-chain checkpoint.

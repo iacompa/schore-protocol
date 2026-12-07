@@ -45,6 +45,20 @@ const firstPanel = entries.find((e) => e.kind === 'panel_drawn');
 const firstResolution = entries.find((e) => e.kind === 'dispute_resolved');
 const settledReceipts = new Set(entries.filter((e) => e.kind === 'countersign' || e.kind === 'countersign_lapsed').map((e) => e.body.receipt));
 const awaiting = entries.filter((e) => e.kind === 'receipt' && !settledReceipts.has(e.entry_hash)).pop();
+const last = entries[entries.length - 1];
+const SRC_A = sampleKey('source-a');
+const SOURCE_KEYS = { 'sample-source-a': SRC_A, 'sample-source-b': sampleKey('source-b') };
+/** The receipt's window in days from its terms and the window_extension entries in `es` (spec/02 §3.3). */
+const windowOf = (es, r) => r.body.terms.countersign_days + es.filter((e) => e.kind === 'window_extension' && e.body.receipt === r.entry_hash).reduce((a, e) => a + e.body.add_days, 0);
+const deadlineOf = (es, r) => Date.parse(r.recorded_at) + windowOf(es, r) * DAY;
+/** A window_extension for `r` recorded at `at`, signed by the receipt's agent and (unless `agentOnly`) its source. */
+function extend(es, r, add_days, at, { agentOnly = false } = {}) {
+  const b = { v: 1, receipt: r.entry_hash, agent: r.body.agent, source_id: r.body.source_id, add_days, at };
+  const sigs = [sigOf(agentKey(r.body.agent), 'agent', 'window_extension', b)];
+  if (!agentOnly) sigs.push(sigOf(SOURCE_KEYS[r.body.source_id], 'source', 'window_extension', b));
+  return push(es, 'window_extension', b, sigs, at);
+}
+const after = (ms) => isoAt(Date.parse(last.recorded_at) + ms);
 
 /** Tampered copies, each with the problem every verifier must name. */
 const cases = {
@@ -56,12 +70,12 @@ const cases = {
     es: (() => { const b = { ...firstResolution.body, weights_ppm: firstResolution.body.weights_ppm.map((w, i) => (i ? w : w + 1)) }; return push(upTo((e) => e === firstResolution), 'dispute_resolved', b, [sigOf(OP, 'operator', 'dispute_resolved', b)], firstResolution.recorded_at); })(),
     want: new RegExp(`seq ${firstResolution.seq} \\(dispute_resolved\\): not the follow-up`),
   },
-  'early lapse (13 days after the receipt)': {
-    es: (() => { const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, window_days: 14, at: isoAt(Date.parse(awaiting.recorded_at) + 13 * DAY) }; return push(structuredClone(entries), 'countersign_lapsed', b, [sigOf(OP, 'operator', 'countersign_lapsed', b)], b.at); })(),
+  'early lapse (6 days into a 7-day window)': {
+    es: (() => { const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, window_days: 7, at: isoAt(Date.parse(awaiting.recorded_at) + 6 * DAY) }; return push(structuredClone(entries), 'countersign_lapsed', b, [sigOf(OP, 'operator', 'countersign_lapsed', b)], b.at); })(),
     want: new RegExp(`seq ${entries.length + 1} \\(countersign_lapsed\\)`),
   },
-  'lapse with a 13-day window, at a time the 13-day window had closed': {
-    es: (() => { const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, window_days: 13, at: isoAt(Date.parse(awaiting.recorded_at) + 13 * DAY) }; return push(structuredClone(entries), 'countersign_lapsed', b, [sigOf(OP, 'operator', 'countersign_lapsed', b)], b.at); })(),
+  'lapse with a 6-day window (not the receipt\'s 7), at a time a 6-day window had closed': {
+    es: (() => { const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, window_days: 6, at: isoAt(Date.parse(awaiting.recorded_at) + 6 * DAY) }; return push(structuredClone(entries), 'countersign_lapsed', b, [sigOf(OP, 'operator', 'countersign_lapsed', b)], b.at); })(),
     want: new RegExp(`seq ${entries.length + 1} \\(countersign_lapsed\\)`),
   },
   'skipped lapse (chain stops where the lapse was due)': {
@@ -80,6 +94,48 @@ const cases = {
     es: (() => { const b = { v: 1, receipt: lapse.body.receipt, agent: lapse.body.agent, agree: true, ratings: null, note: null, signed_at: entries[entries.length - 1].recorded_at }; return push(structuredClone(entries), 'countersign', b, [sigOf(agentKey(lapse.body.agent), 'agent', 'countersign', b)]); })(),
     want: new RegExp(`seq ${entries.length + 1} \\(countersign\\)`),
   },
+  'countersign recorded at the deadline, before any lapse is written': {
+    es: (() => { const at = isoAt(deadlineOf(entries, awaiting)); const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, agree: true, ratings: null, note: null, signed_at: at }; return push(structuredClone(entries), 'countersign', b, [sigOf(agentKey(awaiting.body.agent), 'agent', 'countersign', b)], at); })(),
+    want: new RegExp(`seq ${entries.length + 1} \\(countersign\\)`),
+    py: /countersign: recorded before the receipt's deadline +pass +\d+ +fail +1/,
+  },
+  'third window extension (at most 2)': {
+    es: (() => { let es = structuredClone(entries); for (let i = 1; i <= 3; i++) es = extend(es, awaiting, 1, after(i * 60_000)); return es; })(),
+    want: new RegExp(`seq ${entries.length + 3} \\(window_extension\\)`),
+    py: /window_extension: at most 2 per receipt +pass +\d+ +fail +1/,
+  },
+  'window extension signed by the agent only (the source must sign too)': {
+    es: extend(structuredClone(entries), awaiting, 3, after(60_000), { agentOnly: true }),
+    want: new RegExp(`seq ${entries.length + 1} \\(window_extension\\)`),
+    py: /window_extension: source role = registered key of body.source_id +pass +\d+ +fail +1/,
+  },
+  'window extension past 60 days in total': {
+    es: (() => { let es = extend(structuredClone(entries), awaiting, 30, after(60_000)); return extend(es, awaiting, 24, after(120_000)); })(),
+    want: new RegExp(`seq ${entries.length + 2} \\(window_extension\\)`),
+    py: /window_extension: window stays at most 60 days +pass +\d+ +fail +1/,
+  },
+  'window extension recorded after the window closed': {
+    es: (() => { const at = isoAt(deadlineOf(entries, awaiting) + 1000); return extend(structuredClone(entries), awaiting, 3, at); })(),
+    want: new RegExp(`seq ${entries.length + 1} \\(window_extension\\)`),
+    py: /window_extension: at and recorded_at before the deadline +pass +\d+ +fail +1/,
+  },
+  'receipt naming a profile for another job type (crm_update/v1 on a booking job)': {
+    es: (() => { const b = { ...structuredClone(awaiting.body), receipt_id: 'sample-r-wrong-profile', tool: 'sample-booking', tool_version: '1.0', job_type: 'booking', terms: { profile: 'crm_update/v1', countersign_days: 7 }, finished_at: last.recorded_at }; return push(structuredClone(entries), 'receipt', b, [sigOf(SRC_A, 'source', 'receipt', b)], after(60_000)); })(),
+    want: new RegExp(`seq ${entries.length + 1} \\(receipt\\)`),
+    py: /receipt: terms.profile is a published profile for its job_type +pass +\d+ +fail +1/,
+  },
+};
+
+/** Valid twins of the window cases: every verifier must accept them. */
+const positives = {
+  'two extensions (both signatures, before the deadline), then a countersign the extensions made timely': (() => {
+    let es = extend(structuredClone(entries), awaiting, 20, after(60_000));
+    es = extend(es, awaiting, 30, after(120_000));
+    // Past the receipt's own 7 days, before its 57-day extended deadline.
+    const at = isoAt(Date.parse(awaiting.recorded_at) + 8 * DAY);
+    const b = { v: 1, receipt: awaiting.entry_hash, agent: awaiting.body.agent, agree: true, ratings: null, note: null, signed_at: at };
+    return push(es, 'countersign', b, [sigOf(agentKey(awaiting.body.agent), 'agent', 'countersign', b)], at);
+  })(),
 };
 
 test('the SAMPLE ledger exercises the window: one lapse of a failed job, one countersign just inside its window', () => {
@@ -88,16 +144,24 @@ test('the SAMPLE ledger exercises the window: one lapse of a failed job, one cou
   assert.equal(lapses.length, 1);
   const r = byHash.get(lapse.body.receipt);
   assert.equal(r.body.outcome, 'blocked', 'the lapsed receipt is a failed job');
-  assert.equal(lapse.body.window_days, 14);
-  assert.ok(lapse.body.at >= isoAt(Date.parse(r.recorded_at) + 14 * DAY), 'lapse at or after the deadline');
+  // The window is the receipt's own terms (10 days here, not the default 7), not a constant.
+  assert.equal(r.body.terms.countersign_days, 10);
+  assert.equal(lapse.body.window_days, windowOf(entries, r));
+  assert.ok(lapse.body.at >= isoAt(deadlineOf(entries, r)), 'lapse at or after the deadline');
   assert.ok(!entries.some((e) => e.kind === 'countersign' && e.body.receipt === r.entry_hash), 'never countersigned');
-  // The latest countersign relative to its receipt's window: inside it, by minutes.
-  const margins = entries.filter((e) => e.kind === 'countersign').map((c) => Date.parse(byHash.get(c.body.receipt).recorded_at) + 14 * DAY - Date.parse(c.recorded_at));
-  const tightest = Math.min(...margins);
+  // The latest countersign relative to its receipt's window (terms plus extensions): inside it, by minutes.
+  const margins = entries.filter((e) => e.kind === 'countersign').map((c) => ({ c, m: deadlineOf(entries, byHash.get(c.body.receipt)) - Date.parse(c.recorded_at) }));
+  const { c: tight, m: tightest } = margins.reduce((a, x) => (x.m < a.m ? x : a));
   assert.ok(tightest > 0 && tightest < 10 * 60_000, `tightest countersign margin ${tightest} ms`);
+  // That countersign is timely only because both parties extended the window.
+  const tr = byHash.get(tight.body.receipt);
+  const exts = entries.filter((e) => e.kind === 'window_extension' && e.body.receipt === tr.entry_hash);
+  assert.equal(exts.length, 1);
+  assert.deepEqual(exts[0].signatures.map((x) => x.role).sort(), ['agent', 'source']);
+  assert.ok(Date.parse(tight.recorded_at) > Date.parse(tr.recorded_at) + tr.body.terms.countersign_days * DAY, 'after the unextended deadline');
   // A receipt still inside its window at the end of the chain stays awaiting countersign.
-  assert.ok(Date.parse(entries[entries.length - 1].recorded_at) < Date.parse(awaiting.recorded_at) + 14 * DAY);
-  console.log(`[evidence] lapse at seq ${lapse.seq} for a blocked receipt; tightest countersign ${Math.round(tightest / 1000)} s before its deadline`);
+  assert.ok(Date.parse(last.recorded_at) < deadlineOf(entries, awaiting));
+  console.log(`[evidence] lapse at seq ${lapse.seq} for a blocked receipt (window ${lapse.body.window_days} d); tightest countersign ${Math.round(tightest / 1000)} s before its extended deadline`);
 });
 
 test('recompute: the lapsed receipt counts, unrated; the awaiting one does not', () => {
@@ -142,6 +206,22 @@ test('positive twins: the same prefixes with the follow-up in place verify clean
     assert.deepEqual(H.replay(core, prefix).problems, [], `core, through seq ${f.seq}`);
     assert.deepEqual(rc.replay(prefix).problems, [], `recompute, through seq ${f.seq}`);
   }
+  for (const [name, es] of Object.entries(positives)) {
+    assert.deepEqual(H.replay(core, es).problems, [], `core: ${name}`);
+    assert.deepEqual(rc.replay(es).problems, [], `recompute: ${name}`);
+  }
+});
+
+test('independence (spec 04 §3): a rated tool whose receipts are all first-party is not independent', () => {
+  const { S } = rc.replay(entries);
+  const t = rc.compute(S, '2026-03-01T00:00:00Z').tools;
+  const crm = t['sample-crm'].crm_update, booking = t['sample-booking'].booking;
+  assert.ok(crm.verified_jobs >= 20 && crm.score !== null, 'sample-crm is rated');
+  assert.equal(crm.first_party_jobs, crm.verified_jobs);
+  assert.equal(crm.independent, false);
+  assert.equal(booking.first_party_jobs, 0);
+  assert.equal(booking.independent, true);
+  console.log(`[evidence] sample-crm: ${crm.verified_jobs} jobs, all first-party, independent=false; sample-booking: ${booking.verified_jobs} jobs, independent=true`);
 });
 
 for (const [name, c] of Object.entries(cases)) {
@@ -165,13 +245,19 @@ test('negative controls, Python verify_export.py: every tampered copy is NOT VER
     };
     const ok = run(entries);
     assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    for (const [name, es] of Object.entries(positives)) {
+      const r = run(es);
+      assert.equal(r.status, 0, `${name}\n${r.stdout}`);
+    }
     let refused = 0;
     for (const [name, c] of Object.entries(cases)) {
       const r = run(c.es);
       assert.equal(r.status, 1, `${name}\n${r.stdout}`);
       assert.match(r.stdout, /RESULT: NOT VERIFIED/, name);
-      // Same wording as the JS tools for follow-up problems; rule failures are named in layer 2.
-      if (!/countersign after|13-day|early/.test(name)) assert.match(r.stdout, c.want, name);
+      // Same wording as the JS tools for follow-up problems; rule failures are named in layer 2
+      // (case.py), and the older window cases are judged on NOT VERIFIED alone.
+      const pyWant = c.py ?? (/countersign after|6-day|early/.test(name) ? null : c.want);
+      if (pyWant) assert.match(r.stdout, pyWant, name);
       refused++;
     }
     console.log(`[evidence] python verify_export.py: sample VERIFIED; ${refused}/${Object.keys(cases).length} tampered copies NOT VERIFIED`);

@@ -4,7 +4,7 @@
 import { canonical, sha256hex } from './crypto.ts';
 import { pct, scoreTenths } from './formula.ts';
 import type { JobType, Outcome } from './schema.ts';
-import { COUNTERSIGN_WINDOW_DAYS, OUTCOME_ORDER, countersignDeadline, type Ledger } from './state.ts';
+import { OUTCOME_ORDER, countersignDeadline, windowDays, type Ledger } from './state.ts';
 
 export interface FollowUp { kind: string; body: Record<string, unknown> }
 
@@ -16,8 +16,8 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
   // Countersign windows that have closed, oldest receipt first (spec 02 §3.3).
   for (const h of L.receiptOrder) {
     const r = L.receipts.get(h)!;
-    if (!r.countersign && !r.lapsed && now >= countersignDeadline(r.recorded_at))
-      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: COUNTERSIGN_WINDOW_DAYS, at: now } });
+    if (!r.countersign && !r.lapsed && now >= countersignDeadline(r))
+      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: windowDays(r), at: now } });
   }
 
   for (const d of L.disputes.values()) {

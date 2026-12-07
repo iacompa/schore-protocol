@@ -141,11 +141,16 @@ def main():
     settled = {e["body"]["receipt"] for e in base if e["kind"] in ("countersign", "countersign_lapsed")}
     awaiting = [e for e in base if e["kind"] == "receipt" and e["entry_hash"] not in settled][-1]
     t = copy.deepcopy(base)
-    at = C.iso(C.ts_ms(awaiting["recorded_at"]) + 13 * C.DAY_MS)
+    # The receipt's own window (its terms; it has no extensions), lapsed one day early.
+    days = awaiting["body"]["terms"]["countersign_days"]
+    at = C.iso(C.ts_ms(awaiting["recorded_at"]) + (days - 1) * C.DAY_MS)
     append(t, "countersign_lapsed", {"v": 1, "receipt": awaiting["entry_hash"], "agent": awaiting["body"]["agent"],
-                                     "window_days": 14, "at": at}, op_seed, "operator", at)
+                                     "window_days": days, "at": at}, op_seed, "operator", at)
     record("early lapse: layer 1 passes", not S.verify_chain(t)[1])
-    record("early lapse: layer 2 refuses it (before the deadline)", stated_failures(t) > 0)
+    rules, _ = V.layer2(t)
+    record("early lapse: layer 2 refuses it (before the deadline), and only for that",
+           rules.rules["countersign_lapsed: at is at or after the deadline"][2] == 1
+           and rules.rules["countersign_lapsed: window_days is the receipt's window"][2] == 0)
     record("early lapse: layer 3 refuses it", any("(countersign_lapsed): not the follow-up" in x for x in followup_problems(t)))
 
     j = next(k for k, e in enumerate(base) if e["kind"] == "countersign_lapsed")

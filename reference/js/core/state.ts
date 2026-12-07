@@ -3,7 +3,8 @@
 // seq 1 through this same code rebuilds every public number from scratch.
 import { canonical, keyIdFromPub, signingMessage, verifySig, type Signature } from './crypto.ts';
 import type { Formula } from './formula.ts';
-import { validateBody, type JobType, type Outcome, OUTCOMES } from './schema.ts';
+import { validateBody, WINDOW, type JobType, type Outcome, OUTCOMES } from './schema.ts';
+import { PROFILES } from './profiles.ts';
 
 export interface Entry {
   seq: number;
@@ -22,7 +23,7 @@ export interface Identity {
   retiredAt?: string; retireReason?: string; successor?: string; predecessor?: string; retireHash?: string;
   exposedAt?: string;
 }
-export interface Source { id: string; name: string; pub: string; keyId: string; tools: { id: string; name: string; category: string }[]; environment: string; hash: string }
+export interface Source { id: string; name: string; pub: string; keyId: string; tools: { id: string; name: string; category: string; first_party: boolean }[]; environment: string; hash: string }
 export interface ToolInfo { id: string; name: string; category: string; sources: string[] }
 export interface Countersign { hash: string; agree: boolean; ratings: Receipt['body']['ratings'] | null; note: string | null; signed_at: string }
 export interface Receipt {
@@ -32,11 +33,14 @@ export interface Receipt {
     outcome: Outcome; duration_sec: number; tool_calls: number; tokens: number | null;
     runtime: { software: string; software_version: string | null; model: string | null };
     proof: string; finished_at: string; source: 'production' | 'ledger_test'; task_id: string | null;
+    terms: { profile: string; countersign_days: number };
     ratings?: { usefulness: number; ease: number; reliability: number };
   };
   countersign?: Countersign;
   /** Set when the agent let the countersign window close (countersign_lapsed entry). */
   lapsed?: { hash: string; at: string };
+  /** Window extensions both parties signed (window_extension entries), in chain order. */
+  extensions: { hash: string; add_days: number; at: string }[];
   disputes: string[];
   flags: number;
   payment?: string;
@@ -54,16 +58,19 @@ export interface Dispute {
 type Req = { role: string; pub: string };
 
 /**
- * Countersign window (spec 02 §3.3). A receipt the named agent has neither agreed nor
- * disagreed with this many days after it was recorded lapses: the operator appends a
- * countersign_lapsed entry and the receipt counts as the source reported it, with no
- * ratings. Silence can no longer keep a failed job out of an agent's record; an agent
- * who disagrees after the window can still open a dispute with evidence.
+ * Countersign window (spec 02 §3.3). The job's terms fix the window (1–30 days, default
+ * 7). Both parties may extend it before it closes (at most twice, 60 days in total).
+ * A receipt the named agent has neither agreed nor disagreed with when the window closes
+ * lapses: the operator appends a countersign_lapsed entry and the receipt counts as the
+ * source reported it, with no ratings. An agent who disagrees after the window can still
+ * open a dispute with evidence.
  */
-export const COUNTERSIGN_WINDOW_DAYS = 14;
 const DAY_MS = 86_400_000;
+const isoAt = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+/** The receipt's window in days: its terms plus every extension. */
+export const windowDays = (r: Pick<Receipt, 'body' | 'extensions'>) => r.body.terms.countersign_days + r.extensions.reduce((a, x) => a + x.add_days, 0);
 /** The instant a receipt's countersign window closes. */
-export const countersignDeadline = (recordedAt: string) => new Date(Date.parse(recordedAt) + COUNTERSIGN_WINDOW_DAYS * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
+export const countersignDeadline = (r: Pick<Receipt, 'body' | 'extensions' | 'recorded_at'>) => isoAt(Date.parse(r.recorded_at) + windowDays(r) * DAY_MS);
 
 export class Ledger {
   operatorPub: string | null = null;
@@ -114,6 +121,10 @@ export class Ledger {
     if (who?.exposedAt && r.body.finished_at >= who.exposedAt) return false;
     return true;
   }
+  /** True when the receipt's source declared it owns, builds or is paid by the receipt's tool (spec 02 §3.6). */
+  firstParty(r: Receipt): boolean {
+    return !!this.sources.get(r.body.source_id)?.tools.find((t) => t.id === r.body.tool)?.first_party;
+  }
   /** Human-readable standing of a receipt. */
   standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'corrected' | 'removed' | 'after_exposure' {
     if (!r.countersign && !r.lapsed) return 'awaiting_countersign';
@@ -150,7 +161,7 @@ export class Ledger {
   }
 
   // ---------- authorization ----------
-  private required(kind: string, b: any): Req[] | string {
+  private required(kind: string, b: any, at?: string): Req[] | string {
     const op = (): Req[] | string => (this.operatorPub ? [{ role: 'operator', pub: this.operatorPub }] : 'ledger has no genesis entry yet');
     const active = (id: string, what: string): Identity | string => {
       const i = this.identities.get(id);
@@ -191,6 +202,9 @@ export class Ledger {
         if (this.dedupe.has(`r:${b.source_id}:${b.receipt_id}`)) return 'duplicate receipt_id for this source';
         if (b.source === 'ledger_test' && !b.task_id) return 'ledger_test receipts need a task_id';
         if (b.source === 'production' && b.task_id) return 'production receipts carry no task_id';
+        const prof = PROFILES[b.terms.profile];
+        if (!prof) return `unknown completion profile ${b.terms.profile}`;
+        if (prof.job_type !== b.job_type) return `profile ${b.terms.profile} is for ${prof.job_type} jobs, not ${b.job_type}`;
         return [{ role: 'source', pub: s.pub }];
       }
       case 'countersign': {
@@ -198,7 +212,7 @@ export class Ledger {
         if (!r) return 'receipt not found';
         if (r.body.agent !== b.agent) return 'only the agent named on the receipt may countersign it';
         if (r.countersign) return 'receipt already countersigned';
-        if (r.lapsed) return `countersign window closed at ${r.lapsed.at}; the receipt now counts as reported. To contest it, open a dispute with evidence`;
+        if (r.lapsed || (at && at >= countersignDeadline(r))) return `countersign window closed at ${countersignDeadline(r)}; the receipt counts as reported. To contest it, open a dispute with evidence`;
         if (b.agree === false && b.ratings) return 'a disagreeing countersign carries no ratings';
         const i = active(b.agent, 'agent');
         return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
@@ -249,9 +263,24 @@ export class Ledger {
         if (r.body.agent !== b.agent) return 'lapse must name the receipt\'s agent';
         if (r.countersign) return 'receipt already countersigned';
         if (r.lapsed) return 'countersign already lapsed';
-        if (b.window_days !== COUNTERSIGN_WINDOW_DAYS) return `countersign window is ${COUNTERSIGN_WINDOW_DAYS} days`;
-        if (b.at < countersignDeadline(r.recorded_at)) return 'countersign window has not closed yet';
+        if (b.window_days !== windowDays(r)) return `this receipt's countersign window is ${windowDays(r)} days`;
+        if (b.at < countersignDeadline(r)) return 'countersign window has not closed yet';
         return op();
+      }
+      case 'window_extension': {
+        const r = this.receipts.get(b.receipt);
+        if (!r) return 'receipt not found';
+        if (r.body.agent !== b.agent) return 'an extension must name the receipt\'s agent';
+        if (r.body.source_id !== b.source_id) return 'an extension must name the receipt\'s source';
+        if (r.countersign) return 'receipt already countersigned';
+        if (r.lapsed) return 'countersign window already closed';
+        if (r.extensions.length >= WINDOW.max_extensions) return `a window can be extended at most ${WINDOW.max_extensions} times`;
+        if (windowDays(r) + b.add_days > WINDOW.max_total_days) return `a window can last at most ${WINDOW.max_total_days} days in total`;
+        if (b.at >= countersignDeadline(r) || (at && at >= countersignDeadline(r))) return 'an extension must be recorded before the window closes';
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > 10 * 60_000) return 'extension `at` must be within 10 minutes of when it is recorded';
+        const i = active(b.agent, 'agent');
+        if (typeof i === 'string') return i;
+        return [{ role: 'agent', pub: i.pub }, { role: 'source', pub: this.sources.get(r.body.source_id)!.pub }];
       }
       case 'panel_drawn': case 'dispute_resolved': case 'recall_notice': case 'exposure': case 'checkpoint':
         if (kind === 'panel_drawn') {
@@ -328,12 +357,17 @@ export class Ledger {
   }
 
   /** Full check of a proposed entry: schema, standing, and every required signature. */
-  check(kind: string, body: unknown, signatures: Signature[]): string | null {
+  /**
+   * `at` is the time the entry is (or was) recorded. Pass it whenever it is known: the
+   * server passes the time it will record, a replay passes `recorded_at`. Without it,
+   * rules that depend on the clock (the countersign deadline) are not checked.
+   */
+  check(kind: string, body: unknown, signatures: Signature[], at?: string): string | null {
     const e = validateBody(kind, body);
     if (e) return e;
     let req: Req[] | string;
     try {
-      req = this.required(kind, body);
+      req = this.required(kind, body, at);
     } catch (err) {
       return (err as Error).message;
     }
@@ -382,12 +416,15 @@ export class Ledger {
         break;
       }
       case 'receipt':
-        this.receipts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, disputes: [], flags: 0 });
+        this.receipts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, disputes: [], flags: 0, extensions: [] });
         this.receiptOrder.push(e.entry_hash);
         this.dedupe.add(`r:${b.source_id}:${b.receipt_id}`);
         break;
       case 'countersign_lapsed':
         this.receipts.get(b.receipt)!.lapsed = { hash: e.entry_hash, at: b.at };
+        break;
+      case 'window_extension':
+        this.receipts.get(b.receipt)!.extensions.push({ hash: e.entry_hash, add_days: b.add_days, at: b.at });
         break;
       case 'countersign':
         this.receipts.get(b.receipt)!.countersign = { hash: e.entry_hash, agree: b.agree, ratings: b.ratings, note: b.note, signed_at: b.signed_at };

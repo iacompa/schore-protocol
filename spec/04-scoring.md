@@ -77,6 +77,8 @@ Over the counted production receipts of one tool and one job type: `n` is their 
 | `avg_tokens` | over the `m` receipts whose `tokens` is not null: `round_half_up(Σ tokens, m)`; `null` when `m = 0` |
 | `tokens_measured_jobs` | `m`, always shown |
 | `sources` | number of distinct `source_id` among the `n` receipts, always shown |
+| `first_party_jobs` | how many of the `n` receipts are first-party (02 §3.6), always shown |
+| `independent` | `n − first_party_jobs ≥ min_cohort`, always shown |
 | `score` | §4, written as a string with one decimal (e.g. `"4.3"`) |
 | `latest_note` | when rated, the `note` of the latest countersign (chain order of the receipts) that has one; otherwise `null` |
 
@@ -89,6 +91,12 @@ tool with that `tool_version`, job types together. A receipt with `tool_version:
 belongs to the version `unversioned`. Each row has `verified_jobs` (always shown) and
 `completion_pct` and `score` (`null` below `min_cohort`). Rows appear in order of each
 version's first receipt in chain order.
+
+**Independence and ranking:** any list that ranks or compares tools by a score, a
+completion rate or any other figure of this section MUST include a tool and job type only
+when `independent` is true. A card always shows its own figures, with `first_party_jobs`
+next to them; a card whose receipts are all first-party is labelled "first-party data
+only".
 
 **Recall:** when a `recall_notice` exists for the tool and job type, the latest one is
 shown with the job type (06 §6).

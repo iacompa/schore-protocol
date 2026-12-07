@@ -9,6 +9,9 @@
 // It also re-derives every operator follow-up (countersign_lapsed, panel_drawn,
 // dispute_resolved, recall_notice) from the entries before it, at the follow-up's own
 // `at`, and reports follow-ups that were due but are missing (spec/03 §1.5 items 6-7).
+// Countersign windows (spec/02 §3.3) and job terms (§3.4) are checked at each entry's
+// own recorded_at: a countersign at or after the deadline, an extension the rules refuse,
+// or a receipt naming an unpublished profile is a problem, and is not folded in.
 //
 //   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z]
 //   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
@@ -48,6 +51,15 @@ export const entryHashOf = (prev, e) => sha(prev + canon({ seq: e.seq, kind: e.k
 
 // ---------- verify chain + signatures, and fold what scores need ----------
 const FOLLOW_UP_KINDS = new Set(['countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
+// Published completion profiles (spec/02 §3.4): profile id -> the job type it is for.
+export const PROFILES = { 'booking/v1': 'booking', 'crm_update/v1': 'crm_update', 'follow_up/v1': 'follow_up', 'payment/v1': 'payment', 'contract/v1': 'contract' };
+// Countersign window limits (spec/02 §3.3).
+export const WINDOW = { max_extensions: 2, max_total_days: 60, skew_ms: 10 * 60_000 };
+const DAY = 86400000;
+/** A receipt's window in days: its terms plus every extension. */
+export const windowDays = (r) => r.terms.countersign_days + r.extensions.reduce((a, x) => a + x.add_days, 0);
+/** The instant a receipt's countersign window closes. */
+export const deadline = (r) => isoSec(Date.parse(r.recorded_at) + windowDays(r) * DAY);
 const followUpName = (f) => `${f.kind} ${f.body.receipt ? 'for receipt ' + f.body.receipt : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : ''}`;
 
 export function replay(entries) {
@@ -83,6 +95,7 @@ export function replay(entries) {
       identity_enrolled: [['agent', b.agent_key], ['recovery', b.recovery_key]],
       receipt: [['source', S.sources.get(b.source_id)?.pub]],
       countersign: [['agent', S.ids.get(b.agent)?.pub]],
+      window_extension: [['agent', S.ids.get(b.agent)?.pub], ['source', S.sources.get(b.source_id)?.pub]],
       flag: [['agent', S.ids.get(b.by)?.pub]],
       dispute_opened: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
       appeal: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
@@ -103,15 +116,18 @@ export function replay(entries) {
     // Operator follow-ups: the body must be one the rules compute from the entries before it.
     if (isFollowUp && S.formula && !followUps(S, b.at).some((f) => f.kind === e.kind && canon(f.body) === canon(b)))
       problems.push(`seq ${e.seq} (${e.kind}): not the follow-up the rules compute at this point`);
-    if (e.kind === 'countersign' && S.receipts.get(b.receipt)?.lapsed) problems.push(`seq ${e.seq} (countersign): the receipt's countersign window already lapsed`);
-    switch (e.kind) {
+    // Standing rules that depend on terms and the clock. A refused entry is not folded in.
+    const refused = standing(S, e);
+    if (refused) problems.push(`seq ${e.seq} (${e.kind}): ${refused}`);
+    if (!refused) switch (e.kind) {
       case 'ledger_genesis': S.operator = b.operator_key; break;
       case 'formula_version': S.formula = b; break;
-      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); S.sources.get(b.source_id).kid = keyId(b.source_key); break;
+      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)) }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
       case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true }); break;
-      case 'receipt': S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [] }); S.order.push(e.entry_hash); break;
+      case 'receipt': S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash); break;
       case 'countersign': { const r = S.receipts.get(b.receipt); if (r && !r.lapsed) r.cs = b; break; }
       case 'countersign_lapsed': { const r = S.receipts.get(b.receipt); if (r && !r.cs) r.lapsed = b; break; }
+      case 'window_extension': S.receipts.get(b.receipt).extensions.push(b); break;
       case 'dispute_opened': {
         const r = S.receipts.get(b.target);
         if (!r) { problems.push(`seq ${e.seq} (dispute_opened): target is not a receipt in this chain`); break; }
@@ -152,8 +168,41 @@ export function replay(entries) {
   return { S, problems };
 }
 
+/** Why the rules refuse this receipt, countersign or window_extension at its recorded_at; null if they do not. */
+function standing(S, e) {
+  const b = e.body;
+  if (e.kind === 'receipt') {
+    const job = PROFILES[b.terms?.profile];
+    if (!job) return `unknown completion profile ${b.terms?.profile}`;
+    if (job !== b.job_type) return `profile ${b.terms.profile} is for ${job} jobs, not ${b.job_type}`;
+    const d = b.terms.countersign_days;
+    if (!Number.isInteger(d) || d < 1 || d > 30) return 'terms.countersign_days must be 1-30';
+    return null;
+  }
+  if (e.kind === 'countersign') {
+    const r = S.receipts.get(b.receipt);
+    if (!r) return 'receipt not found';
+    if (r.lapsed) return "the receipt's countersign window already lapsed";
+    if (e.recorded_at >= deadline(r)) return `recorded at or after the countersign deadline ${deadline(r)}`;
+    return null;
+  }
+  if (e.kind === 'window_extension') {
+    const r = S.receipts.get(b.receipt);
+    if (!r) return 'receipt not found';
+    if (r.agent !== b.agent) return "an extension must name the receipt's agent";
+    if (r.source_id !== b.source_id) return "an extension must name the receipt's source";
+    if (r.cs) return 'receipt already countersigned';
+    if (r.lapsed) return 'countersign window already closed';
+    if (r.extensions.length >= WINDOW.max_extensions) return `a window can be extended at most ${WINDOW.max_extensions} times`;
+    if (windowDays(r) + b.add_days > WINDOW.max_total_days) return `a window can last at most ${WINDOW.max_total_days} days in total`;
+    if (b.at >= deadline(r) || e.recorded_at >= deadline(r)) return 'an extension must be recorded before the window closes';
+    if (Math.abs(Date.parse(e.recorded_at) - Date.parse(b.at)) > WINDOW.skew_ms) return 'extension `at` must be within 10 minutes of when it is recorded';
+    return null;
+  }
+  return null;
+}
+
 // ---------- operator follow-ups, re-derived (spec/02 §3.3, spec/06) ----------
-const LAPSE_DAYS = 14;
 const isoSec = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 const hex = (s) => createHash('sha256').update(s).digest('hex');
 const jobsIn = (S, agent, job) => S.order.reduce((n, h) => { const r = S.receipts.get(h); return n + (r.agent === agent && r.job_type === job && r.source === 'production' && counted(S, r) ? 1 : 0); }, 0);
@@ -173,8 +222,8 @@ export function followUps(S, now) {
   const out = [];
   for (const h of S.order) {
     const r = S.receipts.get(h);
-    if (!r.cs && !r.lapsed && now >= isoSec(Date.parse(r.recorded_at) + LAPSE_DAYS * 86400000))
-      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: h, agent: r.agent, window_days: LAPSE_DAYS, at: now } });
+    if (!r.cs && !r.lapsed && now >= deadline(r))
+      out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: h, agent: r.agent, window_days: windowDays(r), at: now } });
   }
   for (const d of S.disputes.values()) {
     const r = S.receipts.get(d.target);
@@ -245,6 +294,8 @@ function counted(S, r) {
   if (i?.exposedAt && r.finished_at >= i.exposedAt) return false;
   return true;
 }
+/** The receipt's source declared it owns, builds or is paid by the receipt's tool (spec/02 §3.6). */
+const firstParty = (S, r) => !!S.sources.get(r.source_id)?.firstParty.has(r.tool);
 function outcomeOf(S, r) {
   const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
   return d && d.result === 'correct' && d.corrected ? d.corrected : r.outcome;
@@ -306,6 +357,9 @@ export function compute(S, asOf) {
       completion_pct: rated ? pct(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
       completion_range: rated ? range(rs.filter((r) => outcomeOf(S, r) === 'completed').length, n) : null,
       sources: new Set(rs.map((r) => r.source_id)).size,
+      // spec/04 §3: first-party receipts (spec/02 §3.6) count, but do not make a score independent.
+      first_party_jobs: rs.filter((r) => firstParty(S, r)).length,
+      independent: rs.filter((r) => !firstParty(S, r)).length >= F.min_cohort,
       avg_seconds: rated ? avg(rs.reduce((a, r) => a + r.duration_sec, 0), n) : null,
       avg_tool_calls: rated ? tenths(Number(rnd(BigInt(rs.reduce((a, r) => a + r.tool_calls, 0)) * 10n, BigInt(n)))) : null,
       avg_tokens: rated && tok.length ? avg(tok.reduce((a, r) => a + r.tokens, 0), tok.length) : null,
@@ -370,7 +424,7 @@ async function main(argv) {
     if (card.as_of !== list.as_of) { console.log(`  ! ${t.tool}: as_of changed during comparison; rerun`); }
     for (const j of card.jobs) {
       const o = mine.tools[t.tool]?.[j.job_type] ?? { verified_jobs: 0 };
-      for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'completion_range', 'sources']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'sources' ? 0 : null));
+      for (const f of ['verified_jobs', 'score', 'completion_pct', 'avg_seconds', 'avg_tool_calls', 'avg_tokens', 'tokens_measured_jobs', 'completion_range', 'sources', 'first_party_jobs', 'independent']) cmp(`${t.tool}/${j.job_type}`, f, j[f], o[f] ?? (f === 'tokens_measured_jobs' || f === 'sources' || f === 'first_party_jobs' ? 0 : f === 'independent' ? false : null));
     }
     for (const job of Object.keys(mine.tools[t.tool] ?? {})) if (!card.jobs.some((j) => j.job_type === job)) { mismatches++; console.log(`  ✗ ${t.tool}/${job}: recomputed but not published`); }
   }

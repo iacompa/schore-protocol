@@ -1,21 +1,21 @@
 {
   "body": {
     "by": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
-    "end": "2026-01-13T14:55:46Z",
+    "end": "2026-01-13T15:56:26Z",
     "member": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
     "org": "sc1dralzumywmpr744csq2houmode",
     "v": 1
   },
-  "entry_hash": "542be4f51639f4afe1949295037a941abb0ed1a682210e30f7ce8cc58b29e971",
+  "entry_hash": "54eb150b0eb81af8e5d3a016f5b2d09cedb2da4c9d0654db94cba1f473be7c97",
   "kind": "membership_end",
-  "prev_hash": "4265646333239efcdfb6b9ea37ffce775c0d44c8c92752cf0a6b13def4abc25f",
-  "recorded_at": "2026-01-13T14:56:04Z",
-  "seq": 795,
+  "prev_hash": "a76ecb63513c5830a67b82b0fc21ca01eaefb73c40f680a43c1897b652226fb0",
+  "recorded_at": "2026-01-13T15:56:44Z",
+  "seq": 796,
   "signatures": [
     {
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
       "role": "party",
-      "sig": "-Es6AlizRu1bUOEPjoa4rMKAM4cc7ueX0IUmzYmaaoJWFHK9dMpEsYMM40M_p9_mPBc4R78Zm89HeQihryfRDg"
+      "sig": "vhyVZhxYBTwQ722ieUav-Jz1ugxANfM9T1xiGbcg5a0WzE7o4RApTzTeAwFQg7Gaf0PwendVxHPS_DAio85GAQ"
     }
   ]
 }

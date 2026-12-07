@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/receipt.schema.json",
   "title": "Entry body: receipt",
-  "description": "The measured facts of one job, signed by the receipt source. Unknown fields are refused.",
+  "description": "The measured facts of one job, signed by the receipt source. Standing rule not expressible here: terms.profile is a published completion profile for job_type (spec 02 §3.4). Unknown fields are refused.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,7 +21,8 @@
     "proof",
     "finished_at",
     "source",
-    "task_id"
+    "task_id",
+    "terms"
   ],
   "properties": {
     "v": {
@@ -132,6 +133,9 @@
           "type": "null"
         }
       ]
+    },
+    "terms": {
+      "$ref": "../defs.schema.json#/$defs/terms"
     }
   }
 }

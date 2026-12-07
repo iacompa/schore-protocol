@@ -1,21 +1,21 @@
 {
   "body": {
-    "at": "2026-01-26T14:03:44Z",
-    "entries": 871,
-    "head_hash": "eab61ecb2f8be18310d40d86832c9c42b1fdeef28c953637c2da413be181a647",
-    "seq": 871,
+    "at": "2026-01-27T14:03:44Z",
+    "entries": 872,
+    "head_hash": "12fa0821699bafce813d996bfec4741c16928c1351ed3704787791349724a2e6",
+    "seq": 872,
     "v": 1
   },
-  "entry_hash": "706001ab88999c1d85d232537001cc97c4571f6930d2fa0f25109a11bc37b817",
+  "entry_hash": "1449926610536262cfede8522591492e1942ae396ec0465ec68e73f9e94b53b4",
   "kind": "checkpoint",
-  "prev_hash": "eab61ecb2f8be18310d40d86832c9c42b1fdeef28c953637c2da413be181a647",
-  "recorded_at": "2026-01-26T14:04:26Z",
-  "seq": 872,
+  "prev_hash": "12fa0821699bafce813d996bfec4741c16928c1351ed3704787791349724a2e6",
+  "recorded_at": "2026-01-27T14:04:26Z",
+  "seq": 873,
   "signatures": [
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "0k80Stmz8pOaXIr2Ek6VjSNPCy5QF24OVVxD4e3vLsktGxlbEJaiwXPfRZ-97SVyf4Z4ySXdsgj8VI5tNXJaBg"
+      "sig": "iLaP2NDZLrybTrid4YCmabE1xNFx6abD8AORKjoBKiWdfQSS3bdq8ExtKGOplB8NjW5MW33OxHyW4nIM1KX2AQ"
     }
   ]
 }

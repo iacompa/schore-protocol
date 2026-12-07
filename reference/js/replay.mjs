@@ -4,7 +4,7 @@
 //
 // Every entry is checked before it is applied, exactly as the ledger server does on a
 // write: schema (core/schema.ts), standing and every required signature
-// (core/state.ts Ledger.check), and the hash link (core/crypto.ts entryHash). Operator
+// (core/state.ts Ledger.check, at the entry's recorded_at), and the hash link (core/crypto.ts entryHash). Operator
 // follow-ups (countersign_lapsed, panel_drawn, dispute_resolved, recall_notice) must be
 // the ones core/automation.ts predicts at that point in the chain, at the follow-up's own
 // `at` (spec 03 §1.5 item 6). And none may be missing: after each entry and the follow-ups
@@ -65,7 +65,9 @@ export function replay(core, entries, { stopBefore } = {}) {
     const h = crypto.entryHash(e.prev_hash, { seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures });
     if (h !== e.entry_hash) problems.push(`${at}: entry_hash does not match its contents`);
     if (!schema.KINDS.includes(e.kind)) problems.push(`${at}: unknown kind`);
-    const err = L.check(e.kind, e.body, e.signatures);
+    // The entry's own recorded_at is the time it was written: clock rules (the countersign
+    // deadline, window extensions) are judged at it, as the server judged them (spec 02 §3.3).
+    const err = L.check(e.kind, e.body, e.signatures, e.recorded_at);
     if (err) problems.push(`${at}: ${err}`);
     if (followUp && !err && !automation.isExpectedFollowUp(L, e.kind, e.body)) problems.push(`${at}: not the follow-up core/automation.ts computes at this point`);
     // Like the server: an entry the core refuses is never folded into state.

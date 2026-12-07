@@ -1,26 +1,26 @@
 {
   "body": {
-    "at": "2026-01-12T14:08:09Z",
-    "dispute": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+    "at": "2026-01-12T15:09:02Z",
+    "dispute": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
     "reviewers": [
       "sc1ebbsnh34pk7elkbgzenildv4ev",
-      "sc1fcgcl5kkw3xopomgbu7w7y47gx",
-      "sc17t6vostdpkofp46ieojv7bowww"
+      "sc17t6vostdpkofp46ieojv7bowww",
+      "sc1fcgcl5kkw3xopomgbu7w7y47gx"
     ],
     "round": 1,
-    "seed": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+    "seed": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
     "v": 1
   },
-  "entry_hash": "a33e7b9a6c2f9f16f731ad2ea1e70224e03b9d6e56e7cb85aae384b1319251e6",
+  "entry_hash": "0508a472b53ecac4c577c0e16c29bb4db008ddba1b9b21b515af826b889c8d11",
   "kind": "panel_drawn",
-  "prev_hash": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
-  "recorded_at": "2026-01-12T14:09:02Z",
-  "seq": 770,
+  "prev_hash": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
+  "recorded_at": "2026-01-12T15:09:22Z",
+  "seq": 771,
   "signatures": [
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "pbQgXKsRlk9W3Zj4pspwaAUf4ze1GprtTgCKguylLgPh3nyFQDvd2sBmjrQTBhzozUrITF0OzZ8F1DjBv6MBDw"
+      "sig": "gHjWYkaw43FZVGRMoenYwb8Y4TbywdTcGwrTEdWl5NVDk3yIQBADraU4Jo9OuTcuv67pxSc5jYWeDlKZmWLHDQ"
     }
   ]
 }

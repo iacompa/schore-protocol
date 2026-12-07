@@ -62,7 +62,11 @@ principles (§1).
 2. The agent signs a `presentation` (schema `schemas/presentation.schema.json`):
    `{agent, audience, challenge, signed_at}`, signed with its working key over
    `"schore:v1:presentation:" + canonical({agent, audience, challenge, signed_at})`.
-   `audience` is at most 120 characters; `challenge` 16–128 characters.
+   `audience` is at most 120 characters; `challenge` 16–128 characters. The agent MAY
+   add `terms` (`{profile, countersign_days}`, 02 §3.4); the signed object is then
+   `{agent, audience, challenge, signed_at, terms}`. The ledger MUST answer 400 for
+   `terms` with other keys, an unpublished profile or days outside 1–30, and echoes valid
+   `terms` in its answer, so the business knows the agent agreed them.
 3. `POST /v1/verify` takes the presentation plus `signature` and an optional `policy`
    (schema `schemas/verify-request.schema.json`). The ledger MUST answer
    `valid: false` with a reason when `signed_at` is more than 10 minutes from the

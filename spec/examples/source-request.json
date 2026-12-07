@@ -8,16 +8,18 @@
       {
         "id": "sample-booking",
         "name": "Sample Booking",
-        "category": "booking"
+        "category": "booking",
+        "first_party": false
       },
       {
         "id": "sample-crm",
         "name": "Sample CRM",
-        "category": "crm"
+        "category": "crm",
+        "first_party": true
       }
     ],
     "environment": "local-dev",
     "approved_at": "2025-01-01T00:02:17Z"
   },
-  "signature": "Nunxg5xWAQWHwQ0qX8wy7aUyk9e3xw1G9sYACK6kGwr0LrrV5HSxFgStdl24uTvspOkdw_SNx8xi756zK03QBg"
+  "signature": "ygtTz8AsWNupPqVgIdMP6rOsSnFClOo2SXpWUwxmDOTFhu_Uhi-s_2-l3fSBSZlHq6Pg_5VorkwHiDJuyjAHBg"
 }

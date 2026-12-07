@@ -1,20 +1,20 @@
 {
   "body": {
-    "payment": "6c5d62bd0c48704067fd9b09735b1fff5c3cc481d87d88b20e72eaab52becb03",
-    "refunded_at": "2026-01-14T16:58:51Z",
+    "payment": "7d23f334afac0f9fc548be386d4abf13b66cb2d739287010222a09e34ba9c9ae",
+    "refunded_at": "2026-01-14T17:59:31Z",
     "source_id": "sample-source-b",
     "v": 1
   },
-  "entry_hash": "3d1a31824ee3822c4962f86048fe916927e88c62d3358282cf33fd22363065d9",
+  "entry_hash": "175e471d2d010dcd8ec22608b70cfcf756b6313be9b2208284764e4672ddfc6e",
   "kind": "refund",
-  "prev_hash": "6c5d62bd0c48704067fd9b09735b1fff5c3cc481d87d88b20e72eaab52becb03",
-  "recorded_at": "2026-01-14T16:59:24Z",
-  "seq": 799,
+  "prev_hash": "7d23f334afac0f9fc548be386d4abf13b66cb2d739287010222a09e34ba9c9ae",
+  "recorded_at": "2026-01-14T18:00:04Z",
+  "seq": 800,
   "signatures": [
     {
       "key": "OWbFHCbsKjnnu-_SzYCr-2yMknVvk78PoL5ujFhgxek",
       "role": "source",
-      "sig": "7FQqv9jOU1t7VqmCCNa5VQuIG4KvQFtTh7dh6nZCKegWucBfC9LVAnJnnkzNMIBpIibZCb943KiluxQ2wD-pAA"
+      "sig": "0Lr7666mDuY2BmTKxZ2HImTvWS_nU2Sthd06fQ72QIT0tr3Il-pwZHqgwl9FOKzrYOIRDYjivoAw8932suAkAw"
     }
   ]
 }

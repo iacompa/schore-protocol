@@ -1,23 +1,23 @@
 {
   "body": {
-    "at": "2026-01-12T14:11:02Z",
+    "at": "2026-01-12T15:11:22Z",
     "corrected_outcome": "completed",
     "decision": "correct",
-    "dispute": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+    "dispute": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
     "reviewer": "sc1ebbsnh34pk7elkbgzenildv4ev",
     "round": 1,
     "v": 1
   },
-  "entry_hash": "797388de380dab89ad1177f8fbc6cbd207ed55279dda5ef7643927af67cff53c",
+  "entry_hash": "854dbd2c28f1e682ec28e03b80cbd31a9225c736912ab8d430412c374c39d062",
   "kind": "review_decision",
-  "prev_hash": "a33e7b9a6c2f9f16f731ad2ea1e70224e03b9d6e56e7cb85aae384b1319251e6",
-  "recorded_at": "2026-01-12T14:11:22Z",
-  "seq": 771,
+  "prev_hash": "0508a472b53ecac4c577c0e16c29bb4db008ddba1b9b21b515af826b889c8d11",
+  "recorded_at": "2026-01-12T15:11:55Z",
+  "seq": 772,
   "signatures": [
     {
       "key": "jJcuv5SueJQHoSz3sY4N_P0nbBK4k5Kv9_w_IvSEwfE",
       "role": "reviewer",
-      "sig": "hbjs97gJq7ZA22SSUfLnaXrqcf6o_1ZPrO8jgei7TRmumldEX3Dg6hxMa63AbnIwA1GMcdrX8gwZ6Nqfw_dlAA"
+      "sig": "LReo0CKUvwxvl1x_5xwVx4R32gCNqWEbZr3lOIUfuCNOb10cP88URUKMvL-zH0WVkGA6_-3bdWwEv7XoQh-PDg"
     }
   ]
 }

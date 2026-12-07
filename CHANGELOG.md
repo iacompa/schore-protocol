@@ -4,6 +4,31 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 
 ## v1.0-draft — unreleased
 
+### 2026-12-07: job terms, a window the parties choose, first-party label
+
+Made before the reference production ledger held any receipt, so no existing entry is
+affected.
+
+- **Job terms** (spec 02 §3.1, §3.4). Every receipt carries `terms: {profile,
+  countersign_days}`. `profile` names a published completion profile for the receipt's
+  job type; five v1 profiles, all drafts (`reference/js/core/profiles.ts`). A receipt
+  with an unknown profile, or one for another job type, is refused.
+- **Countersign window chosen in the terms** (spec 02 §3.3). Replaces the fixed 14 days
+  of the entry below: 1–30 days, 7 by default in the kit and emitter. The deadline is
+  checked against the time the ledger records the countersign, so replay and live
+  writes agree. New entry kind `window_extension` (24 kinds), signed by both the agent
+  and the source: at most 2, at most 60 days in total. `countersign_lapsed.window_days`
+  is the receipt's window.
+- **Terms in the presentation** (spec 07 §4). An agent may sign `terms` with its
+  presentation, so both sides agree them before the job.
+- **Automatic countersign** (spec 02 §3.5, non-normative). `kit/schore.mjs countersign
+  --auto` agrees only when the receipt matches what the agent expected.
+- **First-party label** (spec 02 §3.6, 04 §3). Each registered tool carries
+  `first_party`. Scores show `first_party_jobs` and `independent`; ranked or compared
+  lists use only independent scores.
+- **Countersign habits** on Agent Track Records (spec 05 §1).
+- Paper §4.5, §5.4, §5.7, §7.1, §10.2, §10.6 and §13 items 3 and 9 updated.
+
 ### 2026-12-07: three gaps named in the paper, closed or narrowed
 
 - **Countersign window** (spec 02 §3.3, 04 §1). An agent has 14 days from a receipt's

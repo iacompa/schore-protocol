@@ -1,23 +1,23 @@
 {
   "body": {
-    "at": "2026-01-12T14:07:13Z",
+    "at": "2026-01-12T15:08:09Z",
     "by": "sc1v3bxjmt4nor5ntqkpudwozd7iw",
     "claim": "outcome_wrong",
-    "evidence_ref": "sample-evidence-7b9bedf9",
+    "evidence_ref": "sample-evidence-2da9c8d1",
     "proposed_outcome": "completed",
-    "target": "7b9bedf9869a79c8e6edceb30f61a7d3c4b7002cb78eb1c1e4005f732899f484",
+    "target": "2da9c8d1245f1e9ffba7b8ec411df3a1f9ce3dec7c80924c400504e03461d21d",
     "v": 1
   },
-  "entry_hash": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+  "entry_hash": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
   "kind": "dispute_opened",
-  "prev_hash": "9059290c0aa188f000fa58b19b99cc6db4d33e29cd2173ef6ff7658056f1b512",
-  "recorded_at": "2026-01-12T14:08:09Z",
-  "seq": 769,
+  "prev_hash": "b696675836229f99b71185845937b0591934c96f58d7ebd8a404205eff59cf74",
+  "recorded_at": "2026-01-12T15:09:02Z",
+  "seq": 770,
   "signatures": [
     {
       "key": "vXIoLX-Ajck0dGDJu6AgdwYBKCj2xMZ2AOkbONdorwc",
       "role": "agent",
-      "sig": "7eo04i5MVsqNFCj7k3tSXGArJtGrgYkB-VF19DXK6MIQRAKeoG7_LjCLlcHWo4e6mdlXSR7OLMyudv1YhyWQBw"
+      "sig": "V5uPYN-nHVMVsIkj1r_f-l_Ri2JM5-81O3rkMazYtvj8AE-31B-Z_X107U6xflJtbMYI9chxxmett_HLwxB4AQ"
     }
   ]
 }

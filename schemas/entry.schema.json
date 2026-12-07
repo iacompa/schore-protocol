@@ -29,6 +29,7 @@
         "receipt",
         "countersign",
         "countersign_lapsed",
+        "window_extension",
         "flag",
         "dispute_opened",
         "panel_drawn",
@@ -177,6 +178,22 @@
         "properties": {
           "body": {
             "$ref": "body/countersign_lapsed.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "window_extension"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/window_extension.schema.json"
           }
         }
       }

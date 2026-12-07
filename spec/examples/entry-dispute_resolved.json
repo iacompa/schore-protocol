@@ -1,12 +1,12 @@
 {
   "body": {
-    "at": "2026-01-12T14:13:55Z",
+    "at": "2026-01-12T15:14:24Z",
     "corrected_outcome": "completed",
     "decisions": [
-      "797388de380dab89ad1177f8fbc6cbd207ed55279dda5ef7643927af67cff53c",
-      "0a419954850aea153d37da8e8afead312de1e9c441c99f0cdee5867eadf92d49"
+      "854dbd2c28f1e682ec28e03b80cbd31a9225c736912ab8d430412c374c39d062",
+      "a257e3fe32a54c45a9a2640e15e4781771ee5e1eff9a26d1d6050accd8009b88"
     ],
-    "dispute": "5fe62b8a3de3b7e18a4133a68a86822f1f278848be960d274d0e3edf2cc6a2fe",
+    "dispute": "4e013e2e58f0b778f00e9423dd5d0e6395569e27d20d84fd81fa9eabb99591c0",
     "result": "correct",
     "round": 1,
     "v": 1,
@@ -15,16 +15,16 @@
       210000
     ]
   },
-  "entry_hash": "1977ca4b666ce82f7aee203ac4a260512f9c3a02ea1dc786c082b6674147a803",
+  "entry_hash": "6061fbb2e493256d96d627c8c582fcbe5677feae19c0bb15a984b870560db0d7",
   "kind": "dispute_resolved",
-  "prev_hash": "0a419954850aea153d37da8e8afead312de1e9c441c99f0cdee5867eadf92d49",
-  "recorded_at": "2026-01-12T14:14:24Z",
-  "seq": 773,
+  "prev_hash": "a257e3fe32a54c45a9a2640e15e4781771ee5e1eff9a26d1d6050accd8009b88",
+  "recorded_at": "2026-01-12T15:15:03Z",
+  "seq": 774,
   "signatures": [
     {
       "key": "qc5XYjJK3O_9QepxULbh4d-MOfrbc8YG0RQqX-0RSfU",
       "role": "operator",
-      "sig": "WXnf9GaGLO_7OM5aR1ZyEYzO9h8RVpNxjV_VxoB3gLvrMK9HLlcKEeE3hUpPdjfG2QiogQhXwBDulRZjSbCaBA"
+      "sig": "_Yju274bluP4Fk14WNCem0nqWC8j_trTkwqh5kVgsbcV1j18ixA0IjuPmbYFiR0y-guZXcwUwZywMqzyq62KAA"
     }
   ]
 }

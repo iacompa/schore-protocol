@@ -30,7 +30,7 @@ function kit(home, args, extra = {}) {
   });
 }
 async function fileReceipt(agent) {
-  const body = { v: 1, receipt_id: 'kit-test-' + Math.random().toString(36).slice(2, 10), source_id: 'sample-source-a', agent, tool: 'sample-booking', tool_version: '1.0', job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 5, tokens: null, runtime: { software: 'kit-test', software_version: null, model: null }, proof: 'kit-test-proof', finished_at: isoNow(), source: 'production', task_id: null };
+  const body = { v: 1, receipt_id: 'kit-test-' + Math.random().toString(36).slice(2, 10), source_id: 'sample-source-a', agent, tool: 'sample-booking', tool_version: '1.0', job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 5, tokens: null, runtime: { software: 'kit-test', software_version: null, model: null }, proof: 'kit-test-proof', finished_at: isoNow(), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 } };
   const sig = sign(null, signingMessage('receipt', body), L.source.key).toString('base64url');
   const res = await fetch(L.base + '/v1/receipts', { method: 'POST', body: JSON.stringify({ body, signatures: [{ role: 'source', key: L.source.pub, sig }], private: { workspace: 'ws_sample_0001', reviews_enabled: true, errors: { count: 0, recoverable: 0 } } }) });
   assert.equal(res.status, 201);
