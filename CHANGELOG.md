@@ -7,6 +7,21 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: the operator path refuses a domain; stored self-serve and domain requests show refused (draft, owner decisions, drift row 103)
+
+- Spec 12 §4 item 1 and 07 §5 item 4: only self-serve connect, which proves control of the domain,
+  may claim one. Both operator paths refuse a version 2 body whose `qualification.domain` is not
+  `null` (400), under either formula. Before this, an operator registration could carry a domain
+  nobody had proved, and self-serve connect for that domain's real owner was then refused (one
+  source per domain). Sources already registered keep what they have. The rule covers the domain
+  only: the `source_id` and tool ids an operator registration takes are still first come, first
+  served.
+- Spec 07 §5 item 4: a stored request with `qualification.path` `"self_serve"`, and one with a
+  domain, now show `refused` when read (they read `pending operator review`), with the order of
+  all five refused cases stated.
+- `schemas/source-request.schema.json`: its description adds domain `null` on this path, and says
+  these rules are not checked by the schema (it said they could not be expressed there).
+
 ### 2026-12-08: the operator path refuses path "self_serve"; easier stored terms show refused (draft, owner decisions)
 
 - Spec 12 §4 item 1 and 07 §5 item 4: only self-serve connect, which proves control of the domain,

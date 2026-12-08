@@ -231,7 +231,13 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    (owner decision 2026-12-08). A version 1 body carries no terms (item 4). Only self-serve
    connect, which proves control of the domain (§2.3), registers `qualification.path`
    `"self_serve"`: both operator paths refuse any path other than `"operator"` (400), under
-   either formula. Like item 4, these are rules of the ledger's write paths, not of the chain: a
+   either formula. For the same reason only self-serve connect may claim a domain: both operator
+   paths refuse a version 2 body whose `qualification.domain` is not `null` (400), under either
+   formula (owner decision 2026-12-08). An unproved domain on an operator registration would
+   otherwise block the domain's real owner at self-serve connect, one source per domain (§2.5).
+   This rule covers the domain only: the `source_id` and tool ids an operator registration takes
+   are still first come, first served, and the operator checks them when reviewing the request.
+   Like item 4, these are rules of the ledger's write paths, not of the chain: a
    replayer does not check them, and a source registered before them keeps the registration it
    has.
 2. **New source.** Until `approved_at` + `probation_days` days, every read of the source
