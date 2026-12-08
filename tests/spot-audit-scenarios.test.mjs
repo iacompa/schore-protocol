@@ -15,6 +15,7 @@
 //   8b a job not counted because of a key exposure or a resolved remove is never contested; a receipt disputed
 //      before any countersign is terminal and contested (drift row 92)
 //   8c a Ledger Test receipt's job is never terminal and never open, in all three (drift row 94)
+//   9  a version 3 receipt closes its start: one job keyed by the start, anchored at the start (drift row 87)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
@@ -30,6 +31,7 @@ const core = ts ? await H.loadCore() : null;
 const G6 = ts ? await import('../vectors/generate-spot-audit-start.mjs') : null;
 const G7 = ts ? await import('../vectors/generate-spot-audit-flagged-start.mjs') : null;
 const G8 = ts ? await import('../vectors/generate-spot-audit-lapse-in-flag.mjs') : null;
+const G9 = ts ? await import('../vectors/generate-v3-closes-start.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -423,4 +425,134 @@ test('8c a Ledger Test receipt\'s job is not counted, never terminal or open, in
   // Every other row agrees too.
   const diff = [...js].filter(([k, st]) => rcj.get(k) !== st || r.py.jobs[k] !== st);
   assert.deepEqual(diff, []);
+});
+
+test('9 a version 3 receipt closes its start: one job, keyed by the start, anchored at the start; the same in JS, recompute, the Python scorer and layer 3', { skip: pySkip }, () => {
+  // Owner decision 2026-12-08 (drift row 87), spec 02 §9.3. The committed vector is exactly what the generator builds.
+  const { B, vector } = G9.build(core);
+  const file = readFileSync(fileURLToPath(new URL('../vectors/v3-closes-start.json', import.meta.url)), 'utf8');
+  assert.equal(file, JSON.stringify(vector, null, 1) + '\n', 'vectors/v3-closes-start.json is, byte for byte, what the generator writes');
+  for (const [k, x] of Object.entries(vector.expected.jobs)) assert.equal(x.receipt_version, 3, `${k} is closed by a version 3 receipt`);
+  const es = vector.entries, r = all(es);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], 'a valid chain in all three and both Python layers');
+  const L = H.replay(core, es).L, A = B.A.w.id;
+  const js = L.jobs().filter((j) => j.agent === A), rcj = rc.jobs(rc.replay(es).S).filter((j) => j.agent === A);
+  const pyKeys = Object.keys(r.py.jobs).filter((k) => js.some((j) => j.key === k) || es.some((e) => e.entry_hash === k && e.kind === 'receipt' && e.body.agent === A));
+  // One row per start, and no row keyed by any of the version 3 receipts.
+  assert.equal(vector.expected.job_rows, 3);
+  assert.deepEqual([js.length, rcj.length, pyKeys.length], [3, 3, 3], 'rows for the agent');
+  for (const [k, x] of Object.entries(vector.expected.jobs)) {
+    const a = js.find((j) => j.key === x.key), b = rcj.find((j) => j.key === x.key);
+    assert.deepEqual([[a.state, a.contested], [b.state, b.contested], [r.py.jobs[x.key], r.py.jobs_contested[x.key]]],
+      [[x.state, x.contested], [x.state, x.contested], [x.state, x.contested]], k);
+    assert.equal(r.py.jobs[x.receipt], undefined, `${k}: no separate receipt row in Python`);
+    assert.equal(b.receipt.hash, x.receipt, `${k}: recompute links the receipt`);
+    assert.equal(r.py.l3_start_receipt[x.key], x.receipt, `${k}: layer 3 links the receipt`);
+  }
+  assert.deepEqual(Object.fromEntries(Object.entries(vector.expected.jobs).map(([k, x]) => [k, [x.state, x.contested]])),
+    { A: ['terminal', false], D: ['terminal', true], X: ['terminal', false] });
+  // X finished after the key's exposure but started before it: counted, judged at the start, in all three and layer 3.
+  const X = vector.expected.jobs.X;
+  assert.ok(X.finished_at >= vector.expected.exposed_at && X.anchor < vector.expected.exposed_at, 'X straddles the exposure');
+  assert.equal(r.py.l3_counted[X.receipt], true, 'layer 3 counts X (anchored at its start)');
+});
+
+
+test('9c a version 3 receipt with start null is a job of its own, keyed by the receipt, in JS, recompute, the Python scorer and layer 3 (formula v1)', { skip: pySkip }, () => {
+  const B = builder(core, { probation: 0, rate: 0, post: 0 });
+  const NOGOAL = { present: false, category: null };
+  const write = (id, extra, countersign) => {
+    const body = { v: 3, receipt_id: id, source_id: 'src', agent: B.A.w.id, tool: 'tool', tool_version: null, job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 3, tokens: null,
+      runtime: { software: 'rt', software_version: null, model: null }, proof: `p-${id}`, finished_at: B.now(), source: 'production', task_id: null,
+      start: null, chain: null, terms: { profile: 'booking/v1', countersign_days: 7, basis: 'measured', goal: NOGOAL }, ...extra };
+    const r = B.write('receipt', body, [B.sig(B.SRC, 'source', 'receipt', body)]);
+    assert.equal(B.refused ?? null, null, `${id}: accepted`);
+    if (countersign) { const cs = { v: 1, receipt: r.entry_hash, agent: B.A.w.id, agree: true, ratings: { usefulness: 4, ease: 4, reliability: 5 }, note: null, signed_at: B.tick(20) };
+      B.write('countersign', cs, [B.sig(B.A.w, 'agent', 'countersign', cs)]); }
+    B.tick(600);
+    return r.entry_hash;
+  };
+  const P = write('r-v3-prod', {}, true), T = write('r-v3-test', { source: 'ledger_test', task_id: 'sample-task' }, true), O = write('r-v3-open', {}, false);
+  const r = all(B.entries);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], 'a valid chain everywhere');
+  const L = H.replay(core, B.entries).L, rcS = rc.replay(B.entries).S;
+  const want = { [P]: 'terminal', [T]: 'not_counted', [O]: 'open' };
+  for (const [h, st] of Object.entries(want)) {
+    const a = L.jobs().find((j) => j.key === h), b = rc.jobs(rcS).find((j) => j.key === h);
+    assert.deepEqual([a?.state, b?.state, r.py.jobs[h]], [st, st, st], `receipt ${h.slice(0, 8)} is its own job, ${st}`);
+  }
+  // Layer 3's counted() is the core's per-receipt predicate (callers filter on source "production"): countersigned counts, open does not.
+  assert.deepEqual([P, T, O].map((h) => r.py.l3_counted[h]), [P, T, O].map((h) => L.counted(L.receipts.get(h))));
+  assert.deepEqual([r.py.l3_counted[P], r.py.l3_counted[T], r.py.l3_counted[O]], [true, true, false]);
+  assert.equal(r.py.l3_start_receipt[P], undefined, 'no start links it');
+});
+
+test('9d formula version 3 is "version 2 or later" in Python too: on the v3 sample ledger the scorer and layer 3 agree with JS, except the attested-basis jobs (the next stage)', { skip: pySkip }, () => {
+  const es = H.parseNdjson(readFileSync(fileURLToPath(new URL('../vectors/sample-ledger-v3.ndjson', import.meta.url)), 'utf8'));
+  assert.ok(es.some((e) => e.kind === 'formula_version' && e.body.v === 3), 'the chain runs under formula version 3');
+  const r = all(es), L = H.replay(core, es).L;
+  assert.deepEqual(r.js, []);
+  assert.deepEqual(r.py.l3, [], 'layer 3 re-derives every follow-up');
+  assert.ok(!r.py.l2.some((x) => x.startsWith('receipt:')), `no receipt rule fails in layer 2: ${r.py.l2.join('; ')}`);
+  const attested = (j) => j.basis === 'attested';
+  assert.equal(L.jobs().filter(attested).length, 2, 'two attested-basis jobs are left out');
+  const diff = L.jobs().filter((j) => !attested(j) && (r.py.jobs[j.key] !== j.state || r.py.jobs_contested[j.key] !== j.contested)).map((j) => j.key.slice(0, 10));
+  assert.deepEqual(diff, [], 'every non-attested row agrees on state and contested');
+  assert.ok(L.jobs().filter((j) => !attested(j)).length >= 15, 'most rows are compared');
+  // Layer 3's counted() agrees with the core's on every receipt that is not attested.
+  const cdiff = [...L.receipts.values()].filter((x) => x.body.terms?.basis !== 'attested' && r.py.l3_counted[x.hash] !== L.counted(x)).map((x) => x.hash.slice(0, 10));
+  assert.deepEqual(cdiff, [], 'layer 3 counted() agrees with the core');
+});
+
+test('9b a receipt that does not fit its start is refused by the JS core and recompute alike, with the same first problem (spec 02 §9.3)', { skip }, () => {
+  const NOGOAL = { present: false, category: null };
+  const T3 = (o = {}) => ({ profile: 'booking/v1', countersign_days: 7, basis: 'measured', goal: NOGOAL, ...o });
+  // [name, extra body fields, expected first problem]. Recompute checks the receipt-to-start rules, not every schema field,
+  // so a case whose first fault is schema-only ('schema') is asserted refused by both, not word for word.
+  const cases = [
+    ['basis differs from the start', (B) => { B.start('s', { v3: true }); return { v: 3, start: B.R.s, chain: null, terms: T3({ basis: 'attested' }) }; },
+      'receipt basis and goal must equal the terms signed at the start'],
+    ['goal differs from the start', (B) => { B.start('s', { v3: true }); return { v: 3, start: B.R.s, chain: null, terms: T3({ goal: { present: true, category: 'bookings' } }) }; },
+      'receipt basis and goal must equal the terms signed at the start'],
+    ['countersign_days differs from the start', (B) => { B.start('s', { v3: true }); return { v: 3, start: B.R.s, chain: null, terms: T3({ countersign_days: 8 }) }; },
+      'receipt terms must equal the terms signed at the start'],
+    ['a v3 receipt closing a version 1 start', (B) => { B.start('s'); return { v: 3, start: B.R.s, chain: null, terms: T3() }; },
+      'a receipt v3 closes a job_started v2 (the start must fix basis and goal)'],
+    ['a v2 receipt closing a version 2 start', (B) => { B.start('s', { v3: true }); return { v: 2, start: B.R.s }; },
+      'a job_started v2 (with basis and goal) is closed by a receipt v3'],
+    ['a production v3 receipt with start null under formula v2', () => ({ v: 3, start: null, chain: null, terms: T3() }),
+      'under formula v2 or later a receipt v3 must close a job_started (start may be null only under formula v1)'],
+    ['a production v1 receipt under formula v2', () => ({}),
+      'under formula v2 a production receipt must close a job_started (receipt v2)'],
+    ['a v3 receipt with no start field', (B) => { B.start('s', { v3: true }); return { v: 3, start: undefined, chain: null, terms: T3() }; },
+      'receipt.start: required'],
+    ['a v2 receipt with no start field', (B) => { B.start('s'); return { v: 2, start: undefined }; },
+      'receipt.start: required'],
+    ['a v3 receipt with start false', (B) => { B.start('s', { v3: true }); return { v: 3, start: false, chain: null, terms: T3() }; },
+      'receipt.start: expected entry hash'],
+    ['a ledger_test v3 receipt that names a start', (B) => { B.start('s', { v3: true }); return { v: 3, start: B.R.s, chain: null, terms: T3(), source: 'ledger_test', task_id: 'sample-task' }; },
+      'a v3 receipt that closes a job_started is production; a ledger_test receipt v3 has start null'],
+    ['two faults: a v3 receipt on a version 1 start of another agent (the agent check comes first)', (B) => { B.start('s'); return { v: 3, start: B.R.s, chain: null, terms: T3(), agent: B.V[0].w.id }; },
+      'the start belongs to another agent; a receipt can only close a start signed by the same agent key'],
+    ['two faults: countersign_days and basis both differ (the terms check comes first)', (B) => { B.start('s', { v3: true }); return { v: 3, start: B.R.s, chain: null, terms: T3({ countersign_days: 8, basis: 'attested' }) }; },
+      'receipt terms must equal the terms signed at the start'],
+    ['receipt version 4', (B) => { B.start('s', { v3: true }); return { v: 4, start: B.R.s, chain: null, terms: T3() }; }, 'schema'],
+    ['receipt version "1" (a string)', () => ({ v: '1' }), 'schema'],
+  ];
+  for (const [name, make, want] of cases) {
+    const B = builder(core, { probation: 0, rate: 0, post: 0, formula: 'v2' });
+    const extra = make(B);
+    const body = { v: 1, receipt_id: 'r-bad', source_id: 'src', agent: B.A.w.id, tool: 'tool', tool_version: null, job_type: 'booking', outcome: 'completed', duration_sec: 40, tool_calls: 3, tokens: null,
+      runtime: { software: 'rt', software_version: null, model: null }, proof: 'p-bad', finished_at: B.now(), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 }, ...extra };
+    for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
+    const e = B.write('receipt', body, [B.sig(B.SRC, 'source', 'receipt', body)], { force: true });
+    assert.ok(B.refused, `${name}: the core refuses it`);
+    const r = all(B.entries), at = `seq ${e.seq} (receipt): `;
+    const js = r.js.filter((p) => p.startsWith(at)), rcp = r.rc.filter((p) => p.startsWith(at));
+    assert.ok(js.length && rcp.length, `${name}: refused by both\nJS: ${r.js.join('\n')}\nrecompute: ${r.rc.join('\n')}`);
+    if (want === 'schema') continue;
+    assert.equal(B.refused, want, `${name}: the core's text`);
+    assert.equal(js[0], at + want, `${name}: JS replay`);
+    assert.equal(rcp[0], at + want, `${name}: recompute`);
+  }
 });

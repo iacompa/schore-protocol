@@ -161,6 +161,8 @@ fs = V.FollowUpState()
 for e in es:
     fs.apply(e)
 out["l3_flagged"] = {h: fs.flagged(r) for h, r in fs.receipts.items()}
+out["l3_counted"] = {h: fs.counted(r) for h, r in fs.receipts.items()}
+out["l3_start_receipt"] = {h: s["receipt"] for h, s in fs.starts.items()}
 try:
     L = C.Ledger(es)
     out.update(flagged={e["entry_hash"]: L.flagged(e) for e in es if e["kind"] == "receipt"},

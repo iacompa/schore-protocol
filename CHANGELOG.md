@@ -7,6 +7,38 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: version 3 receipts close their starts in every checker (draft, owner decision, drift row 87)
+
+- Spec 02 §9.3: a version 2 or version 3 receipt with `start` closes that `job_started`, and the two
+  are one job, keyed by the start and anchored at the start for exposure. The JS core already did
+  this. The recompute tool, the Python scorer and the Python layer-3 follow-up state linked only
+  version 2 receipts, so a version 3 receipt showed as a second row next to its start. All three now
+  link version 3 too; a version 3 receipt with `start: null` stays a job of its own, as before.
+- The Python scorer and verifier read formula version 3 as "not version 2" (they tested `== 2`);
+  they now test `>= 2`, as the JS core does. The Python layer-2 receipt rule accepts a version 3
+  receipt that names a start.
+- Recompute checks a receipt against its start in the core's order and with the core's text for the
+  rules it re-derives: a version 3 receipt closes a version 2 start with the same terms, basis and
+  goal; a version 2 receipt cannot close a version 2 start; under formula v2 a production receipt
+  must name a start; a Ledger Test receipt never does. Recompute does not re-check every schema
+  field (an unknown receipt version is refused with its own text).
+- Measured with one script over every chain in `vectors/` (a row differs when JS, recompute and
+  Python disagree on its state or `contested`). `vectors/sample-ledger-v3.ndjson`: 39 differing rows
+  before, 2 after (both attested-basis jobs, spec 02 §3.7, the next stage); recompute's problems on
+  it 92 before, 30 after; the Python verifier's layer-2 receipt failures 19 before, 0 after, and its
+  layer-3 problems 19 before, 0 after. `vectors/spot-audit-start.json` (formula v1): 1 differing row
+  before (a version 3 receipt listed as its own not-counted row), 0 after. Every other chain: 0
+  before and after, and recompute's published figures are byte-identical to before.
+- Not yet: the Python layer-2 rules for the other version 3 kinds and for a version 3 receipt's fit
+  to its start (it links a receipt the core would refuse, for example one whose basis differs), the
+  attested basis, claims, engagements, period summaries and subscriptions. These are the next stages.
+- New SAMPLE vector `vectors/v3-closes-start.json` (generator `vectors/generate-v3-closes-start.mjs`):
+  three version 3 receipts closing their starts outside any flag, one disputed before countersign and
+  one finishing after its agent's key was exposed (counted: the start was recorded before). Checked by
+  scenario 9 (JS, recompute, the Python scorer, layer 2 and layer 3), 9b (the core and recompute
+  refuse the same receipts that do not fit their start, with the same first problem) and 9c (a
+  version 3 receipt with `start: null` is its own job in all of them).
+
 ### 2026-12-08: checkers follow 04 §1.1 on two job states; the operator path after formula v2 (draft, owner decisions)
 
 - Recompute tool and Python scorer, spec 04 §1.1 item 3: under formula v2 a receipt with an open

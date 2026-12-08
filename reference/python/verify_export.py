@@ -67,8 +67,11 @@ V2_KINDS = ("job_started", "job_lapsed", "acceptance_policy")
 
 
 def uses_reputation_layer(entries):
-    """True when an export carries any reputation-layer entry or a v2 formula or receipt."""
-    return any(e["kind"] in V2_KINDS or (e["kind"] in ("formula_version", "receipt") and e["body"].get("v") == 2)
+    """True when an export carries any reputation-layer entry or a formula or receipt of version 2 or later."""
+    def v2up(b):
+        v = b.get("v")
+        return isinstance(v, int) and not isinstance(v, bool) and v >= 2
+    return any(e["kind"] in V2_KINDS or (e["kind"] in ("formula_version", "receipt") and v2up(e["body"]))
                for e in entries)
 
 
@@ -289,8 +292,10 @@ def layer2(entries):
             b.check("receipt: terms.countersign_days is 1-30", "STATED %s §3.3" % MANUAL,
                     isinstance(days, int) and not isinstance(days, bool) and C.WINDOW_MIN_DAYS <= days <= C.WINDOW_MAX_DAYS, w)
             if v2 and body.get("source") == "production":
+                # A version 2 receipt, or a version 3 receipt with a start, closes a job_started (spec/02 §9.3).
                 b.check("receipt: under formula v2 a production receipt must close a job_started (receipt v2)",
-                        "STATED spec/02 §9.3", not (isinstance(formula_v, int) and formula_v >= 2) or body.get("v") == 2, w)
+                        "STATED spec/02 §9.3", not (isinstance(formula_v, int) and formula_v >= 2) or body.get("v") == 2
+                        or (body.get("v") == 3 and body.get("start") is not None), w)
             if body.get("v") == 2:
                 st = starts.get(body.get("start"))
                 sb = st["body"] if st is not None else {}
@@ -689,7 +694,8 @@ class FollowUpState:
             return False
         d = self.latest_dispute(r)
         # Contested work stays counted under formula v2 (spec/04 §1.1): only a resolved remove excuses it.
-        v2 = (self.F or {}).get("v") == 2
+        fv = (self.F or {}).get("v")
+        v2 = isinstance(fv, int) and fv >= 2  # formula version 2 or later, as the JS core's isV2
         # Under v2 an open dispute ends "awaiting countersign": the receipt counts with no countersign yet (04 §1.1 item 3).
         if r["cs"] is None and r["lapsed"] is None and not (v2 and d is not None and d["status"] != "resolved"):
             return False
@@ -701,7 +707,7 @@ class FollowUpState:
             return False
         who = self.ids.get(r["body"]["agent"])
         # A job anchored by a start is judged at the start; a receipt with no start at finished_at.
-        st = self.starts.get(r["body"].get("start")) if r["body"].get("v") == 2 else None
+        st = self.starts.get(r["body"].get("start")) if r["body"].get("v") in (2, 3) and r["body"].get("start") else None
         anchor = st["recorded_at"] if st is not None and st["receipt"] == r["hash"] else r["body"]["finished_at"]
         if who and who["exposed_at"] and anchor >= who["exposed_at"]:
             return False
@@ -772,7 +778,7 @@ class FollowUpState:
                 st["lapse"] = e["entry_hash"]
                 self.lapses[e["entry_hash"]] = st["hash"]
         elif k == "receipt":
-            if b.get("v") == 2:
+            if b.get("v") in (2, 3) and b.get("start"):  # a v2 or v3 receipt closes its start (spec/02 §9.3)
                 st = self.starts.get(b.get("start"))
                 if st is not None and st["receipt"] is None and st["lapse"] is None and \
                         all(st["body"].get(f) == b.get(f) for f in ("agent", "source_id", "tool", "job_type")) and \

@@ -55,6 +55,8 @@ export function keyId(pub) {
   for (let i = 0; i + 5 <= bits.length && s.length < 26; i += 5) s += ALPH[parseInt(bits.slice(i, i + 5), 2)];
   return 'sc1' + s;
 }
+/** The start a v2 or v3 receipt closes, or null (a v1 receipt, or a v3 receipt with start null): spec/02 §9.3. */
+export const startOf = (b) => ((b.v === 2 || b.v === 3) && b.start ? b.start : null);
 export const message = (kind, body) => Buffer.from('schore:v1:' + kind + ':' + canon(body), 'utf8');
 export function sigOk(pub, kind, body, sig) {
   try { return verify(null, message(kind, body), createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: pub }, format: 'jwk' }), Buffer.from(sig, 'base64url')); }
@@ -170,7 +172,7 @@ export function replay(entries) {
       case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true, enrolledAt: b.enrolled_at, predecessor: null, successor: null }); break;
       case 'receipt':
         S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash);
-        if (b.v === 2) S.starts.get(b.start).receipt = e.entry_hash;
+        if (startOf(b)) S.starts.get(b.start).receipt = e.entry_hash; // a v2 or v3 receipt closes its start (spec/02 §9.3)
         break;
       case 'job_started':
         S.starts.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, body: b, receipt: null, lapse: null });
@@ -260,29 +262,46 @@ export function standing(S, e) {
   }
   if (e.kind === 'receipt') {
     // Started means counted, enforced: under formula v2 a production receipt closes a job_started.
-    if (isV2(S.formula) && b.v !== 2 && b.source === 'production') return 'under formula v2 a production receipt must close a job_started (receipt v2)';
-    if (b.v === 2 && b.source !== 'production') return 'a receipt v2\'s source must be "production"';
+    if (b.v !== 1 && b.v !== 2 && b.v !== 3) return 'receipt.v: expected 1, 2 or 3';
+    // The core's schema texts: a missing start is "required"; anything but an entry hash (or null on v3) is "expected entry hash".
+    if ((b.v === 2 || b.v === 3) && !('start' in b)) return 'receipt.start: required';
+    if ((b.v === 2 || b.v === 3) && !(typeof b.start === 'string' || (b.v === 3 && b.start === null))) return 'receipt.start: expected entry hash';
+    // Started means counted, enforced: under formula v2 every production receipt closes a job_started.
+    if (isV2(S.formula) && b.source === 'production' && !startOf(b))
+      return b.v === 3 ? 'under formula v2 or later a receipt v3 must close a job_started (start may be null only under formula v1)' : 'under formula v2 a production receipt must close a job_started (receipt v2)';
+    if (b.v === 2 && b.source !== 'production') return 'a v2 receipt closes a production job_started; ledger_test receipts are v1';
+    if (b.v === 3 && b.start !== null && b.source !== 'production') return 'a v3 receipt that closes a job_started is production; a ledger_test receipt v3 has start null';
     const job = PROFILES[b.terms?.profile];
     if (!job) return `unknown completion profile ${b.terms?.profile}`;
     if (job !== b.job_type) return `profile ${b.terms.profile} is for ${job} jobs, not ${b.job_type}`;
     const d = b.terms.countersign_days;
     if (!Number.isInteger(d) || d < 1 || d > 30) return 'terms.countersign_days must be 1-30';
-    if (b.v === 2) {
+    if (startOf(b)) {
       // Re-attribution is impossible by construction: a receipt binds only to a start signed by the same agent key.
       const st = S.starts.get(b.start);
-      if (!st) return 'the start does not exist';
-      for (const f of ['agent', 'source_id', 'tool', 'job_type']) if (st.body[f] !== b[f]) return `the receipt's ${f} is not the start's ${f}`;
-      if (st.receipt) return 'this job already has an outcome receipt';
-      if (st.lapse) return `job lapsed (abandoned) at ${S.lapses.get(st.lapse).at}; to contest it, dispute the lapse with evidence`;
-      // The completion window closes at the deadline, whether or not a job_lapsed was appended yet.
-      if (e.recorded_at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
+      if (!st) return 'start not found: a v2 receipt must name a job_started entry';
+      // In the JS core's order (state.ts, receipt): the agent's key, the start's parties, the job's state, the terms,
+      // the version pairing, basis and goal, then the times.
       // The agent was active when the start was recorded (job_started requires it). A later retirement
       // does not stop it closing the job; an exposure at or before the start's recorded time does.
       const ag = S.ids.get(b.agent);
       if (ag?.exposedAt && st.recorded_at >= ag.exposedAt) return "the start was recorded at or after the agent's key was exposed";
-      if (ms(b.finished_at) < ms(st.body.started_at)) return 'finished_at precedes the start';
-      if (ms(b.finished_at) > ms(e.recorded_at) + WINDOW.skew_ms) return 'finished_at may be at most 10 minutes after the time the receipt is recorded';
-      if (canon(b.terms) !== canon({ profile: st.body.terms.profile, countersign_days: st.body.terms.countersign_days })) return "terms must equal the start's {profile, countersign_days}";
+      if (st.body.agent !== b.agent) return 'the start belongs to another agent; a receipt can only close a start signed by the same agent key';
+      if (st.body.source_id !== b.source_id) return 'the start was signed by another source';
+      if (st.body.tool !== b.tool) return 'the start is for another tool';
+      if (st.body.job_type !== b.job_type) return 'the start is for another job type';
+      if (st.receipt) return 'this job already has an outcome receipt';
+      if (st.lapse) return `job lapsed (abandoned) at ${S.lapses.get(st.lapse).at}; to contest it, dispute the lapse with evidence`;
+      if (b.v === 2 && canon(b.terms) !== canon({ profile: st.body.terms.profile, countersign_days: st.body.terms.countersign_days })) return 'receipt terms must equal the terms signed at the start';
+      if (b.terms.profile !== st.body.terms.profile || b.terms.countersign_days !== st.body.terms.countersign_days) return 'receipt terms must equal the terms signed at the start';
+      // Basis and goal are fixed when the job starts: a v2 start (which names them) is closed by a v3 receipt with the same values.
+      if (b.v === 2 && st.body.v === 2) return 'a job_started v2 (with basis and goal) is closed by a receipt v3';
+      if (b.v === 3 && st.body.v !== 2) return 'a receipt v3 closes a job_started v2 (the start must fix basis and goal)';
+      if (b.v === 3 && (st.body.terms.basis !== b.terms.basis || canon(st.body.terms.goal) !== canon(b.terms.goal))) return 'receipt basis and goal must equal the terms signed at the start';
+      if (ms(b.finished_at) < ms(st.body.started_at)) return 'job finished before it started';
+      if (ms(b.finished_at) > ms(e.recorded_at) + WINDOW.skew_ms) return 'finished_at may be at most 10 minutes after the receipt is recorded';
+      // The completion window closes at the deadline, whether or not a job_lapsed was appended yet.
+      if (e.recorded_at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
     }
     return null;
   }
@@ -533,7 +552,7 @@ export function followUps(S, now) {
  * no start (v1) is judged by its finished_at.
  */
 function exposureAnchor(S, r) {
-  const st = r.v === 2 ? S.starts.get(r.start) : null;
+  const st = startOf(r) ? S.starts.get(r.start) : null;
   return st ? st.recorded_at : r.finished_at;
 }
 const exposedAtOrBefore = (S, agent, at) => { const i = S.ids.get(agent); return !!i?.exposedAt && at >= i.exposedAt; };
@@ -613,7 +632,7 @@ export function inFlaggedPeriod(S, r) {
   const inP = (t) => (p) => p.from <= t && (p.to === null || t < p.to);
   const ps = flagPeriods(S, r.source_id);
   // A job with an on-ledger start is judged by the start's recorded time too, whatever finish time it claims.
-  const st = (r.v === 2 || r.v === 3) && r.start ? S.starts.get(r.start) : null;
+  const st = startOf(r) ? S.starts.get(r.start) : null;
   return ps.some(inP(r.recorded_at)) || ps.some(inP(r.finished_at)) || (!!st && ps.some(inP(st.recorded_at)));
 }
 /** A job_started recorded while its source was flagged never counts, for or against its agent: open, lapsed or closed (spec/12 §4 item 5.4). */
@@ -724,7 +743,8 @@ export function jobs(S) {
     outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: state === 'terminal' && isV2(S.formula) && contested(S, r),
     production: r.source === 'production', first_party: firstParty(S, r), seq: r.seq,
   }; };
-  for (const h of S.order) { const r = S.receipts.get(h); if (r.v !== 2) out.push(fromReceipt(r, null)); }
+  // A legacy job: a receipt that closes no start (version 1, or version 3 with start null).
+  for (const h of S.order) { const r = S.receipts.get(h); if (!startOf(r)) out.push(fromReceipt(r, null)); }
   for (const h of S.startOrder) {
     const st = S.starts.get(h), b = st.body;
     if (st.receipt) { out.push(fromReceipt(S.receipts.get(st.receipt), st)); continue; }

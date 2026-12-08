@@ -666,7 +666,8 @@ class Reputation:
 
     def __init__(self, L):
         self.L, self.F = L, L.F
-        self.v2 = L.F.get("v") == 2
+        # Formula version 2 or later (the JS core's isV2): version 3 keeps every version 2 rule.
+        self.v2 = isinstance(L.F.get("v"), int) and L.F.get("v") >= 2
         self.ids = collections.OrderedDict()  # key id -> {"type", "enrolled_at"}
         self.predecessor = {}  # successor key id -> retired key id
         self.retired = set()  # retired key ids
@@ -693,9 +694,9 @@ class Reputation:
             elif k == "job_started":
                 self.starts[e["entry_hash"]] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
                                                 "body": b, "receipt": None, "lapse": None}
-            elif k == "receipt" and b.get("v") == 2:
+            elif k == "receipt" and b.get("v") in (2, 3) and b.get("start"):
                 s = self.starts.get(b.get("start"))
-                # A v2 receipt binds only to an open start of the same agent, source, tool and job type
+                # A v2 or v3 receipt with a start (spec/02 §9.3; a v3 receipt's start may be null) binds only to an open start of the same agent, source, tool and job type
                 # (spec/02 §9.3). The ledger refuses any other; if one is in an export it binds nothing.
                 # A receipt recorded at or after the start's completion deadline is refused, lapse or not.
                 if s is not None and s["receipt"] is None and s["lapse"] is None and all(
