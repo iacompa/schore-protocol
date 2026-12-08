@@ -9,6 +9,7 @@
 //   4  the operator may appeal only a spot-audit dispute (recompute and Python, not only the core)
 //   5  a receipt recorded before approved_at is inside the first probation (the probation rate applies)
 //   6  a job whose on-ledger start was recorded while flagged never counts, whatever finish time it claims
+//   7  a start recorded while flagged never counts for or against the agent: open, lapsed, corrected or closed
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
@@ -20,6 +21,7 @@ const skip = !ts && 'this Node does not run .ts files (needs 22.18+ or 23.6+)';
 const H = ts ? await import('../reference/js/replay.mjs') : null;
 const core = ts ? await H.loadCore() : null;
 const G6 = ts ? await import('../vectors/generate-spot-audit-start.mjs') : null;
+const G7 = ts ? await import('../vectors/generate-spot-audit-flagged-start.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -155,4 +157,43 @@ test('6 a job whose on-ledger start was recorded while flagged never counts, wha
     assert.equal(r.py.flagged[B.R[k]], flagged, `python scorer ${k}`);
     assert.equal(r.py.l3_flagged[B.R[k]], flagged, `python layer 3 ${k}`);
   }
+});
+
+test('7 a start recorded while flagged never counts, for or against the agent: open, lapsed, corrected or closed; the same in all three', { skip: pySkip }, () => {
+  // The chain is vectors/spot-audit-flagged-start.json (rebuilt here byte for byte), so other implementations get it too.
+  const { B, vector } = G7.build(core);
+  assert.equal(JSON.stringify(vector, null, 1) + '\n', readFileSync(new URL('../vectors/spot-audit-flagged-start.json', import.meta.url), 'utf8'));
+  const L = B.L;
+  const [p, ...more] = L.flagPeriods('src');
+  assert.deepEqual(more, [], 'one flagged period');
+  const st = (k) => L.starts.get(B.R[k]);
+  // The preconditions, checked: the formula is v2 (a lapse is an outcome); K1, K2, K3 and K5 were recorded inside the
+  // flagged period, K0 before it and K4 after it; K0, K2 and K3 lapsed; K3's lapse was corrected to completed; K1 was closed.
+  assert.equal(L.formula.v, 2);
+  for (const k of ['K1', 'K2', 'K3', 'K5']) assert.ok(p.from <= st(k).recorded_at && st(k).recorded_at < p.to, k);
+  assert.ok(st('K0').recorded_at < p.from && st('K4').recorded_at >= p.to);
+  assert.deepEqual(['K0', 'K2', 'K3'].map((k) => !!st(k).lapse), [true, true, true]);
+  const d = L.disputes.get(L.lapses.get(st('K3').lapse).disputes.at(-1));
+  assert.deepEqual([d.status, d.result.result, d.result.corrected], ['resolved', 'correct', 'completed']);
+  assert.ok(st('K1').receipt && !st('K1').lapse && !st('K4').lapse && !st('K5').lapse);
+  const want = { K0: 'terminal', K1: 'not_counted', K2: 'not_counted', K3: 'not_counted', K4: 'open', K5: 'not_counted' };
+  const r = all(B.entries);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3], [[], [], [], []]);
+  assert.equal(r.py.scorer_refused, null);
+  const S = rc.replay(B.entries).S;
+  const rcJobs = new Map(rc.jobs(S).map((j) => [j.key, j]));
+  const jsJobs = new Map(L.jobs().map((j) => [j.key, j]));
+  for (const [k, state] of Object.entries(want)) {
+    assert.equal(vector.expected.jobs[k].state, state, `vector ${k}`);
+    assert.equal(vector.expected.jobs[k].start_flagged, ['K1', 'K2', 'K3', 'K5'].includes(k), `vector start_flagged ${k}`);
+    assert.equal(jsJobs.get(B.R[k]).state, state, `js ${k}`);
+    assert.equal(rcJobs.get(B.R[k]).state, state, `recompute ${k}`);
+    assert.equal(r.py.jobs[B.R[k]], state, `python scorer ${k}`);
+  }
+  assert.equal(jsJobs.get(B.R.K0).outcome, 'lapsed');
+  // Not for, not against: the agent's record has one lapse (K0) and no completed job from K1 or K3.
+  const bk = core.views.agentRecord(L, B.A.w.id, B.now(), 'https://example.test').by_type.find((t) => t.job_type === 'booking');
+  // Terminal: R1 (recorded before the failure) and K0's lapse. R1:start and R2 were recorded while flagged.
+  assert.deepEqual([bk.verified_jobs, bk.completed, bk.lapsed_abandoned], [2, 1, 1]);
+  assert.equal(L.jobs(B.A.w.id).filter((j) => j.state === 'terminal' && [B.R.K1, B.R.K3].includes(j.key)).length, 0);
 });

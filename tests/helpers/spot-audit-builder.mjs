@@ -20,7 +20,7 @@ const key = (n) => v1SampleKey('spa-scn:' + n);
  * probation, `post` ppm after), a control source "ctl" (v1), a working agent and six reviewers.
  * approvedOffsetSec moves approved_at from the registration time; srcIsOp gives the source the operator's key.
  */
-export function builder(core, { probation = 10, rate = 1_000_000, post = 0, approvedOffsetSec = 0, srcIsOp = false } = {}) {
+export function builder(core, { probation = 10, rate = 1_000_000, post = 0, approvedOffsetSec = 0, srcIsOp = false, formula = 'v1' } = {}) {
   const { crypto: C, state: ST, automation: AU, formula: FO } = core;
   const sig = (k, role, kind, body) => ({ role, key: k.pub, sig: sign(null, C.signingMessage(kind, body), k.key).toString('base64url') });
   let clockMs = Date.parse('2026-01-05T09:00:00Z');
@@ -91,8 +91,11 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
     return r.entry_hash;
   };
   for (const k of V) for (let i = 0; i < 2; i++) job(k, 'ctl', CTL, 'ctool'); // reviewers need jobs of the type
+  // formula 'v2': switched on after the reviewers' jobs (v1 receipts); from here a production receipt closes a start.
+  if (formula === 'v2') B.op('formula_version', { ...FO.formulaV2(now()), min_cohort: 5, early_below: 15, reviewer_min_jobs: 2 });
   /** A receipt at the audited source; `skip` leaves its automatic request out (a writer that skipped it). */
   B.S = (label, { finishedAt, skip = false } = {}) => {
+    if (formula === 'v2') { B.start(`${label}:start`); B.skipNext = skip; return B.close(label, `${label}:start`, { finishedAt }); }
     B.skipNext = skip;
     return job(A, 'src', SRC, 'tool', label, finishedAt);
   };
@@ -103,9 +106,9 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
    * Its claimed started_at is 8 minutes before the ledger records it (the most the 10-minute rule allows, nearly),
    * so a test can tell the ledger's start time from the source's claim. v3: a version 2 start, for a version 3 receipt.
    */
-  B.start = (label, { v3 = false } = {}) => {
+  B.start = (label, { v3 = false, completeDays = 7 } = {}) => {
     ns++;
-    const terms = { profile: 'booking/v1', countersign_days: 7, complete_days: 7, ...(v3 ? { basis: 'measured', goal: NOGOAL } : {}) };
+    const terms = { profile: 'booking/v1', countersign_days: 7, complete_days: completeDays, ...(v3 ? { basis: 'measured', goal: NOGOAL } : {}) };
     const b = { v: v3 ? 2 : 1, start_id: `s-${ns}`, source_id: 'src', agent: A.w.id, tool: 'tool', job_type: 'booking', counterparty: 'cp_' + 'a'.repeat(26),
       terms, started_at: iso(clockMs - 8 * 60_000) };
     B.R[label] = B.write('job_started', b, [sig(SRC, 'source', 'job_started', b), sig(A.w, 'agent', 'job_started', b)]).entry_hash;
@@ -117,20 +120,20 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
     : { v: 2, start: B.R[startLabel] });
   B.reqOf = (label) => L.auditByReceipt.get(B.R[label]) ?? null;
   B.result = (label, res) => B.op('spot_audit_result', { v: 1, request: B.reqOf(label), result: res, at: tick(60) }).entry_hash;
-  B.decide = (D, decision) => {
+  B.decide = (D, decision, corrected = null) => {
     for (const rv of D.panel) {
       if (D.status === 'resolved') break;
       const k = V.find((x) => x.w.id === rv);
-      const rb = { v: 1, dispute: D.hash, round: D.round, reviewer: rv, decision, corrected_outcome: null, at: tick(300) };
+      const rb = { v: 1, dispute: D.hash, round: D.round, reviewer: rv, decision, corrected_outcome: corrected, at: tick(300) };
       B.write('review_decision', rb, [sig(k.w, 'reviewer', 'review_decision', rb)]);
     }
     if (D.status !== 'resolved') throw new Error('dispute not resolved');
   };
   /** A dispute by the source on `target` (a failed audit's result or request, or a receipt), decided by its panel. */
-  B.dispute = (target, n, decision, claim = 'audit_result_wrong') => {
+  B.dispute = (target, n, decision, claim = 'audit_result_wrong', corrected = null) => {
     const b = { v: 1, target, by: SRC.id, claim, proposed_outcome: claim === 'outcome_wrong' ? 'blocked' : null, evidence_ref: `sample-ev-${n}`, at: tick(60) };
     const d = B.write('dispute_opened', b, [sig(SRC, 'source', 'dispute_opened', b)]);
-    if (decision) B.decide(L.disputes.get(d.entry_hash), decision);
+    if (decision) B.decide(L.disputes.get(d.entry_hash), decision, corrected);
     return d.entry_hash;
   };
   B.appeal = (d, who, n, decision, opts) => {
@@ -160,7 +163,8 @@ out["l3_flagged"] = {h: fs.flagged(r) for h, r in fs.receipts.items()}
 try:
     L = C.Ledger(es)
     out.update(flagged={e["entry_hash"]: L.flagged(e) for e in es if e["kind"] == "receipt"},
-               probation=L.probation.get("src"), audits=list(L.audits), scorer_refused=None)
+               probation=L.probation.get("src"), audits=list(L.audits), scorer_refused=None,
+               jobs={j["key"]: j["state"] for j in C.Reputation(L).jobs()})
 except C.S.SchoreError as err:  # the scorer verifies the export first and refuses one that does not verify
     out.update(scorer_refused=str(err))
 print(json.dumps(out))

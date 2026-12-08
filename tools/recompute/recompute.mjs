@@ -616,6 +616,12 @@ export function inFlaggedPeriod(S, r) {
   const st = (r.v === 2 || r.v === 3) && r.start ? S.starts.get(r.start) : null;
   return ps.some(inP(r.recorded_at)) || ps.some(inP(r.finished_at)) || (!!st && ps.some(inP(st.recorded_at)));
 }
+/** A job_started recorded while its source was flagged never counts, for or against its agent: open, lapsed or closed (spec/12 §4 item 5.4). */
+export function startInFlaggedPeriod(S, st) {
+  const sid = st.body.source_id;
+  if (!S.sources.get(sid)?.qualification) return false;
+  return flagPeriods(S, sid).some((p) => p.from <= st.recorded_at && (p.to === null || st.recorded_at < p.to));
+}
 
 function counted(S, r) {
   if (inFlaggedPeriod(S, r)) return false;
@@ -718,10 +724,12 @@ export function jobs(S) {
     const base = { contested: false, key: h, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, receipt: null, ratings: null, production: true, first_party: !!S.sources.get(b.source_id)?.firstParty.has(b.tool) };
     // A start with no outcome is open, unless it was recorded at or after its agent's key was exposed: that can never count.
     const startExposed = exposedAtOrBefore(S, b.agent, st.recorded_at);
-    if (!st.lapse) { out.push({ ...base, state: startExposed ? 'not_counted' : 'open', outcome: null, at: null, lapse: null, seq: st.seq }); continue; }
+    // A start recorded while its source was flagged never counts, for or against the agent: open or lapsed.
+    const flagged = startInFlaggedPeriod(S, st);
+    if (!st.lapse) { out.push({ ...base, state: startExposed || flagged ? 'not_counted' : 'open', outcome: null, at: null, lapse: null, seq: st.seq }); continue; }
     const l = S.lapses.get(st.lapse), d = lastDispute(l);
     // Under v2 an open lapse dispute leaves the lapse counted as recorded, flagged contested; under v1 lapses never count.
-    const excluded = (d && !d.open && d.result === 'remove') || (d && d.open && !isV2(S.formula)) || startExposed;
+    const excluded = (d && !d.open && d.result === 'remove') || (d && d.open && !isV2(S.formula)) || startExposed || flagged;
     out.push({ ...base, contested: isV2(S.formula) && !!(d && d.open), state: excluded ? 'not_counted' : 'terminal', outcome: d && d.result === 'correct' && d.corrected ? d.corrected : 'lapsed', at: l.at, lapse: l, seq: l.seq });
   }
   return out.sort((a, b) => a.seq - b.seq);

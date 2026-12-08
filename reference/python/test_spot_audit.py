@@ -328,6 +328,30 @@ _, l3_s = V.layer3(XS["entries"])
 check("5.4 start: the chain verifies (layer 2 and layer 3)", not layer2_failures(XS["entries"]) and l3_s == [],
       (layer2_failures(XS["entries"]), l3_s[:3]))
 
+# 5.4, flagged starts both ways (vectors/spot-audit-flagged-start.json): a job_started recorded while its source was
+# flagged never counts, for or against the agent: open, lapsed, corrected or closed by a receipt.
+with open(os.path.join(HERE, "..", "..", "vectors", "spot-audit-flagged-start.json"), encoding="utf-8") as fh:
+    XF = json.load(fh)
+LF = C.Ledger(XF["entries"])
+RF = C.Reputation(LF)
+jf = {j["key"]: j for j in RF.jobs()}
+want_f = {k: j["state"] for k, j in XF["expected"]["jobs"].items()}
+got_f = {k: jf[j["start"]]["state"] for k, j in XF["expected"]["jobs"].items()}
+check("5.4 flagged start: K1, K2, K3, K5 not counted; K0 lapsed (terminal); K4 open, as JS does",
+      got_f == want_f and want_f == {"K0": "terminal", "K1": "not_counted", "K2": "not_counted", "K3": "not_counted",
+                                     "K4": "open", "K5": "not_counted"}, got_f)
+check("5.4 flagged start: the scorer's start rule matches the vector (K1, K2, K3, K5 started while flagged)",
+      {k: RF.start_flagged(RF.starts[j["start"]]) for k, j in XF["expected"]["jobs"].items()}
+      == {k: j["start_flagged"] for k, j in XF["expected"]["jobs"].items()})
+RF.start_flagged = lambda s: False  # negative control: without the rule, K2 and K3 count against or for the agent
+rows_off = {x["key"]: x for x in RF._build_jobs()}
+off_f = {k: rows_off[j["start"]]["state"] for k, j in XF["expected"]["jobs"].items()}
+check("N 5.4 flagged start: without the rule K2 and K3 would be terminal and K5 open",
+      off_f["K2"] == "terminal" and off_f["K3"] == "terminal" and off_f["K5"] == "open", off_f)
+_, l3_f = V.layer3(XF["entries"])
+check("5.4 flagged start: the chain verifies (layer 2 and layer 3)", not layer2_failures(XF["entries"]) and l3_f == [],
+      (layer2_failures(XF["entries"]), l3_f[:3]))
+
 failed = [n for n, ok in RESULTS if not ok]
 print("%d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)))
 sys.exit(1 if failed else 0)

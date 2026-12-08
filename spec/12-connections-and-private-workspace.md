@@ -73,7 +73,8 @@ and then submits receipts through the normal write API. No operator action is in
 5. Answer 201: `status` `"challenge issued"`, `connect_id`, `source_id`, `publish`
    `{ url, line, content_type: "text/plain", note }`, `expires_at` (48 hours from now),
    `qualification` `{ path: "self_serve", domain, probation_days, audit_rate_ppm,
-   post_probation_audit_rate_ppm }`, `commitments` `{ hash, url }` and `next`. `line` is
+   post_probation_audit_rate_ppm }`, `commitments` `{ version, hash, url }` (the current version, §3
+   item 3) and `next`. `line` is
    `schore-source-challenge=` followed by 64 hex characters; it is bound to this
    `connect_id`.
 
@@ -91,10 +92,10 @@ and then submits receipts through the normal write API. No operator action is in
    `line`. Otherwise, and on any fetch failure of item 2, the answer is 422.
 4. Answer 200: `status` `"domain verified"`; `body`, the exact `source_registered`
    version 2 body (02 §5.1) with `qualification.path` `self_serve`, the proven `domain`,
-   the terms of §4 item 1, `commitments` = the hash of §3, and `approved_at` = the time of
+   the terms of §4 item 1, `commitments` = the hash of the current version (§3 item 3), and `approved_at` = the time of
    the verify; `signing` `{ kind: "source_registered", message, how }` where `message` is
    `schore:v1:source_registered:` followed by the canonical JSON of `body`; `commitments`
-   `{ hash, text }`; `proof` (valid 1 hour); `proof_expires_at`; `next`.
+   `{ version, hash, text }`; `proof` (valid 1 hour); `proof_expires_at`; `next`.
 5. Before signing, a client SHOULD check that `commitments.hash` is the SHA-256 of
    `commitments.text` and of `GET /v1/connect/commitments` (§3).
 
@@ -106,7 +107,9 @@ and then submits receipts through the normal write API. No operator action is in
    `signing.message` with the source key, 86 base64url characters; one that does not
    verify against `body.source_key` is refused with 400.
 2. A commit for a `source_id` that is already registered is refused with 409, so a replayed
-   commit is accepted once.
+   commit is accepted once. A body whose `commitments` is not the hash of the current version
+   (§3 item 3), such as one verified before the commitments changed, is refused with 410; the
+   source verifies again and signs the current text.
 3. The ledger appends `source_registered` version 2 itself, with two signatures: role
    `operator` and role `source` (the client's signature, kept on the public ledger). The
    append is subject to every rule of 02 §5 and 02 §5.1.
@@ -144,7 +147,7 @@ Every refusal is `{ "error": "<message>" }`.
 |---|---|
 | 400 | a malformed body or field; an unknown field; a domain that is not a public DNS name (§2.2 item 2); `first_party: false`; a duplicate tool id; a token that is malformed, not issued by this ledger or of the wrong type; a body changed after verify; a signature that does not verify |
 | 409 | `source_id` already registered (also a replayed commit); the domain already has a source; the source key is already in use; tool id rule (a), (b), (c) or (d) |
-| 410 | `connect_id` or `proof` expired |
+| 410 | `connect_id` or `proof` expired; at commit, a body carrying a commitments hash that is no longer current (§2.4 item 2) |
 | 413 | a body larger than 16,384 bytes |
 | 422 | the file could not be fetched, answered other than 200, redirected to http or to another host, made more than 3 redirects, was larger than 4,096 bytes, or does not contain the line |
 | 429 | a rate limit of §2.5 item 4 |
@@ -153,15 +156,16 @@ Every refusal is `{ "error": "<message>" }`.
 ### 2.7 Reads
 
 1. `GET /v1/connect`: the flow, rules, terms and commitments hash in a few hundred tokens.
-2. `GET /v1/connect/commitments`: the commitments text (§3) as `text/plain`, with the
-   header `x-schore-commitments-sha256` = its SHA-256.
+2. `GET /v1/connect/commitments`: the current commitments text (§3) as `text/plain`, with
+   the headers `x-schore-commitments-sha256` = its SHA-256 and `x-schore-commitments-version`;
+   `GET /v1/connect/commitments/v{n}`: a published version (§3 item 2).
 3. `GET /v1/connect/sources/{source_id}`: for a version 2 source, `source_id`, `path`,
    `domain`, `as_of` (start of the current UTC day), `label` (`"new source"` while
    `as_of` < `probation_ends_at`, else `null`), `approved_at`, `probation_days`,
    `probation_ends_at`, `audit_rate_ppm` (the rate in force at `as_of`), `rates`
    `{ probation_ppm, after_probation_ppm }`, `commitments` (the hash), and `spot_audits`
    `{ rule, receipts, selected, entries }` with at most 100 `entries`
-   `{ entry_hash, rate_ppm }`. For a version 1 source: `{ source_id, path: "operator",
+   `{ entry_hash, rate_ppm }`, and `commitments_version` (§3 item 3). For a version 1 source: `{ source_id, path: "operator",
    qualification: null, note }`. An unknown source is 404; an id that is not a source id
    is 400.
 
@@ -170,10 +174,36 @@ Every refusal is `{ "error": "<message>" }`.
 1. A self-serve source signs the commitments text by its hash: the version 2 body carries
    `commitments`, the SHA-256 (hex) of the text, so a source signs the commitments by
    signing the body (§2.4 item 1). The signature stays on the public ledger.
-2. The ledger serves the text verbatim at `GET /v1/connect/commitments`. Any change to the
-   text is a new version with a new hash; a registration keeps the hash it was signed with.
-3. The commitments text, version 1, follows exactly (UTF-8, with one final line feed). Its
-   SHA-256 is `1034cc987f00c3279316ba4c2a496dd8c4e932570c93380c7da990218ea3ba71`.
+2. The ledger serves the current text verbatim at `GET /v1/connect/commitments`, and every
+   published version at `GET /v1/connect/commitments/v{n}` (`v1`, `v2`), with the headers
+   `x-schore-commitments-sha256` and `x-schore-commitments-version`; an unknown version is 404.
+   Any change to the text is a new version with a new hash. A published version is never
+   edited and stays readable; a registration keeps the hash it was signed with.
+3. **Version 2 is current** (owner decision 2026-12-07): every new registration signs it.
+   It amends item 4 to state the spot-audit follow-up (item 4 of version 1 named only the
+   two rates). Sources registered with version 1 keep version 1. The status read (§2.7
+   item 3) carries `commitments_version`, the version of the hash the source signed (`null`
+   for a hash the ledger never published).
+4. The commitments text, version 2, follows exactly (UTF-8, with one final line feed). Its
+   SHA-256 is `29a9e2ac32ee407bf48fefabd6034f49ee1bdba1d7445b967585ddc15aa8d661`.
+
+```text
+Schore source commitments, version 2
+
+A source system that signs a source registration carrying the SHA-256 hash of this text commits to the following.
+
+1. Receipts only from real events. Every receipt records a job that a system this source runs observed directly: completed, partial or blocked. No receipt is written from opinion, from an agent's self-report alone, or for a job that did not happen.
+2. Metadata only. Receipts carry event types and performance numbers. They never carry customer names, contact details, message content, credentials, or a business's private prices.
+3. The format. Receipts follow the published Schore receipt format and are signed with this source key. The ledger refuses anything else.
+4. Spot audits. Receipts are selected for audit deterministically from their entry hash, at the rates published in this registration: the probation rate first, the lower rate after probation. The ledger records an audit request for each selected receipt. For a requested receipt, this source provides session evidence from its own system within the answer window stated in the request. An audit fails when the operator records it as failed, or when no result is recorded within that window. A failed audit flags this source, and returns it to the probation rate for another full probation period counted from the failure (the "new source" label does not return). The flag clears when an audit requested at or after the latest failure passes. A receipt recorded while this source is flagged, a receipt whose job finished while it is flagged, and a job whose start was recorded on the ledger while it is flagged never count, even after the flag clears, unless a dispute removes the failure. This source may dispute a failed audit through the published dispute process.
+5. Disputes. Any receipt can be disputed with session evidence. This source accepts the published dispute process, and its results are shown on the entry.
+6. New source. Until the probation period in this registration ends, every read of this source's receipts carries the label "new source". The period cannot be shortened.
+7. Key custody. This source keeps its source key private and stops using it if it is exposed.
+```
+
+5. The commitments text, version 1 (no longer offered to new registrations), follows exactly
+   (UTF-8, with one final line feed). Its SHA-256 is
+   `1034cc987f00c3279316ba4c2a496dd8c4e932570c93380c7da990218ea3ba71`.
 
 ```text
 Schore source commitments, version 1
@@ -242,13 +272,17 @@ A source system that signs a source registration carrying the SHA-256 hash of th
       source's. A job without a start keeps the finish-time rule; its `finished_at` is the
       source's own statement (a stated limit). Such a receipt is not counted in scores, rating labels, `counted()`, the job rows,
       reviewer eligibility or any other figure (04 §1), under every formula version, and its standing reads
-      `source_flagged`. It stays on the ledger. So a source cannot hold back receipts for work
+      `source_flagged`. It stays on the ledger. **A job whose `job_started` was recorded while its source was
+      flagged never counts, for or against its agent** (owner decision 2026-12-07): its job row is not counted
+      while it is open, when it lapses (abandoned), when a dispute corrects its lapse, and when a receipt closes
+      it; so it is in no started count, no lapsed (abandoned) count and no rate. The start and its lapse stay on
+      the ledger, and the lapse follow-up is still appended as usual. So a source cannot hold back receipts for work
       finished while flagged and submit them after the flag clears. Receipts recorded, started and finished
       before the failure stay as they are, including the audited receipt.
    5. **Re-audit.** The flag clears at the recorded time of a `passed` result whose request was
       recorded at or after the latest failure so far. Failures and passes are taken in time order
-      (a failure first on a tie). Receipts recorded, started or finished during the flagged period **never
-      count, even after the flag clears**: a passed re-audit cannot launder the period.
+      (a failure first on a tie). Receipts recorded, started or finished during the flagged period, and jobs
+      started during it, **never count, even after the flag clears**: a passed re-audit cannot launder the period.
    6. **Return to probation.** A failed audit returns the source to probation: from its failure
       time, for `probation_days` days, the draw uses `audit_rate_ppm` again (item 3). A resolved
       `remove` voids this probation with the failure. The "new source" label (item 2) is not

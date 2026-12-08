@@ -492,6 +492,14 @@ export class Ledger {
     const st = startOf(r.body) ? this.starts.get(startOf(r.body)!) : undefined;
     return this.sourceFlaggedAt(sid, r.recorded_at) || this.sourceFlaggedAt(sid, r.body.finished_at) || (!!st && this.sourceFlaggedAt(sid, st.recorded_at));
   }
+  /**
+   * Whether a job_started entry was recorded while its source was flagged (spec 12 §4 item 5.4): the job
+   * never counts, for or against its agent. Not while open, not as a lapse (abandoned) or a corrected lapse,
+   * and not through any receipt that closes it (receiptInFlaggedPeriod).
+   */
+  startInFlaggedPeriod(st: Start): boolean {
+    return !!this.sources.get(st.body.source_id)?.qualification && this.sourceFlaggedAt(st.body.source_id, st.recorded_at);
+  }
 
   /** The last dispute on a target, if any. */
   private lastDispute(ds: string[]): Dispute | null {
@@ -568,12 +576,15 @@ export class Ledger {
       const base = { key: st.hash, agent: b.agent, source_id: b.source_id, tool: b.tool, job_type: b.job_type, counterparty: b.counterparty, started_at: b.started_at, production: true, first_party: fp(b.source_id, b.tool), contested: false, basis: basisOf(b.terms) };
       // An open start of an exposed key can never become terminal.
       // An open start recorded after its key's exposure can never count; one recorded before stays open.
-      if (!st.lapse) { rows.push({ ...base, state: this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? 'not_counted' : 'open', outcome: null, at: null, seq: st.seq }); continue; }
+      // A start recorded while its source was flagged never counts, for or against the agent (spec 12 §4 item 5.4).
+      const flagged = this.startInFlaggedPeriod(st);
+      if (!st.lapse) { rows.push({ ...base, state: flagged || this.afterExposure(b.agent, st.recorded_at, st.recorded_at) ? 'not_counted' : 'open', outcome: null, at: null, seq: st.seq }); continue; }
       const l = this.lapses.get(st.lapse)!;
       const last = this.lastDispute(l.disputes);
       const openDispute = !!last && last.status !== 'resolved';
       let state: Job['state'] = 'terminal';
-      if (this.afterExposure(b.agent, st.recorded_at, l.at)) state = 'not_counted'; // judged at the start's recorded time
+      if (flagged) state = 'not_counted'; // a lapse of a start recorded while flagged: not against the agent either
+      else if (this.afterExposure(b.agent, st.recorded_at, l.at)) state = 'not_counted'; // judged at the start's recorded time
       else if (!openDispute && last?.result?.result === 'remove') state = 'not_counted'; // excused: leaves the record
       else if (openDispute && !v2) state = 'not_counted'; // v1 rule (lapses only exist in v2 arithmetic anyway)
       // v2: an open dispute leaves the lapse counted as recorded, flagged contested.

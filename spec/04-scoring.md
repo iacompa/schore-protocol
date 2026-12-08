@@ -100,7 +100,8 @@ everywhere, unchanged.
    resolved (an appealed dispute is not resolved until round 2 resolves), and **E** the
    earliest `exposed_at` of the agent's key, if any. A production job is exactly one of:
    - **not counted** when its receipt was recorded while its source was flagged (§1 item 6,
-     draft); or when the job has a start recorded at or after E (the start entry's
+     draft), or its start (`job_started`) was recorded while its source was flagged, whether the
+     job is open, lapsed, corrected or closed (12 §4 item 5.4, draft); or when the job has a start recorded at or after E (the start entry's
      `recorded_at ≥ E`), or, for a job with no start (a version 1 receipt), when its
      receipt has `finished_at ≥ E` (§1 item 5); or when its receipt's or lapse's latest
      dispute is resolved with the result `remove` (an excused job);

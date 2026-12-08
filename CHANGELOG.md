@@ -7,6 +7,36 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: flagged starts both ways; source commitments version 2 (draft, owner decisions)
+
+- Spec 12 §4 items 5.4 and 5.5, spec 04 §1.1 item 3: a job whose `job_started` was recorded while
+  its source was flagged never counts, for or against its agent: not while open, not as a lapse
+  (abandoned), not as a lapse a dispute corrected, and not through a receipt that closes it. It is
+  in no started count, lapsed (abandoned) count or rate. The start and its lapse stay on the ledger.
+- Built in the JS reference core (`startInFlaggedPeriod`), the recompute tool
+  (`startInFlaggedPeriod`) and the Python scorer (`Reputation.start_flagged`). The Python layer 3
+  counts receipts only (reviewer weight, recalls), so the receipt rule already covers it.
+- New SAMPLE vector `vectors/spot-audit-flagged-start.json` (generator
+  `vectors/generate-spot-audit-flagged-start.mjs`, formula v2): starts recorded while flagged that
+  stay open, lapse, lapse and are corrected to completed, or are closed by a receipt, with
+  controls before and after the flagged period. `tests/spot-audit-scenarios.test.mjs` scenario 7
+  and `reference/python/test_spot_audit.py` (67 checks) check it. The test builder takes
+  `formula: 'v2'` (switched on after the reviewers' jobs; each audited receipt then closes its own
+  start), a start's `completeDays` and a corrected outcome for a decision.
+- Spec 12 §3: source commitments version 2 (SHA-256
+  `29a9e2ac32ee407bf48fefabd6034f49ee1bdba1d7445b967585ddc15aa8d661`) is current: every new
+  registration signs it. Item 4 now states the follow-up: the ledger records a request for each
+  selected receipt; evidence within the request's answer window; an audit fails when recorded as
+  failed or when no result is recorded in that window; a failure flags the source and returns it
+  to the probation rate for another full probation period (the "new source" label does not
+  return); the flag clears when an audit requested at or after the latest failure passes; receipts
+  recorded or finished, and jobs whose start was recorded, while flagged never count unless a
+  dispute removes the failure; a failed audit can be disputed. Version 1 is unchanged (same bytes, same hash) and stays readable at
+  `GET /v1/connect/commitments/v1`; sources registered with it keep it. The status read carries
+  `commitments_version`. Spec 12 §2.4 item 2: a commit whose body carries a hash other than the
+  current version's (a proof issued before the change) is refused with 410; the source verifies
+  again.
+
 ### 2026-12-07: spot audits, the ledger's start time (draft, owner decision)
 
 - Spec 12 §4 item 5.4, spec 04 §1 item 6: for a job with an on-ledger start (`job_started`,

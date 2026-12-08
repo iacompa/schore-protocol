@@ -769,6 +769,11 @@ class Reputation:
                 outcome = res.get("corrected_outcome")
         return "terminal", outcome, contested
 
+    def start_flagged(self, s):
+        """spec/12 §4 item 5.4: a job_started recorded while its source was flagged by a failed spot audit."""
+        t = s["recorded_at"]
+        return any(f <= t and (to is None or t < to) for f, to in self.L.flags.get(s["body"]["source_id"], []))
+
     def _build_jobs(self):
         L, out = self.L, []
         for h, s in self.starts.items():
@@ -787,6 +792,10 @@ class Reputation:
                 j["at"], j["lapse"], j["seq"] = lp["at"], lp, lp["seq"]
             elif b["agent"] in L.exposed_at and s["recorded_at"] >= L.exposed_at[b["agent"]]:
                 j["state"] = "not_counted"  # a start recorded after the key was exposed never counts
+            if s["receipt"] is None and self.start_flagged(s):
+                # spec/12 §4 item 5.4: a start recorded while its source was flagged never counts, for or
+                # against the agent: not while open, not as a lapse or a corrected lapse.
+                j["state"] = "not_counted"
             out.append(j)
         for e in self.legacy:
             b = e["body"]
