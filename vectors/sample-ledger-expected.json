@@ -309,6 +309,7 @@
     "agreed_with_panel_result": 3
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 135,
     "median_window_days": 7,
@@ -550,6 +551,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 1,
     "median_window_days": 7,
@@ -681,6 +683,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 0,
     "median_window_days": null,
@@ -877,6 +880,7 @@
     "agreed_with_panel_result": 3
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 117,
     "median_window_days": 7,
@@ -1136,6 +1140,7 @@
     "agreed_with_panel_result": 2
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 105,
     "median_window_days": 7,
@@ -1377,6 +1382,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 2,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 5,
     "median_window_days": 7,
@@ -1539,6 +1545,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 0,
     "median_window_days": null,
@@ -1741,6 +1748,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 1,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 1,
     "median_window_days": 7,
@@ -1914,6 +1922,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 3,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 34,
     "median_window_days": 7,
@@ -2162,6 +2171,7 @@
     "agreed_with_panel_result": 0
    },
    "not_counted": 0,
+   "not_counted_jobs": null,
    "countersign": {
     "receipts": 4,
     "median_window_days": 7,

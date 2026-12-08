@@ -7,6 +7,35 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: a lapse inside a flagged period; contested only on counted jobs (draft, owner decisions)
+
+- Spec 12 §4 item 5.4 states what was already built: a job whose start was recorded before the
+  failure and that lapses (abandoned) while its source is flagged counts as lapsed, as usual. The
+  start was recorded while the source was in good standing, and the lapse is the ledger's own
+  follow-up. The agent can dispute the lapse (`lapse_not_agent_fault`). No code change.
+- Spec 04 §1.1 item 3: a job not counted because of its source's flag, its agent's key exposure or
+  a resolved `remove` has `contested: false`, whatever disputes are open on it. The recompute tool
+  reported `contested: true` on such a row (a flagged receipt, a flagged start's lapse, or a job
+  of an exposed key, with an open dispute or a disagreeing countersign); it now matches the JS core
+  and the Python scorer. No count or rate changes. Scenario 8b checks the exposure and `remove`
+  cases in all three. Attested version 3 receipts are outside this check: the recompute tool and
+  the Python scorer do not implement them.
+- New SAMPLE vector `vectors/spot-audit-lapse-in-flag.json` (generator
+  `vectors/generate-spot-audit-lapse-in-flag.mjs`): a pre-flag start that lapses while flagged
+  (terminal, lapsed), a flagged start's lapse and a flagged receipt with open disputes (not counted,
+  not contested), and a counted receipt with an open dispute (contested). Checked by
+  `tests/spot-audit-scenarios.test.mjs` scenario 8 (JS, recompute and Python) and
+  `reference/python/test_spot_audit.py`.
+- JS reference views (`agentRecord`): new `not_counted_jobs`, under formula v2 the number of the
+  agent's job rows that are not counted (receipts and starts alike, so a start recorded while its
+  source was flagged is in it whether it stayed open or lapsed); `null` under v1. `not_counted`
+  (receipts) is unchanged. `vectors/sample-ledger-expected.json` and
+  `vectors/sample-ledger-v2-expected.json` are regenerated: the only change is the added field in
+  each agent record (null in the v1 file, a count in the v2 file).
+- Spec 07 §5 item 4: the operator path (`POST /v1/source-requests`, and the operator's approval)
+  refuses a version 2 body with a commitments hash that is not current, with 410, as self-serve
+  commit does.
+
 ### 2026-12-07: flagged-source jobs leave the acceptance-policy figures (draft, owner decision)
 
 - Spec 04 §11 items 3 and 4: `max_upheld_dispute_pct` no longer counts disputes on a job whose

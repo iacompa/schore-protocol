@@ -378,6 +378,21 @@ RP.L.flagged = lambda e: False  # negative control: without the receipt rule, R2
 check("N 5.4 policy: without the receipt rule, eight countersigned and two lapsed (80%)",
       RP.countersign_pct(XP["agent"], "booking") == (80, 8, 2), RP.countersign_pct(XP["agent"], "booking"))
 
+# 5.4, a pre-flag start that lapses while flagged counts as lapsed; a job not counted because of the flag is never
+# contested, whatever disputes are open on it (vectors/spot-audit-lapse-in-flag.json; owner decisions 2026-12-07).
+with open(os.path.join(HERE, "..", "..", "vectors", "spot-audit-lapse-in-flag.json"), encoding="utf-8") as fh:
+    XL = json.load(fh)
+RL = C.Reputation(C.Ledger(XL["entries"]))
+jl = {j["key"]: j for j in RL.jobs()}
+got_l = {k: [jl[x["key"]]["state"], jl[x["key"]]["contested"]] for k, x in XL["expected"]["jobs"].items()}
+check("5.4 lapse in flag: L0 terminal (lapsed), K2 and F1 not counted and not contested, C1 contested, as JS does",
+      got_l == {k: [x["state"], x["contested"]] for k, x in XL["expected"]["jobs"].items()}
+      and got_l == {"L0": ["terminal", False], "K2": ["not_counted", False], "F1": ["not_counted", False], "C1": ["terminal", True]}
+      and jl[XL["expected"]["jobs"]["L0"]["key"]]["outcome"] == "lapsed", got_l)
+_, l3_l = V.layer3(XL["entries"])
+check("5.4 lapse in flag: the chain verifies (layer 2 and layer 3)", not layer2_failures(XL["entries"]) and l3_l == [],
+      (layer2_failures(XL["entries"]), l3_l[:3]))
+
 failed = [n for n, ok in RESULTS if not ok]
 print("%d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)))
 sys.exit(1 if failed else 0)

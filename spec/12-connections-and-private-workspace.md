@@ -278,7 +278,11 @@ A source system that signs a source registration carrying the SHA-256 hash of th
       it; so it is in no started count, no lapsed (abandoned) count and no rate. The start and its lapse stay on
       the ledger, and the lapse follow-up is still appended as usual. So a source cannot hold back receipts for work
       finished while flagged and submit them after the flag clears. Receipts recorded, started and finished
-      before the failure stay as they are, including the audited receipt.
+      before the failure stay as they are, including the audited receipt. A job whose start was recorded
+      before the failure and that lapses (abandoned) while its source is flagged counts as lapsed, as usual
+      (owner decision 2026-12-07): its start was recorded while the source was in good standing, and the lapse
+      is the ledger's own follow-up, not data the flagged source sent. An agent whose job lapsed because the
+      source held back its receipt can dispute the lapse (claim `lapse_not_agent_fault`, 06 §2 item 6).
    5. **Re-audit.** The flag clears at the recorded time of a `passed` result whose request was
       recorded at or after the latest failure so far. Failures and passes are taken in time order
       (a failure first on a tie). Receipts recorded, started or finished during the flagged period, and jobs

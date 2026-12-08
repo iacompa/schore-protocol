@@ -162,7 +162,10 @@ principles (§1).
    key (schema `schemas/source-request.schema.json`). The ledger answers 202 with a
    request id; the operator, after checking the source, appends `source_registered`
    with both signatures (02 §6). The operator MUST apply the same registration rules to
-   its own systems as to anyone else's.
+   its own systems as to anyone else's. A version 2 body whose `commitments` is not the hash of
+   the current source commitments (12 §3 item 3) is refused with 410, both when the request is
+   sent and when the operator approves it; the source verifies again and signs the current text,
+   as at self-serve commit (12 §2.4 item 2). A version 1 body carries no commitments.
 5. The reference ledger limits writes to 60 per minute per address. The protocol fixes
    no rate.
 

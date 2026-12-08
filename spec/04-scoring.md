@@ -122,7 +122,9 @@ everywhere, unchanged.
    like any other terminal job, with the outcome the source reported, or lapsed (abandoned)
    for a lapse. Only a resolved dispute changes it: `remove` makes it not counted, `correct`
    gives it the corrected outcome, `uphold` leaves it as recorded (06 §2 item 9). This differs
-   from §1, where under formula v1 a contested receipt does not count (item 8).
+   from §1, where under formula v1 a contested receipt does not count (item 8). A job that is
+   not counted because of its source's flag (12 §4 item 5.4), its agent's key exposure or a
+   resolved `remove` has `contested: false`, whatever disputes are open on it: it counts nowhere.
 4. **Outcome and time.** For a job with a receipt: the outcome of §1 (the latest
    resolution's `corrected_outcome` when that resolution is `correct`, otherwise the outcome
    in the receipt body) and `at` = `finished_at`. For a job with a lapse: `at` = the lapse's

@@ -756,6 +756,9 @@ export function agentRecord(L: Ledger, id: string, asOf: string, base: string) {
     referrals: { handed_to_others: ref(handedOut), received_from_others: ref(received) },
     reviews: rev ? { decisions: rev.decisions, agreed_with_panel_result: rev.withResult } : { decisions: 0, agreed_with_panel_result: 0 },
     not_counted: all.filter((r) => !L.counted(r)).length,
+    /** v2: job rows outside every figure (state not_counted): receipts and starts alike, so a start recorded while its
+     *  source was flagged is in it whether it stayed open or lapsed. Open jobs are in `open`, not here. Null under v1. */
+    not_counted_jobs: v2 ? L.jobs(id).filter((j) => j.state === 'not_counted').length : null,
     countersign: countersignHabits(all),
     memberships: orgs,
     members,

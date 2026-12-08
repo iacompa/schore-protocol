@@ -10,6 +10,9 @@
 //   5  a receipt recorded before approved_at is inside the first probation (the probation rate applies)
 //   6  a job whose on-ledger start was recorded while flagged never counts, whatever finish time it claims
 //   7  a start recorded while flagged never counts for or against the agent: open, lapsed, corrected or closed
+//   7b a flagged-source job is in no acceptance-policy figure (disputes, countersigns)
+//   8  a pre-flag start that lapses while flagged counts as lapsed; a flag-excluded job is never contested
+//   8b a job not counted because of a key exposure or a resolved remove is never contested
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
@@ -24,6 +27,7 @@ const H = ts ? await import('../reference/js/replay.mjs') : null;
 const core = ts ? await H.loadCore() : null;
 const G6 = ts ? await import('../vectors/generate-spot-audit-start.mjs') : null;
 const G7 = ts ? await import('../vectors/generate-spot-audit-flagged-start.mjs') : null;
+const G8 = ts ? await import('../vectors/generate-spot-audit-lapse-in-flag.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -257,4 +261,84 @@ print(json.dumps({"rows": {r["criterion"]: [r["actual"], r["pass"]] for r in res
   L.jobInFlaggedPeriod = () => false;
   const off = rows(core.policy.checkAgainstPolicy(L, X.agent, X.policy, X.as_of));
   assert.deepEqual([off.max_upheld_dispute_pct.actual, off.max_upheld_dispute_pct.pass], [86, false]);
+});
+
+test('8 a pre-flag start that lapses while flagged counts as lapsed; a flag-excluded job is never contested; the same in all three', { skip: pySkip }, () => {
+  // Owner decisions 2026-12-07 (drift rows 90 and 88). The chain is vectors/spot-audit-lapse-in-flag.json, rebuilt byte for byte.
+  const { B, vector } = G8.build(core);
+  assert.equal(JSON.stringify(vector, null, 1) + '\n', readFileSync(new URL('../vectors/spot-audit-lapse-in-flag.json', import.meta.url), 'utf8'));
+  const L = B.L, X = vector.expected.jobs;
+  // Preconditions: one flagged period; L0's start before it, its lapse recorded inside it; K2's start and lapse inside
+  // it; F1 recorded inside it; C1 after it. K2's, F1's and C1's disputes are still open; formula v2.
+  assert.equal(L.flagPeriods('src').length, 1);
+  assert.equal(L.formula.v, 2);
+  assert.deepEqual([X.L0.start_in_flag, X.L0.lapse_in_flag, X.K2.start_in_flag, X.K2.lapse_in_flag, X.F1.start_in_flag, X.C1.start_in_flag],
+    [false, { at: true, recorded_at: true }, true, { at: true, recorded_at: true }, true, false]);
+  for (const d of Object.values(vector.expected.open_disputes)) assert.notEqual(L.disputes.get(d).status, 'resolved');
+  const want = { L0: ['terminal', false], K2: ['not_counted', false], F1: ['not_counted', false], C1: ['terminal', true] };
+  const r = all(B.entries);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null]);
+  const rcJobs = new Map(rc.jobs(rc.replay(B.entries).S).map((j) => [j.key, j]));
+  const jsJobs = new Map(L.jobs().map((j) => [j.key, j]));
+  for (const [k, [state, contested]] of Object.entries(want)) {
+    const key = X[k].key;
+    assert.deepEqual([X[k].state, X[k].contested], [state, contested], `vector ${k}`);
+    assert.deepEqual([jsJobs.get(key).state, jsJobs.get(key).contested], [state, contested], `js ${k}`);
+    assert.deepEqual([rcJobs.get(key).state, rcJobs.get(key).contested], [state, contested], `recompute ${k}`);
+    assert.deepEqual([r.py.jobs[key], r.py.jobs_contested[key]], [state, contested], `python ${k}`);
+  }
+  assert.equal(jsJobs.get(X.L0.key).outcome, 'lapsed');
+  // The agent's record: L0's lapse counts against it; K2 does not.
+  const bk = core.views.agentRecord(L, B.A.w.id, B.now(), 'https://example.test').by_type.find((t) => t.job_type === 'booking');
+  assert.equal(bk.lapsed_abandoned, 1);
+});
+
+test('8b a job not counted because of a key exposure or a resolved remove is never contested; the same in all three', { skip: pySkip }, () => {
+  // Owner decision 2026-12-07 (drift row 88), spec 04 §1.1 item 3. Controls: the same disputes on a counted job are contested.
+  const agentDispute = (B, target, claim) => {
+    const b = { v: 1, target, by: B.A.w.id, claim, proposed_outcome: claim === 'outcome_wrong' ? 'blocked' : null, evidence_ref: 'sample-ev-a', at: B.tick(60) };
+    return B.write('dispute_opened', b, [B.sig(B.A.w, 'agent', 'dispute_opened', b)]).entry_hash;
+  };
+  const disagree = (B, rh) => {
+    const b = { v: 1, receipt: rh, agent: B.A.w.id, agree: false, ratings: null, note: null, signed_at: B.tick(20) };
+    B.write('countersign', b, [B.sig(B.A.w, 'agent', 'countersign', b)]);
+  };
+  const lapseOf = (B, label) => { B.start(label, { completeDays: 1 }); B.to(iso(Date.parse(B.now()) + 2 * DAY)); B.settle(B.now()); return B.L.starts.get(B.R[label]).lapse; };
+  const cases = {
+    'disagreeing countersign': [(B) => { B.start('s'); disagree(B, B.close('R', 's', { countersign: false })); }, 'R'],
+    'open receipt dispute': [(B) => { B.start('s'); agentDispute(B, B.close('R', 's'), 'outcome_wrong'); }, 'R'],
+    'open lapse dispute': [(B) => { agentDispute(B, lapseOf(B, 's'), 'lapse_not_agent_fault'); }, null],
+  };
+  const rows = [];
+  for (const [name, [make, rLabel]] of Object.entries(cases))
+    for (const exposed of [false, true]) {
+      const B = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+      const t0 = B.now();
+      make(B);
+      // The agent's key exposed, backdated before the start: the job can never count.
+      if (exposed) B.op('exposure', { v: 1, key: B.A.w.id, exposed_at: t0, evidence_ref: 'sample-exposure' });
+      const key = B.R.s;
+      const r = all(B.entries);
+      assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], name);
+      const js = B.L.jobs().find((j) => j.key === key), rcj = rc.jobs(rc.replay(B.entries).S).find((j) => j.key === key);
+      const got = [[js.state, js.contested], [rcj.state, rcj.contested], [r.py.jobs[key], r.py.jobs_contested[key]]];
+      const want = exposed ? ['not_counted', false] : ['terminal', true];
+      assert.deepEqual(got, [want, want, want], `${name}${exposed ? ' + exposure' : ''}`);
+      rows.push(name);
+    }
+  // A resolved remove: not counted, not contested in all three. A new dispute opened after it becomes the latest
+  // dispute, so the job is terminal and contested again, in all three alike (the latest dispute governs).
+  const B = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+  B.start('s'); const R = B.close('R', 's');
+  B.dispute(R, 1, 'remove', 'outcome_wrong');
+  const three = () => {
+    const r = all(B.entries);
+    assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3], [[], [], [], []]);
+    const js = B.L.jobs().find((j) => j.key === B.R.s), rcj = rc.jobs(rc.replay(B.entries).S).find((j) => j.key === B.R.s);
+    return [[js.state, js.contested], [rcj.state, rcj.contested], [r.py.jobs[B.R.s], r.py.jobs_contested[B.R.s]]];
+  };
+  assert.deepEqual(three(), [['not_counted', false], ['not_counted', false], ['not_counted', false]], 'removed');
+  agentDispute(B, R, 'outcome_wrong');
+  assert.deepEqual(three(), [['terminal', true], ['terminal', true], ['terminal', true]], 'removed, then a new open dispute');
+  assert.equal(rows.length, 6);
 });

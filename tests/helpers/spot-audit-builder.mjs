@@ -165,7 +165,8 @@ try:
     L = C.Ledger(es)
     out.update(flagged={e["entry_hash"]: L.flagged(e) for e in es if e["kind"] == "receipt"},
                probation=L.probation.get("src"), audits=list(L.audits), scorer_refused=None,
-               jobs={j["key"]: j["state"] for j in C.Reputation(L).jobs()})
+               jobs={j["key"]: j["state"] for j in C.Reputation(L).jobs()},
+               jobs_contested={j["key"]: j["contested"] for j in C.Reputation(L).jobs()})
 except C.S.SchoreError as err:  # the scorer verifies the export first and refuses one that does not verify
     out.update(scorer_refused=str(err))
 print(json.dumps(out))

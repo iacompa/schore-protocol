@@ -713,8 +713,10 @@ export function jobs(S) {
     // Anything that can still become terminal is open: a production receipt awaiting countersign,
     // unless it finished at or after its agent's key was exposed: that can never count (checked first).
     state,
-    // contested is defined under formula v2 only.
-    outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: isV2(S.formula) && contested(S, r),
+    // contested is defined under formula v2 only, and only on a counted (terminal) row, as in the JS core for every
+    // receipt this tool reads: a row that counts nowhere (flagged, after exposure, removed) is never reported
+    // contested. (The JS core also flags attested version 3 receipts, which this tool does not implement.)
+    outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: state === 'terminal' && isV2(S.formula) && contested(S, r),
     production: r.source === 'production', first_party: firstParty(S, r), seq: r.seq,
   }; };
   for (const h of S.order) { const r = S.receipts.get(h); if (r.v !== 2) out.push(fromReceipt(r, null)); }
@@ -729,8 +731,9 @@ export function jobs(S) {
     if (!st.lapse) { out.push({ ...base, state: startExposed || flagged ? 'not_counted' : 'open', outcome: null, at: null, lapse: null, seq: st.seq }); continue; }
     const l = S.lapses.get(st.lapse), d = lastDispute(l);
     // Under v2 an open lapse dispute leaves the lapse counted as recorded, flagged contested; under v1 lapses never count.
+    // A lapse that counts nowhere (flagged start, after exposure, excused) is never reported contested.
     const excluded = (d && !d.open && d.result === 'remove') || (d && d.open && !isV2(S.formula)) || startExposed || flagged;
-    out.push({ ...base, contested: isV2(S.formula) && !!(d && d.open), state: excluded ? 'not_counted' : 'terminal', outcome: d && d.result === 'correct' && d.corrected ? d.corrected : 'lapsed', at: l.at, lapse: l, seq: l.seq });
+    out.push({ ...base, contested: !excluded && isV2(S.formula) && !!(d && d.open), state: excluded ? 'not_counted' : 'terminal', outcome: d && d.result === 'correct' && d.corrected ? d.corrected : 'lapsed', at: l.at, lapse: l, seq: l.seq });
   }
   return out.sort((a, b) => a.seq - b.seq);
 }
