@@ -117,6 +117,40 @@ def audit_drawn(entry_hash, rate_ppm):
     return int(h[:8], 16) % 1000000 < rate_ppm
 
 
+def audit_failed_at(a, dispute_state, disputes):
+    """spec/12 §4 item 5: when an audit failed (its failed result's recorded_at, or with no result its
+    deadline), or None: passed, or voided by its dispute's latest decision, `remove`. `dispute_state` maps a
+    dispute to its latest decision so far: a pending appeal does not clear it (a decision stands until the
+    appeal's panel decides, item 5.7)."""
+    target = a["result"]["hash"] if a["result"] else a["hash"]
+    ds = disputes.get(target, [])
+    if ds and (dispute_state.get(ds[-1]["entry_hash"]) or {}).get("result") == "remove":
+        return None
+    if a["result"] is not None:
+        return a["result"]["recorded_at"] if a["result"]["result"] == "failed" else None
+    return a["deadline"]
+
+
+def probation_periods(reg, audits, dispute_state, disputes):
+    """spec/12 §4 items 2 and 5.6: the first probation (until approved_at + probation_days, from the earlier of
+    approved_at and the registration's recorded_at, `registered_at`: no receipt precedes the registration) and
+    one from each failed audit, each probation_days long. Returns [(from, to)] in time order."""
+    n = reg["qualification"]["probation_days"] * DAY_MS
+    first = min(reg["approved_at"], reg.get("registered_at") or reg["approved_at"])
+    out = [(first, iso(ts_ms(reg["approved_at"]) + n))]
+    for a in audits:
+        f = audit_failed_at(a, dispute_state, disputes)
+        if f is not None:
+            out.append((f, iso(ts_ms(f) + n)))
+    return sorted(out)
+
+
+def audit_rate(reg, periods, t):
+    """spec/12 §4 item 3: the probation rate inside any probation period, the lower rate otherwise."""
+    q = reg["qualification"]
+    return q["audit_rate_ppm"] if any(f <= t < to for f, to in periods) else q["post_probation_audit_rate_ppm"]
+
+
 def flag_periods(audits, dispute_state, disputes):
     """spec/12 §4 item 5: a source's flagged periods from its audits (chain order).
 
@@ -127,16 +161,10 @@ def flag_periods(audits, dispute_state, disputes):
     """
     ev = []
     for a in audits:
-        target = a["result"]["hash"] if a["result"] else a["hash"]
-        ds = disputes.get(target, [])
-        removed = bool(ds) and (dispute_state.get(ds[-1]["entry_hash"]) or {}).get("result") == "remove"
-        if a["result"] is not None:
-            failed_at = a["result"]["recorded_at"] if a["result"]["result"] == "failed" else None
-        else:
-            failed_at = a["deadline"]
-        if failed_at is not None and not removed:
+        failed_at = audit_failed_at(a, dispute_state, disputes)
+        if failed_at is not None:
             ev.append((failed_at, 0, a["result"]["seq"] if a["result"] else a["seq"], a["recorded_at"]))
-        elif failed_at is None and a["result"] is not None and a["result"]["result"] == "passed":
+        elif a["result"] is not None and a["result"]["result"] == "passed":
             ev.append((a["result"]["recorded_at"], 1, a["result"]["seq"], a["recorded_at"]))
     ev.sort()
     out, start, last_fail = [], None, ""
@@ -300,22 +328,29 @@ class Ledger:
 
         # spec/12 §4 item 5 (DRAFT): spot audits of sources with qualification terms (source_registered v2).
         # Only requests and results the ledger rules accept are folded (the draw, one request per receipt,
-        # a result recorded before the deadline). A receipt recorded while its source is flagged never counts.
-        quals = {e["body"]["source_id"]: e["body"] for e in entries
+        # a result recorded before the deadline). The draw rate is judged as the ledger judged it when the
+        # request was recorded: probation periods from the audits and dispute results up to that point.
+        # A receipt recorded, or whose job finished, while its source is flagged never counts.
+        quals = {e["body"]["source_id"]: dict(e["body"], registered_at=e["recorded_at"]) for e in entries
                  if e["kind"] == "source_registered" and e["body"].get("v") == 2}
         audits, by_receipt = collections.OrderedDict(), set()
+        ds_now, dt_now = {}, collections.defaultdict(list)  # dispute state and targets so far
         for e in entries:
             b = e["body"]
+            if e["kind"] == "dispute_opened":
+                dt_now[b.get("target")].append(e)
+                ds_now[e["entry_hash"]] = None
+            elif e["kind"] == "dispute_resolved":
+                ds_now[b.get("dispute")] = b
+            # An appeal leaves the decision standing until round 2 decides (spec/12 §4 item 5.7).
             if e["kind"] == "spot_audit_request":
                 rec = self.by_hash.get(b.get("receipt"))
                 q = quals.get(b.get("source_id"))
                 if rec is None or rec["kind"] != "receipt" or q is None or rec["body"]["source_id"] != b.get("source_id") \
                         or b.get("receipt") in by_receipt:
                     continue
-                ends = ts_ms(q["approved_at"]) + q["qualification"]["probation_days"] * DAY_MS
-                rate = q["qualification"]["audit_rate_ppm"] if ts_ms(rec["recorded_at"]) < ends \
-                    else q["qualification"]["post_probation_audit_rate_ppm"]
-                if not audit_drawn(rec["entry_hash"], rate):
+                periods = probation_periods(q, [a for a in audits.values() if a["source_id"] == b["source_id"]], ds_now, dt_now)
+                if not audit_drawn(rec["entry_hash"], audit_rate(q, periods, rec["recorded_at"])):
                     continue
                 by_receipt.add(b["receipt"])
                 audits[e["entry_hash"]] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
@@ -327,7 +362,10 @@ class Ledger:
                     a["result"] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
                                    "result": b.get("result")}
         self.flags = {sid: flag_periods([a for a in audits.values() if a["source_id"] == sid],
-                                        self.dispute_state, self.disputes) for sid in quals}
+                                        ds_now, self.disputes) for sid in quals}
+        self.probation = {sid: probation_periods(quals[sid], [a for a in audits.values() if a["source_id"] == sid],
+                                                 ds_now, self.disputes) for sid in quals}
+        self.audits = audits
 
         # §1.5 exposure: per key id, the earliest exposed_at.
         self.exposed_at = {}
@@ -358,9 +396,9 @@ class Ledger:
                         self.rows[e["entry_hash"]] = self._exposed_row
 
     def flagged(self, e):
-        """spec/12 §4 item 5: the receipt was recorded while its source was flagged by a failed spot audit."""
-        t = e["recorded_at"]
-        return any(f <= t and (to is None or t < to) for f, to in self.flags.get(e["body"]["source_id"], []))
+        """spec/12 §4 item 5.4: the receipt was recorded, or its job finished, while its source was flagged."""
+        ps = self.flags.get(e["body"]["source_id"], [])
+        return any(f <= t and (to is None or t < to) for t in (e["recorded_at"], e["body"]["finished_at"]) for f, to in ps)
 
     def _consider(self, e):
         h, b = e["entry_hash"], e["body"]

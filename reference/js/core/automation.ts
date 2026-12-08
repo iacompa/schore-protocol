@@ -3,8 +3,8 @@
 // trusting the server's internal state.
 import { canonical, sha256hex } from './crypto.ts';
 import { pct, scoreTenths } from './formula.ts';
-import type { JobType, Outcome } from './schema.ts';
-import { OUTCOME_ORDER, claimDeadline, countersignDeadline, jobDeadline, windowDays, type Ledger } from './state.ts';
+import { SPOT_AUDIT, type JobType, type Outcome } from './schema.ts';
+import { OUTCOME_ORDER, claimDeadline, countersignDeadline, jobDeadline, spotAuditSelected, windowDays, type Ledger } from './state.ts';
 
 export interface FollowUp { kind: string; body: Record<string, unknown> }
 
@@ -31,6 +31,16 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
     const r = L.receipts.get(h)!;
     if (!r.countersign && !r.lapsed && now >= countersignDeadline(r))
       out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: r.hash, agent: r.body.agent, window_days: windowDays(r), at: now } });
+  }
+
+  // Every receipt the public draw selects gets a spot-audit request, so the operator cannot choose which
+  // sources or jobs are audited (spec 12 §4 item 5.1). Oldest receipt first.
+  for (const h of L.receiptOrder) {
+    const r = L.receipts.get(h)!;
+    if (L.auditByReceipt.has(h)) continue;
+    const rate = L.auditRatePpm(r.body.source_id, r.recorded_at);
+    if (rate !== null && rate > 0 && spotAuditSelected(h, rate))
+      out.push({ kind: 'spot_audit_request', body: { v: 1, receipt: h, source_id: r.body.source_id, answer_days: SPOT_AUDIT.answer_days, at: now } });
   }
 
   for (const d of L.disputes.values()) {
@@ -138,7 +148,7 @@ export function followUps(L: Ledger, now: string): FollowUp[] {
 }
 
 /** Entries the operator appends on its own; every reader can re-derive each one (spec 03 §3.4). */
-export const FOLLOW_UP_KINDS = new Set(['panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed', 'job_lapsed', 'dispute_expired', 'claim_panel_drawn', 'claim_expired']);
+export const FOLLOW_UP_KINDS = new Set(['spot_audit_request', 'panel_drawn', 'dispute_resolved', 'recall_notice', 'countersign_lapsed', 'job_lapsed', 'dispute_expired', 'claim_panel_drawn', 'claim_expired']);
 
 /**
  * Is this operator follow-up exactly one the rules compute from the state just before it?

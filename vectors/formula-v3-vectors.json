@@ -927,8 +927,8 @@
   }
  ],
  "ledger": {
-  "head": "b96a70d81ff128615111070b72af3a7048ebc7acf1d0c736900eddd5697466c4",
-  "entries": 109,
+  "head": "167f0811b9ad95d4a36459094b544f645a79ca602c719b0fc6874c94e0b9c30d",
+  "entries": 113,
   "credibility": {
    "sc1zf2bv4o2yektfz7isfjxgij4tb": {
     "upheld": 1,
@@ -1200,7 +1200,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "3b6d837b614f14c20847f39eb88f160f3015ffe9c45aa2784a042bd005f16cc4",
+    "job": "8ae658a8396506b8f87271ebdb8a861188d7cb382af93fd9a524810bef8a2142",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "deliverable",
@@ -1209,7 +1209,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "bd47d412364b122e2e7381ae788ecdd9c2dcc4f4d6a40df1cdb2dde7aa4745fd",
+    "job": "ea252fc8cf54d658ed9d0d31506831316fab80a88b6145b09319877f96139644",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "attested",
@@ -1218,7 +1218,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "ce3fa07880791d3dbea4d87b6cefd593424ceb68524afc4c7aa275914cfa3f92",
+    "job": "af06efc2b3b67b9bcebd74e87dd683fda8d969dcb38747c4e3863e03410b2f03",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1227,7 +1227,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "1cb1c9b1b594f845b0be079c9415b2cd4a743d493ecc7609851af5889738ea93",
+    "job": "b714f43ccb20529d05cf2f011bb4b7b9f084f4b1523a8297a090b1d90a7fc6ea",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "partial",
     "basis": "measured",
@@ -1236,7 +1236,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "b07365f5775bdd3667a83836ecbbc05ccb03e65c859b32a3c79693b18a494bf0",
+    "job": "5bf31c50422aefabf7eb97707e6056d26e895e1b3e38140d0f8397315c7324ea",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1245,7 +1245,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "0855eacd066072ff6f5e27ab654e5e6f0c5211eeeab98d1dacfa65bd7e983242",
+    "job": "d5b9e9c85446450f441bd722190fac005a5ba147863e6c521e39c6ab7331c06d",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "completed",
     "basis": "measured",
@@ -1254,7 +1254,7 @@
     "claim_w_ppm": 0
    },
    {
-    "job": "ef0def28b69f1999184492f9d040e3c1acfce51bb4eff74b5433e1cfb858665f",
+    "job": "be6f2f01446430f96b2e14a93bea0f82da8e3a8f273c4744a6a1ae20e12dd3ee",
     "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
     "outcome": "completed",
     "basis": "measured",
@@ -1263,7 +1263,7 @@
     "claim_w_ppm": 1000000
    },
    {
-    "job": "1951271e91b4ca48d3d9878abdb6b2b99871bd4bbd30dfb709c8d1185c8f4729",
+    "job": "f02410c55926b0b3f81e8ee6b82901b6b1c859ad1152720f2762b339a2553e31",
     "agent": "sc1ydu2wqw365kmwyafk5nvwaxwzf",
     "outcome": "completed",
     "basis": "measured",
@@ -1272,7 +1272,7 @@
     "claim_w_ppm": 500000
    },
    {
-    "job": "b2770a26fc1525b2bb6fa5a66114c33bdd0f3662e69926a6f36cba4f893c9c2c",
+    "job": "9cf706117860ba5d4f1eef352d1bfb8fa3482b7eea8c97500ac38ca8108b859d",
     "agent": "sc1cq4r34dhl4srmx3gmes3wktbxa",
     "outcome": "lapsed",
     "basis": "measured",

@@ -7,6 +7,45 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: spot-audit follow-up, second round (draft, owner decisions)
+
+- Spec 12 §4 item 5.1: every receipt the public draw selects gets a `spot_audit_request`,
+  appended by the ledger as an operator follow-up right after the receipt (spec 03 §1.5 items
+  5-7) and re-derived by every replayer, so the operator cannot choose which sources or jobs are
+  audited. A drawn receipt with no request is a missing follow-up, and the source record lists
+  it under `spot_audits.skipped`.
+- Item 5.4: a receipt whose job finished (`finished_at`) while its source was flagged never
+  counts either, whenever it is recorded (spec 04 §1 item 6), so receipts cannot be held back
+  past a flag.
+- Item 5.6: a failed audit returns the source to probation: for `probation_days` from the failure
+  the draw uses `audit_rate_ppm` again (item 3). A resolved `remove` voids it with the failure.
+  `spot_audits.probation_periods` lists the periods; the source status read gains `probation`
+  (`{reason: "failed_audit", until}`) once such a probation exists. Each request's draw is judged
+  with the probation periods as they stood at that point in the chain.
+- Item 5.7, spec 06 §2 item 10: one dispute per audit (a second one is refused, whatever the
+  first one's result); either the audited source or the operator may appeal the panel's decision,
+  once in all; the round-2 decision is final. A decision stands until the appeal's panel decides, so an
+  appeal alone (the operator's included) never flags a source again (review finding). Spec 02 §5-§6: the operator's `appeal` signature.
+- Item 5.9: the 14-day answer window stays; changing it or any of these rules needs a new rules
+  version. The open questions of item 5.8 are removed: all are decided above.
+- Review fixes (second independent review): the recompute tool and Python layers 2 and 3 now also
+  refuse a second appeal and an appeal before the panel decides (the core already did); a skipped
+  audit stays listed after the failure behind its probation is voided; the JS replay names every
+  missing request, not only the first; the recompute tool reads an appeal by a source registered
+  with the operator's key as the source's, as the core does; the first probation covers receipts
+  recorded before `approved_at` (item 3); the recompute tool and Python layer 3 compute probation
+  periods once per follow-up pass and each receipt's draw number once (on a 1,200-receipt
+  SAMPLE chain: recompute 21.9 s to 0.48 s, Python layer 3 91.8 s to 0.43 s).
+  `tests/spot-audit-scenarios.test.mjs` runs each of these through all three implementations.
+- Implemented in the JS reference core, the recompute tool and the Python reference (`scores.py`,
+  both verifier layers). `vectors/spot-audit.json` is regenerated with a new SAMPLE story;
+  `tests/spot-audit.test.mjs` (18 tests) and `reference/python/test_spot_audit.py` (60 checks)
+  test each rule with negative controls, and each rule was broken on purpose in each
+  implementation to confirm a test fails.
+- `vectors/sample-ledger-v3.ndjson` gains the two automatic requests its qualified sources' drawn
+  receipts now need, each answered `passed` by the SAMPLE generator. Every figure in
+  `vectors/formula-v3-vectors.json` is unchanged; only entry hashes and the entry count (113) moved.
+
 ### 2026-12-07: spot-audit follow-up (draft, owner decision, row 68)
 
 - Spec 12 §4 item 5: the operator requests session evidence on a receipt the public draw
@@ -36,9 +75,7 @@ Stability: what may and may not change within protocol version `v1` is stated in
   the receipt's agent (an uphold favors the operator, no party), in the core, the recompute tool
   and the Python verifier. The order on a tie (a failure first) is tested in all three. Spec 12
   now states that changing `answer_days` needs a new version of the rules.
-- Not decided (spec 12 §4 item 5.8): whether every drawn receipt must be requested; any return
-  to probation; receipts held back past a flag (judged by `recorded_at` only); disputing a
-  failed audit again after an uphold, with no appeal of a removal.
+- Those open questions were decided the same day; see the next entry.
 
 ### 2026-12-07: GitHub merges count only for the registered author; receipts released on staging
 

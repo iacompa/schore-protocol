@@ -67,13 +67,16 @@ view of a receipt or a lapse MUST show its disputes and their results.
    the agent.
 10. **Spot audits (draft).** A failed spot audit (12 §4 item 5) is a dispute target too: its
     `spot_audit_result`, or its `spot_audit_request` when it failed with no answer. Only the
-    audited source may dispute it (signing as `source`) or appeal, with claim
-    `audit_result_wrong` and `proposed_outcome` `null`. The target's agent and job type are those
+    audited source may dispute it (signing as `source`), with claim `audit_result_wrong` and
+    `proposed_outcome` `null`, and only once: a second dispute on the same audit is refused,
+    whatever the first one's result (an exception to §1 item 4). Either the audited source or
+    the operator (signing as `operator`, `by` its key id) may appeal the panel's decision, once in
+    all; the round-2 decision is final, and the round-1 decision stands until it is made. The target's agent and job type are those
     of the audited receipt; reviewer eligibility and weight use that job type, and neither the
     source nor the receipt's agent may review. Panels, decisions, resolution and appeals (§3 to
     §5) apply unchanged, except that a `correct` decision is refused: an audit has no outcome to
-    correct. `uphold` keeps the failure; `remove` voids it, so the flag it started never existed
-    (12 §4 item 5). A spot-audit dispute is on the audit, not on the receipt: it never changes
+    correct. `uphold` keeps the failure; `remove` voids it, so the flag and the probation it
+    started never existed (12 §4 item 5). A spot-audit dispute is on the audit, not on the receipt: it never changes
     the receipt's own dispute history, and never counts against the agent (04 §11 item 4).
 
 ## 3. Panels

@@ -8,7 +8,7 @@
 import { keyIdFromPub } from './crypto.ts';
 import { avgInt, avgTenths, basisWeighted, completionRangePct, credibilityPpm, fmtTenths, isV2, isV3, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
 import { JOB_TYPES, SPOT_AUDIT, type JobOutcome, type JobType } from './schema.ts';
-import { auditDeadline, claimDeadline, startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
+import { auditDeadline, spotAuditSelected, claimDeadline, startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
 
 export const asOfDay = (d = new Date()) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
 
@@ -236,11 +236,15 @@ export function chainSummary(r: Receipt) {
   return { originator: c.originator, responsible: c.responsible, worker: r.body.agent, links: c.links.length, verified_links: c.links.filter((l) => l.verified).length };
 }
 /** Probation label for a source registered with source_registered v2 (spec 02 §5.1): "new source" until approved_at + probation_days. */
-export function sourceStatus(L: Ledger, sourceId: string, asOf: string): { new_source: boolean; probation_until: string | null } {
+export function sourceStatus(L: Ledger, sourceId: string, asOf: string): { new_source: boolean; probation_until: string | null; probation?: { reason: 'approval' | 'failed_audit'; until: string } | null } {
   const s = L.sources.get(sourceId);
   if (!s?.qualification) return { new_source: false, probation_until: null };
   const until = new Date(Date.parse(s.approvedAt) + s.qualification.probation_days * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
-  return { new_source: asOf < until, probation_until: until };
+  // A failed spot audit returns the source to probation (spec 12 §4 item 5.6); present only once that has happened.
+  const back = L.probationPeriods(sourceId).filter((p) => p.reason === 'failed_audit' && p.from <= asOf);
+  if (!back.length) return { new_source: asOf < until, probation_until: until };
+  const cur = L.probationPeriods(sourceId).filter((p) => p.from <= asOf && asOf < p.to).sort((x, y) => (x.to < y.to ? 1 : -1))[0];
+  return { new_source: asOf < until, probation_until: until, probation: cur ? { reason: cur.reason, until: cur.to } : null };
 }
 
 /**
@@ -254,15 +258,26 @@ export function spotAudits(L: Ledger, sourceId: string, asOf: string) {
     const res = a.result && a.result.recorded_at <= asOf ? a.result : null;
     const failed = res ? res.result === 'failed' : asOf >= deadline;
     const last = a.disputes.length ? L.disputes.get(a.disputes[a.disputes.length - 1])! : null;
-    const removed = last?.status === 'resolved' && last.result?.result === 'remove';
+    const removed = L.auditRemoved(a); // the latest decision so far; a pending appeal changes nothing
     const state = !failed ? (res ? 'passed' : 'awaiting_answer') : removed ? 'failure_removed' : res ? 'failed' : 'failed_no_answer';
     return { request: a.hash, receipt: a.receipt, requested_at: a.recorded_at, answer_days: a.answer_days, deadline, result: res ? res.hash : null, state, dispute: last ? { entry: last.hash, status: last.status, result: last.result?.result ?? null } : null };
   });
   const periods = L.flagPeriods(sourceId).filter((p) => p.from <= asOf).map((p) => ({ from: p.from, to: p.to !== null && p.to <= asOf ? p.to : null, failed_audits: p.failed, cleared_by: p.to !== null && p.to <= asOf ? p.cleared_by : null }));
   const flagged = periods.some((p) => p.to === null);
+  // A receipt the draw selects with no request is a skipped audit (spec 12 §4 item 5.1): the ledger appends
+  // every request on its own, so a skipped audit shows that a writer left one out. Drawn when it was recorded,
+  // or drawn now: a later void of the failure behind a probation does not hide a skipped audit.
+  const skipped = L.receiptOrder.filter((h) => {
+    const r = L.receipts.get(h)!;
+    if (r.body.source_id !== sourceId || r.recorded_at > asOf || L.auditByReceipt.has(h)) return false;
+    if (r.drawnWhenRecorded) return true;
+    const rate = L.auditRatePpm(sourceId, r.recorded_at);
+    return rate !== null && spotAuditSelected(h, rate);
+  });
+  const probation = L.probationPeriods(sourceId).filter((p) => p.from <= asOf);
   return {
-    flagged, audits, flagged_periods: periods,
-    rule: `a source that fails a spot audit (or gives no answer within the request's answer_days, ${SPOT_AUDIT.answer_days} as a starting value) is flagged until a re-audit requested after the failure passes; receipts recorded while flagged never count, even after the flag clears`,
+    flagged, audits, flagged_periods: periods, skipped, probation_periods: probation,
+    rule: `every receipt the public draw selects gets a request; a source that fails a spot audit (or gives no answer within the request's answer_days, ${SPOT_AUDIT.answer_days} as a starting value) is flagged until a re-audit requested after the failure passes, and returns to probation for its probation_days; a receipt recorded, or whose job finished, while flagged never counts, even after the flag clears`,
   };
 }
 

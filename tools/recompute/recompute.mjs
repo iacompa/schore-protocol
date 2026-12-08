@@ -20,9 +20,11 @@
 // formula. Under a formula v1 the default output is exactly what it was before v2 existed;
 // the new figures are printed under formula v2, or with --records.
 //
-// Spot-audit follow-up (DRAFT, spec/12 §4 item 5): spot_audit_request and spot_audit_result are checked
-// (the public draw, the answer window) and folded in. A receipt recorded while its source was flagged by a
-// failed audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit.
+// Spot-audit follow-up (DRAFT, spec/12 §4 item 5): every receipt the public draw selects gets a
+// spot_audit_request as an operator follow-up, re-derived here; spot_audit_result is checked (the answer
+// window) and folded in. A receipt recorded, or whose job finished, while its source was flagged by a failed
+// audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit; a failed
+// audit also returns the source to probation (the probation draw rate) for probation_days.
 //
 //   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z] [--records]
 //   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
@@ -61,7 +63,7 @@ export function sigOk(pub, kind, body, sig) {
 export const entryHashOf = (prev, e) => sha(prev + canon({ seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures })).toString('hex');
 
 // ---------- verify chain + signatures, and fold what scores need ----------
-const FOLLOW_UP_KINDS = new Set(['job_lapsed', 'countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
+const FOLLOW_UP_KINDS = new Set(['spot_audit_request', 'job_lapsed', 'countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
 export const KEYID_RE = /^sc1[a-z2-7]{26}$/;
 export const CP_RE = /^cp_[a-z2-7]{26}$/;
 /** Job types in the fixed display order of spec/04 §3. */
@@ -127,7 +129,9 @@ export function replay(entries) {
       window_extension: [['agent', S.ids.get(b.agent)?.pub], ['source', S.sources.get(b.source_id)?.pub]],
       flag: [['agent', S.ids.get(b.by)?.pub]],
       dispute_opened: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
-      appeal: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
+      // A spot-audit dispute may also be appealed by the operator (spec/12 §4 item 5.7).
+      // A source registered with the operator's key signs as the source, as the core reads it.
+      appeal: [S.ids.has(b.by) ? ['agent', idPub(b.by)] : S.operator && b.by === keyId(S.operator) && !S.srcByKid.has(b.by) ? ['operator', S.operator] : ['source', idPub(b.by)]],
       review_decision: [['reviewer', S.ids.get(b.reviewer)?.pub]],
       handoff: [['from', S.ids.get(b.from)?.pub], ['to', S.ids.get(b.to)?.pub]],
       subscription: [['agent', S.ids.get(b.agent)?.pub]],
@@ -154,7 +158,7 @@ export function replay(entries) {
     if (!refused && !sigBad) switch (e.kind) {
       case 'ledger_genesis': S.operator = b.operator_key; break;
       case 'formula_version': S.formula = b; break;
-      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), tools: new Set(b.tools.map((t) => t.id)), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)), approvedAt: b.approved_at, qualification: b.v === 2 ? b.qualification : null }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
+      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), tools: new Set(b.tools.map((t) => t.id)), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)), approvedAt: b.approved_at, registeredAt: e.recorded_at, qualification: b.v === 2 ? b.qualification : null }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
       case 'spot_audit_request':
         S.audits.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, receipt: b.receipt, source_id: b.source_id, answer_days: b.answer_days, result: null, disputes: [] });
         S.auditOrder.push(e.entry_hash); S.auditByReceipt.set(b.receipt, e.entry_hash);
@@ -194,7 +198,7 @@ export function replay(entries) {
       case 'dispute_resolved': {
         const d = S.disputes.get(b.dispute);
         if (!d) break;
-        d.open = false; d.status = 'resolved'; d.result = b.result; d.corrected = b.corrected_outcome;
+        d.open = false; d.status = 'resolved'; d.result = b.result; d.corrected = b.corrected_outcome; d.decided = b.result;
         // Each reviewer's decision favored one party: the other side when upholding, the disputer otherwise.
         const t = disputeTarget(S, d.target);
         // On a spot audit the other side is the operator, not the receipt's agent: an uphold favors no party.
@@ -333,8 +337,15 @@ export function standing(S, e) {
     return null;
   }
   if ((e.kind === 'appeal' || e.kind === 'review_decision') && S.disputes.has(b.dispute)) {
-    const t = disputeTarget(S, S.disputes.get(b.dispute).target);
-    if (t?.kind === 'audit' && e.kind === 'appeal' && b.by !== S.sources.get(t.source_id)?.kid) return 'only the audited source may appeal a spot-audit dispute';
+    const d = S.disputes.get(b.dispute);
+    const t = disputeTarget(S, d.target);
+    const opKid = S.operator ? keyId(S.operator) : null;
+    // One appeal, of a decided dispute; then the decision is final (spec/12 §4 item 5.7, spec/06).
+    if (e.kind === 'appeal' && d.status !== 'resolved') return 'only a resolved dispute can be appealed';
+    if (e.kind === 'appeal' && d.round !== 1) return 'a dispute can be appealed once';
+    const srcKid = t ? S.sources.get(t.source_id)?.kid : undefined;
+    if (t?.kind === 'audit' && e.kind === 'appeal' && b.by !== srcKid && b.by !== opKid) return 'only the audited source or the operator may appeal a spot-audit dispute';
+    if (t?.kind !== 'audit' && e.kind === 'appeal' && b.by === opKid && b.by !== srcKid) return 'the operator may appeal only a spot-audit dispute';
     if (t?.kind === 'audit' && e.kind === 'review_decision' && b.decision === 'correct') return 'a spot audit has no outcome to correct';
     return null;
   }
@@ -346,8 +357,7 @@ export function standing(S, e) {
       if (b.claim !== 'audit_result_wrong') return 'a spot audit can be disputed only with claim audit_result_wrong';
       if (b.proposed_outcome !== null) return 'a spot-audit dispute proposes no outcome';
       if (a.result ? a.result.result !== 'failed' : e.recorded_at < auditDeadline(a)) return 'only a failed spot audit can be disputed';
-      const la = a.disputes.length ? S.disputes.get(a.disputes[a.disputes.length - 1]) : null;
-      if (la && la.open) return "the audit's latest dispute is not resolved";
+      if (a.disputes.length) return 'a spot audit can be disputed once (appeal the decision instead)';
       if (b.by !== S.sources.get(t.source_id)?.kid) return 'by must be the audited source';
       return null;
     }
@@ -442,6 +452,22 @@ export function followUps(S, now) {
     if (!r.cs && !r.lapsed && now >= deadline(r))
       out.push({ kind: 'countersign_lapsed', body: { v: 1, receipt: h, agent: r.agent, window_days: windowDays(r), at: now } });
   }
+  // Every receipt the public draw selects gets a spot-audit request (spec/12 §4 item 5.1), oldest first.
+  // Probation periods are computed once per source for this call (they do not change within it).
+  const periods = new Map();
+  const rateAt = (sid, at) => {
+    if (!periods.has(sid)) periods.set(sid, probationPeriods(S, sid));
+    const q = S.sources.get(sid)?.qualification;
+    if (!q) return null;
+    return periods.get(sid).some((p) => p.from <= at && at < p.to) ? q.audit_rate_ppm : q.post_probation_audit_rate_ppm;
+  };
+  for (const h of S.order) {
+    if (S.auditByReceipt.has(h)) continue;
+    const r = S.receipts.get(h);
+    const rate = rateAt(r.source_id, r.recorded_at);
+    if (rate !== null && rate > 0 && drawnMemo(h, rate))
+      out.push({ kind: 'spot_audit_request', body: { v: 1, receipt: h, source_id: r.source_id, answer_days: SPOT_AUDIT_ANSWER_DAYS, at: now } });
+  }
   for (const d of S.disputes.values()) {
     const r = disputeTarget(S, d.target);
     if (d.status === 'awaiting_panel') {
@@ -515,17 +541,46 @@ const exposedAtOrBefore = (S, agent, at) => { const i = S.ids.get(agent); return
 // ---------- spot audits (spec/12 §4 item 5) ----------
 /** The public draw (spec/12 §4 item 3). */
 export const drawn = (entryHash, ratePpm) => parseInt(hex('schore/spot-audit/v1:' + entryHash).slice(0, 8), 16) % 1_000_000 < ratePpm;
-/** The draw rate for a receipt recorded at `at`: the probation rate first, then the lower rate; null without terms. */
-function auditRate(S, sid, at) {
+/** The draw's number for an entry hash is fixed, so it is hashed once (follow-ups re-check every receipt). */
+const drawNumber = new Map();
+const drawnMemo = (entryHash, ratePpm) => {
+  let n = drawNumber.get(entryHash);
+  if (n === undefined) { n = parseInt(hex('schore/spot-audit/v1:' + entryHash).slice(0, 8), 16) % 1_000_000; drawNumber.set(entryHash, n); }
+  return n < ratePpm;
+};
+/**
+ * A source's probation periods (spec/12 §4 items 2 and 5.6): the first, until approved_at + probation_days, and one from each
+ * failed audit (not voided by a resolved remove), each probation_days long.
+ */
+export function probationPeriods(S, sid) {
+  const s = S.sources.get(sid);
+  if (!s?.qualification) return [];
+  const len = s.qualification.probation_days * DAY;
+  // The first period covers every receipt until approved_at + probation_days, from the earlier of
+  // approved_at and the registration (no receipt precedes the registration).
+  const out = [{ from: s.registeredAt < s.approvedAt ? s.registeredAt : s.approvedAt, to: isoSec(ms(s.approvedAt) + len), reason: 'approval' }];
+  for (const h of S.auditOrder) {
+    const a = S.audits.get(h);
+    if (a.source_id !== sid) continue;
+    const f = auditFailedAt(S, a);
+    if (f) out.push({ from: f, to: isoSec(ms(f) + len), reason: 'failed_audit' });
+  }
+  return out;
+}
+/** The draw rate for a receipt recorded at `at`: the probation rate inside any probation period, else the lower rate; null without terms. */
+export function auditRate(S, sid, at) {
   const s = S.sources.get(sid);
   if (!s?.qualification) return null;
-  return ms(at) < ms(s.approvedAt) + s.qualification.probation_days * DAY ? s.qualification.audit_rate_ppm : s.qualification.post_probation_audit_rate_ppm;
+  return probationPeriods(S, sid).some((p) => p.from <= at && at < p.to) ? s.qualification.audit_rate_ppm : s.qualification.post_probation_audit_rate_ppm;
 }
 export const auditDeadline = (a) => isoSec(ms(a.recorded_at) + a.answer_days * DAY);
-/** When an audit failed (its failed result, else its deadline when it has no result), unless a resolved remove voided it. */
+/**
+ * When an audit failed (its failed result, else its deadline when it has no result), unless its dispute's latest
+ * decision is remove. A decision stands until an appeal's panel decides: a pending appeal changes nothing.
+ */
 function auditFailedAt(S, a) {
   const d = a.disputes.length ? S.disputes.get(a.disputes[a.disputes.length - 1]) : null;
-  if (d && !d.open && d.result === 'remove') return null;
+  if (d && d.decided === 'remove') return null;
   if (a.result) return a.result.result === 'failed' ? a.result.recorded_at : null;
   return auditDeadline(a);
 }
@@ -552,10 +607,12 @@ export function flagPeriods(S, sid) {
   if (cur) out.push(cur);
   return out;
 }
-/** A receipt recorded while its source was flagged never counts (judged at the receipt's recorded_at). */
+/** A receipt recorded, or whose job finished, while its source was flagged never counts (spec/12 §4 item 5.4). */
 export function inFlaggedPeriod(S, r) {
   if (!S.sources.get(r.source_id)?.qualification) return false;
-  return flagPeriods(S, r.source_id).some((p) => p.from <= r.recorded_at && (p.to === null || r.recorded_at < p.to));
+  const inP = (t) => (p) => p.from <= t && (p.to === null || t < p.to);
+  const ps = flagPeriods(S, r.source_id);
+  return ps.some(inP(r.recorded_at)) || ps.some(inP(r.finished_at));
 }
 
 function counted(S, r) {

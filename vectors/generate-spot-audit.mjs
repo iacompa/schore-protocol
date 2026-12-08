@@ -1,20 +1,28 @@
 #!/usr/bin/env node
-// Builds vectors/spot-audit.json: a SAMPLE chain exercising the spot-audit follow-up (DRAFT, owner decision
+// Builds vectors/spot-audit.json: a SAMPLE chain exercising the spot-audit follow-up (DRAFT, owner decisions
 // 2026-12-07, spec 12 §4 item 5), and the figures the JS reference core computes from it.
 //
-// One SAMPLE source with qualification terms ("sample-sa-source", source_registered v2) whose audit rate is
-// 1,000,000 ppm so the public draw selects every receipt (SAMPLE setting, not the self-serve terms), one
-// control source without terms (v1), one working agent and three reviewer agents. All receipts are booking,
-// completed and countersigned in agreement, so the only thing that changes whether one counts is the rule.
-//   phase 1  R1..R6 recorded; audit a1 (R1) passes; audit a2 (R2) fails: the source is flagged from a2's result
-//   phase 2  R7..R10 recorded while flagged: never counted
-//            the source disputes a2; the panel upholds the failure
-//            re-audit a3 (R7, requested after the failure) passes: the flag clears at a3's result
-//   phase 3  R11..R14 recorded: counted; audit a4 (R11) gets no answer: failed at its deadline, 14 days later
-//            R15, R16 recorded after that deadline: flagged; then the source disputes a4 and the panel removes
-//            the failure, so R15 and R16 count again
-//   phase 4  audit a5 (R17) gets no answer; R18 recorded after its deadline: not counted; flagged at as_of
-//   control  C1..C3 from the control source during a2's flag: counted (a flag is per source)
+// One SAMPLE source with qualification terms ("sample-sa-source", source_registered v2): probation 10 days,
+// probation audit rate 1,000,000 ppm (the public draw selects every receipt) and 0 ppm after probation (it
+// selects none), so whether a receipt is drawn shows which rate applied (SAMPLE settings, not the self-serve
+// terms). One control source without terms (v1), one working agent and six reviewer agents (panels of 3, and
+// a fresh panel of 3 for each appeal). All receipts are booking, completed and countersigned in agreement, so
+// only the spot-audit rules change whether one counts. Every drawn receipt gets its spot_audit_request as an
+// operator follow-up the ledger appends on its own (5.1); the generator only records the results.
+//   phase 1  in the first probation: R1 passes. R2 is requested; R3 fails (F1): the source is flagged and back
+//            in probation for 10 days from F1. R2's pass (requested before F1) does not clear the flag.
+//            R4 is recorded while flagged. The source disputes R3's failure (d3): upheld; it appeals: upheld
+//            again, final. R4's audit (requested after F1) passes: the flag clears. H1 is recorded after the
+//            flag cleared, for a job that finished while flagged: not counted (judged by finish time too).
+//            R5 counts.
+//   phase 2  after the first probation, inside the one F1 started: R6 is drawn (the probation rate applies
+//            again). R6 gets no answer: it fails at its deadline (F2): flagged, probation again.
+//            R7, recorded between the two, is not drawn (rate 0) and counts.
+//            R8 is recorded after F2: flagged and drawn. The source disputes R6's silent failure (d6): the
+//            panel removes it; the operator appeals: the new panel upholds it, final, so the flag and the
+//            probation from F2 stand. R8's audit passes: the flag clears. R9 (still in F2's probation) is drawn
+//            and passes; R10 (after every probation) is not drawn. Both count.
+//   control  C1..C3 from the control source while flagged: counted (a flag is per source).
 // SAMPLE DATA: every key is derived from a public label (labels prefixed "spa:"), names and numbers are
 // invented, and the formula is formula v1 with min_cohort 5, early_below 15, reviewer_min_jobs 2 so the
 // sample stays small (SAMPLE settings, not proposals). 14 days is the starting value of the answer window.
@@ -26,7 +34,7 @@ import { sampleKey as v1SampleKey } from './generate-sample-ledger.mjs';
 import { loadCore } from '../reference/js/replay.mjs';
 
 const core = await loadCore();
-const { crypto: C, state: ST, automation: AU, formula: FO, views: VW, schema: SC } = core;
+const { crypto: C, state: ST, automation: AU, formula: FO, views: VW } = core;
 
 export const sampleKey = (name) => v1SampleKey('spa:' + name);
 const sig = (k, role, kind, body) => ({ role, key: k.pub, sig: sign(null, C.signingMessage(kind, body), k.key).toString('base64url') });
@@ -37,16 +45,18 @@ export const AS_OF = '2026-04-01T00:00:00Z';
 export const SOURCE = 'sample-sa-source';
 export const TOOL = 'sample-sa-tool';
 export const CONTROL_TOOL = 'sample-sa-control-tool';
+export const PROBATION_DAYS = 10;
 
 export function build() {
   let clockMs = Date.parse('2026-01-05T09:00:00Z');
   const now = () => iso(clockMs);
   const tick = (sec) => { clockMs += sec * 1000; return now(); };
+  const to = (isoTime) => { clockMs = Date.parse(isoTime); };
   const L = new ST.Ledger();
   const entries = [];
   const OP = sampleKey('operator'), SRC = sampleKey('source'), CTL = sampleKey('control-source');
   const agent = (n) => ({ w: sampleKey(`agent:${n}:working`), r: sampleKey(`agent:${n}:recovery`) });
-  const A = agent('worker'), V = [agent('reviewer-1'), agent('reviewer-2'), agent('reviewer-3')];
+  const A = agent('worker'), V = [1, 2, 3, 4, 5, 6].map((i) => agent(`reviewer-${i}`));
   const append = (kind, body, signatures) => {
     const recorded_at = tick(30);
     const err = L.check(kind, body, signatures, recorded_at);
@@ -77,7 +87,7 @@ export function build() {
   const src = {
     v: 2, source_id: SOURCE, name: 'Sample SA Source', source_key: SRC.pub, tools: [{ id: TOOL, name: 'Sample SA Tool', category: 'other', first_party: false }],
     environment: 'local-dev', approved_at: tick(60),
-    qualification: { path: 'operator', domain: null, probation_days: 90, audit_rate_ppm: 1_000_000, post_probation_audit_rate_ppm: 1_000_000 },
+    qualification: { path: 'operator', domain: null, probation_days: PROBATION_DAYS, audit_rate_ppm: 1_000_000, post_probation_audit_rate_ppm: 0 },
     commitments: C.sha256hex('SAMPLE commitments text (not the published commitments)'),
   };
   write('source_registered', src, [sig(OP, 'operator', 'source_registered', src), sig(SRC, 'source', 'source_registered', src)]);
@@ -91,13 +101,13 @@ export function build() {
   tick(3600);
   let n = 0;
   const R = {};
-  const job = (k, sid, skey, tool, label) => {
+  const job = (k, sid, skey, tool, label, finishedAt) => {
     n++;
     const body = {
       v: 1, receipt_id: `sample-sa-r-${String(n).padStart(3, '0')}`, source_id: sid, agent: k.w.id, tool, tool_version: null,
       job_type: 'booking', outcome: 'completed', duration_sec: 40 + n, tool_calls: 3, tokens: null,
       runtime: { software: 'sample-runtime', software_version: null, model: null },
-      proof: `sample-sa-proof-${String(n).padStart(3, '0')}`, finished_at: iso(clockMs - 60_000), source: 'production', task_id: null,
+      proof: `sample-sa-proof-${String(n).padStart(3, '0')}`, finished_at: finishedAt ?? iso(clockMs - 60_000), source: 'production', task_id: null,
       terms: { profile: 'booking/v1', countersign_days: 7 },
     };
     const r = write('receipt', body, [sig(skey, 'source', 'receipt', body)]);
@@ -107,63 +117,83 @@ export function build() {
     tick(3600);
     return r.entry_hash;
   };
-  const S = (label) => job(A, SOURCE, SRC, TOOL, label);
-  const request = (label) => op('spot_audit_request', { v: 1, receipt: R[label], source_id: SOURCE, answer_days: SC.SPOT_AUDIT.answer_days, at: tick(60) }).entry_hash;
-  const result = (req, res) => op('spot_audit_result', { v: 1, request: req, result: res, at: tick(60) }).entry_hash;
-  const dispute = (target, n, decision) => {
-    const b = { v: 1, target, by: SRC.id, claim: 'audit_result_wrong', proposed_outcome: null, evidence_ref: `sample-sa-evidence-${n}`, at: tick(60) };
-    const d = write('dispute_opened', b, [sig(SRC, 'source', 'dispute_opened', b)]);
-    const D = L.disputes.get(d.entry_hash);
+  const S = (label, finishedAt) => job(A, SOURCE, SRC, TOOL, label, finishedAt);
+  const reqOf = (label) => L.auditByReceipt.get(R[label]) ?? null;
+  const result = (label, res) => op('spot_audit_result', { v: 1, request: reqOf(label), result: res, at: tick(60) }).entry_hash;
+  const decide = (D, decision) => {
     if (D.status !== 'in_review') throw new Error('generator bug: no panel drawn');
     for (const rv of D.panel) {
       if (D.status === 'resolved') break;
       const k = V.find((x) => x.w.id === rv);
-      const rb = { v: 1, dispute: d.entry_hash, round: 1, reviewer: rv, decision, corrected_outcome: null, at: tick(300) };
+      const rb = { v: 1, dispute: D.hash, round: D.round, reviewer: rv, decision, corrected_outcome: null, at: tick(300) };
       write('review_decision', rb, [sig(k.w, 'reviewer', 'review_decision', rb)]);
     }
-    if (D.status !== 'resolved' || D.result.result !== decision) throw new Error(`generator bug: dispute ${n} not resolved ${decision}`);
+    if (D.status !== 'resolved' || D.result.result !== decision) throw new Error(`generator bug: dispute not resolved ${decision}`);
     tick(3600);
+  };
+  const dispute = (target, n, decision) => {
+    const b = { v: 1, target, by: SRC.id, claim: 'audit_result_wrong', proposed_outcome: null, evidence_ref: `sample-sa-evidence-${n}`, at: tick(60) };
+    const d = write('dispute_opened', b, [sig(SRC, 'source', 'dispute_opened', b)]);
+    decide(L.disputes.get(d.entry_hash), decision);
     return d.entry_hash;
+  };
+  const appeal = (d, who, n, decision) => {
+    const [k, role] = who === 'source' ? [SRC, 'source'] : [OP, 'operator'];
+    const b = { v: 1, dispute: d, by: k.id, evidence_ref: `sample-sa-appeal-${n}`, at: tick(60) };
+    write('appeal', b, [sig(k, role, 'appeal', b)]);
+    decide(L.disputes.get(d), decision);
   };
 
   // Reviewers: two counted booking jobs each at the control source (reviewer_min_jobs 2).
   for (const k of V) for (let i = 0; i < 2; i++) job(k, ctl.source_id, CTL, CONTROL_TOOL);
 
-  // phase 1
-  for (let i = 1; i <= 6; i++) S(`R${i}`);
-  const a1 = request('R1'); result(a1, 'passed');
-  const a2 = request('R2'); tick(86_400); const a2r = result(a2, 'failed');
-  // phase 2: flagged
-  for (let i = 7; i <= 10; i++) S(`R${i}`);
+  // phase 1: the first probation (10 days from approved_at)
+  S('R1'); result('R1', 'passed');
+  S('R2');
+  to('2026-01-12T09:00:00Z');
+  S('R3'); const a3r = result('R3', 'failed'); // F1: flagged, probation again from here
+  const F1 = L.byHash.get(a3r).recorded_at;
+  result('R2', 'passed'); // requested before F1: does not clear the flag
+  S('R4'); // recorded while flagged
   for (let i = 1; i <= 3; i++) R[`C${i}`] = job(A, ctl.source_id, CTL, CONTROL_TOOL);
-  const d2 = dispute(a2r, 2, 'uphold');
-  const a3 = request('R7'); tick(86_400); result(a3, 'passed');
-  // phase 3
-  for (let i = 11; i <= 14; i++) S(`R${i}`);
-  const a4 = request('R11');
-  clockMs = Date.parse(L.audits.get(a4).recorded_at) + 14 * DAY + 60_000; // past a4's deadline: no answer
-  S('R15'); S('R16');
-  const d4 = dispute(a4, 4, 'remove');
-  // phase 4
-  S('R17');
-  const a5 = request('R17');
-  clockMs = Date.parse(L.audits.get(a5).recorded_at) + 14 * DAY + 60_000;
-  S('R18');
+  const finishedWhileFlagged = iso(clockMs - 60_000);
+  const d3 = dispute(a3r, 3, 'uphold');
+  appeal(d3, 'source', 3, 'uphold');
+  const a4r = result('R4', 'passed'); // requested after F1: the flag clears here
+  S('H1', finishedWhileFlagged); result('H1', 'passed'); // held back: finished while flagged
+  S('R5'); result('R5', 'passed');
+  // phase 2: after the first probation, inside the one F1 started
+  to('2026-01-17T09:00:00Z');
+  S('R6'); // drawn again: no answer
+  const a6 = reqOf('R6');
+  to(iso(Date.parse(L.audits.get(a6).recorded_at) - 7 * DAY + 14 * DAY)); // a week before R6's deadline
+  S('R7'); // F1's probation is over and F2 has not happened: not drawn
+  to(iso(Date.parse(L.audits.get(a6).recorded_at) + 14 * DAY + 60_000)); // F2 at R6's deadline, passed
+  S('R8'); // flagged, and drawn (probation from F2)
+  const d6 = dispute(a6, 6, 'remove');
+  appeal(d6, 'operator', 6, 'uphold');
+  result('R8', 'passed'); // clears the flag
+  tick(3600); S('R9'); result('R9', 'passed');
+  to('2026-03-01T09:00:00Z');
+  S('R10');
 
   const receipts = Object.fromEntries(Object.entries(R).map(([k, h]) => {
     const r = L.receipts.get(h);
-    return [k, { entry: h, recorded_at: r.recorded_at, counted: L.counted(r), standing: L.standing(r) }];
+    return [k, { entry: h, recorded_at: r.recorded_at, finished_at: r.body.finished_at, requested: L.auditByReceipt.get(h) ?? null, counted: L.counted(r), standing: L.standing(r) }];
   }));
   const jobs = Object.fromEntries(Object.entries(R).map(([k, h]) => [k, L.jobs().find((j) => j.receipt?.hash === h).state]));
   return {
-    about: 'SAMPLE DATA. Spot-audit follow-up (DRAFT, spec 12 §4 item 5): requests, results, silence, disputes, flagged periods. Figures computed by reference/js/core at as_of. Made by vectors/generate-spot-audit.mjs.',
+    about: 'SAMPLE DATA. Spot-audit follow-up (DRAFT, spec 12 §4 item 5): automatic requests, results, silence, flags judged by recording and finish time, the return to probation, one dispute per audit with one appeal by either side. Figures computed by reference/js/core at as_of. Made by vectors/generate-spot-audit.mjs.',
     as_of: AS_OF,
     entries,
     expected: {
-      source: SOURCE, tool: TOOL, control_tool: CONTROL_TOOL,
-      audits: { a1, a2, a3, a4, a5 }, disputes: { d2, d4 },
+      source: SOURCE, tool: TOOL, control_tool: CONTROL_TOOL, probation_days: PROBATION_DAYS,
+      failures: { F1, F2: L.audits.get(a6) ? ST.auditDeadline(L.audits.get(a6)) : null },
+      audits: Object.fromEntries(Object.keys(R).filter((k) => L.auditByReceipt.has(R[k])).map((k) => [k, L.auditByReceipt.get(R[k])])),
+      results: { a3r, a4r }, disputes: { d3, d6 },
       receipts, jobs,
       spot_audits: VW.spotAudits(L, SOURCE, AS_OF),
+      source_status: VW.sourceStatus(L, SOURCE, '2026-02-05T00:00:00Z'),
       tool_card: VW.toolCard(L, TOOL, AS_OF).jobs,
       control_card: VW.toolCard(L, CONTROL_TOOL, AS_OF).jobs,
     },

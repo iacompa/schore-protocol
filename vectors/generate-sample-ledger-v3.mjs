@@ -69,11 +69,19 @@ export function build() {
   };
   const write = (kind, body, signatures) => {
     const e = append(kind, body, signatures);
+    const asked = [];
     for (let guard = 0; ; guard++) {
       if (guard > 200) throw new Error('follow-ups do not settle');
       const [f] = AU.followUps(L, e.recorded_at);
       if (!f) break;
-      append(f.kind, f.body, [sig(OP, 'operator', f.kind, f.body)]);
+      const fe = append(f.kind, f.body, [sig(OP, 'operator', f.kind, f.body)]);
+      if (f.kind === 'spot_audit_request') asked.push(fe.entry_hash);
+    }
+    // Every drawn receipt of a qualified source gets a spot-audit request (spec 12 §4 item 5.1). In this SAMPLE
+    // the source answers each at once and the audit passes, so the chain stays about formula v3, not audits.
+    for (const request of asked) {
+      const r = { v: 1, request, result: 'passed', at: now() };
+      write('spot_audit_result', r, [sig(OP, 'operator', 'spot_audit_result', r)]);
     }
     return e;
   };

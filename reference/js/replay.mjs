@@ -84,7 +84,7 @@ export function replay(core, entries, { stopBefore } = {}) {
   return { L, problems };
 }
 
-const describe = (f) => (f.kind === 'countersign_lapsed' ? `for receipt ${f.body.receipt}` : f.kind === 'job_lapsed' ? `for start ${f.body.start}` : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : '');
+const describe = (f) => (f.kind === 'countersign_lapsed' || f.kind === 'spot_audit_request' ? `for receipt ${f.body.receipt}` : f.kind === 'job_lapsed' ? `for start ${f.body.start}` : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : '');
 
 /**
  * The figures of vectors/sample-ledger-expected.json, from core/views.ts. `checks` and
