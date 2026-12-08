@@ -79,13 +79,13 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
   }
   tick(3600);
   let n = 0;
-  const job = (k, sid, skey, tool, label, finishedAt, extra = {}) => {
+  const job = (k, sid, skey, tool, label, finishedAt, extra = {}, { countersign = true } = {}) => {
     n++;
     const body = { v: 1, receipt_id: `r-${n}`, source_id: sid, agent: k.w.id, tool, tool_version: null, job_type: 'booking', outcome: 'completed', duration_sec: 40 + n, tool_calls: 3, tokens: null,
       runtime: { software: 'rt', software_version: null, model: null }, proof: `p-${n}`, finished_at: finishedAt ?? iso(clockMs - 60_000), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 }, ...extra };
     const r = B.write('receipt', body, [sig(skey, 'source', 'receipt', body)]);
     const cs = { v: 1, receipt: r.entry_hash, agent: k.w.id, agree: true, ratings: { usefulness: 4, ease: 4, reliability: 5 }, note: null, signed_at: tick(20) };
-    B.write('countersign', cs, [sig(k.w, 'agent', 'countersign', cs)]);
+    if (countersign) B.write('countersign', cs, [sig(k.w, 'agent', 'countersign', cs)]);
     if (label) B.R[label] = r.entry_hash;
     tick(600);
     return r.entry_hash;
@@ -114,10 +114,11 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
     B.R[label] = B.write('job_started', b, [sig(SRC, 'source', 'job_started', b), sig(A.w, 'agent', 'job_started', b)]).entry_hash;
     return B.R[label];
   };
-  /** A receipt closing the start `startLabel` (version 2, or version 3 with no chain), with a claimed finish time. */
-  B.close = (label, startLabel, { finishedAt, v3 = false } = {}) => job(A, 'src', SRC, 'tool', label, finishedAt, v3
+  /** A receipt closing the start `startLabel` (version 2, or version 3 with no chain), with a claimed finish time;
+   *  countersign false leaves it without a countersign (its window then lapses). */
+  B.close = (label, startLabel, { finishedAt, v3 = false, countersign = true } = {}) => job(A, 'src', SRC, 'tool', label, finishedAt, v3
     ? { v: 3, start: B.R[startLabel], chain: null, terms: { profile: 'booking/v1', countersign_days: 7, basis: 'measured', goal: NOGOAL } }
-    : { v: 2, start: B.R[startLabel] });
+    : { v: 2, start: B.R[startLabel] }, { countersign });
   B.reqOf = (label) => L.auditByReceipt.get(B.R[label]) ?? null;
   B.result = (label, res) => B.op('spot_audit_result', { v: 1, request: B.reqOf(label), result: res, at: tick(60) }).entry_hash;
   B.decide = (D, decision, corrected = null) => {

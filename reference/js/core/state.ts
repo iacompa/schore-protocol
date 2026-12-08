@@ -500,6 +500,16 @@ export class Ledger {
   startInFlaggedPeriod(st: Start): boolean {
     return !!this.sources.get(st.body.source_id)?.qualification && this.sourceFlaggedAt(st.body.source_id, st.recorded_at);
   }
+  /**
+   * Whether a job row is a flagged-source job (spec 12 §4 item 5.4): its receipt was recorded, or its job finished,
+   * or its start was recorded while its source was flagged. Such a job is in no figure, acceptance-policy figures
+   * included (spec 04 §11 items 3 and 4): its disputes and countersign are not counted for or against its agent.
+   */
+  jobInFlaggedPeriod(j: Job): boolean {
+    if (j.receipt) return this.receiptInFlaggedPeriod(j.receipt);
+    const st = this.starts.get(j.key);
+    return !!st && this.startInFlaggedPeriod(st);
+  }
 
   /** The last dispute on a target, if any. */
   private lastDispute(ds: string[]): Dispute | null {

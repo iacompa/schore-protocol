@@ -7,6 +7,25 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: flagged-source jobs leave the acceptance-policy figures (draft, owner decision)
+
+- Spec 04 §11 items 3 and 4: `max_upheld_dispute_pct` no longer counts disputes on a job whose
+  receipt was recorded or finished, or whose start was recorded, while its source was flagged;
+  `min_countersign_pct` no longer counts a receipt in a flagged period. Previously both counted
+  jobs "in any state" and receipts "counted or not". Built in the JS reference core
+  (`jobInFlaggedPeriod`, `policy.ts`) and the Python scorer (`Reputation.job_flagged`). The
+  recompute tool computes no acceptance-policy figures, so it has nothing to change.
+- SAMPLE vector `vectors/spot-audit-flagged-start.json` gains a policy case: five control jobs;
+  five receipts corrected against the agent, one a control and four flagged for different reasons
+  (recorded, finished and started while flagged; started while flagged only; only the recorded time
+  inside the flag; only the claimed finish time inside the flag); two of them never
+  countersigned (windows lapsed); and an upheld agent dispute on a lapse whose start was recorded
+  while flagged. The vector records why each receipt is flagged. Expected: 1 dispute against the
+  agent of 7 jobs; 6 countersigned, 0 lapsed. `tests/spot-audit-scenarios.test.mjs` scenario 7b
+  and `reference/python/test_spot_audit.py` check JS and Python, each with negative controls
+  (without the rule: 6 disputes; 8 countersigned and 2 lapsed, 80%, below the SAMPLE 85% bar).
+  The test builder's `close` takes `countersign: false`.
+
 ### 2026-12-07: flagged starts both ways; source commitments version 2 (draft, owner decisions)
 
 - Spec 12 §4 items 5.4 and 5.5, spec 04 §1.1 item 3: a job whose `job_started` was recorded while

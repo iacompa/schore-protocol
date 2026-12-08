@@ -199,8 +199,9 @@ function computeFigures(L: Ledger, id: string, r: PolicyRule, asOf: string, ten:
   // Disputes resolved against the agent, on its production jobs in scope whose outcome time is in the window.
   // Receipt disputes: opened by the source and corrected or removed, or opened by the agent and upheld.
   // Lapse disputes: only opened by the agent and upheld.
+  // A flagged-source job (spec 12 §4 item 5.4) is left out: it counts neither for nor against the agent.
   const since = days ? minusDays(asOf, days) : null;
-  const disputed = sc.rows.filter((j) => (r.job_type === null || j.job_type === r.job_type) && j.at !== null && (v2 || j.receipt) && (since === null || j.at > since));
+  const disputed = sc.rows.filter((j) => (r.job_type === null || j.job_type === r.job_type) && j.at !== null && (v2 || j.receipt) && (since === null || j.at > since) && !L.jobInFlaggedPeriod(j));
   let against = 0;
   for (const j of disputed)
     for (const h of j.receipt?.disputes ?? j.lapse?.disputes ?? []) {
@@ -210,8 +211,8 @@ function computeFigures(L: Ledger, id: string, r: PolicyRule, asOf: string, ten:
       if (j.receipt ? (d.byRole !== 'agent' && (res === 'correct' || res === 'remove')) || (d.byRole === 'agent' && res === 'uphold')
         : d.byRole === 'agent' && res === 'uphold') against++; // a source excusing a lapse never counts against the agent
     }
-  // Countersign reliability over production receipts in scope (all time).
-  const rs = sc.receipts.filter((x) => r.job_type === null || x.body.job_type === r.job_type);
+  // Countersign reliability over production receipts in scope (all time), flagged-source receipts left out.
+  const rs = sc.receipts.filter((x) => (r.job_type === null || x.body.job_type === r.job_type) && !L.receiptInFlaggedPeriod(x));
   const cs = rs.filter((x) => x.countersign).length, csl = rs.filter((x) => x.lapsed).length;
   return {
     all, days, win, wr, allRates: rates(all, f.min_cohort), against,

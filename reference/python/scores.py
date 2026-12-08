@@ -774,6 +774,13 @@ class Reputation:
         t = s["recorded_at"]
         return any(f <= t and (to is None or t < to) for f, to in self.L.flags.get(s["body"]["source_id"], []))
 
+    def job_flagged(self, j):
+        """spec/12 §4 item 5.4: the job's receipt was recorded or finished, or its start recorded, while its source was flagged."""
+        if j["receipt"] is not None:
+            return self.L.flagged(self.L.by_hash[j["receipt"]])
+        s = self.starts.get(j["key"])
+        return s is not None and self.start_flagged(s)
+
     def _build_jobs(self):
         L, out = self.L, []
         for h, s in self.starts.items():
@@ -1046,7 +1053,8 @@ class Reputation:
 
     def upheld_disputes(self, agents, job_type, as_of_ms=None, days=None):
         """Disputes resolved against the agent on production jobs of `agents` (one key, or a lineage) of the
-        scope whose outcome time is in the window. Jobs of any state count, so a removed receipt shows its dispute."""
+        scope whose outcome time is in the window. Jobs of any state count, so a removed receipt shows its dispute,
+        except a flagged-source job (spec/12 §4 item 5.4), which counts neither for nor against the agent."""
         if isinstance(agents, str):
             agents = [agents]
         n = 0
@@ -1055,6 +1063,8 @@ class Reputation:
                 continue
             if (job_type is not None and j["job_type"] != job_type) or (days is not None and not self.in_window(j, as_of_ms, days)):
                 continue
+            if self.job_flagged(j):
+                continue  # spec/12 §4 item 5.4: a flagged-source job counts neither for nor against the agent
             tgt = j["lapse"]["hash"] if j["lapse"] is not None else j["receipt"]
             for d in self.L.disputes.get(tgt, []):
                 n += self.against_agent(d, j["agent"], j["lapse"] is not None)
@@ -1071,6 +1081,8 @@ class Reputation:
                 continue
             if job_type is not None and b["job_type"] != job_type:
                 continue
+            if self.L.flagged(e):
+                continue  # spec/12 §4 item 5.4: a flagged-source receipt is in no policy figure
             first = (self.L.countersigns.get(e["entry_hash"]) or [None])[0]
             if first is None:
                 continue

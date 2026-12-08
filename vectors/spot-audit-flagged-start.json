@@ -1,5 +1,5 @@
 {
- "about": "SAMPLE chain: a job_started recorded while its source was flagged never counts, for or against its agent: open, lapsed, corrected or closed (spec 12 §4 item 5.4, draft). Built by vectors/generate-spot-audit-flagged-start.mjs.",
+ "about": "SAMPLE chain: a job_started recorded while its source was flagged never counts, for or against its agent: open, lapsed, corrected or closed (spec 12 §4 item 5.4, draft); a flagged-source job is in no acceptance-policy figure (spec 04 §11 items 3 and 4). Built by vectors/generate-spot-audit-flagged-start.mjs.",
  "entries": [
   {
    "seq": 1,
@@ -1434,8 +1434,76 @@
   },
   {
    "seq": 39,
-   "kind": "receipt",
+   "kind": "job_started",
    "recorded_at": "2026-01-05T12:27:00Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-3",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-05T12:18:30Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "hnFL0fOG_ZcMxrbv-0Lc-zZhKU_yPGvmCkHPtsHiBIqPZ7lBaRFVaE6lIzjgrf1FZPORsFocCJJKSV6hI1t_CQ"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "OQBciOicLoyhPiPCrCtze7Rn2nzbqg42DZhhuazBaDbcmgc-gDEbnVfxKl9fv2V8soFJj9D0eDuiJDwPEmYKAQ"
+    }
+   ],
+   "prev_hash": "17b6a9a8d5820fb26c380cecab59737dd4d7afb830338b8dce9521b6caab244c",
+   "entry_hash": "231424cf7d07390626767e0444eef3b6371df8809d4c4961e730209b5fd5e923"
+  },
+  {
+   "seq": 40,
+   "kind": "job_started",
+   "recorded_at": "2026-01-05T12:27:30Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-4",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-05T12:19:00Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "fxoze81AJUoDvqg82bCuhYD64vODF7NgqFE7DCEZdCuopH-wLKAd2Ni_inbOwReRVSPpFt6kHysukwJTXucpCg"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "xiOLsdn_-l-lDhxA9_1yjEY9_z-fxB1VHx9YEaA1qXNfuSmtyuAeK6V3DpJYk7AodzbMEN3j0VVsyti8BdxRCA"
+    }
+   ],
+   "prev_hash": "231424cf7d07390626767e0444eef3b6371df8809d4c4961e730209b5fd5e923",
+   "entry_hash": "d5aad393c0be82c88b16425c33858bf7615bc98196035051a14a740811358bc7"
+  },
+  {
+   "seq": 41,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T12:28:00Z",
    "body": {
     "v": 2,
     "receipt_id": "r-13",
@@ -1454,53 +1522,53 @@
      "model": null
     },
     "proof": "p-13",
-    "finished_at": "2026-01-05T12:25:30Z",
+    "finished_at": "2026-01-05T12:26:30Z",
     "source": "production",
     "task_id": null,
     "terms": {
      "profile": "booking/v1",
      "countersign_days": 7
     },
-    "start": "17b6a9a8d5820fb26c380cecab59737dd4d7afb830338b8dce9521b6caab244c"
+    "start": "d5aad393c0be82c88b16425c33858bf7615bc98196035051a14a740811358bc7"
    },
    "signatures": [
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "cf_K2HbDHaCP5R0i0E0Q3ueAP7AvQI7rK8i6DO2ar3uoWlDVvkrny7IymjNgAH4EOLiapTMOjzOHrWzySzFeBg"
+     "sig": "ITRmBlCylysEl_7cUQWllBM-K5TKF7DTUg5EJupRHgziNqrzgUzIENqs2o8DdPLaLH4O6tA4GKjLIUIBYPzPBg"
     }
    ],
-   "prev_hash": "17b6a9a8d5820fb26c380cecab59737dd4d7afb830338b8dce9521b6caab244c",
-   "entry_hash": "11417956ce3b812b20cedc2c86ea7ab651f84b8c217c3d700ebd5a4560dc0cef"
+   "prev_hash": "d5aad393c0be82c88b16425c33858bf7615bc98196035051a14a740811358bc7",
+   "entry_hash": "fd674ff0a0d5b2abc47efd7dbedf21a59002ace5c122644b8d177fc41ba8ccfb"
   },
   {
-   "seq": 40,
+   "seq": 42,
    "kind": "spot_audit_request",
-   "recorded_at": "2026-01-05T12:27:30Z",
+   "recorded_at": "2026-01-05T12:28:30Z",
    "body": {
     "v": 1,
-    "receipt": "11417956ce3b812b20cedc2c86ea7ab651f84b8c217c3d700ebd5a4560dc0cef",
+    "receipt": "fd674ff0a0d5b2abc47efd7dbedf21a59002ace5c122644b8d177fc41ba8ccfb",
     "source_id": "src",
     "answer_days": 14,
-    "at": "2026-01-05T12:27:00Z"
+    "at": "2026-01-05T12:28:00Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "blexjMm1db_BfDx0CNMO6Psvvj1hgx8SO9a1pw-hBgfqAwsPt3M8qvdBNjQ9YKl_GmjrXnbAruWcVd0GS76tBQ"
+     "sig": "fU18UZlSMy898qHaeHJqoENNlGWyUD10aFs4URN9s1g5VVQGYKs9MRJntRCik0kX6ISki57gxFvwZjMevqXKCg"
     }
    ],
-   "prev_hash": "11417956ce3b812b20cedc2c86ea7ab651f84b8c217c3d700ebd5a4560dc0cef",
-   "entry_hash": "8a801ca4b0114d3d177452c474174fd5e96f444b1b2f9b483e19606424bf66a2"
+   "prev_hash": "fd674ff0a0d5b2abc47efd7dbedf21a59002ace5c122644b8d177fc41ba8ccfb",
+   "entry_hash": "810c27ca80a198f72944509ab038519358b705c29d44739b017c83740bf76ea6"
   },
   {
-   "seq": 41,
+   "seq": 43,
    "kind": "countersign",
-   "recorded_at": "2026-01-05T12:28:20Z",
+   "recorded_at": "2026-01-05T12:29:20Z",
    "body": {
     "v": 1,
-    "receipt": "11417956ce3b812b20cedc2c86ea7ab651f84b8c217c3d700ebd5a4560dc0cef",
+    "receipt": "fd674ff0a0d5b2abc47efd7dbedf21a59002ace5c122644b8d177fc41ba8ccfb",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "agree": true,
     "ratings": {
@@ -1509,105 +1577,37 @@
      "reliability": 5
     },
     "note": null,
-    "signed_at": "2026-01-05T12:27:50Z"
+    "signed_at": "2026-01-05T12:28:50Z"
    },
    "signatures": [
     {
      "role": "agent",
      "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "itpljBlSPU8MGA2bARYBhxL_WUyI65zr_8foJsUpOYRYP0kGWM8WEr22RZ7jJN8b-hCbwZnOilXZm7_ep_X-BQ"
+     "sig": "jiIRGmkRCRWkDDtRnuJjOM_FqyAwFLnFv75Qj8gfbonoVzrsrvQXX9qiklM-oaRrD8bbKccynUoZ55z697ZYCw"
     }
    ],
-   "prev_hash": "8a801ca4b0114d3d177452c474174fd5e96f444b1b2f9b483e19606424bf66a2",
-   "entry_hash": "f5771cfe3445c80dd6b3166049710cc72c7f14b342fb077cae11ec12241cb85f"
+   "prev_hash": "810c27ca80a198f72944509ab038519358b705c29d44739b017c83740bf76ea6",
+   "entry_hash": "a87928f3c9ea6655b64b4f912df00fa9caa8c50e1670cc634f57ad685661ea08"
   },
   {
-   "seq": 42,
+   "seq": 44,
    "kind": "spot_audit_result",
-   "recorded_at": "2026-01-05T12:39:50Z",
+   "recorded_at": "2026-01-05T12:40:50Z",
    "body": {
     "v": 1,
-    "request": "8a801ca4b0114d3d177452c474174fd5e96f444b1b2f9b483e19606424bf66a2",
+    "request": "810c27ca80a198f72944509ab038519358b705c29d44739b017c83740bf76ea6",
     "result": "failed",
-    "at": "2026-01-05T12:39:20Z"
+    "at": "2026-01-05T12:40:20Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "oKUzA2Uze-iughi0YqsrggqGPHWWm6Ug9kDf60nucRp7v7cDRCQvn7uiiAZI6ND9b06o0X6dh1ziEk313vc2AQ"
+     "sig": "6pk2bi4sTjsH6rUIGCBkKZMZQowD0cli3q8jbVHMFNL733xaf9oPMcTf0PluD4jtpFMqMmJGVjdor-nVq9O2Cg"
     }
    ],
-   "prev_hash": "f5771cfe3445c80dd6b3166049710cc72c7f14b342fb077cae11ec12241cb85f",
-   "entry_hash": "34b06d89ecb6630ea7b16af814c36e60b49f10f4ac3f8f4874ef0cd81ef147fd"
-  },
-  {
-   "seq": 43,
-   "kind": "job_started",
-   "recorded_at": "2026-01-05T12:40:20Z",
-   "body": {
-    "v": 1,
-    "start_id": "s-3",
-    "source_id": "src",
-    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
-    "tool": "tool",
-    "job_type": "booking",
-    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "terms": {
-     "profile": "booking/v1",
-     "countersign_days": 7,
-     "complete_days": 7
-    },
-    "started_at": "2026-01-05T12:31:50Z"
-   },
-   "signatures": [
-    {
-     "role": "source",
-     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "C45nVbfdVWOZed6m5CRrw0S4N9xlYLM4-0RE8Tz907sZt5XNu3gj9Ou6WqY0zUA8p4dqJ60QsVWNBdaHFT-FAg"
-    },
-    {
-     "role": "agent",
-     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "9NQuxvvWyycvMD8GHrhnZhaGuwSNmI04Su7J7Ncqb99oWHHaRT2lTe4xJkOHbQ6cqK-TUcS1oYWomj6Vj1APBg"
-    }
-   ],
-   "prev_hash": "34b06d89ecb6630ea7b16af814c36e60b49f10f4ac3f8f4874ef0cd81ef147fd",
-   "entry_hash": "7cd4adb402ab0207e4b34502db25d188afa892209266beac1a53f0078506a2e9"
-  },
-  {
-   "seq": 44,
-   "kind": "job_started",
-   "recorded_at": "2026-01-05T12:40:50Z",
-   "body": {
-    "v": 1,
-    "start_id": "s-4",
-    "source_id": "src",
-    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
-    "tool": "tool",
-    "job_type": "booking",
-    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "terms": {
-     "profile": "booking/v1",
-     "countersign_days": 7,
-     "complete_days": 7
-    },
-    "started_at": "2026-01-05T12:32:20Z"
-   },
-   "signatures": [
-    {
-     "role": "source",
-     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "53EbXi81MCBseXnHvOjs4gippkRfWokpt36NHedvZ3Nh52I19dsRrHSt3btirdbIra3NZ75FDIEcO1mI_nnQBQ"
-    },
-    {
-     "role": "agent",
-     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "AMDhsjWo8Nth5808ERiWYoHTmFXz_L46sVNk55_nWKSLoOhY1s0FYKFYJe-nSd_jGAybI-91LkbHzmf_1TacAw"
-    }
-   ],
-   "prev_hash": "7cd4adb402ab0207e4b34502db25d188afa892209266beac1a53f0078506a2e9",
-   "entry_hash": "7ba1c21abc280882e6f6252e6c5f5f62a0e7e485a42fb057a9bfa1519b059ad6"
+   "prev_hash": "a87928f3c9ea6655b64b4f912df00fa9caa8c50e1670cc634f57ad685661ea08",
+   "entry_hash": "877b3fede1b540b9981a80a4dd336e197aeaffe9aeba46a90fb2fa80b1fadd0c"
   },
   {
    "seq": 45,
@@ -1640,8 +1640,8 @@
      "sig": "cZgs03PkNYayQNKax4UWFDeRjNTOAkG-0LK-Gvlq7DyecBKEirOeR6u38CRoiPPfnVStWQATQbn3250IGP-NDw"
     }
    ],
-   "prev_hash": "7ba1c21abc280882e6f6252e6c5f5f62a0e7e485a42fb057a9bfa1519b059ad6",
-   "entry_hash": "f0f7bb61499afbefe2b91b2ff9fb03d3132027b94cc39b011631d7fa5431cc7a"
+   "prev_hash": "877b3fede1b540b9981a80a4dd336e197aeaffe9aeba46a90fb2fa80b1fadd0c",
+   "entry_hash": "5853d50e65083c0517206787f5ed18d27c032901fb161e42d200172b00aba891"
   },
   {
    "seq": 46,
@@ -1658,7 +1658,7 @@
     "terms": {
      "profile": "booking/v1",
      "countersign_days": 7,
-     "complete_days": 30
+     "complete_days": 7
     },
     "started_at": "2026-01-05T12:33:20Z"
    },
@@ -1666,16 +1666,16 @@
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "b19rLe4FPeNeYY-A-EIczNKbFIdhOng5a29DzLafLNuaxEw-kZlk6URa8OMA97fuM9rqAC7YG1Q2jTvwac7FBg"
+     "sig": "4wKVj_xeb0tUZrJJSTztVMM4zu3z9Y4EP5KEVpGOGuEiZww5QFbkaLo7fsUb95zHBjYN3CGQwCvuQ6CxSk5ECQ"
     },
     {
      "role": "agent",
      "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "ki8YMv3rXHEzTKYPZ1kGiympBbpTlBe8k8ZlO5VEQjVDOTGFa7Z9mkuqvGXnkRf0b2LkZezvvNSv7i_NvS0DCQ"
+     "sig": "Dq5fbYRNGscDhRy4G69yosrEknW7ok_OyimZDKsA6IB1IbDntGCSWHWYIf14LupdYQoCNALOXUYX8o9So14HAA"
     }
    ],
-   "prev_hash": "f0f7bb61499afbefe2b91b2ff9fb03d3132027b94cc39b011631d7fa5431cc7a",
-   "entry_hash": "f31f1f917f54e9359ea146d5038b6f2ee8decdeb25492b6ef73fad9a88700b4b"
+   "prev_hash": "5853d50e65083c0517206787f5ed18d27c032901fb161e42d200172b00aba891",
+   "entry_hash": "5cc3e6e9a8499e77fa7aae66cec1401aea1661ac05386c199c5a188d61ad9590"
   },
   {
    "seq": 47,
@@ -1708,13 +1708,47 @@
      "sig": "o4xjFq9kZaOyLaNeq6xgy0t5N0YnSO-vK9bS04NkqznsO2bHlFiU6t9BdSm2voyDn1gMw46YV2SGGaF8StA1AA"
     }
    ],
-   "prev_hash": "f31f1f917f54e9359ea146d5038b6f2ee8decdeb25492b6ef73fad9a88700b4b",
-   "entry_hash": "97125636612721cb56a394506ed37ffe6a8e77f234cf1a5c48926c4c92f26ede"
+   "prev_hash": "5cc3e6e9a8499e77fa7aae66cec1401aea1661ac05386c199c5a188d61ad9590",
+   "entry_hash": "225571844d843be38d261d71309430e1dbe64ade4b79a83710b84b979ed247af"
   },
   {
    "seq": 48,
-   "kind": "receipt",
+   "kind": "job_started",
    "recorded_at": "2026-01-05T12:42:50Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-8",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 30
+    },
+    "started_at": "2026-01-05T12:34:20Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "WhOEdk_a_n4o7biFIDYJ608AovPpREKE1yld9QWKXhCP661eTFHBfmsxcIco_HlUACK2M41XkXmVpcFeT5RgAQ"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "QgYZ2Rs78pXiwzQuqy0hCRCbGm_YajlwVve4npug_cejxNfZwxGLzaUZKbwE7YFr6-Ncm9ywGZEIz42RbkmrAA"
+    }
+   ],
+   "prev_hash": "225571844d843be38d261d71309430e1dbe64ade4b79a83710b84b979ed247af",
+   "entry_hash": "574e53328bb8f9ebd0c9b89d77a3f6c263ef49f96b331a20987ea97425940c3f"
+  },
+  {
+   "seq": 49,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T12:43:20Z",
    "body": {
     "v": 2,
     "receipt_id": "r-14",
@@ -1733,97 +1767,84 @@
      "model": null
     },
     "proof": "p-14",
-    "finished_at": "2026-01-05T12:41:20Z",
+    "finished_at": "2026-01-05T12:27:00Z",
     "source": "production",
     "task_id": null,
     "terms": {
      "profile": "booking/v1",
      "countersign_days": 7
     },
-    "start": "97125636612721cb56a394506ed37ffe6a8e77f234cf1a5c48926c4c92f26ede"
+    "start": "17b6a9a8d5820fb26c380cecab59737dd4d7afb830338b8dce9521b6caab244c"
    },
    "signatures": [
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "nPIJkf7z4_i3EBFkemEiiRY9AVeQJQLFHsrtAyJlb4XoiVx-GUwFjH4gD6MzgNa6OqEO9m4DW529iIshXM72AQ"
+     "sig": "giNdErpIUmTbVceoyhyUKgHzBzSFm0_jmFGOFSIvqiDVx-E4W9v0MJpVEaB8zAyFhcPhPIXqytzVDCC8D4_EAg"
     }
    ],
-   "prev_hash": "97125636612721cb56a394506ed37ffe6a8e77f234cf1a5c48926c4c92f26ede",
-   "entry_hash": "feccb20de6e9cce480d544a3518cd0aff00763bd4c52e6ceded589f0c81a5803"
-  },
-  {
-   "seq": 49,
-   "kind": "spot_audit_request",
-   "recorded_at": "2026-01-05T12:43:20Z",
-   "body": {
-    "v": 1,
-    "receipt": "feccb20de6e9cce480d544a3518cd0aff00763bd4c52e6ceded589f0c81a5803",
-    "source_id": "src",
-    "answer_days": 14,
-    "at": "2026-01-05T12:42:50Z"
-   },
-   "signatures": [
-    {
-     "role": "operator",
-     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "UP_2v6mzyP7qeyyxUrN38RWzhA4efu4saLd73SEVh4D9sUxWwwYEG_rtu0bwaWx2SOPHr5HxPD6cDP-3FelrDA"
-    }
-   ],
-   "prev_hash": "feccb20de6e9cce480d544a3518cd0aff00763bd4c52e6ceded589f0c81a5803",
-   "entry_hash": "ff11f69d695000177c5eae437a1b9e092ffe7e06a84ee6fbadcc3768d8ea728a"
+   "prev_hash": "574e53328bb8f9ebd0c9b89d77a3f6c263ef49f96b331a20987ea97425940c3f",
+   "entry_hash": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35"
   },
   {
    "seq": 50,
-   "kind": "countersign",
-   "recorded_at": "2026-01-05T12:44:10Z",
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-05T12:43:50Z",
    "body": {
     "v": 1,
-    "receipt": "feccb20de6e9cce480d544a3518cd0aff00763bd4c52e6ceded589f0c81a5803",
-    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
-    "agree": true,
-    "ratings": {
-     "usefulness": 4,
-     "ease": 4,
-     "reliability": 5
-    },
-    "note": null,
-    "signed_at": "2026-01-05T12:43:40Z"
-   },
-   "signatures": [
-    {
-     "role": "agent",
-     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "tDQfgbPhZpapYnEEkcuXn0h-lWnU5fl7YjUqDyTUYyZtqkP5s2gYjmxvr6GEilMCaMuPqxs_lJV9mX9NNrZNAg"
-    }
-   ],
-   "prev_hash": "ff11f69d695000177c5eae437a1b9e092ffe7e06a84ee6fbadcc3768d8ea728a",
-   "entry_hash": "532c139259d3f8a4054b8d0dc86b0a307ddc460e3aeda54150e83599ed67355a"
-  },
-  {
-   "seq": 51,
-   "kind": "spot_audit_result",
-   "recorded_at": "2026-01-05T12:55:40Z",
-   "body": {
-    "v": 1,
-    "request": "ff11f69d695000177c5eae437a1b9e092ffe7e06a84ee6fbadcc3768d8ea728a",
-    "result": "passed",
-    "at": "2026-01-05T12:55:10Z"
+    "receipt": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-05T12:43:20Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "lVQYxAyR0kKkw4vwsdSDRbpBaMISSE-fmMFDzPAg47iKtNmcgFJHyduqrUYzA0y8zjoylMekaWaj4Yx022FOBA"
+     "sig": "sA4k9JnwjLYI7UEn6YgVeUhNqW2pZHJJVGHHm3TfVwxPNmJ5B1xB2UXwrchQlel5LdCmkzw5o3__gb2xEkqkCQ"
     }
    ],
-   "prev_hash": "532c139259d3f8a4054b8d0dc86b0a307ddc460e3aeda54150e83599ed67355a",
-   "entry_hash": "890466c994be82c1233e179c67f95ada676b2ea27273725644be630fd053ee30"
+   "prev_hash": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35",
+   "entry_hash": "d7d5c303311ff1f25a398f49f9fc86501623381c08baedff15956cb59c0ce6c5"
+  },
+  {
+   "seq": 51,
+   "kind": "job_started",
+   "recorded_at": "2026-01-05T12:54:40Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-9",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-05T12:46:10Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "h7BW_A39G3hht4U7osz2Eb8fzvSL-tqaWKvKyCDcWcRai_lnd9nj_v95ms3iih3xNwxT3GMUK67B04dynjC5BQ"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "Itto3xcJL0RntGHFHyR8n7yeZ3632TprDeKYClTu-52GQ9XtYQyEK8EV2Ex0-XEiXvpNHM_ThtUKb1RBa91UAg"
+    }
+   ],
+   "prev_hash": "d7d5c303311ff1f25a398f49f9fc86501623381c08baedff15956cb59c0ce6c5",
+   "entry_hash": "8154abe6ad7d37ced2d5a6c2f230de4c8038bac5deecc89a6d9544f7dfd98e8f"
   },
   {
    "seq": 52,
    "kind": "receipt",
-   "recorded_at": "2026-01-05T12:56:10Z",
+   "recorded_at": "2026-01-05T12:55:10Z",
    "body": {
     "v": 2,
     "receipt_id": "r-15",
@@ -1842,53 +1863,53 @@
      "model": null
     },
     "proof": "p-15",
-    "finished_at": "2026-01-05T12:54:40Z",
+    "finished_at": "2026-01-05T12:53:40Z",
     "source": "production",
     "task_id": null,
     "terms": {
      "profile": "booking/v1",
      "countersign_days": 7
     },
-    "start": "7cd4adb402ab0207e4b34502db25d188afa892209266beac1a53f0078506a2e9"
+    "start": "8154abe6ad7d37ced2d5a6c2f230de4c8038bac5deecc89a6d9544f7dfd98e8f"
    },
    "signatures": [
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "g5yIUhcpqXVEeVyKu3P2uzA8qO14TLYJ-8doLYqm3CSPzolS_NVeHNFkVi5e1bJEgMauHF9yd0E41io9lWVnCg"
+     "sig": "_NAu7QXf65LrhYukGyko7kmhhke-6Q_5SDG4bxVw5eDcV8UoU0v-WrA6MaP_gLeMLdHnu0pnwhcJcifb5KnSCA"
     }
    ],
-   "prev_hash": "890466c994be82c1233e179c67f95ada676b2ea27273725644be630fd053ee30",
-   "entry_hash": "721e5d21107f7f7c7b99af587eb45c8be1b94ee06e2a3a1eb766bf83c896e9db"
+   "prev_hash": "8154abe6ad7d37ced2d5a6c2f230de4c8038bac5deecc89a6d9544f7dfd98e8f",
+   "entry_hash": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b"
   },
   {
    "seq": 53,
    "kind": "spot_audit_request",
-   "recorded_at": "2026-01-05T12:56:40Z",
+   "recorded_at": "2026-01-05T12:55:40Z",
    "body": {
     "v": 1,
-    "receipt": "721e5d21107f7f7c7b99af587eb45c8be1b94ee06e2a3a1eb766bf83c896e9db",
+    "receipt": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b",
     "source_id": "src",
     "answer_days": 14,
-    "at": "2026-01-05T12:56:10Z"
+    "at": "2026-01-05T12:55:10Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "o89_BQVtdeTwgpf-KgMxtyLV4MH6SudUpj3OzF7a0qZA9x_OPY9iT-fu3fsVQVHN-8d72cdl76FkkHeqXL1YBw"
+     "sig": "UK1eqrjpWiF07oPkILsHQh56HMxlEo3qzSAF6icKWwwXp943uAeIIpXNzOkWaxZhll_ilUUkbvHXluHAoG9_AA"
     }
    ],
-   "prev_hash": "721e5d21107f7f7c7b99af587eb45c8be1b94ee06e2a3a1eb766bf83c896e9db",
-   "entry_hash": "79f3656c09f1d739d56757c96bfd60d2a71f2929e7997da2a373a4883554380f"
+   "prev_hash": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b",
+   "entry_hash": "dee6087020eee5e17645467e386f45b9068fe39c2f60a2afbf1e1e75b1198330"
   },
   {
    "seq": 54,
    "kind": "countersign",
-   "recorded_at": "2026-01-05T12:57:30Z",
+   "recorded_at": "2026-01-05T12:56:30Z",
    "body": {
     "v": 1,
-    "receipt": "721e5d21107f7f7c7b99af587eb45c8be1b94ee06e2a3a1eb766bf83c896e9db",
+    "receipt": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "agree": true,
     "ratings": {
@@ -1897,45 +1918,256 @@
      "reliability": 5
     },
     "note": null,
-    "signed_at": "2026-01-05T12:57:00Z"
+    "signed_at": "2026-01-05T12:56:00Z"
    },
    "signatures": [
     {
      "role": "agent",
      "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "OlzsIElP3k_nJy3arqndOZ-8ksPV3stb5hrDnVwLBv0G9QN41oNJt05jZ4JBYW8dSKQLBuChrleaSuf_46gtCw"
+     "sig": "_MU3M43ysSrWcI4DosNRDPrYBiokdTuBJ-falMUQYoLU63-7BEjKbVnIgqLiYtdBsr7M4kle1cfV8N83jHyhAQ"
     }
    ],
-   "prev_hash": "79f3656c09f1d739d56757c96bfd60d2a71f2929e7997da2a373a4883554380f",
-   "entry_hash": "b4f62046090b23f3efa8d405d3421676c0c3ad137c481d0d17cab686cf3bbbd8"
+   "prev_hash": "dee6087020eee5e17645467e386f45b9068fe39c2f60a2afbf1e1e75b1198330",
+   "entry_hash": "46ae4b1cf93ed158b1c79e6375945f62189200d519026be829feff0ab6cad9bb"
   },
   {
    "seq": 55,
    "kind": "spot_audit_result",
-   "recorded_at": "2026-01-05T13:09:00Z",
+   "recorded_at": "2026-01-05T13:08:00Z",
    "body": {
     "v": 1,
-    "request": "79f3656c09f1d739d56757c96bfd60d2a71f2929e7997da2a373a4883554380f",
+    "request": "dee6087020eee5e17645467e386f45b9068fe39c2f60a2afbf1e1e75b1198330",
     "result": "passed",
-    "at": "2026-01-05T13:08:30Z"
+    "at": "2026-01-05T13:07:30Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "eyHTzUguaLWd9KCSyKune3OuFRToGcHnehdAmj98O90aDWuMvUKR_tLaajXcVtYk71DSjt0uAmgAMHn_hEbCDg"
+     "sig": "rnrq9F5qNSWOW2QZNRPFQ7gTig_DthC5vkcUhy7oG5Ct5Th1gei8Ir2gfiOoDfBj-ZCDuUwS4oaStsp11lnzAA"
     }
    ],
-   "prev_hash": "b4f62046090b23f3efa8d405d3421676c0c3ad137c481d0d17cab686cf3bbbd8",
-   "entry_hash": "2b10b16b77d9befc369d0766c99653c7614a3441562120c207249a628079fc2b"
+   "prev_hash": "46ae4b1cf93ed158b1c79e6375945f62189200d519026be829feff0ab6cad9bb",
+   "entry_hash": "f9c8ab8f8453c96984c6b79968c3cf9fc80590220b7e29927a2ee4ddae1e927e"
   },
   {
    "seq": 56,
-   "kind": "job_started",
+   "kind": "spot_audit_result",
    "recorded_at": "2026-01-05T13:09:30Z",
    "body": {
     "v": 1,
-    "start_id": "s-8",
+    "request": "d7d5c303311ff1f25a398f49f9fc86501623381c08baedff15956cb59c0ce6c5",
+    "result": "passed",
+    "at": "2026-01-05T13:09:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "nJsNjWZU06nDKABeQ0Bp0rsfNGjU3HNsPZbxfTMbZ2pZEUQcsq_xLIH-J1g27MW5yz9KWSColypXXg5QkORTCQ"
+    }
+   ],
+   "prev_hash": "f9c8ab8f8453c96984c6b79968c3cf9fc80590220b7e29927a2ee4ddae1e927e",
+   "entry_hash": "bd70296b70bb4f5a3f976371ddf4ffc69c9a8657cc3ee3fa116bf4bb73665d39"
+  },
+  {
+   "seq": 57,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T13:10:00Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-16",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 56,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-16",
+    "finished_at": "2026-01-05T12:40:50Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "231424cf7d07390626767e0444eef3b6371df8809d4c4961e730209b5fd5e923"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "FeKMHysyzY6qmFYCUhLnCycm8noOjte-BMeXZRduN7Wc9nljvik7F21_87JZ_VH1Bsa9LS9D13pXFcGhcU1KDw"
+    }
+   ],
+   "prev_hash": "bd70296b70bb4f5a3f976371ddf4ffc69c9a8657cc3ee3fa116bf4bb73665d39",
+   "entry_hash": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70"
+  },
+  {
+   "seq": 58,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-05T13:10:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-05T13:10:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "L4_FnZGKD3lK3iF-E0RaSuHfAWDAM1VWfgPYrBZT3TVJ02wiW2--0UnNwD1Te6Ddi9nvNWVf1SqVZb8FwcyOAQ"
+    }
+   ],
+   "prev_hash": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70",
+   "entry_hash": "357d5c33374bc615fc204ae83fb24ee7fa273fd83e2c324452a7601c9d6820d5"
+  },
+  {
+   "seq": 59,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-05T13:22:20Z",
+   "body": {
+    "v": 1,
+    "request": "357d5c33374bc615fc204ae83fb24ee7fa273fd83e2c324452a7601c9d6820d5",
+    "result": "passed",
+    "at": "2026-01-05T13:21:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "BZ_F6JBE8tZwKg4gjK38RGPL3tbdhhM5dLLjy1C6DunPfYUAg4IIU9mx6f4Iu7nQdEVY4tcQEOgd6CIlmyBYCA"
+    }
+   ],
+   "prev_hash": "357d5c33374bc615fc204ae83fb24ee7fa273fd83e2c324452a7601c9d6820d5",
+   "entry_hash": "9dfc708711b111bdbd48a3a4c1eb0421338d9d249f2b215d3761bbde6b0e82ba"
+  },
+  {
+   "seq": 60,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T13:22:50Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-17",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 57,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-17",
+    "finished_at": "2026-01-05T13:21:20Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "5853d50e65083c0517206787f5ed18d27c032901fb161e42d200172b00aba891"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "DZXBwRn0LixKeGOz1HkWwbJOL2RsK9ocfQV6_q1XftpCqTwZuaesc0LWQZtV0UmRGCEu6Spe4nYHUji3eb6wCw"
+    }
+   ],
+   "prev_hash": "9dfc708711b111bdbd48a3a4c1eb0421338d9d249f2b215d3761bbde6b0e82ba",
+   "entry_hash": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e"
+  },
+  {
+   "seq": 61,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-05T13:23:20Z",
+   "body": {
+    "v": 1,
+    "receipt": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-05T13:22:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "gFH7VoWHTEftQmEMp1Pc8Mua-q1quDhV7Xn3mz2BdgmGYyps71WbS9ltRIJq8OZ41y1Rm7TPeCD2r0aj-MQWBw"
+    }
+   ],
+   "prev_hash": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
+   "entry_hash": "5ff1734bf164a69b73b659a08f03aa5c6bba633e0ee6d2ae06e3b2707d896ae2"
+  },
+  {
+   "seq": 62,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T13:24:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T13:23:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "-OjFbuIrTCvlaKksxOOPHxSQ6Dowy0ko1eLHuPWqAJDfNILiGw-l7oy3YzmSVOqjF21moNijf94Rc4eYu8GKCw"
+    }
+   ],
+   "prev_hash": "5ff1734bf164a69b73b659a08f03aa5c6bba633e0ee6d2ae06e3b2707d896ae2",
+   "entry_hash": "1e25866275039564e06684ff93a8b0f3f9c322acc9c4267d1c49b3ef6d655905"
+  },
+  {
+   "seq": 63,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-05T13:35:40Z",
+   "body": {
+    "v": 1,
+    "request": "5ff1734bf164a69b73b659a08f03aa5c6bba633e0ee6d2ae06e3b2707d896ae2",
+    "result": "passed",
+    "at": "2026-01-05T13:35:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "5oc-0XoZA7cFS2-FhePYIeP_RY440Ci5WRkY1JVaCpZK7HBZCP3-WXumVxfCIU9_cI49LsGFXQFUH5NjImp-BA"
+    }
+   ],
+   "prev_hash": "1e25866275039564e06684ff93a8b0f3f9c322acc9c4267d1c49b3ef6d655905",
+   "entry_hash": "6e931583c7db0d636d5827ca78c07d8984c18ac05d617db18b388f94cbcc3c67"
+  },
+  {
+   "seq": 64,
+   "kind": "job_started",
+   "recorded_at": "2026-01-05T13:36:10Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-10",
     "source_id": "src",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "tool": "tool",
@@ -1946,218 +2178,1725 @@
      "countersign_days": 7,
      "complete_days": 30
     },
-    "started_at": "2026-01-05T13:01:00Z"
+    "started_at": "2026-01-05T13:27:40Z"
    },
    "signatures": [
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "Fu2nk0MUc4DZIGEiHwSS_dvmTfnkvyebEVeGismOX5RcmrxmB_c-kP97uBB35STjjgLpXkce07pnJTXoseAyCQ"
+     "sig": "tB5tJo6cEgbjdfbzwNRJz8j6l8jJ-jQ2sl_aiKUoMwzyArvjtN2-1FU1vG6za4TWedtoAeb7bQnIo9so6slIBA"
     },
     {
      "role": "agent",
      "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
-     "sig": "1yrvhFBeUvcBnnKMXYaKRHbQUuAShPlxDjn-xeTEbkTOHm_KHKF6SSIVY1RsSvqTb_gL1ZlHVScqz8MoNibsCA"
+     "sig": "XXHgnNxbE22AC_Q_EvY47qg3CbEjKWx9jvH980hTLOvXwOSCy9ibXeOlAzvT17AQW0QWwAWa-2Zq49steiAlAQ"
     }
    ],
-   "prev_hash": "2b10b16b77d9befc369d0766c99653c7614a3441562120c207249a628079fc2b",
-   "entry_hash": "c6b94eec728275abc97b2a89b6a6d7f48fabab51dcfc006da2ef36cef128c867"
+   "prev_hash": "6e931583c7db0d636d5827ca78c07d8984c18ac05d617db18b388f94cbcc3c67",
+   "entry_hash": "4d4692245e901ae461127a6a3b8acbdda5ec76da8e5c30cf48262b671be45b81"
   },
   {
-   "seq": 57,
+   "seq": 65,
    "kind": "job_lapsed",
-   "recorded_at": "2026-01-13T13:10:00Z",
+   "recorded_at": "2026-01-13T13:36:40Z",
    "body": {
     "v": 1,
     "start": "637a1cac23f1d85cc85bfe4aa29bff178f62d03c27087999bdd8231a1f4454e1",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "complete_days": 7,
-    "at": "2026-01-13T13:09:30Z"
+    "at": "2026-01-13T13:36:10Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "GJ2IBg_Tmi3rNL3XOYub3X6Gxqst8L17SucLaTbGgD3lxmBNALfGzG3Wsb7SLUl667OakSmDIHbq6QX0-9N_CA"
+     "sig": "CweGiUrfmVppPiXrpSq7c-HP_8AjKus38bhdx1nvYczpz8ajGCUvpFWvJggRkd3ezUZDW86oSb3iuUakG6WGAQ"
     }
    ],
-   "prev_hash": "c6b94eec728275abc97b2a89b6a6d7f48fabab51dcfc006da2ef36cef128c867",
-   "entry_hash": "f1d959552a266665f4bfe1bca8c00d6bf8fe548c0888f6ca806919c2b2e8260d"
+   "prev_hash": "4d4692245e901ae461127a6a3b8acbdda5ec76da8e5c30cf48262b671be45b81",
+   "entry_hash": "6e5989263cbd77886256e4778f6177a9528a12fa8c61f8b10900dee9be43a7d0"
   },
   {
-   "seq": 58,
+   "seq": 66,
    "kind": "job_lapsed",
-   "recorded_at": "2026-01-13T13:10:30Z",
+   "recorded_at": "2026-01-13T13:37:10Z",
    "body": {
     "v": 1,
-    "start": "7ba1c21abc280882e6f6252e6c5f5f62a0e7e485a42fb057a9bfa1519b059ad6",
+    "start": "5cc3e6e9a8499e77fa7aae66cec1401aea1661ac05386c199c5a188d61ad9590",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "complete_days": 7,
-    "at": "2026-01-13T13:09:30Z"
+    "at": "2026-01-13T13:36:10Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "itekyQ2vH5p-dexkHeGWzABK9YynCjlFOC7xUqcrXNiU8yNH-yCaP1YuU9QZbLcuf7m9wQvd1OHOL3x2zXCaBQ"
+     "sig": "2VVfciUTYyejD4sNca93xXldXsY4ax33aPb8jwHtCoKMCBrqaiHDVayChH-hq8uvBsTSK1KCWYXIUlEFhBy6Ag"
     }
    ],
-   "prev_hash": "f1d959552a266665f4bfe1bca8c00d6bf8fe548c0888f6ca806919c2b2e8260d",
-   "entry_hash": "c248d12142c3a85a92857976811c33d162c8983b4ed02695a4176fa787c6d5da"
+   "prev_hash": "6e5989263cbd77886256e4778f6177a9528a12fa8c61f8b10900dee9be43a7d0",
+   "entry_hash": "41b401b17e42182db3aaa0d3959dee468cdcd7381009e4d942c924460860385e"
   },
   {
-   "seq": 59,
+   "seq": 67,
    "kind": "job_lapsed",
-   "recorded_at": "2026-01-13T13:11:00Z",
+   "recorded_at": "2026-01-13T13:37:40Z",
    "body": {
     "v": 1,
-    "start": "f0f7bb61499afbefe2b91b2ff9fb03d3132027b94cc39b011631d7fa5431cc7a",
+    "start": "225571844d843be38d261d71309430e1dbe64ade4b79a83710b84b979ed247af",
     "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
     "complete_days": 7,
-    "at": "2026-01-13T13:09:30Z"
+    "at": "2026-01-13T13:36:10Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "dCgxBy0suUogALaPG0PB2szlsGymoBQPB7YA-seMqsDR-clJbkFgF-goGaG7cTeJgL42T8zxiSMwwLbRPbbQCA"
+     "sig": "DZtWdoZubV2gCZeo6EZD679WKnQjTibQEKQa_MNM4WdLhELZ1BuD5pchr9j5FefJXKIzkVBVe7XCL4d8rvvODw"
     }
    ],
-   "prev_hash": "c248d12142c3a85a92857976811c33d162c8983b4ed02695a4176fa787c6d5da",
-   "entry_hash": "895407705cb006df74f67f3c5c0628ba8bce39f83c577364ea35be56ce1a9dbb"
+   "prev_hash": "41b401b17e42182db3aaa0d3959dee468cdcd7381009e4d942c924460860385e",
+   "entry_hash": "cd679364ed719f45024009299e963a1f64fa4412d50d8c21e117d03a73c5a650"
   },
   {
-   "seq": 60,
+   "seq": 68,
+   "kind": "countersign_lapsed",
+   "recorded_at": "2026-01-13T13:38:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "window_days": 7,
+    "at": "2026-01-13T13:36:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "G45ho9ae6W0cDIM-YszmQMy9y9mO4e-QDnoU5BVL7zK5mczcXiA3lrN3KZl5uiGJbb5jcz_Hwf5GStZ4x-5VBA"
+    }
+   ],
+   "prev_hash": "cd679364ed719f45024009299e963a1f64fa4412d50d8c21e117d03a73c5a650",
+   "entry_hash": "72a369451d76d5caae03e6eecd3bad12725e466704dd8f5f32b1285ca774e0bd"
+  },
+  {
+   "seq": 69,
+   "kind": "countersign_lapsed",
+   "recorded_at": "2026-01-13T13:38:40Z",
+   "body": {
+    "v": 1,
+    "receipt": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "window_days": 7,
+    "at": "2026-01-13T13:36:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "r8TIrIWcDlxgOKYa17Z6iG-6NBc4y1XC35QBc2EUVNqwx7kC8yOM-kSO7BsYD2HSFT7sGtAo9QDR6VqFuLGdCw"
+    }
+   ],
+   "prev_hash": "72a369451d76d5caae03e6eecd3bad12725e466704dd8f5f32b1285ca774e0bd",
+   "entry_hash": "11b8ce87019da0d19a1abfe495f9bbccfdf1189ce61f8e8607574b87981f9a2b"
+  },
+  {
+   "seq": 70,
    "kind": "dispute_opened",
-   "recorded_at": "2026-01-13T13:12:30Z",
+   "recorded_at": "2026-01-13T13:40:10Z",
    "body": {
     "v": 1,
-    "target": "895407705cb006df74f67f3c5c0628ba8bce39f83c577364ea35be56ce1a9dbb",
+    "target": "cd679364ed719f45024009299e963a1f64fa4412d50d8c21e117d03a73c5a650",
     "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
     "claim": "lapse_not_agent_fault",
     "proposed_outcome": null,
     "evidence_ref": "sample-ev-1",
-    "at": "2026-01-13T13:12:00Z"
+    "at": "2026-01-13T13:39:40Z"
    },
    "signatures": [
     {
      "role": "source",
      "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
-     "sig": "sYL18F6a1R2hQUFj5YJ74c-OZqFgjVrYmw9W5svPW-bYXCmjOYwgwBeavUR2PrzB1o1Bj89NPPNKuTfPs7WFAQ"
+     "sig": "3p1UkFYqO-1QTWvltO4qy4qTqJXiKoLpODd4RlQzNFNVk4xOcWHpZ371aN90lEFcWQ6Rfp-pSJUUkeY9MFPNBg"
     }
    ],
-   "prev_hash": "895407705cb006df74f67f3c5c0628ba8bce39f83c577364ea35be56ce1a9dbb",
-   "entry_hash": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7"
+   "prev_hash": "11b8ce87019da0d19a1abfe495f9bbccfdf1189ce61f8e8607574b87981f9a2b",
+   "entry_hash": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19"
   },
   {
-   "seq": 61,
+   "seq": 71,
    "kind": "panel_drawn",
-   "recorded_at": "2026-01-13T13:13:00Z",
+   "recorded_at": "2026-01-13T13:40:40Z",
    "body": {
     "v": 1,
-    "dispute": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
+    "dispute": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+    "round": 1,
+    "reviewers": [
+     "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+     "sc1lafq6h2dkelq2cq5bicyrempcm",
+     "sc1dcw6id5hkvn3jluc55w4kwgbib"
+    ],
+    "seed": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+    "at": "2026-01-13T13:40:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "5ElG1lDjTxOXZ4NscqY7NoUduF0YftDfcTTZDgcju10otdVo9Nd-Rcxncy96PhGTBXjeOo22S1yBNsxTx-IJBA"
+    }
+   ],
+   "prev_hash": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+   "entry_hash": "4db9277456436c03bada93c0387f1e0677a99986231c054785865a47a41510ef"
+  },
+  {
+   "seq": 72,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T13:46:10Z",
+   "body": {
+    "v": 1,
+    "dispute": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+    "round": 1,
+    "reviewer": "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+    "decision": "correct",
+    "corrected_outcome": "completed",
+    "at": "2026-01-13T13:45:40Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "7xwDxT5y7mGku2_CFR3f1DeNGAQUXyPZcnUbtOkNu4Q",
+     "sig": "6y9m0oPRqcJg4Gz1953F5mKzeBNqqzlWDOHmxwDzeVRwE_VuGkzVXKFERd8XnhqvVxf6MXUwH0-wVDp_0FCWAA"
+    }
+   ],
+   "prev_hash": "4db9277456436c03bada93c0387f1e0677a99986231c054785865a47a41510ef",
+   "entry_hash": "259dc35502f173b40e7690483ccd16d90d569e1692cb68beb72c7ee7f048a844"
+  },
+  {
+   "seq": 73,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T13:51:40Z",
+   "body": {
+    "v": 1,
+    "dispute": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+    "round": 1,
+    "reviewer": "sc1lafq6h2dkelq2cq5bicyrempcm",
+    "decision": "correct",
+    "corrected_outcome": "completed",
+    "at": "2026-01-13T13:51:10Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "LmIqRa8rths-7qzR9PDF7_FNRVWpDQW2hY2WbRiH1aE",
+     "sig": "T6K8eni9f4HKuW1AD7NRAdNYaF2z4AZ2zjOexbR2PBPYPH1Yco4UefsTOAgLDYacYa9gr_EGbtyblCpeUMQCCA"
+    }
+   ],
+   "prev_hash": "259dc35502f173b40e7690483ccd16d90d569e1692cb68beb72c7ee7f048a844",
+   "entry_hash": "d9b574117956ff28b52e01bdca1659b8e8db31644bc38c3b6c141b955b54c5ce"
+  },
+  {
+   "seq": 74,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T13:52:10Z",
+   "body": {
+    "v": 1,
+    "dispute": "072f1d876a88f59816a1fbb1fa4e385f73c747a4038e9b49f7830cd319d8af19",
+    "round": 1,
+    "result": "correct",
+    "corrected_outcome": "completed",
+    "decisions": [
+     "259dc35502f173b40e7690483ccd16d90d569e1692cb68beb72c7ee7f048a844",
+     "d9b574117956ff28b52e01bdca1659b8e8db31644bc38c3b6c141b955b54c5ce"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T13:51:40Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "uSg66a2VTln8KLyFCfwMSgCrh_vsvaGtSCOePpK8AUiuvAZm-x8CdeiZE0sduCouqdvE8x-TRgEAbFJhzzDSCQ"
+    }
+   ],
+   "prev_hash": "d9b574117956ff28b52e01bdca1659b8e8db31644bc38c3b6c141b955b54c5ce",
+   "entry_hash": "36100406de4bb9978a29c0bbe5e4ab344059a9b34f23df179155ffe3c88bc034"
+  },
+  {
+   "seq": 75,
+   "kind": "job_started",
+   "recorded_at": "2026-01-13T13:52:40Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-11",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-13T13:44:10Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "1o1DUoB_4jOHYgqWK66c_4Hoye_xG1H6o4JI4hI533_wQJ4C5QQb58jF0SOk4YqKgeBjzr_2b0qF3B0gUE9yBQ"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "CQQOkveeNqutD3Yd1mNcCOINfd1gqg1FzZQDkOvUwEthTNhvtn_WnvgqZfrHidSNe92XMf1C12nsRZz7WBhgCg"
+    }
+   ],
+   "prev_hash": "36100406de4bb9978a29c0bbe5e4ab344059a9b34f23df179155ffe3c88bc034",
+   "entry_hash": "90c49eda6289b69a1136a2225e08f3981d0eeb37126d1619e7bc438be4d22315"
+  },
+  {
+   "seq": 76,
+   "kind": "receipt",
+   "recorded_at": "2026-01-13T13:53:10Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-18",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 58,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-18",
+    "finished_at": "2026-01-13T13:51:40Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "90c49eda6289b69a1136a2225e08f3981d0eeb37126d1619e7bc438be4d22315"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "F9X4KKtTg0fao6SOLAZzMLyj-FiTboYt35Jhu4YpSOGCwUj4eaV61Q_VaBRoDmY-_3oGJb86OUildnilooX6Cg"
+    }
+   ],
+   "prev_hash": "90c49eda6289b69a1136a2225e08f3981d0eeb37126d1619e7bc438be4d22315",
+   "entry_hash": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59"
+  },
+  {
+   "seq": 77,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-13T13:53:40Z",
+   "body": {
+    "v": 1,
+    "receipt": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-13T13:53:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "REoMyOidMfzoDeChAYaMCWij81q_FVmNIKZH7ZvTmVYE-2sRCyeUFCu2MwucLo7PGm2UXhf-SaxIlX1UQC45CQ"
+    }
+   ],
+   "prev_hash": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59",
+   "entry_hash": "3f81f5b03c0bd2a1925687b600316a6337bc18f55ce632ced3f95837bd9bccc5"
+  },
+  {
+   "seq": 78,
+   "kind": "countersign",
+   "recorded_at": "2026-01-13T13:54:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-13T13:54:00Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "ktM1HBX49eqz5iSUXSUe2LWhigCXuzEYhOcXjVK_CeW2kv1AzotopgZzcz5ibwMIxjGR5qjXGd3DM3_yBNdpDA"
+    }
+   ],
+   "prev_hash": "3f81f5b03c0bd2a1925687b600316a6337bc18f55ce632ced3f95837bd9bccc5",
+   "entry_hash": "c5e655f940d5b9c5d7d5f5d1c041b9ca56e73bdb6a8df272d6c6fbd19235e81e"
+  },
+  {
+   "seq": 79,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-13T14:06:00Z",
+   "body": {
+    "v": 1,
+    "request": "3f81f5b03c0bd2a1925687b600316a6337bc18f55ce632ced3f95837bd9bccc5",
+    "result": "passed",
+    "at": "2026-01-13T14:05:30Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "I5nKD7Nps8PfglFJWJxgfXxDJiizpBJjz4UzvxIEkn4391SJA0Yi61h4GAOw1WSC8jVnRxJphCBx4Ajm_-YHBA"
+    }
+   ],
+   "prev_hash": "c5e655f940d5b9c5d7d5f5d1c041b9ca56e73bdb6a8df272d6c6fbd19235e81e",
+   "entry_hash": "371a5bb411b04dc8dc5ae550d427da9267c28973913895222848840a6c483658"
+  },
+  {
+   "seq": 80,
+   "kind": "job_started",
+   "recorded_at": "2026-01-13T14:06:30Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-12",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-13T13:58:00Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "iHuktOuB3KO-kpcNIYYG2CuXUxl7h67Lo8IgGCOv_C2e-DLZSFI239clXQvkfTOcyvYSpTV02BFUgKGv_0qJDQ"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "F4njw-wSw1mqsP6i7G0tKyevaYNsI2C2VuWZaj_A0mkLxU7Tbu8ozpeqm6N08yOMUR0Zi3yjnKdscP2eQdXaBg"
+    }
+   ],
+   "prev_hash": "371a5bb411b04dc8dc5ae550d427da9267c28973913895222848840a6c483658",
+   "entry_hash": "88adf72d5b44c6ff09c47f59a179121d9f58686440d9ebbbbf2b740f0a6a966f"
+  },
+  {
+   "seq": 81,
+   "kind": "receipt",
+   "recorded_at": "2026-01-13T14:07:00Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-19",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 59,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-19",
+    "finished_at": "2026-01-13T14:05:30Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "88adf72d5b44c6ff09c47f59a179121d9f58686440d9ebbbbf2b740f0a6a966f"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "Cv1fyG4PDWHiySRlOhtqnr-YPaEmPxQibp6m0iDRuppTYD1zDhJahqyPJfKh8DPrjuN5q-unxChOXTpcY6wRDA"
+    }
+   ],
+   "prev_hash": "88adf72d5b44c6ff09c47f59a179121d9f58686440d9ebbbbf2b740f0a6a966f",
+   "entry_hash": "4e7976f45b980cda586e01eb6b3921108262b45187136e0e60f9afd5752f6009"
+  },
+  {
+   "seq": 82,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-13T14:07:30Z",
+   "body": {
+    "v": 1,
+    "receipt": "4e7976f45b980cda586e01eb6b3921108262b45187136e0e60f9afd5752f6009",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-13T14:07:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "g21yNuSvURkzkDl6Os9bRncV87M6Zn_pTQlHa153xAfWf8UBlh4tJN7CIY18Cc-EPp7oN9uYeb9dJAuO37xhAQ"
+    }
+   ],
+   "prev_hash": "4e7976f45b980cda586e01eb6b3921108262b45187136e0e60f9afd5752f6009",
+   "entry_hash": "4522c7376c99fbbfdd4b6c2ab8f0707ca7ac8ae8312a2d834b8a27f10994e02a"
+  },
+  {
+   "seq": 83,
+   "kind": "countersign",
+   "recorded_at": "2026-01-13T14:08:20Z",
+   "body": {
+    "v": 1,
+    "receipt": "4e7976f45b980cda586e01eb6b3921108262b45187136e0e60f9afd5752f6009",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-13T14:07:50Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "R9JGzlPFZkPYyYPnU9iYNZmKE3XzxeN1WqqZOM1wAgrVrW96w6t6YToZUMMdqKMIqrCCZhLV26YCZjpxXDNEAQ"
+    }
+   ],
+   "prev_hash": "4522c7376c99fbbfdd4b6c2ab8f0707ca7ac8ae8312a2d834b8a27f10994e02a",
+   "entry_hash": "46dc05e9c2374e8ff337f77099c21a5729f6e4476fb2a38fb47b2e2f695a6aa6"
+  },
+  {
+   "seq": 84,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-13T14:19:50Z",
+   "body": {
+    "v": 1,
+    "request": "4522c7376c99fbbfdd4b6c2ab8f0707ca7ac8ae8312a2d834b8a27f10994e02a",
+    "result": "passed",
+    "at": "2026-01-13T14:19:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "KCEtzFDG7fKhCMX1TVMM0Wwj_kjQQkiXT__A8i6aY44qaNJkVTP1mrZs0TJFIc4blDy4REKp18NG9jLoOA3qDA"
+    }
+   ],
+   "prev_hash": "46dc05e9c2374e8ff337f77099c21a5729f6e4476fb2a38fb47b2e2f695a6aa6",
+   "entry_hash": "f368a8ab7d9f7c809495c7d90964cd50564d16c6abecc5e616ffc829ae57caa7"
+  },
+  {
+   "seq": 85,
+   "kind": "job_started",
+   "recorded_at": "2026-01-13T14:20:20Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-13",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-13T14:11:50Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "vXS90zJ6z6MJn8uYfQT1YxFqZNHxjXYVRD7M5Z5e4eF-j15IsQOcWw71NGvp3WTPO-KjILwUA_yng1PFNAS9Bg"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "GjfEkAclvqF5biJe6-DjXuCse45gNFkkonkdKlo1CCgATg14xGYYCVRT0tXluhZp_iGLs0CyYU68bnGNVtzrBA"
+    }
+   ],
+   "prev_hash": "f368a8ab7d9f7c809495c7d90964cd50564d16c6abecc5e616ffc829ae57caa7",
+   "entry_hash": "6f37a6320b038d7ce3ac263cea17ea4a3df38c369d43e167ab6027308fe18ee2"
+  },
+  {
+   "seq": 86,
+   "kind": "receipt",
+   "recorded_at": "2026-01-13T14:20:50Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-20",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 60,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-20",
+    "finished_at": "2026-01-13T14:19:20Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "6f37a6320b038d7ce3ac263cea17ea4a3df38c369d43e167ab6027308fe18ee2"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "7CMqS4sTi0YSCmLhFzt6-09rJJTlUst3HDAAgXhmwwh1Wq1RgMACwZt6nMT6Wz9xamhwUzHlES9F1fEymHHAAg"
+    }
+   ],
+   "prev_hash": "6f37a6320b038d7ce3ac263cea17ea4a3df38c369d43e167ab6027308fe18ee2",
+   "entry_hash": "8d902c71185fc25c71a472bffc7830a6715c8f376a8cdb4654f91e4dfec509a7"
+  },
+  {
+   "seq": 87,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-13T14:21:20Z",
+   "body": {
+    "v": 1,
+    "receipt": "8d902c71185fc25c71a472bffc7830a6715c8f376a8cdb4654f91e4dfec509a7",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-13T14:20:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "9yTcs5IKsIMah7zEms5prMYhzS3z0XtUC0M1J1tyZHs1LM6uiWG5Z_v2ynDobqhL9wGQv6QVjYm7SWJrPAU9DA"
+    }
+   ],
+   "prev_hash": "8d902c71185fc25c71a472bffc7830a6715c8f376a8cdb4654f91e4dfec509a7",
+   "entry_hash": "8cb3eb21ae9f205abec73bb13d692a41e0125d6e4dcd79b3f2af0502a7c96635"
+  },
+  {
+   "seq": 88,
+   "kind": "countersign",
+   "recorded_at": "2026-01-13T14:22:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "8d902c71185fc25c71a472bffc7830a6715c8f376a8cdb4654f91e4dfec509a7",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-13T14:21:40Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "gtKZoTd0-7I_vqcRRdGKrRaHAHJpAu8rmeD6TkaqHYtEZ5nIqu64JJawF7geVM7fc2vyAPgpJvBibKBIwjzkBw"
+    }
+   ],
+   "prev_hash": "8cb3eb21ae9f205abec73bb13d692a41e0125d6e4dcd79b3f2af0502a7c96635",
+   "entry_hash": "43d122dd74deac09376c360bb3a55886fc3c0a89e89bfff0731c552287e05aba"
+  },
+  {
+   "seq": 89,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-13T14:33:40Z",
+   "body": {
+    "v": 1,
+    "request": "8cb3eb21ae9f205abec73bb13d692a41e0125d6e4dcd79b3f2af0502a7c96635",
+    "result": "passed",
+    "at": "2026-01-13T14:33:10Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "5og8YaWtFDHzRiqFvsHqx8DrGetl1EYOkXXHTwCoGmVMgHmyDVIi_o8uhELEKCy0sSS8G96uForIpOGJkw6tAQ"
+    }
+   ],
+   "prev_hash": "43d122dd74deac09376c360bb3a55886fc3c0a89e89bfff0731c552287e05aba",
+   "entry_hash": "4ac5e381e60bfddf2e72b82262b004b8f10cb0edb4ca691c25d7b77b3254bc65"
+  },
+  {
+   "seq": 90,
+   "kind": "job_started",
+   "recorded_at": "2026-01-13T14:34:10Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-14",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-13T14:25:40Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "DkAPM51lhKrkfSDB_NyN8ewpZrmD0O8LIddDrTp23_ZieGBUnMKyQa80a5MZ9tqqReAh-4KQBPIhX3xOhZwcAg"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "84rXEMiYu_3fou6WJlIdKaarmhQO2KaBRhzU-Zb9mRxt5qf26vFm1aWgWLTFrLxhJdndGISI4dB3wedxaDhAAA"
+    }
+   ],
+   "prev_hash": "4ac5e381e60bfddf2e72b82262b004b8f10cb0edb4ca691c25d7b77b3254bc65",
+   "entry_hash": "3d7809f09c8cd68c84531fcd275aee195849d8c6ed79fbc274b3c433a0379cf3"
+  },
+  {
+   "seq": 91,
+   "kind": "receipt",
+   "recorded_at": "2026-01-13T14:34:40Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-21",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 61,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-21",
+    "finished_at": "2026-01-13T14:33:10Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "3d7809f09c8cd68c84531fcd275aee195849d8c6ed79fbc274b3c433a0379cf3"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "zZof-5w5epQeDcwKnfbbuP_HsedwoHOJJXgG-B4NHepb4uUKG2aReGQN3TR5Z4RJXkNt1LDN4RnBn9ZiwDoGBQ"
+    }
+   ],
+   "prev_hash": "3d7809f09c8cd68c84531fcd275aee195849d8c6ed79fbc274b3c433a0379cf3",
+   "entry_hash": "6894561d248d113b8b96bf462d677fd838259abf9543645e244f128379a50d0f"
+  },
+  {
+   "seq": 92,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-13T14:35:10Z",
+   "body": {
+    "v": 1,
+    "receipt": "6894561d248d113b8b96bf462d677fd838259abf9543645e244f128379a50d0f",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-13T14:34:40Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "2tMmuFwA7d0LS0u-D9wj3jl57WiOQrVmZ2_b2ob3nvtlqqWvkLarnP8gkSH8ZgXnaZLVFGv4V7fFibeXzNIzCw"
+    }
+   ],
+   "prev_hash": "6894561d248d113b8b96bf462d677fd838259abf9543645e244f128379a50d0f",
+   "entry_hash": "5078664abb182b27133ef94d4395ab0f3fc62dee8dccdfdded6afef1e413c93d"
+  },
+  {
+   "seq": 93,
+   "kind": "countersign",
+   "recorded_at": "2026-01-13T14:36:00Z",
+   "body": {
+    "v": 1,
+    "receipt": "6894561d248d113b8b96bf462d677fd838259abf9543645e244f128379a50d0f",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-13T14:35:30Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "SsxjFIkqsTiN2khpmw8vvGE_YD1ZOKH9ahMQuLOrnK0RwjbW_WUUjtWpIDtJMDDp-ZP4cSqwPHkbR5szDyiaBA"
+    }
+   ],
+   "prev_hash": "5078664abb182b27133ef94d4395ab0f3fc62dee8dccdfdded6afef1e413c93d",
+   "entry_hash": "bba49d3014451289cb7f572434851e2ca2b24156152fd159938a89ffe8300733"
+  },
+  {
+   "seq": 94,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-13T14:47:30Z",
+   "body": {
+    "v": 1,
+    "request": "5078664abb182b27133ef94d4395ab0f3fc62dee8dccdfdded6afef1e413c93d",
+    "result": "passed",
+    "at": "2026-01-13T14:47:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "r_u5dOtgMYl6YZPbP0iD7RRE2grcJxmLtT3H23g2S_FVzssBAAo_T7IY528naMYeuBHIAtdp7cdquAPFfrhJBQ"
+    }
+   ],
+   "prev_hash": "bba49d3014451289cb7f572434851e2ca2b24156152fd159938a89ffe8300733",
+   "entry_hash": "ea2c3b0c7670ee7db0f206eaebd748f8e5d5c647bb162280f822182f7ed74c6b"
+  },
+  {
+   "seq": 95,
+   "kind": "job_started",
+   "recorded_at": "2026-01-13T14:48:00Z",
+   "body": {
+    "v": 1,
+    "start_id": "s-15",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "job_type": "booking",
+    "counterparty": "cp_aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7,
+     "complete_days": 7
+    },
+    "started_at": "2026-01-13T14:39:30Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "7FVYYv1C6DA3e_Db8v44uK_FuUXyqUKKOx19lG4v69aCXpK7yKyp1pt9IIe7QGaHU2GCdhYswTu6ueEeBwl1Cw"
+    },
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "_o1wt6lypqx4Gza908k6wY3WMuDRR38E91WjTEA_aiczYyI_d1qGPWEX3zB28dsw5Y-lxbfq90MviwFG_hZCDg"
+    }
+   ],
+   "prev_hash": "ea2c3b0c7670ee7db0f206eaebd748f8e5d5c647bb162280f822182f7ed74c6b",
+   "entry_hash": "b54bb1675072162f84eef7a424184068afd266105a7025f795ba367702eb5d87"
+  },
+  {
+   "seq": 96,
+   "kind": "receipt",
+   "recorded_at": "2026-01-13T14:48:30Z",
+   "body": {
+    "v": 2,
+    "receipt_id": "r-22",
+    "source_id": "src",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "tool": "tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 62,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "rt",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "p-22",
+    "finished_at": "2026-01-13T14:47:00Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    },
+    "start": "b54bb1675072162f84eef7a424184068afd266105a7025f795ba367702eb5d87"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "LMBGcAWQnLoO48ZTQsGdH38WZcz8F8OfWG8xn2rRY1_8X9xTt2-xQ3vSVseR05Dm0bH65YWNkacDSgsNdCO-CA"
+    }
+   ],
+   "prev_hash": "b54bb1675072162f84eef7a424184068afd266105a7025f795ba367702eb5d87",
+   "entry_hash": "8cb545485bac65fb42e2c548b003b0de68bcdb317b8d976504e83acb4727b2c1"
+  },
+  {
+   "seq": 97,
+   "kind": "spot_audit_request",
+   "recorded_at": "2026-01-13T14:49:00Z",
+   "body": {
+    "v": 1,
+    "receipt": "8cb545485bac65fb42e2c548b003b0de68bcdb317b8d976504e83acb4727b2c1",
+    "source_id": "src",
+    "answer_days": 14,
+    "at": "2026-01-13T14:48:30Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "z6vMJ8At2sS9pQO-jys2L9RkvMTg64sgz89Pq7NaOlSsTNPWJ0IsEW9CkTLqaaa0uU_42Weu0uRzr2IOmyaPCQ"
+    }
+   ],
+   "prev_hash": "8cb545485bac65fb42e2c548b003b0de68bcdb317b8d976504e83acb4727b2c1",
+   "entry_hash": "7fdc504fc1ff521cc13cfe747ac573faaa7db048b11ac6427b9f6431ac48ca6b"
+  },
+  {
+   "seq": 98,
+   "kind": "countersign",
+   "recorded_at": "2026-01-13T14:49:50Z",
+   "body": {
+    "v": 1,
+    "receipt": "8cb545485bac65fb42e2c548b003b0de68bcdb317b8d976504e83acb4727b2c1",
+    "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-13T14:49:20Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "NoLDKeVyzUwmc41zW8LU0aw_vMrIXwYt76fQTlTrxo7M2yoXyj7qj9jmC-fh-la1_UYIyn4zxAGafXfLm3EkDA"
+    }
+   ],
+   "prev_hash": "7fdc504fc1ff521cc13cfe747ac573faaa7db048b11ac6427b9f6431ac48ca6b",
+   "entry_hash": "94994dde670abdc4989b60d99c174560143c00671fad07461df8e57c6fdf1e74"
+  },
+  {
+   "seq": 99,
+   "kind": "spot_audit_result",
+   "recorded_at": "2026-01-13T15:01:20Z",
+   "body": {
+    "v": 1,
+    "request": "7fdc504fc1ff521cc13cfe747ac573faaa7db048b11ac6427b9f6431ac48ca6b",
+    "result": "passed",
+    "at": "2026-01-13T15:00:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "AtfvVBeWBL6xpUpfCZKY5BY3Z-EOUi-W1Jz5CRyVDIbIWqjmXYtDjKvZBg8H8Wuqd1RiQy7T-0n-hyodRiBOAw"
+    }
+   ],
+   "prev_hash": "94994dde670abdc4989b60d99c174560143c00671fad07461df8e57c6fdf1e74",
+   "entry_hash": "b5195a49a20668d0194f9be7fd35dc4fe3f07dccbfe84cdc3b7821f703fbb498"
+  },
+  {
+   "seq": 100,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T15:02:50Z",
+   "body": {
+    "v": 1,
+    "target": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59",
+    "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
+    "claim": "outcome_wrong",
+    "proposed_outcome": "blocked",
+    "evidence_ref": "sample-ev-10",
+    "at": "2026-01-13T15:02:20Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "WMgChshQZ7N-SB0xLoT5fWZTUr_jCJtOWuAyEnQky9AeP78NeLr9_-SSe3XThaQnVvobJRcdf2gxMtUdWv3HDw"
+    }
+   ],
+   "prev_hash": "b5195a49a20668d0194f9be7fd35dc4fe3f07dccbfe84cdc3b7821f703fbb498",
+   "entry_hash": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228"
+  },
+  {
+   "seq": 101,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T15:03:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+    "round": 1,
+    "reviewers": [
+     "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+     "sc12bslpcfozlga23rd3goeyp5sx3",
+     "sc1dcw6id5hkvn3jluc55w4kwgbib"
+    ],
+    "seed": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+    "at": "2026-01-13T15:02:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "LtpQHW0y6TmDzPPLfGhEwQIc6dskPVwxUS3JmAg1FEnQqdWlcMnBWX761iJuUmZS0QFiLOOpgTTckOLTwXdyDQ"
+    }
+   ],
+   "prev_hash": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+   "entry_hash": "8765572a1301ab3dbed31dce4fe76128312a970f155521123f72a2d5475cc2ee"
+  },
+  {
+   "seq": 102,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:08:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+    "round": 1,
+    "reviewer": "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:08:20Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "7xwDxT5y7mGku2_CFR3f1DeNGAQUXyPZcnUbtOkNu4Q",
+     "sig": "CqDhqmTAqKJTA1evAJ7_N8QwQzlnPYz9ZPtccfevPL8p1_WYUYUdRnwCRZYN2WeHxOEMGqyI2DsTU9ZMWeOPBQ"
+    }
+   ],
+   "prev_hash": "8765572a1301ab3dbed31dce4fe76128312a970f155521123f72a2d5475cc2ee",
+   "entry_hash": "e3baed798365af582373f325f25e7cb735e1ebe95a6fe688f1ee05f9734d3706"
+  },
+  {
+   "seq": 103,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:14:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+    "round": 1,
+    "reviewer": "sc12bslpcfozlga23rd3goeyp5sx3",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:13:50Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "NySqti7MnGkkwuiv-HNavhvpgbi1pQdkX5VI_TLUalk",
+     "sig": "AQaZE3MiubxPr-c339wJVRzdZLk7j8IkzkPt50-80LR3T3JygmqHLeF2WM38RgEuz6sIuycYbS4cAjlcvfccAg"
+    }
+   ],
+   "prev_hash": "e3baed798365af582373f325f25e7cb735e1ebe95a6fe688f1ee05f9734d3706",
+   "entry_hash": "d1ed2c3d8028f0d7a3247c7962df35f9d2cd4ca32a5a11f6eccea010066b9334"
+  },
+  {
+   "seq": 104,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T15:14:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "15fcb858d44bf6612dcbf28a881a67f9468dd5e7927d30036114068c6d14c228",
+    "round": 1,
+    "result": "correct",
+    "corrected_outcome": "blocked",
+    "decisions": [
+     "e3baed798365af582373f325f25e7cb735e1ebe95a6fe688f1ee05f9734d3706",
+     "d1ed2c3d8028f0d7a3247c7962df35f9d2cd4ca32a5a11f6eccea010066b9334"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T15:14:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "OTUtd78fth_eXTkRxnpgO1EBQzpiKU-F-AskB58TwrV_AvABQVJW-NxVoWbWKh5AoMT6xRtFrf4QTUNAoBFzBA"
+    }
+   ],
+   "prev_hash": "d1ed2c3d8028f0d7a3247c7962df35f9d2cd4ca32a5a11f6eccea010066b9334",
+   "entry_hash": "f94513fdb9c21c3c6c9185f326789d007590e888bae4f1c69d9fe830cb691007"
+  },
+  {
+   "seq": 105,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T15:16:20Z",
+   "body": {
+    "v": 1,
+    "target": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b",
+    "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
+    "claim": "outcome_wrong",
+    "proposed_outcome": "blocked",
+    "evidence_ref": "sample-ev-11",
+    "at": "2026-01-13T15:15:50Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "BIjGNryCJfZEBzG2VdaDvO7DZ8_rnFB_dF2-wF5A2PSNzFyebBN0gGafeuYUPYff3pFRdsbNBEdirCbV40UhAg"
+    }
+   ],
+   "prev_hash": "f94513fdb9c21c3c6c9185f326789d007590e888bae4f1c69d9fe830cb691007",
+   "entry_hash": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b"
+  },
+  {
+   "seq": 106,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T15:16:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+    "round": 1,
+    "reviewers": [
+     "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+     "sc1lafq6h2dkelq2cq5bicyrempcm",
+     "sc12bslpcfozlga23rd3goeyp5sx3"
+    ],
+    "seed": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+    "at": "2026-01-13T15:16:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "YE80h5LzUzbzygiY22t0B8emP_MhhyP3o9DA67qr0qZPyqoe1tm3X3u0gB50jygPfSEY0fpPZXMbuX5NLB6XAA"
+    }
+   ],
+   "prev_hash": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+   "entry_hash": "700839d8ebdf9fabaeaa4f8fccdca353f92c8b89efd745e38cc32a5b93bfbac5"
+  },
+  {
+   "seq": 107,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:22:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+    "round": 1,
+    "reviewer": "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:21:50Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "7xwDxT5y7mGku2_CFR3f1DeNGAQUXyPZcnUbtOkNu4Q",
+     "sig": "1Awy7J4rerR0PdwReH8JPqKtHcWFams3GFICfmXplsbdPUOeOWw75XFS5g6evONrecWy-nZIyONPy8L8TS3RDw"
+    }
+   ],
+   "prev_hash": "700839d8ebdf9fabaeaa4f8fccdca353f92c8b89efd745e38cc32a5b93bfbac5",
+   "entry_hash": "c7659307ce507876573501d0e399919549a3b92302a5ede3846d1eb208267997"
+  },
+  {
+   "seq": 108,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:27:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+    "round": 1,
+    "reviewer": "sc1lafq6h2dkelq2cq5bicyrempcm",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:27:20Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "LmIqRa8rths-7qzR9PDF7_FNRVWpDQW2hY2WbRiH1aE",
+     "sig": "9qUlltt15yjah05Y7ik4Lq5DiAABrFMPT4t_BROaoEt-3B6AGc_3OXYOY-IgLC4QPEAL4Qv75H0iPC0qtHT2CQ"
+    }
+   ],
+   "prev_hash": "c7659307ce507876573501d0e399919549a3b92302a5ede3846d1eb208267997",
+   "entry_hash": "ab76828472f63dfb73b2b6a51062848979bcaa30530b64b27d3e233bc29f8d62"
+  },
+  {
+   "seq": 109,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T15:28:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "28419857e8e14302461701fbf643f6137f9ccd860d6d19b24c43a65fde09203b",
+    "round": 1,
+    "result": "correct",
+    "corrected_outcome": "blocked",
+    "decisions": [
+     "c7659307ce507876573501d0e399919549a3b92302a5ede3846d1eb208267997",
+     "ab76828472f63dfb73b2b6a51062848979bcaa30530b64b27d3e233bc29f8d62"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T15:27:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "WeS74X3FfCqYEnktNnKGCHRoPSdG8FhVg8Ml2WAh7UiUSDjVjU24GoRPARhmkR_9g3eflKRnMp5ey8Jz96SvDg"
+    }
+   ],
+   "prev_hash": "ab76828472f63dfb73b2b6a51062848979bcaa30530b64b27d3e233bc29f8d62",
+   "entry_hash": "6a89c73a53b7d045cf9e9800c8db99d5d2c7eebf026b6e7ba4e380314efab602"
+  },
+  {
+   "seq": 110,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T15:29:50Z",
+   "body": {
+    "v": 1,
+    "target": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
+    "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
+    "claim": "outcome_wrong",
+    "proposed_outcome": "blocked",
+    "evidence_ref": "sample-ev-12",
+    "at": "2026-01-13T15:29:20Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "T9ljoy5AAgB2_PFcgnV-S0DNWuC_wswzw2chgRlNi12GU_OclNrWg75hfaf6SQMFPDi8u6r5eOGJpZ2ChnANCg"
+    }
+   ],
+   "prev_hash": "6a89c73a53b7d045cf9e9800c8db99d5d2c7eebf026b6e7ba4e380314efab602",
+   "entry_hash": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611"
+  },
+  {
+   "seq": 111,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T15:30:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+    "round": 1,
+    "reviewers": [
+     "sc1dcw6id5hkvn3jluc55w4kwgbib",
+     "sc1lafq6h2dkelq2cq5bicyrempcm",
+     "sc12bslpcfozlga23rd3goeyp5sx3"
+    ],
+    "seed": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+    "at": "2026-01-13T15:29:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "LYPAo--Hd_X1bqFKui0H0D2gsykxe2uy5WV4CI-rrrLBifE7D0JLx9P5sfRRfRXn_3lS10-GEhOuC7FuvrBeDQ"
+    }
+   ],
+   "prev_hash": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+   "entry_hash": "c12bfc6051d3f618d0a5532ea916d2c710a8994069ee29f9452d0914066af93e"
+  },
+  {
+   "seq": 112,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:35:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+    "round": 1,
+    "reviewer": "sc1dcw6id5hkvn3jluc55w4kwgbib",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:35:20Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "Q08X-qzLbOdFZL4itVvbe8yTRA8_1LOcSX5lN9YKzto",
+     "sig": "OCoPnwPUjYO8Q9Z7McaJg9_5C3e8BspCv4etB25QTQbyOp4SExfZ7LXSdkHeNm_bImv76n2-Q0SxRksvt3UZAw"
+    }
+   ],
+   "prev_hash": "c12bfc6051d3f618d0a5532ea916d2c710a8994069ee29f9452d0914066af93e",
+   "entry_hash": "8c1e7af7f92e145875084a92eaf193da4d75b2c85bf51c59c7e3400cd0379698"
+  },
+  {
+   "seq": 113,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T15:41:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+    "round": 1,
+    "reviewer": "sc1lafq6h2dkelq2cq5bicyrempcm",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:40:50Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "LmIqRa8rths-7qzR9PDF7_FNRVWpDQW2hY2WbRiH1aE",
+     "sig": "FH25vCSKbrjT75Hn_4ceKZo0NMs871PWmAhqXhqID2_dV2eO8TL_L10pPSO9dJzTCGbLOsNt77B_IEtCs1kLCA"
+    }
+   ],
+   "prev_hash": "8c1e7af7f92e145875084a92eaf193da4d75b2c85bf51c59c7e3400cd0379698",
+   "entry_hash": "2c9780fe22fb0d2f2883d634a01229be1a8d09a95325e5bc9eb3b1d200c2a0e2"
+  },
+  {
+   "seq": 114,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T15:41:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "cffc505ea74d1ad8ec4c6f1ac2105eae7f38d838051e05c051487ddf6edf6611",
+    "round": 1,
+    "result": "correct",
+    "corrected_outcome": "blocked",
+    "decisions": [
+     "8c1e7af7f92e145875084a92eaf193da4d75b2c85bf51c59c7e3400cd0379698",
+     "2c9780fe22fb0d2f2883d634a01229be1a8d09a95325e5bc9eb3b1d200c2a0e2"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T15:41:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "KlMGEuE_HmdLCUv9QpZ3CZ_5R1PWeKlva9w0ah7rVtfr0YreVThlzYJWgCEs9SAUxteS-5sQU2mWHKs6ZjE-Cg"
+    }
+   ],
+   "prev_hash": "2c9780fe22fb0d2f2883d634a01229be1a8d09a95325e5bc9eb3b1d200c2a0e2",
+   "entry_hash": "0f8d0158caec4bf6a0bf652b8f1199628aa3e2bb266516836a7018e9338b4680"
+  },
+  {
+   "seq": 115,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T15:43:20Z",
+   "body": {
+    "v": 1,
+    "target": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35",
+    "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
+    "claim": "outcome_wrong",
+    "proposed_outcome": "blocked",
+    "evidence_ref": "sample-ev-13",
+    "at": "2026-01-13T15:42:50Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "BHCkb--b6zBVaunYbMCXt3Wr4_G0iCEdoH-MSceW5lRw6MFvwZGXOkh5ls0aX8nItZIFJoJcKtm_YgoWuaTKAw"
+    }
+   ],
+   "prev_hash": "0f8d0158caec4bf6a0bf652b8f1199628aa3e2bb266516836a7018e9338b4680",
+   "entry_hash": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61"
+  },
+  {
+   "seq": 116,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T15:43:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
     "round": 1,
     "reviewers": [
      "sc1gxukrszejdlegnacti5c7zixbm",
      "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
      "sc1lafq6h2dkelq2cq5bicyrempcm"
     ],
-    "seed": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
-    "at": "2026-01-13T13:12:30Z"
+    "seed": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
+    "at": "2026-01-13T15:43:20Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "o0BJQPhVgegY8gN9It2YhXjuTzYf-xGAgC9vvjSsnINp00Cv8ALUdhzVKWNQlIwwquAQNc61q6fuYS0TaB4uDg"
+     "sig": "NTxvXqXR7i1WGu9aGZAMJrqwNXlQEfPBcs3Nf2ulYfX5lJZoqST7ORkBkrSsVaqnAQM58ucx4pCjEzHMPaq-Bg"
     }
    ],
-   "prev_hash": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
-   "entry_hash": "0a3818ea6bc984327883e642f06a0828dc76a6a205914769f105a9d9111feb51"
+   "prev_hash": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
+   "entry_hash": "61cc0bf83c67113a51d1927443a0263db0c3b841577e3c5c20c1d72438722a23"
   },
   {
-   "seq": 62,
+   "seq": 117,
    "kind": "review_decision",
-   "recorded_at": "2026-01-13T13:18:30Z",
+   "recorded_at": "2026-01-13T15:49:20Z",
    "body": {
     "v": 1,
-    "dispute": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
+    "dispute": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
     "round": 1,
     "reviewer": "sc1gxukrszejdlegnacti5c7zixbm",
     "decision": "correct",
-    "corrected_outcome": "completed",
-    "at": "2026-01-13T13:18:00Z"
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:48:50Z"
    },
    "signatures": [
     {
      "role": "reviewer",
      "key": "DDE5ImsZEdFdyNmApakfCv3oduwKDPUe-1JzCsLuKx8",
-     "sig": "F-h3ikGj61NnFFUE2Wbkowu5F-WlYV-uLRzxKKdd7mLcvJwuyQk-0SOfIL5h5cYUYAl2VYRbN5kldhUUI8xhBQ"
+     "sig": "Hayg65tu0D6862Pp6XRWlgUk65pq6QfetoHz14pOhFE-znSZTCVTyNIg59yZ9RClKt0LBuZ9zZ7WQSqKYIvNCw"
     }
    ],
-   "prev_hash": "0a3818ea6bc984327883e642f06a0828dc76a6a205914769f105a9d9111feb51",
-   "entry_hash": "2385ffaecf6932c205078b84696e3ce08011afa9f3c2c1da817a2b9fd20f7e4e"
+   "prev_hash": "61cc0bf83c67113a51d1927443a0263db0c3b841577e3c5c20c1d72438722a23",
+   "entry_hash": "64d1285efd389e2711a50c819048387760ad5a80531b9dd1e5af999c24986395"
   },
   {
-   "seq": 63,
+   "seq": 118,
    "kind": "review_decision",
-   "recorded_at": "2026-01-13T13:24:00Z",
+   "recorded_at": "2026-01-13T15:54:50Z",
    "body": {
     "v": 1,
-    "dispute": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
+    "dispute": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
     "round": 1,
     "reviewer": "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
     "decision": "correct",
-    "corrected_outcome": "completed",
-    "at": "2026-01-13T13:23:30Z"
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T15:54:20Z"
    },
    "signatures": [
     {
      "role": "reviewer",
      "key": "7xwDxT5y7mGku2_CFR3f1DeNGAQUXyPZcnUbtOkNu4Q",
-     "sig": "QFYwqG5HyZLC_Xu-Vj3c6ttDlRaFeGf474edyyvJxEqm94SwsU4FanzNa3OQvwJryv8JXpxSum2TH1-MAh9QBA"
+     "sig": "2nJyvDz_sAqracTjvu_4WSB80aAg6-u81rDv1XgSn9M5AxDw_iHJH9EF-ogat_3KeVauLWtOc9659eqT-8H0Cw"
     }
    ],
-   "prev_hash": "2385ffaecf6932c205078b84696e3ce08011afa9f3c2c1da817a2b9fd20f7e4e",
-   "entry_hash": "505b7a1aba08328c8fd8bd572bfc30c9f2efdcde537439fd32377a720ffc6b08"
+   "prev_hash": "64d1285efd389e2711a50c819048387760ad5a80531b9dd1e5af999c24986395",
+   "entry_hash": "f26049e6e3047e54c779c40faf19220da8f66caa7a9b792a7dbec47f00c44ece"
   },
   {
-   "seq": 64,
+   "seq": 119,
    "kind": "dispute_resolved",
-   "recorded_at": "2026-01-13T13:24:30Z",
+   "recorded_at": "2026-01-13T15:55:20Z",
    "body": {
     "v": 1,
-    "dispute": "9852c87ce464c5e995e294cf1c3d840ca692cae06de68625aa13f16e4e4c2bf7",
+    "dispute": "92227aaee9fa0310fe0195449c28b49c9ca34a8817aea63294383b7f6bbebe61",
     "round": 1,
     "result": "correct",
-    "corrected_outcome": "completed",
+    "corrected_outcome": "blocked",
     "decisions": [
-     "2385ffaecf6932c205078b84696e3ce08011afa9f3c2c1da817a2b9fd20f7e4e",
-     "505b7a1aba08328c8fd8bd572bfc30c9f2efdcde537439fd32377a720ffc6b08"
+     "64d1285efd389e2711a50c819048387760ad5a80531b9dd1e5af999c24986395",
+     "f26049e6e3047e54c779c40faf19220da8f66caa7a9b792a7dbec47f00c44ece"
     ],
     "weights_ppm": [
      4000,
      4000
     ],
-    "at": "2026-01-13T13:24:00Z"
+    "at": "2026-01-13T15:54:50Z"
    },
    "signatures": [
     {
      "role": "operator",
      "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
-     "sig": "hgVpOJuUc8183_fUcPL1kdET0ZaOzBC8tqBxafswmKWKPx2lv446Ro7ah5jI0clf3RBOkjBMc1nNvpp2KahHBg"
+     "sig": "O6lUJAWaWIbl0F7EHzgFiNTcM2-fOTKimPGK0CQSQN7maWLWLzeND292vunF0g5_xWaE7ICPx0rgXnH3DddoAw"
     }
    ],
-   "prev_hash": "505b7a1aba08328c8fd8bd572bfc30c9f2efdcde537439fd32377a720ffc6b08",
-   "entry_hash": "3980609e58860e6e77ba108ac743d9e73bc7a0c340f6b47b1882d8443a79f1f4"
+   "prev_hash": "f26049e6e3047e54c779c40faf19220da8f66caa7a9b792a7dbec47f00c44ece",
+   "entry_hash": "ef423a5d441a1d6131180764f4e7e547bd05ae6e34f735b629dd2f968dbdefc2"
+  },
+  {
+   "seq": 120,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T15:56:50Z",
+   "body": {
+    "v": 1,
+    "target": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70",
+    "by": "sc1dqoo2u72nrqg36q3n5oi4vs7h7",
+    "claim": "outcome_wrong",
+    "proposed_outcome": "blocked",
+    "evidence_ref": "sample-ev-14",
+    "at": "2026-01-13T15:56:20Z"
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "xpiuk0GHjAOQxNMSC17R3MPYYSAc0xmlzVZtPdJGUlA",
+     "sig": "1W0MF3DoIJVCZoFTRTDVhiGgo224PdydNPRr1G4dQcM_Z3BNSNIvtXyFHUupkydzxoSWFo8Irce4ct8oQKCPAQ"
+    }
+   ],
+   "prev_hash": "ef423a5d441a1d6131180764f4e7e547bd05ae6e34f735b629dd2f968dbdefc2",
+   "entry_hash": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019"
+  },
+  {
+   "seq": 121,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T15:57:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+    "round": 1,
+    "reviewers": [
+     "sc1wfnpfnlrw5unogin6iamyormue",
+     "sc1dcw6id5hkvn3jluc55w4kwgbib",
+     "sc1lafq6h2dkelq2cq5bicyrempcm"
+    ],
+    "seed": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+    "at": "2026-01-13T15:56:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "IrXhEWiZgqwMtsyb3cMi9O6LxS-3OQLm_-_pxMU3RdScdE4gz4r9WsAj-3mxS66u426zVz6eRYgLzC062ZPXAQ"
+    }
+   ],
+   "prev_hash": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+   "entry_hash": "66d7b8a3d1cbb0e05d1c709a515af36eed73c923fcabd428d9a7dd0f80ba9530"
+  },
+  {
+   "seq": 122,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T16:02:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+    "round": 1,
+    "reviewer": "sc1wfnpfnlrw5unogin6iamyormue",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T16:02:20Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "S5XR1ni06_hXlW-q1n-wqcBhQZy8cBOLDTu-BDvJ5S0",
+     "sig": "cDeTTYU-wZjiiOAmymG65D068BdIqjkwbRN6XJySXS4oOtLc6CMb4d8vYyWn0gaVCCS2Bn7eWHJC5f_MkftZCA"
+    }
+   ],
+   "prev_hash": "66d7b8a3d1cbb0e05d1c709a515af36eed73c923fcabd428d9a7dd0f80ba9530",
+   "entry_hash": "52413165e47f261aec24ecd411590ef91fbd0342e3dfe8e5dbc5bf1eca85bd14"
+  },
+  {
+   "seq": 123,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T16:08:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+    "round": 1,
+    "reviewer": "sc1dcw6id5hkvn3jluc55w4kwgbib",
+    "decision": "correct",
+    "corrected_outcome": "blocked",
+    "at": "2026-01-13T16:07:50Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "Q08X-qzLbOdFZL4itVvbe8yTRA8_1LOcSX5lN9YKzto",
+     "sig": "8ERhxK3QWIzGSdksza4O-i9q7IO-AZuNOp624O8NVe90-1dnz3Pdri7tb0l962yk5YU7eW6UrRI8fksW0QHsDQ"
+    }
+   ],
+   "prev_hash": "52413165e47f261aec24ecd411590ef91fbd0342e3dfe8e5dbc5bf1eca85bd14",
+   "entry_hash": "8372fd6481a1267d65fc64f482daa9bfad7cb79f76213ed996b2ef56ce05b214"
+  },
+  {
+   "seq": 124,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T16:08:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "31a089f126317d7760a2567844a16b7bcc28693b388c7188de79fc87552fa019",
+    "round": 1,
+    "result": "correct",
+    "corrected_outcome": "blocked",
+    "decisions": [
+     "52413165e47f261aec24ecd411590ef91fbd0342e3dfe8e5dbc5bf1eca85bd14",
+     "8372fd6481a1267d65fc64f482daa9bfad7cb79f76213ed996b2ef56ce05b214"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T16:08:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "IcXNjblF0OCfk4V7bzx54rNQbHhcmRh0GrnHS_Pz3Le9pRnQuPC_o2rT8eVzVHEuzfV8yjfpsBpyuG9up_Q-Cw"
+    }
+   ],
+   "prev_hash": "8372fd6481a1267d65fc64f482daa9bfad7cb79f76213ed996b2ef56ce05b214",
+   "entry_hash": "0c3ad94274dc40eceb92599b1aa7a7c5cc3b0a5ea7bc52bacd8f272865405b04"
+  },
+  {
+   "seq": 125,
+   "kind": "dispute_opened",
+   "recorded_at": "2026-01-13T16:10:20Z",
+   "body": {
+    "v": 1,
+    "target": "41b401b17e42182db3aaa0d3959dee468cdcd7381009e4d942c924460860385e",
+    "by": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+    "claim": "lapse_not_agent_fault",
+    "proposed_outcome": "completed",
+    "evidence_ref": "sample-ev-20",
+    "at": "2026-01-13T16:09:50Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "hSqaCXAYsPGBPuONx7n0KDaRagMcQcK9sqZutBm74Ak",
+     "sig": "Q4ZJyjSMjijuxT2NL55xAkHiWhpzmsbNRwg3ILup-1nsA7QfsxiNvhhcxfyv5bUmeAz7NOemtYZfgdUaolnLDg"
+    }
+   ],
+   "prev_hash": "0c3ad94274dc40eceb92599b1aa7a7c5cc3b0a5ea7bc52bacd8f272865405b04",
+   "entry_hash": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55"
+  },
+  {
+   "seq": 126,
+   "kind": "panel_drawn",
+   "recorded_at": "2026-01-13T16:10:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+    "round": 1,
+    "reviewers": [
+     "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+     "sc1wfnpfnlrw5unogin6iamyormue",
+     "sc1gxukrszejdlegnacti5c7zixbm"
+    ],
+    "seed": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+    "at": "2026-01-13T16:10:20Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "EqGfpnlDNtyOz4gOtHO15J-2r2fGXgxl12SPH59_cMj6JSaEdLISKo1Bqp4WjIVURbVvacQ3AxNbqWYI1jkdDQ"
+    }
+   ],
+   "prev_hash": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+   "entry_hash": "7d0c7d972d944a02df6e82da782ae51f519ff3aa0a1b84713e6ef7c2199df63d"
+  },
+  {
+   "seq": 127,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T16:16:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+    "round": 1,
+    "reviewer": "sc1mm5stl2mpbvufxsnzwkmbe6bsb",
+    "decision": "uphold",
+    "corrected_outcome": null,
+    "at": "2026-01-13T16:15:50Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "7xwDxT5y7mGku2_CFR3f1DeNGAQUXyPZcnUbtOkNu4Q",
+     "sig": "mJUzPAqfJbOMlLbNGe6BlyqEFfDkIGme94IKzpYi-Ty_4I-UqOJAE0j1XjPP-1wFCMCs-TiOUOGnG3pbUeTlCQ"
+    }
+   ],
+   "prev_hash": "7d0c7d972d944a02df6e82da782ae51f519ff3aa0a1b84713e6ef7c2199df63d",
+   "entry_hash": "5b226aa84894f28f6b50f063749725c561649f326223435eac7559da89a85a83"
+  },
+  {
+   "seq": 128,
+   "kind": "review_decision",
+   "recorded_at": "2026-01-13T16:21:50Z",
+   "body": {
+    "v": 1,
+    "dispute": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+    "round": 1,
+    "reviewer": "sc1wfnpfnlrw5unogin6iamyormue",
+    "decision": "uphold",
+    "corrected_outcome": null,
+    "at": "2026-01-13T16:21:20Z"
+   },
+   "signatures": [
+    {
+     "role": "reviewer",
+     "key": "S5XR1ni06_hXlW-q1n-wqcBhQZy8cBOLDTu-BDvJ5S0",
+     "sig": "n5yi1J3S5ARuwGD8kZbPdHJgML68XYPmIxcGtHEz3QlbYRnG6zXVRUvKTyJDrtQKtMZydnCSqKB2LHVSlMKaDg"
+    }
+   ],
+   "prev_hash": "5b226aa84894f28f6b50f063749725c561649f326223435eac7559da89a85a83",
+   "entry_hash": "676ff3d20ee60b07396248f5222bdbf718573c3cccad69e1e40db50c5bbf3f96"
+  },
+  {
+   "seq": 129,
+   "kind": "dispute_resolved",
+   "recorded_at": "2026-01-13T16:22:20Z",
+   "body": {
+    "v": 1,
+    "dispute": "b092a40759d86051c1e1579c2c7fef6fba8007ddb86a6582e5e7bd988c358e55",
+    "round": 1,
+    "result": "uphold",
+    "corrected_outcome": null,
+    "decisions": [
+     "5b226aa84894f28f6b50f063749725c561649f326223435eac7559da89a85a83",
+     "676ff3d20ee60b07396248f5222bdbf718573c3cccad69e1e40db50c5bbf3f96"
+    ],
+    "weights_ppm": [
+     4000,
+     4000
+    ],
+    "at": "2026-01-13T16:21:50Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "hwxoy4MO8SX18YbDvrkgaI8q6y-gAtBpnqDnEJzn9pw",
+     "sig": "ks3VYF6DVG_VJDIcB2k9JmhytWBUyuA5NLfTyyq76aNXgCQmL_bNnAX9bzfkF9wNmUzTBqCgTEdU0kHSEM8jAA"
+    }
+   ],
+   "prev_hash": "676ff3d20ee60b07396248f5222bdbf718573c3cccad69e1e40db50c5bbf3f96",
+   "entry_hash": "a7a166e89b3e76eaa9b0c578bb902beba739319d6145f88c071c57f4ef8a967b"
   }
  ],
  "expected": {
   "source": "src",
   "flagged_periods": [
    {
-    "from": "2026-01-05T12:39:50Z",
-    "to": "2026-01-05T12:55:40Z"
+    "from": "2026-01-05T12:40:50Z",
+    "to": "2026-01-05T13:08:00Z"
    }
   ],
   "jobs": {
@@ -2167,34 +3906,34 @@
     "state": "terminal",
     "outcome": "lapsed",
     "receipt": null,
-    "lapse": "f1d959552a266665f4bfe1bca8c00d6bf8fe548c0888f6ca806919c2b2e8260d"
+    "lapse": "6e5989263cbd77886256e4778f6177a9528a12fa8c61f8b10900dee9be43a7d0"
    },
    "K1": {
-    "start": "7cd4adb402ab0207e4b34502db25d188afa892209266beac1a53f0078506a2e9",
+    "start": "5853d50e65083c0517206787f5ed18d27c032901fb161e42d200172b00aba891",
     "start_flagged": true,
     "state": "not_counted",
     "outcome": null,
-    "receipt": "721e5d21107f7f7c7b99af587eb45c8be1b94ee06e2a3a1eb766bf83c896e9db",
+    "receipt": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
     "lapse": null
    },
    "K2": {
-    "start": "7ba1c21abc280882e6f6252e6c5f5f62a0e7e485a42fb057a9bfa1519b059ad6",
+    "start": "5cc3e6e9a8499e77fa7aae66cec1401aea1661ac05386c199c5a188d61ad9590",
     "start_flagged": true,
     "state": "not_counted",
     "outcome": null,
     "receipt": null,
-    "lapse": "c248d12142c3a85a92857976811c33d162c8983b4ed02695a4176fa787c6d5da"
+    "lapse": "41b401b17e42182db3aaa0d3959dee468cdcd7381009e4d942c924460860385e"
    },
    "K3": {
-    "start": "f0f7bb61499afbefe2b91b2ff9fb03d3132027b94cc39b011631d7fa5431cc7a",
+    "start": "225571844d843be38d261d71309430e1dbe64ade4b79a83710b84b979ed247af",
     "start_flagged": true,
     "state": "not_counted",
     "outcome": null,
     "receipt": null,
-    "lapse": "895407705cb006df74f67f3c5c0628ba8bce39f83c577364ea35be56ce1a9dbb"
+    "lapse": "cd679364ed719f45024009299e963a1f64fa4412d50d8c21e117d03a73c5a650"
    },
    "K4": {
-    "start": "c6b94eec728275abc97b2a89b6a6d7f48fabab51dcfc006da2ef36cef128c867",
+    "start": "4d4692245e901ae461127a6a3b8acbdda5ec76da8e5c30cf48262b671be45b81",
     "start_flagged": false,
     "state": "open",
     "outcome": null,
@@ -2202,13 +3941,99 @@
     "lapse": null
    },
    "K5": {
-    "start": "f31f1f917f54e9359ea146d5038b6f2ee8decdeb25492b6ef73fad9a88700b4b",
+    "start": "574e53328bb8f9ebd0c9b89d77a3f6c263ef49f96b331a20987ea97425940c3f",
     "start_flagged": true,
     "state": "not_counted",
     "outcome": null,
     "receipt": null,
     "lapse": null
    }
+  },
+  "policy": {
+   "agent": "sc1mtl22p7mpdgbk2qvvzhgwjnjwy",
+   "as_of": "2026-01-13T16:22:20Z",
+   "policy": {
+    "v": 1,
+    "title": "Sample flagged-source policy (SAMPLE)",
+    "probation": null,
+    "rules": [
+     {
+      "job_type": "booking",
+      "min_jobs": null,
+      "min_completion_pct": null,
+      "completion_window": "all",
+      "completion_basis": "rate",
+      "max_upheld_dispute_pct": 20,
+      "max_lapsed_pct": null,
+      "trajectory": "any",
+      "min_countersign_pct": 85,
+      "min_identity_age_days": null,
+      "accept_successors": false,
+      "owner_linked": false
+     }
+    ]
+   },
+   "disputed_against_agent": {
+    "C1": {
+     "receipt": "7b0163022d87597f82eb5894ac3d9ca1f1c25f9fe28fa84bc7f20b9ecee56d59",
+     "flagged": false,
+     "recorded_in_flag": false,
+     "finished_in_flag": false,
+     "start_in_flag": false,
+     "countersigned": true
+    },
+    "R2": {
+     "receipt": "c6f8ccc80675e5d70541f457640f6afe9d6f96e8319d5d96e19a9c00672d6e1b",
+     "flagged": true,
+     "recorded_in_flag": true,
+     "finished_in_flag": true,
+     "start_in_flag": true,
+     "countersigned": true
+    },
+    "K1r": {
+     "receipt": "750a6b290696f065b894814f2c5fcc3b9a69447efba7d13e7c0dba86d555918e",
+     "flagged": true,
+     "recorded_in_flag": false,
+     "finished_in_flag": false,
+     "start_in_flag": true,
+     "countersigned": true
+    },
+    "P1r": {
+     "receipt": "cf4ed1085d2e39191fb0bdc84a816c9c5b002b81710ad2afc099803524639a35",
+     "flagged": true,
+     "recorded_in_flag": true,
+     "finished_in_flag": false,
+     "start_in_flag": false,
+     "countersigned": false
+    },
+    "P2r": {
+     "receipt": "ac455fed56a9ea7241768a3f17f7761c126d58cc84696273617f71f0c54afd70",
+     "flagged": true,
+     "recorded_in_flag": false,
+     "finished_in_flag": true,
+     "start_in_flag": false,
+     "countersigned": false
+    },
+    "K2": {
+     "lapse": "41b401b17e42182db3aaa0d3959dee468cdcd7381009e4d942c924460860385e",
+     "flagged": true
+    }
+   },
+   "verdict": "full",
+   "rows": [
+    {
+     "criterion": "max_upheld_dispute_pct",
+     "actual": 14,
+     "pass": true,
+     "note": "1 disputes resolved against the agent, 7 started jobs on the all-time record"
+    },
+    {
+     "criterion": "min_countersign_pct",
+     "actual": 100,
+     "pass": true,
+     "note": "6 countersigned, 0 countersign lapsed (all time)"
+    }
+   ]
   }
  }
 }

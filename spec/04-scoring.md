@@ -521,7 +521,7 @@ For the jobs of one window:
    | `max_upheld_dispute_pct` | `max_upheld_dispute_pct` | `pct(u, n)`, with `u` as in item 4; `null` when `n < min_cohort` | `actual` is not `null` and `100·u ≤ required·n` |
    | `max_lapsed_pct` | `max_lapsed_pct` | `pct(l, n)`; `null` when `n < min_cohort`, and always `null` under formula v1 | `actual` is not `null` and `100·l ≤ required·n` |
    | `trajectory` | `not_declining` or `improving` | the §10.2 `label` of the rule's job-type scope, all time (the rule's window does not apply); `null` under formula v1 | `improving`: `actual = improving`. `not_declining`: `actual` is `improving` or `steady`; `declining`, `stale` and `null` fail |
-   | `min_countersign_pct` | `min_countersign_pct` | `pct(cs, cs + cl)` over the agent's production receipts of the job-type scope, all time (the rule's window does not apply), counted or not, where `cs` is the number with a countersign and `cl` the number countersign lapsed; `null` when `cs + cl < min_cohort` | `actual` is not `null` and `100·cs ≥ required·(cs + cl)` |
+   | `min_countersign_pct` | `min_countersign_pct` | `pct(cs, cs + cl)` over the agent's production receipts of the job-type scope, all time (the rule's window does not apply), counted or not, except a receipt recorded, or whose job finished, or whose start was recorded, while its source was flagged (§1 item 6, 12 §4 item 5.4), where `cs` is the number with a countersign and `cl` the number countersign lapsed; `null` when `cs + cl < min_cohort` | `actual` is not `null` and `100·cs ≥ required·(cs + cl)` |
    | `min_identity_age_days` | `min_identity_age_days` | `lineage_age_days` when the rule's `accept_successors` is `true`, otherwise `identity_age_days` (05 §6) | `actual ≥ required` |
    | `accept_successors` | `true` | `true` | always |
    | `owner_linked` | `true` | `owner_linked` (05 §6) | `actual` is `true` |
@@ -529,7 +529,10 @@ For the jobs of one window:
 4. **Disputes against the agent.** `u` counts, over the agent's production jobs of the
    rule's job-type scope whose `at` is in the rule's window, in any state (terminal or
    not), every dispute on the job's receipt or lapse that is resolved and that went against
-   the agent. Under formula v1 only jobs with a receipt are used. A resolved dispute is
+   the agent. Under formula v1 only jobs with a receipt are used. A flagged-source job is
+   left out (12 §4 item 5.4, draft): one whose receipt was recorded, or whose job finished,
+   or whose start was recorded while its source was flagged. Its disputes count neither for
+   nor against the agent. A resolved dispute is
    **against the agent** when:
    - its target is a receipt, and it was opened by the source with result `correct` or
      `remove`, or by the agent with result `uphold`; or

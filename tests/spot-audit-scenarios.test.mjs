@@ -14,6 +14,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { builder, pythonCheck, pythonAvailable, iso, DAY } from './helpers/spot-audit-builder.mjs';
 
 const ts = !!process.features.typescript;
@@ -193,7 +195,66 @@ test('7 a start recorded while flagged never counts, for or against the agent: o
   assert.equal(jsJobs.get(B.R.K0).outcome, 'lapsed');
   // Not for, not against: the agent's record has one lapse (K0) and no completed job from K1 or K3.
   const bk = core.views.agentRecord(L, B.A.w.id, B.now(), 'https://example.test').by_type.find((t) => t.job_type === 'booking');
-  // Terminal: R1 (recorded before the failure) and K0's lapse. R1:start and R2 were recorded while flagged.
-  assert.deepEqual([bk.verified_jobs, bk.completed, bk.lapsed_abandoned], [2, 1, 1]);
+  // Terminal: R1 (recorded before the failure), K0's lapse and the five controls of the policy case (C1 corrected to
+  // blocked, so four of them completed). R1:start and R2 were recorded while flagged.
+  assert.deepEqual([bk.verified_jobs, bk.completed, bk.lapsed_abandoned], [7, 5, 1]);
   assert.equal(L.jobs(B.A.w.id).filter((j) => j.state === 'terminal' && [B.R.K1, B.R.K3].includes(j.key)).length, 0);
+});
+
+test('7b a flagged-source job is in no acceptance-policy figure: its disputes and countersign count neither way (JS and Python)', { skip: pySkip }, () => {
+  // Owner decision 2026-12-07 ("leave them too"); spec 04 §11 items 3 and 4. Same SAMPLE chain as scenario 7.
+  const { B, vector } = G7.build(core);
+  const L = B.L, X = vector.expected.policy;
+  // Preconditions: the source's panel corrected all five disputed receipts (against the agent). Each flagged one is
+  // flagged for a different reason: R2 on all three times, K1r by its start only, P1r by its recorded time only
+  // (its start and claimed finish are before the flag), P2r by its claimed finish time only. C1 is outside the flag.
+  for (const k of G7.DISPUTED) {
+    const d = L.disputes.get(L.receipts.get(B.R[k]).disputes.at(-1));
+    assert.deepEqual([d.status, d.result.result, d.byRole], ['resolved', 'correct', 'source'], k);
+  }
+  const why = (k) => { const x = X.disputed_against_agent[k]; return [x.flagged, x.recorded_in_flag, x.finished_in_flag, x.start_in_flag, x.countersigned]; };
+  assert.deepEqual(G7.DISPUTED.map(why), [[false, false, false, false, true], [true, true, true, true, true], [true, false, false, true, true],
+    [true, true, false, false, false], [true, false, true, false, false]]);
+  // P1r and P2r were never countersigned: their windows lapsed.
+  assert.ok(L.receipts.get(B.R.P1r).lapsed && L.receipts.get(B.R.P2r).lapsed);
+  // K2's lapse (start recorded while flagged): disputed by the agent, upheld (against the agent).
+  const dl = L.disputes.get(L.lapses.get(B.R.K2l).disputes.at(-1));
+  assert.deepEqual([dl.status, dl.result.result, dl.byRole, X.disputed_against_agent.K2.flagged], ['resolved', 'uphold', 'agent', true]);
+  const rows = (res) => Object.fromEntries(res.full.filter((r) => ['max_upheld_dispute_pct', 'min_countersign_pct'].includes(r.criterion)).map((r) => [r.criterion, r]));
+  const js = rows(core.policy.checkAgainstPolicy(L, X.agent, X.policy, X.as_of));
+  assert.deepEqual([js.max_upheld_dispute_pct.actual, js.max_upheld_dispute_pct.pass], [14, true]); // 1 of 7 (C1 only)
+  assert.match(js.max_upheld_dispute_pct.note, /^1 disputes resolved against the agent, 7 started jobs/);
+  assert.match(js.min_countersign_pct.note, /^6 countersigned, 0 countersign lapsed/); // R2 and K1r left out
+  assert.deepEqual(X.rows.map((r) => [r.actual, r.pass]), [[14, true], [100, true]]);
+  // Python agrees on the same chain.
+  const py = JSON.parse(spawnSync('python3', ['-I', '-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL('../reference/python/', import.meta.url)))})
+import scores as C
+X = json.load(open(sys.argv[1]))
+R = C.Reputation(C.Ledger(X["entries"]))
+p = X["expected"]["policy"]
+res = R.check_against_policy(p["agent"], p["policy"], C.ts_ms(p["as_of"]))
+print(json.dumps({"rows": {r["criterion"]: [r["actual"], r["pass"]] for r in res["full"]}, "u": R.upheld_disputes(p["agent"], "booking"), "cs": list(R.countersign_pct(p["agent"], "booking"))}))
+`, fileURLToPath(new URL('../vectors/spot-audit-flagged-start.json', import.meta.url))], { encoding: 'utf8' }).stdout);
+  assert.deepEqual([py.rows.max_upheld_dispute_pct, py.rows.min_countersign_pct, py.u, py.cs], [[14, true], [100, true], 1, [100, 6, 0]]);
+  // Negative control (countersign): without the receipt rule in the countersign figure, R2, K1r (countersigned) and
+  // P1r, P2r (lapsed) count: 8 of 10 = 80%, below the 85% bar.
+  const orig2 = L.receiptInFlaggedPeriod.bind(L);
+  const jobsBefore = JSON.stringify(L.jobs().map((j) => j.state));
+  L.receiptInFlaggedPeriod = () => false;
+  const csOff = rows(core.policy.checkAgainstPolicy(L, X.agent, X.policy, X.as_of)).min_countersign_pct;
+  L.receiptInFlaggedPeriod = orig2;
+  assert.deepEqual([csOff.actual, csOff.pass], [80, false]);
+  assert.match(csOff.note, /^8 countersigned, 2 countersign lapsed/);
+  assert.equal(JSON.stringify(L.jobs().map((j) => j.state)), jobsBefore);
+  // Negative controls: without the job rule, R2's, K1r's, P1r's, P2r's and K2's disputes would count against the
+  // agent (6 of 7); without its start branch alone, K2's would (2 of 7). Both fail the 20% bar.
+  const orig = L.jobInFlaggedPeriod.bind(L);
+  L.jobInFlaggedPeriod = (j) => (j.receipt ? orig(j) : false);
+  const noStart = rows(core.policy.checkAgainstPolicy(L, X.agent, X.policy, X.as_of));
+  assert.deepEqual([noStart.max_upheld_dispute_pct.actual, noStart.max_upheld_dispute_pct.pass], [29, false]);
+  L.jobInFlaggedPeriod = () => false;
+  const off = rows(core.policy.checkAgainstPolicy(L, X.agent, X.policy, X.as_of));
+  assert.deepEqual([off.max_upheld_dispute_pct.actual, off.max_upheld_dispute_pct.pass], [86, false]);
 });

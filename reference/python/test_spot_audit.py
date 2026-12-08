@@ -352,6 +352,32 @@ _, l3_f = V.layer3(XF["entries"])
 check("5.4 flagged start: the chain verifies (layer 2 and layer 3)", not layer2_failures(XF["entries"]) and l3_f == [],
       (layer2_failures(XF["entries"]), l3_f[:3]))
 
+# Policy case (owner decision 2026-12-07, "leave them too"; spec 04 §11 items 3 and 4): a flagged-source job is in no
+# acceptance-policy figure. Five receipts were corrected against the agent: C1 (control), R2 (recorded, finished and
+# started while flagged), K1r (started while flagged), P1r (only its recorded time in the flag), P2r (only its
+# claimed finish time in the flag); the agent's dispute of K2's lapse (start recorded while flagged) was upheld.
+# Only C1's dispute counts, and only the six receipts outside the flag count for countersigning.
+XP = XF["expected"]["policy"]
+RP = C.Reputation(C.Ledger(XF["entries"]))
+resp = RP.check_against_policy(XP["agent"], XP["policy"], C.ts_ms(XP["as_of"]))
+rp = {r["criterion"]: [r["actual"], r["pass"]] for r in resp["full"]}
+check("5.4 policy: max_upheld_dispute_pct and min_countersign_pct match the JS-built vector",
+      [rp["max_upheld_dispute_pct"], rp["min_countersign_pct"]] == [[r["actual"], r["pass"]] for r in XP["rows"]]
+      and resp["verdict"] == XP["verdict"], (rp, resp["verdict"]))
+check("5.4 policy: one dispute against the agent (C1), six countersigned, none lapsed (R2, K1r, P1r, P2r left out)",
+      RP.upheld_disputes(XP["agent"], "booking") == 1 and RP.countersign_pct(XP["agent"], "booking") == (100, 6, 0),
+      (RP.upheld_disputes(XP["agent"], "booking"), RP.countersign_pct(XP["agent"], "booking")))
+_jf = RP.job_flagged
+RP.job_flagged = lambda j: _jf(j) if j["receipt"] is not None else False  # negative control: no start branch
+check("N 5.4 policy: without the start branch, K2's upheld lapse dispute counts against the agent (2)",
+      RP.upheld_disputes(XP["agent"], "booking") == 2, RP.upheld_disputes(XP["agent"], "booking"))
+RP.job_flagged = lambda j: False  # negative control: without the job rule, R2's, K1r's and K2's disputes count
+check("N 5.4 policy: without the job rule, six disputes count against the agent",
+      RP.upheld_disputes(XP["agent"], "booking") == 6, RP.upheld_disputes(XP["agent"], "booking"))
+RP.L.flagged = lambda e: False  # negative control: without the receipt rule, R2 and K1r count as countersigned
+check("N 5.4 policy: without the receipt rule, eight countersigned and two lapsed (80%)",
+      RP.countersign_pct(XP["agent"], "booking") == (80, 8, 2), RP.countersign_pct(XP["agent"], "booking"))
+
 failed = [n for n, ok in RESULTS if not ok]
 print("%d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)))
 sys.exit(1 if failed else 0)
