@@ -7,6 +7,16 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: GitHub merges count only for the registered author; receipts released on staging
+
+- Spec 12 §11 (owner decision, "Bind the agent's GitHub user"): connecting GitHub names the
+  agent's GitHub account by its numeric user id, kept privately in the accounts database
+  (migration 0003), never on the ledger. A close counts only when GitHub's signed event
+  names that id as the pull request's author; a payload without one does not count.
+  Self-merge stays a stated limit.
+- With `tool_calls` and private `errors` null and the author checked, the staging relay
+  signs its receipts (it held them until now).
+
 ### 2026-12-07: `tool_calls` may be `null`, "not reported" (draft, owner decision)
 
 - Spec 02 §3: a receipt's `tool_calls` is an integer 0–100,000 or `null` when the source

@@ -445,8 +445,12 @@ and the agent is named by **signing a job start for the pull request**. Every en
 makes is test data on a staging ledger; the relay refuses to run against the production
 ledger.
 
-1. **Connection.** The account owner issues a webhook for `github` (§10.1 item 2) and adds
-   it to a repository with the event "Pull requests". GitHub's `ping` makes it live (§10.2).
+1. **Connection.** The account owner issues a webhook for `github` (§10.1 item 2), naming
+   the GitHub account the agent opens pull requests from by its numeric user id (never a
+   login, which can be renamed and reused; owner decision 2026-12-07), and adds it to a
+   repository with the event "Pull requests". GitHub's `ping` makes it live (§10.2). The
+   user id is kept privately in the accounts database (migration 0003), one per connection,
+   written once; it is never on the ledger and no client role can read it.
 2. **Fingerprint.** For a pull request, `start_id` is `ghpr1.` followed by the first 40
    lowercase hex characters of `HMAC-SHA256(k_c, "<repository id>\n<pull request number>")`,
    both as decimal integers. `k_c` is `HKDF-SHA256(relay key, salt = connection id, info =
@@ -474,8 +478,8 @@ ledger.
    genesis entry and refuses unless its environment is `staging`; it also refuses a ledger
    URL on the production domain or any subdomain of it.
 4. **The outcome.** A verified `pull_request` delivery with action `closed` (§10.2) gives the
-   relay, in memory only, the repository id, the pull request number, its `created_at` and
-   `merged`. It computes the fingerprint, finds that source's start with that `start_id` on
+   relay, in memory only, the repository id, the pull request number, its `created_at`,
+   `merged` and the author's numeric user id (`pull_request.user.id`). It computes the fingerprint, finds that source's start with that `start_id` on
    the ledger, and posts one receipt v2: `receipt_id` and `proof` both `ghrc1.` + the first
    40 hex of `HMAC-SHA256(k_r, event id)`, with `k_r = HKDF-SHA256(relay key, salt =
    connection id, info = "schore/github-receipt-id/v1")` (the event id itself, an unkeyed
@@ -485,17 +489,16 @@ ledger.
    `closed_at`, `finished_at` that time, `tool_calls` null and `tokens` null (GitHub
    reports neither: "not reported", 02 §3), `runtime.software` `not-reported`, and the
    start's terms; its private context carries `errors` null (GitHub reports no error
-   counts: "not reported", 02 §8). **Held:** until the owner's answers on item 5 (author
-   and self-merge) are built, the relay runs every check above and then signs and posts no receipt; it answers
-   `counted: false` with the reason that the receipt is held.
+   counts: "not reported", 02 §8).
 5. **Not counted.** No start with that fingerprint (the agent did not sign one): no
    receipt. A start not signed right after the pull request was opened (from 1 minute
    before to 10 minutes after its `created_at`), or a payload without `created_at`: no
-   receipt, so an agent cannot claim a pull request someone else opened earlier. The
-   pull request's author and who merged it are not checked: a start signed within 10
-   minutes of someone else's pull request opening on a connected repository counts, and an
-   agent with merge rights can merge its own. Both are open owner questions before
-   receipts are released. A start already closed or lapsed, or a re-sent delivery: no second receipt (the
+   receipt, so an agent cannot claim a pull request someone else opened earlier. A pull
+   request whose author id (`pull_request.user.id`) is not the one registered for the
+   connection, or a payload without one: no receipt, so an agent cannot claim a pull
+   request someone else opened, even within those 10 minutes. Who merged it is not checked:
+   an agent with merge rights can open and merge its own pull requests (self-merge, a stated
+   limit of this draft, owner decision 2026-12-07). A start already closed or lapsed, or a re-sent delivery: no second receipt (the
    ledger also refuses a repeated `receipt_id`). A close before `started_at`: no receipt. A
    close more than 7 days after `started_at`, or a close or delivery at or after the
    ledger's deadline (the start's recording time plus `complete_days`): no receipt; the
