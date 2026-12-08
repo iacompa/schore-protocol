@@ -30,8 +30,10 @@ Stability: what may and may not change within protocol version `v1` is stated in
   earlier schema will refuse chains with `tool_calls` null or private `errors` null; update
   to the current schemas.
 - Spec 02 §8 (same draft, owner decision): a receipt's private `errors` may be `null`, "not
-  reported", never an invented zero. Private receipt schema and both cores accept it; no
-  published figure reads `errors`, so no output changes.
+  reported", never an invented zero; an object is a measured count. The private receipt
+  schema and the JS core's private-context check accept it (the Python reference reads no
+  private context; the operator's ledger enforces the check). No published figure reads
+  `errors`, so no output changes.
 - Spec 12 §11: the GitHub receipt would carry `tool_calls` null and private `errors` null;
   receipts stay held until the owner's answers on author and self-merge are built.
 

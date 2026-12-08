@@ -42,7 +42,7 @@ if (cmd === 'serve') {
   const sig = sign(null, signingMessage('receipt', body), source.key).toString('base64url');
   const res = await fetch(baseUrl() + '/v1/receipts', {
     method: 'POST',
-    body: JSON.stringify({ body, signatures: [{ role: 'source', key: source.pub, sig }], private: { workspace: 'ws_sample_0001', reviews_enabled: true, errors: { count: 0, recoverable: 0 } } }),
+    body: JSON.stringify({ body, signatures: [{ role: 'source', key: source.pub, sig }], private: { workspace: 'ws_sample_0001', reviews_enabled: true, errors: { count: 0, recoverable: 0 } } }), // SAMPLE: a measured zero; a source that does not count errors sends errors: null
   });
   const out = await res.json();
   if (res.status !== 201) { console.error(`the ledger refused the receipt (${res.status}): ${out.error}`); process.exit(1); }

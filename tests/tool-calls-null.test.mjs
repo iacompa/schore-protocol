@@ -28,7 +28,7 @@ test('every entry passes entry.schema.json and the reference core (schema, signa
   const { problems } = H.replay(core, X.entries);
   assert.deepEqual(problems, []);
   const nulls = X.entries.filter((e) => e.kind === 'receipt' && e.body.tool_calls === null).length;
-  assert.equal(nulls, 12); // 2 booking + 6 follow_up + 4 contract
+  assert.equal(nulls, 13); // 2 booking + 6 follow_up + 4 contract + 1 support
 });
 
 test('hand-computed figures: the average uses only receipts that report tool calls, and the count is shown', () => {
@@ -47,6 +47,8 @@ test('hand-computed figures: the average uses only receipts that report tool cal
   // contract: 6 not completed, but only 2 report tool calls -> no not-completed average (needs 5 reporting)
   assert.deepEqual([row('contract').avg_tool_calls, row('contract').tool_calls_measured_jobs], ['3.6', 7]); // 25 / 7
   assert.deepEqual([p.contract.tool_calls_completed, p.contract.tool_calls_completed_jobs, p.contract.tool_calls_not_completed, p.contract.tool_calls_not_completed_jobs], ['2.8', 5, null, 2]);
+  // support: the boundary, exactly 4 reporting not-completed receipts -> still null (count 4)
+  assert.deepEqual([p.support.tool_calls_completed, p.support.tool_calls_not_completed, p.support.tool_calls_not_completed_jobs], ['3.0', null, 4]);
 });
 
 test('the reference core reproduces the expected figures from the chain', { skip }, () => {
