@@ -7,6 +7,25 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: tool ids follow the registered name, by the Public Suffix List; joins limited to catalog ids (draft, owner decisions, drift rows 106, 107 and 109)
+
+- Spec 12 §2.5 item 2 rule (d) (write path): a self-serve tool id that is not a catalog id or a
+  look-alike must begin with the domain's registered name, the label just left of its public
+  suffix. Before this any subdomain label counted, so whoever held `mysite.example` could prove
+  `bookly.mysite.example`, take tool id `bookly` and lock out the real Bookly for good (found in
+  review). Public suffixes now follow the Public Suffix List, both sections; the reference ledger
+  pins one copy by upstream commit and SHA-256 and never fetches it at run time. Before this it
+  used a short fixed list, which missed names such as `.ltd.uk` and hosts such as
+  `myshopify.com` (found in review). Tool ids already registered stay as they are.
+- Spec 12 §2.5 item 2 rule (a): a vendor may join operator-path reporters of its catalog id or a
+  look-alike of it (such as `zoom-meetings` from `zoom.us`). An id under rule (d) that a source
+  already reports on is never joined: otherwise a free hosting name or a cheap domain could join
+  an id businesses use and lock it (found in review). The cost: such a vendor picks an unused id.
+  The chain rule (02 §5.1 item 3) is unchanged.
+- Spec 07 §5 item 4: a stored source request naming a tool now registered to a self-serve source
+  reads `refused`, last in the order. It is accepted when sent (202) and reads refused at once,
+  or later once the tool comes to belong to a self-serve source.
+
 ### 2026-12-08: a tool's maker may join operator-path sources of its tool (draft, owner decision, drift row 104)
 
 - Spec 02 §5.1 item 3 (chain rule): a self-serve source may name a tool id that only operator-path

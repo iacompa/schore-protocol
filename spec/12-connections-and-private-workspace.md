@@ -124,20 +124,30 @@ and then submits receipts through the normal write API. No operator action is in
 
 1. One source per domain. A source key is used for one registration only. `source_id`
    MUST be free.
-2. Tool ids. (a) An id that another source already reports on is refused, with one exception:
-   the vendor's own catalog id, when the proven domain qualifies under rule (b) and every source
-   reporting on it registered through the operator path or with a version 1 body. The vendor
-   then joins them as a source
-   of that tool, and from then on no new source may report on it (02 §5.1 item 3); the sources
-   already reporting keep their registrations (owner decision 2026-12-08). (b) An id of the
-   tool catalog is accepted only when the proven domain is exactly that catalog entry's
-   homepage host, its `www.` twin, or the homepage host's registrable apex (and its `www.`
-   twin) — never any other subdomain, and never an apex that is a shared-hosting suffix
-   (the reference ledger keeps that list). (c) An id that begins with a catalog id followed
-   by `-`, `.` or `_` (a look-alike) is accepted only under rule (b) for that catalog entry.
-   (d) Any other id MUST equal, or begin with followed by `-`, `.` or `_`, a label of the
-   domain that has 3 or more characters and is not the top-level label. For
-   `yourtool.example` (SAMPLE): `yourtool`, `yourtool-calendar`. Each failure is a 409.
+2. Tool ids. (a) An id that another source already reports on is refused, with one exception: a
+   catalog id, or a look-alike of one under rule (c), that the proven domain could claim under
+   rules (b) and (c), when every source reporting on it registered through the operator path or
+   with a version 1 body. The vendor then joins them as a source of that tool, and from then on
+   no new source may report on it (02 §5.1 item 3); the sources already reporting keep their
+   registrations (owner decisions 2026-12-08). An id under rule (d) that another source already
+   reports on is never joined: a domain name proves too little to make an id that businesses
+   use exclusive (anyone can hold a free name on a hosting service, or a cheap domain). The
+   cost is plain: such a vendor picks an unused id. (b) An id of the tool catalog is accepted
+   only when the proven domain is exactly that catalog entry's homepage host, its `www.` twin,
+   or the homepage host's registrable domain (and its `www.` twin) — never any other subdomain.
+   (c) An id that begins with a catalog id followed by `-`, `.` or `_` (a look-alike) is
+   accepted only under rule (b) for that catalog entry. (d) Any other id MUST equal, or begin
+   with followed by `-`, `.` or `_`, the **registered name** of the domain, which needs 3 or
+   more characters: the label just left of the domain's public suffix. Other subdomain labels
+   do not count: anyone who holds `mysite.example` can create `bookly.mysite.example`, so only
+   `mysite` was registered (owner decision 2026-12-08). A domain that is itself a public suffix
+   has no registered name. Public suffixes and registrable domains follow the Public Suffix
+   List (https://publicsuffix.org), both its ICANN and its PRIVATE sections, so a customer of a
+   shared-hosting service (`yourtool.github.io`) has its own label as its registered name and
+   never the host's. The reference ledger pins one copy of the list by upstream commit and
+   SHA-256, reads it at startup and never fetches it at run time; it treats two more hosting
+   services the list does not carry as private suffixes. For `booking.yourtool.example`
+   (SAMPLE): `yourtool`, `yourtool-calendar`, never `booking`. Each failure is a 409.
 3. Lifetimes: `connect_id` 48 hours, `proof` 1 hour. An expired token is refused with 410;
    the source starts again.
 4. Rate limits in the reference ledger: a client address that has made more than 10
@@ -251,10 +261,9 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    (§2.2 item 1): both operator paths refuse one (400), for a version 1 or version 2 body, under
    either formula (owner decision 2026-12-08). The tool ids an operator registration lists are
    not checked against the catalog or against vendors' domain labels; only the chain rule applies
-   (02 §5.1 item 3). A vendor whose catalog id is reported only through the operator path may
-   still join (§2.5 item 2), but an operator registration of a look-alike id (such as a catalog
-   id followed by `-`) or of a non-catalog id still blocks that vendor from claiming it at
-   self-serve connect; the operator checks tool ids when reviewing a request.
+   (02 §5.1 item 3). A vendor may still join operator-path reporters of its catalog id or a look-alike
+   of it (§2.5 item 2); an operator registration of any other id keeps it open to businesses and
+   closed to self-serve sources.
    Like item 4, these are rules of the ledger's write paths, not of the chain: a
    replayer does not check them, and a source registered before them keeps the registration it
    has.
