@@ -241,7 +241,13 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    including any recorded before `approved_at` (it starts at the earlier of `approved_at` and the
    registration's recorded time); a failed audit starts another (item 5.6). Anyone
    can recompute the draw; the source cannot choose the entry hash after the fact.
-4. A version 1 source has no qualification terms: no label and no draw apply.
+4. A version 1 source has no qualification terms: no label and no draw apply. Once formula
+   version 2 is in force, a new source registers only with a version 2 body: the reference
+   ledger's operator path refuses a version 1 `source_registered` body (07 §5 item 4), as self-serve
+   connect already does. This is a rule of the ledger's write paths, not of the chain: a replayer
+   does not check it, and a chain stays valid with a version 1 registration recorded after formula
+   version 2. A source registered with version 1 before then keeps its registration unchanged.
+   Under formula version 1 nothing changes (owner decision 2026-12-08).
 5. **Follow-up (draft; owner decisions 2026-12-07).**
    1. **Request, for every drawn receipt.** Every receipt the draw in item 3 selects gets a
       `spot_audit_request` entry `{v: 1, receipt, source_id, answer_days, at}` (02 §3, §5). The

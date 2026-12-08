@@ -731,6 +731,10 @@ class Reputation:
         # after exposed_at. A receipt with no start keeps the finished_at rule.
         anchor = self.starts[self.v2_receipt[h]]["recorded_at"] if h in self.v2_receipt else b["finished_at"]
         exposed = E is not None and anchor >= E
+        if b["source"] != "production":
+            # spec/04 §1.1 item 2: a Ledger Test job is not counted at every moment, under both formula
+            # versions: never terminal and never open. Ledger Test runs are read from their receipts (§8).
+            return "not_counted", None, None, False
         if st == "counted" or (st == "after exposure" and not exposed):
             if exposed:
                 return "not_counted", None, None, False
@@ -738,7 +742,18 @@ class Reputation:
             return "terminal", row["outcome"], row, False
         if st == "no countersign or lapse":
             # Exposure is checked first: such a receipt can never become terminal.
-            return ("not_counted" if exposed else "open"), None, None, False
+            if exposed:
+                return "not_counted", None, None, False
+            ds = L.disputes.get(h, [])
+            last = L.dispute_state.get(ds[-1]["entry_hash"]) if ds else None
+            if self.v2 and ds and last is not None and last.get("result") == "remove":
+                # spec/04 §1.1 item 3: a latest dispute resolved `remove` excuses the job before the open rule.
+                return "not_counted", None, None, False
+            if self.v2 and ds and last is None:
+                # spec/04 §1.1 item 3: an open dispute ends "awaiting countersign": the job is terminal and
+                # contested, counted as the source reported it, unrated (no countersign yet).
+                return "terminal", b["outcome"], {"outcome": b["outcome"], "ratings": None}, True
+            return "open", None, None, False
         if self.v2 and st in ("latest dispute unresolved", "contested, no ruling") and not exposed:
             # Contested work stays counted under formula v2, as the source reported it. Only a resolved
             # dispute changes it. Ratings come only from an agreeing countersign.

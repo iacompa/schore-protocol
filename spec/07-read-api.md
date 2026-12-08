@@ -165,7 +165,13 @@ principles (§1).
    its own systems as to anyone else's. A version 2 body whose `commitments` is not the hash of
    the current source commitments (12 §3 item 3) is refused with 410, both when the request is
    sent and when the operator approves it; the source verifies again and signs the current text,
-   as at self-serve commit (12 §2.4 item 2). A version 1 body carries no commitments.
+   as at self-serve commit (12 §2.4 item 2). A version 1 body carries no commitments; once
+   formula version 2 is in force, a version 1 body is refused with 400, when the request is sent
+   and when the operator approves it (12 §4 item 4). The request's status
+   (`GET /v1/source-requests/{id}`) is `pending operator review`, `approved`, or `refused` with a
+   `reason`; `refused` is computed when the status is read, for a request whose version 2
+   `commitments` is no longer current: it can never be approved, and the source sends a new request
+   signed over the current text (owner decisions 2026-12-08).
 5. The reference ledger limits writes to 60 per minute per address. The protocol fixes
    no rate.
 

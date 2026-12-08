@@ -625,13 +625,16 @@ export function startInFlaggedPeriod(S, st) {
 
 function counted(S, r) {
   if (inFlaggedPeriod(S, r)) return false;
-  if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it, unrated
   const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
   if (isV2(S.formula)) {
     // Formula v2: contested work counts as recorded. Only a resolved remove, or exposure, takes it out.
+    // A receipt with an open dispute counts even before any countersign or lapse: it is no longer
+    // awaiting countersign (spec/04 §1.1 item 3, as in the JS core).
+    if (!r.cs && !r.lapsed && !(d && d.open)) return false;
     if (d && !d.open && d.result === 'remove') return false;
     return !exposedAtOrBefore(S, r.agent, exposureAnchor(S, r));
   }
+  if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it, unrated
   if (d && d.open) return false;
   if (d && d.result === 'remove') return false;
   if (r.cs && !r.cs.agree && !(d && d.result)) return false;
@@ -706,7 +709,9 @@ export function jobs(S) {
   const lastDispute = (x) => (x.disputes.length ? S.disputes.get(x.disputes[x.disputes.length - 1]) : null);
   const fromReceipt = (r, st) => {
     // A test-run receipt never counts and is never open. An open job has no outcome yet.
-    const state = r.source !== 'production' || inFlaggedPeriod(S, r) ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
+    // Under formula v2 a latest dispute resolved `remove` excuses the job before the open rule applies (04 §1.1 item 3).
+    const removed = isV2(S.formula) && (() => { const d = lastDispute(r); return !!d && !d.open && d.result === 'remove'; })();
+    const state = r.source !== 'production' || inFlaggedPeriod(S, r) ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) || removed ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
     return {
     key: st ? st.hash : r.hash, agent: r.agent, source_id: r.source_id, tool: r.tool, job_type: r.job_type,
     counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,

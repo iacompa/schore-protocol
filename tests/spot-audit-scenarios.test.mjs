@@ -12,7 +12,9 @@
 //   7  a start recorded while flagged never counts for or against the agent: open, lapsed, corrected or closed
 //   7b a flagged-source job is in no acceptance-policy figure (disputes, countersigns)
 //   8  a pre-flag start that lapses while flagged counts as lapsed; a flag-excluded job is never contested
-//   8b a job not counted because of a key exposure or a resolved remove is never contested
+//   8b a job not counted because of a key exposure or a resolved remove is never contested; a receipt disputed
+//      before any countersign is terminal and contested (drift row 92)
+//   8c a Ledger Test receipt's job is never terminal and never open, in all three (drift row 94)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
@@ -308,6 +310,8 @@ test('8b a job not counted because of a key exposure or a resolved remove is nev
     'disagreeing countersign': [(B) => { B.start('s'); disagree(B, B.close('R', 's', { countersign: false })); }, 'R'],
     'open receipt dispute': [(B) => { B.start('s'); agentDispute(B, B.close('R', 's'), 'outcome_wrong'); }, 'R'],
     'open lapse dispute': [(B) => { agentDispute(B, lapseOf(B, 's'), 'lapse_not_agent_fault'); }, null],
+    // Owner decision 2026-12-08 (drift row 92): an open dispute ends "awaiting countersign" (04 §1.1 item 3).
+    'open dispute before any countersign': [(B) => { B.start('s'); agentDispute(B, B.close('R', 's', { countersign: false }), 'outcome_wrong'); }, 'R'],
   };
   const rows = [];
   for (const [name, [make, rLabel]] of Object.entries(cases))
@@ -340,5 +344,83 @@ test('8b a job not counted because of a key exposure or a resolved remove is nev
   assert.deepEqual(three(), [['not_counted', false], ['not_counted', false], ['not_counted', false]], 'removed');
   agentDispute(B, R, 'outcome_wrong');
   assert.deepEqual(three(), [['terminal', true], ['terminal', true], ['terminal', true]], 'removed, then a new open dispute');
-  assert.equal(rows.length, 6);
+  assert.equal(rows.length, 8);
+  // Control for row 92: the same receipt with no dispute is open (awaiting countersign) in all three.
+  const C = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+  C.start('s'); C.close('R', 's', { countersign: false });
+  const rc0 = all(C.entries), jc = C.L.jobs().find((j) => j.key === C.R.s), rcc = rc.jobs(rc.replay(C.entries).S).find((j) => j.key === C.R.s);
+  assert.deepEqual([[jc.state, jc.contested], [rcc.state, rcc.contested], [rc0.py.jobs[C.R.s], rc0.py.jobs_contested[C.R.s]]],
+    [['open', false], ['open', false], ['open', false]], 'awaiting countersign, no dispute');
+  // And a dispute opened before the countersign and resolved (upheld) while the window is still open: no open dispute,
+  // no countersign, so the job is awaiting countersign again, open in all three.
+  const U = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+  U.start('s'); const UR = U.close('R', 's', { countersign: false });
+  U.dispute(UR, 1, 'uphold', 'outcome_wrong');
+  const ru = all(U.entries), ju = U.L.jobs().find((j) => j.key === U.R.s), rcu = rc.jobs(rc.replay(U.entries).S).find((j) => j.key === U.R.s);
+  assert.deepEqual([ru.js, ru.rc, ru.py.l2, ru.py.l3], [[], [], [], []], 'resolved before countersign: a valid chain');
+  assert.equal(U.L.receipts.get(UR).countersign ?? U.L.receipts.get(UR).lapsed ?? null, null, 'still no countersign or lapse');
+  assert.deepEqual([[ju.state, ju.contested], [rcu.state, rcu.contested], [ru.py.jobs[U.R.s], ru.py.jobs_contested[U.R.s]]],
+    [['open', false], ['open', false], ['open', false]], 'a dispute resolved before any countersign');
+  // A dispute resolved `remove` before any countersign: not counted (04 §1.1 item 3 lists remove before the open
+  // rule), in all three; the agent's open count is 0 in JS and Python alike.
+  const M = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+  M.start('s'); const MR = M.close('R', 's', { countersign: false });
+  M.dispute(MR, 1, 'remove', 'outcome_wrong');
+  const rm = all(M.entries), jm = M.L.jobs().find((j) => j.key === M.R.s), rcm = rc.jobs(rc.replay(M.entries).S).find((j) => j.key === M.R.s);
+  assert.deepEqual([rm.js, rm.rc, rm.py.l2, rm.py.l3], [[], [], [], []], 'removed before countersign: a valid chain');
+  assert.deepEqual([[jm.state, jm.contested], [rcm.state, rcm.contested], [rm.py.jobs[M.R.s], rm.py.jobs_contested[M.R.s]]],
+    [['not_counted', false], ['not_counted', false], ['not_counted', false]], 'a dispute resolved remove before any countersign');
+  // The row 92 job is counted unrated (no countersign gave ratings) in recompute and Python.
+  {
+    const Q = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+    Q.start('s'); agentDispute(Q, Q.close('R', 's', { countersign: false }), 'outcome_wrong');
+    const rq = all(Q.entries), rcq = rc.jobs(rc.replay(Q.entries).S).find((j) => j.key === Q.R.s);
+    assert.deepEqual([rcq.ratings, rq.py.jobs_rated[Q.R.s]], [null, false], 'counted, unrated');
+  }
+  // Formula v1 control: the same open dispute before any countersign leaves the receipt open in all three (v1 rule).
+  {
+    const V = builder(core, { formula: 'v1', probation: 0, rate: 0, post: 0 });
+    V.start('s'); agentDispute(V, V.close('R', 's', { countersign: false }), 'outcome_wrong');
+    const rv = all(V.entries), jv = V.L.jobs().find((j) => j.key === V.R.s), rcv = rc.jobs(rc.replay(V.entries).S).find((j) => j.key === V.R.s);
+    assert.deepEqual([rv.js, rv.rc, rv.py.l2, rv.py.l3], [[], [], [], []], 'v1 chain valid');
+    assert.deepEqual([[jv.state, jv.contested], [rcv.state, rcv.contested], [rv.py.jobs[V.R.s], rv.py.jobs_contested[V.R.s]]],
+      [['open', false], ['open', false], ['open', false]], 'formula v1: open dispute before countersign stays open');
+    // And under v1 a dispute resolved remove before any countersign leaves it awaiting countersign (v1 rule), in all three.
+    const W = builder(core, { formula: 'v1', probation: 0, rate: 0, post: 0 });
+    W.start('s'); const WR = W.close('R', 's', { countersign: false }); W.dispute(WR, 1, 'remove', 'outcome_wrong');
+    const rw = all(W.entries), jw = W.L.jobs().find((j) => j.key === W.R.s), rcw = rc.jobs(rc.replay(W.entries).S).find((j) => j.key === W.R.s);
+    assert.deepEqual([rw.js, rw.rc, rw.py.l2, rw.py.l3], [[], [], [], []], 'v1 remove chain valid');
+    assert.deepEqual([jw.state, rcw.state, rw.py.jobs[W.R.s]], ['open', 'open', 'open'], 'formula v1: removed before countersign');
+  }
+  // Reviewer eligibility counts the row 92 job too: an agent with one countersigned job and one disputed before
+  // countersign has two jobs in the category and can sit on a panel; JS, recompute and Python layer 3 agree.
+  {
+    const P = builder(core, { formula: 'v2', probation: 0, rate: 0, post: 0 });
+    P.start('s1'); P.close('R1', 's1');
+    P.start('s2'); agentDispute(P, P.close('R2', 's2', { countersign: false }), 'outcome_wrong');
+    assert.equal(P.L.jobsInCategory(P.A.w.id, 'booking'), 2);
+    let drawn = 0;
+    for (const k of P.V) {
+      const rh = P.entries.find((e) => e.kind === 'receipt' && e.body.source_id === 'ctl' && e.body.agent === k.w.id).entry_hash;
+      const b = { v: 1, target: rh, by: k.w.id, claim: 'outcome_wrong', proposed_outcome: 'blocked', evidence_ref: 'sample-ev-p', at: P.tick(60) };
+      const d = P.write('dispute_opened', b, [P.sig(k.w, 'agent', 'dispute_opened', b)]).entry_hash;
+      if (P.L.disputes.get(d).panel?.includes(P.A.w.id)) drawn++;
+    }
+    assert.ok(drawn >= 1, 'the agent is drawn at least once');
+    const rp = all(P.entries);
+    assert.deepEqual([rp.js, rp.rc, rp.py.l2, rp.py.l3], [[], [], [], []], 'panels re-derive the same in all three');
+  }
+});
+
+test('8c a Ledger Test receipt\'s job is not counted, never terminal or open, in all three (sample ledger, formula v1)', { skip: pySkip }, () => {
+  // Owner decision 2026-12-08 (drift row 94), spec 04 §1.1 item 2.
+  const es = H.parseNdjson(readFileSync(fileURLToPath(new URL('../vectors/sample-ledger.ndjson', import.meta.url)), 'utf8'));
+  const L = H.replay(core, es).L, r = all(es);
+  const tests = es.filter((e) => e.kind === 'receipt' && e.body.source === 'ledger_test').map((e) => e.entry_hash);
+  assert.ok(tests.length >= 24, `ledger_test receipts: ${tests.length}`);
+  const js = new Map(L.jobs().map((j) => [j.key, j.state])), rcj = new Map(rc.jobs(rc.replay(es).S).map((j) => [j.key, j.state]));
+  for (const h of tests) assert.deepEqual([js.get(h), rcj.get(h), r.py.jobs[h]], ['not_counted', 'not_counted', 'not_counted'], h.slice(0, 12));
+  // Every other row agrees too.
+  const diff = [...js].filter(([k, st]) => rcj.get(k) !== st || r.py.jobs[k] !== st);
+  assert.deepEqual(diff, []);
 });

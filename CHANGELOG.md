@@ -7,6 +7,27 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: checkers follow 04 §1.1 on two job states; the operator path after formula v2 (draft, owner decisions)
+
+- Recompute tool and Python scorer, spec 04 §1.1 item 3: under formula v2 a receipt with an open
+  dispute and no countersign yet is no longer awaiting countersign: its job is terminal and
+  contested, counted as the source reported it, unrated. Both reported it open; the JS core already
+  followed the spec. The Python layer-3 follow-up check counts it too (reviewer eligibility and
+  weights). A latest dispute resolved `remove` before any countersign makes the job not counted
+  (recompute and Python said open). Scenario 8b now includes these cases, with controls: the same
+  receipt with no dispute, or a dispute resolved `uphold`, is open; under formula version 1 both stay
+  open, in all three.
+- Python scorer, spec 04 §1.1 item 2: a job whose receipt is a Ledger Test run (`ledger_test`) is
+  not counted, never terminal or open. The scorer labelled a countersigned one terminal (24 rows on
+  `vectors/sample-ledger.ndjson`); no count or rate changed, because every figure already left
+  test runs out. New scenario 8c compares every row of the sample ledger in all three.
+- Spec 12 §4 item 4 and 07 §5 item 4: once formula version 2 is in force, the operator path refuses
+  a new version 1 `source_registered` body (400), when the request is sent and when the operator
+  approves it. Sources registered with version 1 before then are unchanged; under formula version 1
+  nothing changes.
+- Spec 07 §5 item 4: a source request's status can be `refused`, computed when it is read, for a
+  request whose `commitments` is no longer current.
+
 ### 2026-12-07: a lapse inside a flagged period; contested only on counted jobs (draft, owner decisions)
 
 - Spec 12 §4 item 5.4 states what was already built: a job whose start was recorded before the

@@ -687,11 +687,12 @@ class FollowUpState:
     def counted(self, r):
         if self.flagged(r):
             return False
-        if r["cs"] is None and r["lapsed"] is None:
-            return False
         d = self.latest_dispute(r)
         # Contested work stays counted under formula v2 (spec/04 §1.1): only a resolved remove excuses it.
         v2 = (self.F or {}).get("v") == 2
+        # Under v2 an open dispute ends "awaiting countersign": the receipt counts with no countersign yet (04 §1.1 item 3).
+        if r["cs"] is None and r["lapsed"] is None and not (v2 and d is not None and d["status"] != "resolved"):
+            return False
         if d is not None and d["status"] != "resolved" and not v2:
             return False
         if d is not None and d["result"] == "remove":
