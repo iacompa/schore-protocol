@@ -7,6 +7,15 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: the Public Suffix List copy holds rules only; Schore's two additions named (draft, owner decisions, drift rows 111 to 113)
+
+- Spec 12 §2.5 item 2 rule (d): the reference ledger's copy of the Public Suffix List keeps only
+  the rules and the BEGIN and END markers of its two sections, with a short licence and source header; the upstream
+  comments, which name contributors, are left out. The SHA-256 of that rules text is checked when the
+  ledger starts, and the ledger refuses to start without it.
+- Spec 12 names Schore's own additions to the list: `wordpress.com` and `substack.com`, treated as
+  private suffixes because their customers each hold their own names there.
+
 ### 2026-12-08: tool ids follow the registered name, by the Public Suffix List; joins limited to catalog ids (draft, owner decisions, drift rows 106, 107 and 109)
 
 - Spec 12 §2.5 item 2 rule (d) (write path): a self-serve tool id that is not a catalog id or a

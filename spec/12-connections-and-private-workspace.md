@@ -145,9 +145,12 @@ and then submits receipts through the normal write API. No operator action is in
    List (https://publicsuffix.org), both its ICANN and its PRIVATE sections, so a customer of a
    shared-hosting service (`yourtool.github.io`) has its own label as its registered name and
    never the host's. The reference ledger pins one copy of the list by upstream commit and
-   SHA-256, reads it at startup and never fetches it at run time; it treats two more hosting
-   services the list does not carry as private suffixes. For `booking.yourtool.example`
-   (SAMPLE): `yourtool`, `yourtool-calendar`, never `booking`. Each failure is a 409.
+   SHA-256, keeps only its rules and section markers (comments removed), checks the SHA-256 of that
+   rules text when it starts, refuses to start without it, and never fetches it at run time.
+   Schore adds two hosting services the list does not carry, and treats them as private
+   suffixes too: `wordpress.com` and `substack.com` (owner decision 2026-12-08). For
+   `booking.yourtool.example` (SAMPLE): `yourtool`, `yourtool-calendar`, never `booking`. Each
+   failure is a 409.
 3. Lifetimes: `connect_id` 48 hours, `proof` 1 hour. An expired token is refused with 410;
    the source starts again.
 4. Rate limits in the reference ledger: a client address that has made more than 10
