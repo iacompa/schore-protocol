@@ -167,14 +167,17 @@ principles (§1).
    sent and when the operator approves it; the source verifies again and signs the current text,
    as at self-serve commit (12 §2.4 item 2). A version 1 body carries no commitments; once
    formula version 2 is in force, a version 1 body is refused with 400, when the request is sent
-   and when the operator approves it (12 §4 item 4). A version 2 body whose `qualification` terms
-   are easier than the self-serve terms (12 §4 item 1) is refused with 400, when the request is sent
-   and when the operator approves it, under either formula. The request's status
+   and when the operator approves it (12 §4 item 4). A version 2 body whose `qualification.path` is
+   not `"operator"`, or whose terms are easier than the self-serve terms (12 §4 item 1), is refused
+   with 400, when the request is sent and when the operator approves it, under either formula. The request's status
    (`GET /v1/source-requests/{id}`) is `pending operator review`, `approved`, or `refused` with a
-   `reason`; `refused` is computed when the status is read, in two cases where the request can
+   `reason`; `refused` is computed when the status is read, in three cases where the request can
    never be approved: one whose version 2 `commitments` is no longer current (the source sends a new request
-   signed over the current text), or, once formula version 2 is in force, a version 1 request (the
-   source sends a version 2 request) (owner decisions 2026-12-08).
+   signed over the current text); once formula version 2 is in force, a version 1 request (the
+   source sends a version 2 request); and a version 2 request whose terms are easier than the
+   self-serve terms (the source sends a new request with at least those terms) (owner decisions
+   2026-12-08). A stored request whose `qualification.path` is `"self_serve"` is refused when the
+   operator approves it, but its status still reads `pending operator review`.
 5. The reference ledger limits writes to 60 per minute per address. The protocol fixes
    no rate.
 

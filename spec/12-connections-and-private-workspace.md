@@ -228,9 +228,12 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    terms are their floor: the reference ledger refuses a version 2 body with a lower
    `probation_days`, `audit_rate_ppm` or `post_probation_audit_rate_ppm` (400), when the request
    is sent and when the operator approves it, under either formula; stricter terms are accepted
-   (owner decision 2026-12-08). A version 1 body carries no terms (item 4). Like item 4, this is
-   a rule of the ledger's write paths, not of the chain: a replayer does not check it, and a
-   source registered before the rule keeps the terms it was registered with.
+   (owner decision 2026-12-08). A version 1 body carries no terms (item 4). Only self-serve
+   connect, which proves control of the domain (§2.3), registers `qualification.path`
+   `"self_serve"`: both operator paths refuse any path other than `"operator"` (400), under
+   either formula. Like item 4, these are rules of the ledger's write paths, not of the chain: a
+   replayer does not check them, and a source registered before them keeps the registration it
+   has.
 2. **New source.** Until `approved_at` + `probation_days` days, every read of the source
    and of its receipts carries the "new source" label (02 §5.1 item 4). Reads are
    day-granular (`as_of` is the start of a UTC day), so the label may outlast the exact end

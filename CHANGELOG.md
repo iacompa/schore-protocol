@@ -7,6 +7,19 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: the operator path refuses path "self_serve"; easier stored terms show refused (draft, owner decisions)
+
+- Spec 12 §4 item 1 and 07 §5 item 4: only self-serve connect, which proves control of the domain,
+  registers `qualification.path` `"self_serve"`. Both operator paths refuse any other path than
+  `"operator"` (400), under either formula. Before this, a version 2 body on the operator path
+  could claim `"self_serve"` with a domain nobody had proved.
+- Spec 07 §5 item 4: a stored version 2 request whose terms are easier than the self-serve terms
+  shows `refused`, computed when it is read; it showed `pending operator review` although approval
+  refuses it. A stored request with path `"self_serve"` is refused at approval but its status still
+  reads `pending operator review` (spec 07 §5 item 4 says so).
+- `schemas/source-request.schema.json`: its description names the operator-path rules the schema
+  cannot express (path `"operator"`, the floor on terms, version 1 after formula version 2).
+
 ### 2026-12-08: operator-path terms, old-format requests, a formula v1 sentence (draft, owner decisions, drift rows 97, 98 and 99)
 
 - Spec 12 §4 item 1 and 07 §5 item 4: the self-serve terms (`probation_days` 90, `audit_rate_ppm`

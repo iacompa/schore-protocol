@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/source-request.schema.json",
   "title": "Source request",
-  "description": "POST /v1/source-requests: a source_registered body pre-signed by the source key (as kind source_registered). Pending until the operator countersigns.",
+  "description": "POST /v1/source-requests: a source_registered body pre-signed by the source key (as kind source_registered). Pending until the operator countersigns. Not expressible here: on this path a version 2 body must have qualification.path \"operator\" and terms no easier than the self-serve terms (spec 12 §4 item 1); version 1 bodies are refused once formula version 2 is in force (spec 12 §4 item 4).",
   "type": "object",
   "additionalProperties": false,
   "required": [
