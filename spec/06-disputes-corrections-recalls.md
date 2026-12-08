@@ -65,6 +65,16 @@ view of a receipt or a lapse MUST show its disputes and their results.
    rule (04 §11 item 4): a lapse dispute counts against the agent only when the agent
    opened it and the result is `uphold`; a lapse the source excuses never counts against
    the agent.
+10. **Spot audits (draft).** A failed spot audit (12 §4 item 5) is a dispute target too: its
+    `spot_audit_result`, or its `spot_audit_request` when it failed with no answer. Only the
+    audited source may dispute it (signing as `source`) or appeal, with claim
+    `audit_result_wrong` and `proposed_outcome` `null`. The target's agent and job type are those
+    of the audited receipt; reviewer eligibility and weight use that job type, and neither the
+    source nor the receipt's agent may review. Panels, decisions, resolution and appeals (§3 to
+    §5) apply unchanged, except that a `correct` decision is refused: an audit has no outcome to
+    correct. `uphold` keeps the failure; `remove` voids it, so the flag it started never existed
+    (12 §4 item 5). A spot-audit dispute is on the audit, not on the receipt: it never changes
+    the receipt's own dispute history, and never counts against the agent (04 §11 item 4).
 
 ## 3. Panels
 

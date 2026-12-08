@@ -7,8 +7,8 @@
 // are signed: completion = completed ÷ started, and a lapsed (abandoned) job is an outcome.
 import { keyIdFromPub } from './crypto.ts';
 import { avgInt, avgTenths, basisWeighted, completionRangePct, credibilityPpm, fmtTenths, isV2, isV3, pct, scoreTenths, tierWeightTenths, type Formula, type FormulaV2, type Scorable } from './formula.ts';
-import { JOB_TYPES, type JobOutcome, type JobType } from './schema.ts';
-import { claimDeadline, startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
+import { JOB_TYPES, SPOT_AUDIT, type JobOutcome, type JobType } from './schema.ts';
+import { auditDeadline, claimDeadline, startOf, verifiedHirers, verifiedParties, type Chain, type Dispute, type Identity, type Job, type Ledger, type Receipt } from './state.ts';
 
 export const asOfDay = (d = new Date()) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
 
@@ -241,6 +241,29 @@ export function sourceStatus(L: Ledger, sourceId: string, asOf: string): { new_s
   if (!s?.qualification) return { new_source: false, probation_until: null };
   const until = new Date(Date.parse(s.approvedAt) + s.qualification.probation_days * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
   return { new_source: asOf < until, probation_until: until };
+}
+
+/**
+ * A qualified source's spot audits and flagged periods as of `asOf` (spec 12 §4 item 5). Every audit is
+ * listed with its state; no evidence content exists on the ledger. A period still open at `asOf` flags the
+ * source: receipts it records meanwhile never count, even after a passed re-audit clears the flag.
+ */
+export function spotAudits(L: Ledger, sourceId: string, asOf: string) {
+  const audits = L.auditOrder.map((h) => L.audits.get(h)!).filter((a) => a.source_id === sourceId && a.recorded_at <= asOf).map((a) => {
+    const deadline = auditDeadline(a);
+    const res = a.result && a.result.recorded_at <= asOf ? a.result : null;
+    const failed = res ? res.result === 'failed' : asOf >= deadline;
+    const last = a.disputes.length ? L.disputes.get(a.disputes[a.disputes.length - 1])! : null;
+    const removed = last?.status === 'resolved' && last.result?.result === 'remove';
+    const state = !failed ? (res ? 'passed' : 'awaiting_answer') : removed ? 'failure_removed' : res ? 'failed' : 'failed_no_answer';
+    return { request: a.hash, receipt: a.receipt, requested_at: a.recorded_at, answer_days: a.answer_days, deadline, result: res ? res.hash : null, state, dispute: last ? { entry: last.hash, status: last.status, result: last.result?.result ?? null } : null };
+  });
+  const periods = L.flagPeriods(sourceId).filter((p) => p.from <= asOf).map((p) => ({ from: p.from, to: p.to !== null && p.to <= asOf ? p.to : null, failed_audits: p.failed, cleared_by: p.to !== null && p.to <= asOf ? p.cleared_by : null }));
+  const flagged = periods.some((p) => p.to === null);
+  return {
+    flagged, audits, flagged_periods: periods,
+    rule: `a source that fails a spot audit (or gives no answer within the request's answer_days, ${SPOT_AUDIT.answer_days} as a starting value) is flagged until a re-audit requested after the failure passes; receipts recorded while flagged never count, even after the flag clears`,
+  };
 }
 
 // ---------------- two-sided records: the client record of a hirer (spec 05 §9.2) ----------------
@@ -1038,6 +1061,8 @@ export function sourceRecord(L: Ledger, id: string, asOf: string, base: string) 
     disputes: { receipts_disputed: disputed.length, resolved: results.length, outcome_changed: changed, upheld: results.length - changed, open: disputed.length - results.length },
     // source_registered v2: how it qualified and the "new source" label while in probation.
     qualification: s.qualification ?? null, source_status: sourceStatus(L, s.id, asOf),
+    // A source with qualification terms: its spot audits and flagged periods (spec 12 §4 item 5).
+    ...(s.qualification ? { spot_audits: spotAudits(L, s.id, asOf) } : {}),
     explain: 'Agreement: share of countersigned receipts the named agent agreed with. Outcome changed: resolved disputes that corrected or removed this source\'s receipt. Production receipts only.',
     url: `${base}/sources/${s.id}`,
     as_of: asOf,

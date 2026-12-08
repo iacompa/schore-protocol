@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/spot_audit_request.schema.json",
+  "title": "Entry body: spot_audit_request",
+  "description": "Operator follow-up (DRAFT, spec 12 §4 item 5): the operator asks the source for session evidence on a receipt the public spot-audit draw selected. The entry carries no evidence content. Standing rules not expressible here: receipt names a receipt of source_id, the source has qualification terms (source_registered version 2), the draw selects the receipt at the rate for its recorded_at, the receipt has no earlier request, answer_days equals the current answer window (14 days, a starting value), and at is within 10 minutes of recorded_at. No result by recorded_at + answer_days days is a failed audit. Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "receipt",
+    "source_id",
+    "answer_days",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "receipt": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "source_id": {
+      "$ref": "../defs.schema.json#/$defs/slug"
+    },
+    "answer_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -209,9 +209,41 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    `probation_days` days, else `post_probation_audit_rate_ppm`. Anyone can recompute the
    draw; the source cannot choose the entry hash after the fact.
 4. A version 1 source has no qualification terms: no label and no draw apply.
-5. **Follow-up.** Who asks a source for evidence on a selected receipt, the answer window
-   and the consequence of no answer are not defined (Appendix A). The source has committed
-   to provide session evidence when asked (§3, commitment 4).
+5. **Follow-up (draft; owner decision 2026-12-07).**
+   1. **Request.** The operator asks the source for session evidence on a selected receipt with a
+      `spot_audit_request` entry `{v: 1, receipt, source_id, answer_days, at}` (02 §3, §5). The
+      receipt must be one the draw in item 3 selects; a receipt is requested at most once.
+      `answer_days` is **14, a starting value**: it is carried in each request, so a later change
+      never moves an earlier deadline. The request's **deadline** is its recorded time plus
+      `answer_days` days.
+   2. **Result.** The operator records its finding with a `spot_audit_result` entry
+      `{v: 1, request, result, at}`, `result` `passed` or `failed`, before the deadline. Neither
+      entry carries evidence content: the evidence stays with the source and the operator.
+   3. **No answer.** A request with no result at its deadline is a **failed audit**, failed at
+      the deadline. No entry is needed, so anyone can check it from the export; a result recorded
+      at or after the deadline is refused.
+   4. **Flagged.** A failed audit flags the source from its failure time: the failed result's
+      recorded time, or the deadline. A **receipt recorded while its source is flagged never
+      counts**: it is not counted in scores, rating labels, `counted()`, the job rows, reviewer
+      eligibility or any other figure (04 §1), under every formula version, and its standing reads
+      `source_flagged`. It stays on the ledger. Receipts recorded before the failure stay as they
+      are, including the audited receipt.
+   5. **Re-audit.** The flag clears at the recorded time of a `passed` result whose request was
+      recorded at or after the latest failure so far. Failures and passes are taken in time order
+      (a failure first on a tie). Receipts recorded during the flagged period **never count, even
+      after the flag clears**: a passed re-audit cannot launder the period.
+   6. **Disputes.** A failed audit is disputable like any entry (06): by the audited source only,
+      with claim `audit_result_wrong` and no proposed outcome, through its `spot_audit_result`, or
+      through its `spot_audit_request` when it failed with no answer. The panel's job type is the
+      audited receipt's; its parties are the source and the receipt's agent. A resolved `remove`
+      voids the failure: the flag it started never existed, and receipts it kept out count again.
+      `uphold` keeps it; `correct` does not apply.
+   7. The source's public record lists its audits and flagged periods (`spot_audits`). The SAMPLE
+      chain `vectors/spot-audit.json` exercises every rule above; the reference core, the recompute
+      tool and the Python reference agree on it.
+   8. Not decided here: whether every selected receipt must be requested (the operator chooses
+      which selected receipts to request; it cannot request any other), and any return to
+      probation after a failure.
 
 ## 5. The private workspace: boundary (draft)
 

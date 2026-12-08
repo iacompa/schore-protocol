@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schore.ai/schemas/v1/body/dispute_opened.schema.json",
   "title": "Entry body: dispute_opened",
-  "description": "A party to a receipt or to a job_lapsed entry (the agent, or the source) disputes it with an evidence reference (spec 06 §2). Standing rule not expressible here: lapse_not_agent_fault is valid only when target is a job_lapsed entry, and the other claims only when it is a receipt. Unknown fields are refused.",
+  "description": "A party to a receipt or to a job_lapsed entry (the agent, or the source) disputes it with an evidence reference (spec 06 §2). Standing rule not expressible here: lapse_not_agent_fault is valid only when target is a job_lapsed entry; audit_result_wrong only when target is a failed spot audit (its spot_audit_result, or its spot_audit_request when no result was recorded), by the audited source, with proposed_outcome null (spec 12 §4 item 5); the other claims only when it is a receipt. Unknown fields are refused.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,7 +29,8 @@
         "outcome_wrong",
         "not_my_job",
         "measurement_wrong",
-        "lapse_not_agent_fault"
+        "lapse_not_agent_fault",
+        "audit_result_wrong"
       ]
     },
     "proposed_outcome": {

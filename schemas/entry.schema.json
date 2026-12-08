@@ -56,7 +56,9 @@
         "dispute_expired",
         "engagement",
         "engagement_state",
-        "period_summary"
+        "period_summary",
+        "spot_audit_request",
+        "spot_audit_result"
       ]
     },
     "recorded_at": {
@@ -741,6 +743,44 @@
         "properties": {
           "body": {
             "$ref": "body/period_summary.schema.json"
+          },
+          "signatures": {
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "spot_audit_request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/spot_audit_request.schema.json"
+          },
+          "signatures": {
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "spot_audit_result"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "body/spot_audit_result.schema.json"
           },
           "signatures": {
             "maxItems": 2

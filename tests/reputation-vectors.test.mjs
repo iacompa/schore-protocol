@@ -46,10 +46,11 @@ test('v2 vectors replay to the expected file byte for byte (all sections)', { sk
   console.log(`[evidence] v2 expected file rebuilt exactly: ${RAW.length} characters, ${Object.keys(want).length} sections`);
 });
 
-test('every entry kind of the core appears in the v1, v2 or v3 SAMPLE vectors', { skip }, () => {
+test('every entry kind of the core appears in the v1, v2 or v3 SAMPLE vectors, or the spot-audit SAMPLE vector', { skip }, () => {
   const v1 = H.parseNdjson(read('vectors/sample-ledger.ndjson'));
   const v3 = H.parseNdjson(read('vectors/sample-ledger-v3.ndjson'));
-  const kinds = new Set([...v1, ...entries, ...v3].map((e) => e.kind));
+  const sa = JSON.parse(read('vectors/spot-audit.json')).entries; // spot_audit_request, spot_audit_result (spec 12 §4 item 5)
+  const kinds = new Set([...v1, ...entries, ...v3, ...sa].map((e) => e.kind));
   assert.deepEqual([...core.schema.KINDS].filter((k) => !kinds.has(k)), []);
   for (const k of ['job_started', 'job_lapsed', 'acceptance_policy']) assert.ok(entries.some((e) => e.kind === k), k);
   assert.ok(entries.some((e) => e.kind === 'receipt' && e.body.v === 2) && entries.some((e) => e.kind === 'receipt' && e.body.v === 1));

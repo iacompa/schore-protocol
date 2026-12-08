@@ -1,0 +1,139 @@
+"""Spot-audit follow-up (DRAFT, owner decision 2026-12-07; spec/12 §4 item 5), checked by the Python reference
+against vectors/spot-audit.json (a SAMPLE chain and the figures the JS core computed).
+
+Usage:  python3 reference/python/test_spot_audit.py
+
+  L  the chain verifies; layer 2 (roles and the spot-audit rules) and layer 3 (follow-ups) report nothing.
+  B  receipts recorded while the source was flagged are not counted; every receipt's status agrees with JS;
+     the tool card (verified_jobs, score, label) agrees; the job rows agree under formula v1 and read under v2.
+  C  receipts of the first flagged period stay not counted after the passed re-audit.
+  D  no answer by the deadline (14 days, a starting value) is a failed audit.
+  N  negative controls: without the flag rule 18 receipts count, not 13; a result recorded after its
+     deadline, a request for a receipt the draw did not select and an agent's dispute of an audit are
+     each reported by layer 2.
+"""
+
+import copy
+import json
+import os
+import sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import schore as S  # noqa: E402
+import scores as C  # noqa: E402
+import verify_export as V  # noqa: E402
+
+RESULTS = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, bool(ok)))
+    print("  %-90s %s%s" % (name, "ok" if ok else "FAILED", "" if ok or not detail else "  (%s)" % (detail,)))
+
+
+with open(os.path.join(HERE, "..", "..", "vectors", "spot-audit.json"), encoding="utf-8") as fh:
+    X = json.load(fh)
+E, entries = X["expected"], X["entries"]
+
+
+def layer2_failures(es):
+    b, _ = V.layer2(es)
+    return {rule for rule, v in b.rules.items() if v[2] and not v[0].startswith("no rule")}
+
+
+_, problems = S.verify_chain(entries)
+check("L chain verifies", not problems, problems[:3])
+check("L layer 2 reports nothing", not layer2_failures(entries), layer2_failures(entries))
+check("L layer 3 reports nothing", not V.layer3(entries)[1], V.layer3(entries)[1][:3])
+
+L = C.Ledger(entries)
+for k, r in E["receipts"].items():
+    st = L.status[r["entry"]]
+    check("B %s counted=%s (python: %s)" % (k, r["counted"], st), (st == "counted") == r["counted"])
+jobs, _ = L.tool_card(E["tool"], C.ts_ms(X["as_of"]))
+want = E["tool_card"][0]
+for f in ("verified_jobs", "score", "label", "completion_pct", "avg_seconds"):
+    check("B tool card booking.%s = %s" % (f, json.dumps(want[f])), jobs["booking"].get(f) == want[f], jobs["booking"].get(f))
+R = C.Reputation(L)
+rows = {j["receipt"]: j["state"] for j in R.jobs()}
+check("B job rows (formula v1) agree with JS", all(rows[r["entry"]] == E["jobs"][k] for k, r in E["receipts"].items()))
+L2 = C.Ledger(entries)
+L2.F = dict(L2.F, v=2)
+R2 = C.Reputation(L2)
+rows2 = {j["receipt"]: j["state"] for j in R2.jobs()}
+check("B job rows read under formula v2 agree", all(rows2[r["entry"]] == ("terminal" if r["counted"] else "not_counted")
+                                                     for r in E["receipts"].values()))
+
+check("C R7..R10 not counted after the passed re-audit",
+      all(L.status[E["receipts"]["R%d" % i]["entry"]] == "source flagged" for i in range(7, 11)))
+check("C R11..R14 counted (recorded after the flag cleared)",
+      all(L.status[E["receipts"]["R%d" % i]["entry"]] == "counted" for i in range(11, 15)))
+periods = L.flags[E["source"]]
+check("C/D flagged periods agree with JS",
+      periods == [(p["from"], p["to"]) for p in E["spot_audits"]["flagged_periods"]], periods)
+# A pass clears the flag only for a re-audit requested at or after the failure (synthetic SAMPLE audits).
+fail = {"hash": "f", "seq": 1, "recorded_at": "2026-01-01T00:00:00Z", "deadline": "2026-01-15T00:00:00Z",
+        "result": {"hash": "fr", "seq": 2, "recorded_at": "2026-01-02T00:00:00Z", "result": "failed"}}
+early_pass = {"hash": "p", "seq": 3, "recorded_at": "2026-01-01T12:00:00Z", "deadline": "2026-01-15T12:00:00Z",
+              "result": {"hash": "pr", "seq": 4, "recorded_at": "2026-01-03T00:00:00Z", "result": "passed"}}
+re_audit = dict(early_pass, recorded_at="2026-01-02T12:00:00Z")
+check("C a pass of a request made before the failure does not clear the flag",
+      C.flag_periods([fail, early_pass], {}, {}) == [("2026-01-02T00:00:00Z", None)])
+check("C a pass of a request made at or after the failure clears it",
+      C.flag_periods([fail, re_audit], {}, {}) == [("2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z")])
+a5 = [a for a in E["spot_audits"]["audits"] if a["request"] == E["audits"]["a5"]][0]
+check("D silent audit fails at requested_at + 14 days",
+      a5["deadline"] == C.iso(C.ts_ms(a5["requested_at"]) + 14 * C.DAY_MS) and periods[-1] == (a5["deadline"], None))
+check("D R17 (before the deadline) counted, R18 (after) not",
+      L.status[E["receipts"]["R17"]["entry"]] == "counted" and L.status[E["receipts"]["R18"]["entry"]] == "source flagged")
+
+# Negative controls.
+off = C.Ledger(entries)
+off.flags = {}
+off.counted, off.not_counted, off.status = [], C.collections.Counter(), {}
+for e in entries:
+    if e["kind"] == "receipt":
+        off._consider(e)
+n_off = len([r for r in off.counted if r["tool"] == E["tool"]])
+check("N without the flag rule %d receipts count, not 13" % n_off, n_off == 18)
+
+
+def mutated(fn):
+    es = copy.deepcopy(entries)
+    fn(es)
+    return layer2_failures(es)
+
+
+def late_result(es):
+    e = next(x for x in es if x["kind"] == "spot_audit_result")
+    e["recorded_at"] = e["body"]["at"] = "2027-01-01T00:00:00Z"
+
+
+check("N a result recorded after its deadline is reported",
+      "spot_audit_result: recorded before the answer deadline" in mutated(late_result))
+
+
+def control_request(es):
+    e = next(x for x in es if x["kind"] == "spot_audit_request")
+    c1 = E["receipts"]["C1"]["entry"]
+    e["body"]["receipt"] = c1
+    e["body"]["source_id"] = "sample-sa-control"
+
+
+check("N a request for a receipt of a source without terms is reported",
+      "spot_audit_request: the source has qualification terms (source_registered v2)" in mutated(control_request))
+
+
+def agent_dispute(es):
+    e = next(x for x in es if x["kind"] == "dispute_opened")
+    e["signatures"][0]["role"] = "agent"
+
+
+check("N a spot-audit dispute not signed by the source is reported",
+      "dispute_opened on a spot audit: signed by the audited source" in mutated(agent_dispute))
+
+failed = [n for n, ok in RESULTS if not ok]
+print("%d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)))
+sys.exit(1 if failed else 0)

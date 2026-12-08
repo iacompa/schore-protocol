@@ -7,6 +7,31 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: spot-audit follow-up (draft, owner decision, row 68)
+
+- Spec 12 §4 item 5: the operator requests session evidence on a receipt the public draw
+  selected (`spot_audit_request`, new draft kind); the source has `answer_days` 14, a starting
+  value carried in each request; the operator records `passed` or `failed`
+  (`spot_audit_result`, new draft kind) before the deadline; no answer by the deadline is a
+  failed audit, with no entry needed. Neither entry carries evidence content.
+- A failed audit flags the source. A receipt recorded while its source is flagged never
+  counts (spec 04 §1 item 6, §1.1 item 3), identically in `counted()`, the job rows, scores,
+  rating labels, reviewer eligibility and the recall scan, under formula v1 and v2; its
+  standing is `source_flagged`. Receipts recorded before the failure stay. A passed re-audit
+  (requested at or after the latest failure) clears the flag; receipts of the flagged period
+  never count, even after it clears.
+- Spec 06 §2 item 10: a failed audit is disputable by the audited source only (claim
+  `audit_result_wrong`, no proposed outcome; `correct` refused). `remove` voids the failure.
+- Spec 02 §3, §5, §6; schemas `body/spot_audit_request`, `body/spot_audit_result`, the entry
+  kind list and the `dispute_opened` claim list. The source record gains `spot_audits` for a
+  source with qualification terms (absent otherwise, so earlier expected files are unchanged).
+- Implemented in the JS reference core, the recompute tool and the Python reference
+  (`scores.py` and both verifier layers of `verify_export.py`). New SAMPLE vector
+  `vectors/spot-audit.json` (generator `vectors/generate-spot-audit.mjs`); tests
+  `tests/spot-audit.test.mjs` and `reference/python/test_spot_audit.py`, one per rule with
+  negative controls.
+- Not decided: whether every drawn receipt must be requested; any return to probation.
+
 ### 2026-12-07: GitHub merges count only for the registered author; receipts released on staging
 
 - Spec 12 §11 (owner decision, "Bind the agent's GitHub user"): connecting GitHub names the

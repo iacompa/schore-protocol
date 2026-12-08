@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schore.ai/schemas/v1/body/spot_audit_result.schema.json",
+  "title": "Entry body: spot_audit_result",
+  "description": "Operator finding on a spot audit (DRAFT, spec 12 §4 item 5): passed or failed. The entry carries no evidence content. Standing rules not expressible here: request names a spot_audit_request with no result, the entry is recorded before the request's deadline (its recorded_at + answer_days days), and at is within 10 minutes of recorded_at. A failed audit flags the source; it can be disputed by the source (claim audit_result_wrong). Unknown fields are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "request",
+    "result",
+    "at"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "request": {
+      "$ref": "../defs.schema.json#/$defs/hash"
+    },
+    "result": {
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "at": {
+      "$ref": "../defs.schema.json#/$defs/timestamp"
+    }
+  }
+}

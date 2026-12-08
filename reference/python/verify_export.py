@@ -26,6 +26,9 @@ Two layers:
     follow-ups right after it, no lapse, panel draw or resolution may still be due
     at that entry's recorded_at. Recall notices are left out of that second
     check: when the scan runs is the operator's choice.
+  Spot-audit follow-up (DRAFT, spec/12 §4 item 5): spot_audit_request and
+    spot_audit_result (operator-signed; the public draw, one request per receipt,
+    the answer window) and disputes on a failed audit (by the audited source).
   Reputation layer (spec/02 §9, spec/06 §2): job_started, receipt v2,
     job_lapsed (a follow-up, re-derived like countersign_lapsed), acceptance_policy
     and lapse disputes. Rules that also touch v1 kinds (handoff, dispute claims) are
@@ -113,6 +116,9 @@ def layer2(entries):
     policy_versions = {}  # (org, policy_id) -> latest version
     lapse_hashes = {}  # job_lapsed hash -> start hash
     formula_v = None  # body "v" of the current formula_version entry
+    audits = {}  # spot_audit_request hash -> {"recorded_at", "answer_days", "source_id", "receipt", "result"}
+    audit_results = {}  # spot_audit_result hash -> request hash
+    audited = set()  # receipt hashes with a request
 
     def deadline(rec):
         """spec/02 §3.3: recorded_at + (terms.countersign_days + extensions) days."""
@@ -129,6 +135,12 @@ def layer2(entries):
 
     def target_parties(h):
         """spec/06 §2: a dispute target's {agent, source_id, job_type}: a receipt or a job_lapsed."""
+        # spec/12 §4 item 5: a failed spot audit, by its result, or by its request when it has no result.
+        ah = audit_results.get(h) or (h if h in audits and audits[h]["result"] is None else None)
+        if ah is not None:
+            rb = by_hash[audits[ah]["receipt"]]["body"]
+            return {"agent": rb.get("agent"), "source_id": audits[ah]["source_id"], "job_type": rb.get("job_type"),
+                    "kind": "audit", "audit": audits[ah]}
         t = by_hash.get(h)
         if t is not None and t["kind"] == "receipt":
             return {"agent": t["body"].get("agent"), "source_id": t["body"].get("source_id"),
@@ -227,7 +239,9 @@ def layer2(entries):
             one_role(e, "operator", lambda key: key == operator_key, "source_registered: operator countersigns",
                      "STATED %s §6" % MANUAL)
             sources[body.get("source_id")] = {"key": body.get("source_key"),
-                                              "tools": {t.get("id") for t in body.get("tools") or []}}
+                                              "tools": {t.get("id") for t in body.get("tools") or []},
+                                              "approved_at": body.get("approved_at"),
+                                              "qualification": body.get("qualification") if body.get("v") == 2 else None}
             b.check("source_registered: every tool declares first_party (true or false)", "STATED %s §3.6" % MANUAL,
                     all(isinstance(t.get("first_party"), bool) for t in body.get("tools") or []), w)
         elif k == "identity_enrolled":
@@ -326,6 +340,54 @@ def layer2(entries):
                      "membership: member role = key of body.member", "STATED %s §6" % MANUAL)
             b.check("membership: org identity enrolled as type org", "STATED %s §5-§6" % MANUAL,
                     (identities.get(body.get("org")) or {}).get("type") == "org", w)
+        elif k in ("spot_audit_request", "spot_audit_result"):
+            one_role(e, "operator", lambda key: key == operator_key, "%s signed by genesis operator key" % k,
+                     "STATED spec/12 §4 item 5")
+            skew_ok = abs(C.ts_ms(e["recorded_at"]) - C.ts_ms(body.get("at", e["recorded_at"]))) <= 10 * 60 * 1000
+            b.check("%s: at within 10 minutes of recorded_at" % k, "STATED spec/12 §4 item 5", skew_ok, w)
+            if k == "spot_audit_request":
+                rec = by_hash.get(body.get("receipt"))
+                src = sources.get(body.get("source_id")) or {}
+                q = src.get("qualification")
+                ok_rec = rec is not None and rec["kind"] == "receipt" and rec["body"].get("source_id") == body.get("source_id")
+                b.check("spot_audit_request: names a receipt of body.source_id", "STATED spec/12 §4 item 5", ok_rec, w)
+                b.check("spot_audit_request: the source has qualification terms (source_registered v2)",
+                        "STATED spec/12 §4 item 4", q is not None, w)
+                drawn = False
+                if ok_rec and q is not None:
+                    ends = C.ts_ms(src["approved_at"]) + q["probation_days"] * C.DAY_MS
+                    rate = q["audit_rate_ppm"] if C.ts_ms(rec["recorded_at"]) < ends else q["post_probation_audit_rate_ppm"]
+                    drawn = C.audit_drawn(rec["entry_hash"], rate)
+                b.check("spot_audit_request: the public draw selected the receipt", "STATED spec/12 §4 item 3", drawn, w)
+                b.check("spot_audit_request: one request per receipt", "STATED spec/12 §4 item 5",
+                        body.get("receipt") not in audited, w)
+                b.check("spot_audit_request: answer_days is 14 (the starting value)", "STATED spec/12 §4 item 5",
+                        body.get("answer_days") == 14, w)
+                if ok_rec and q is not None and drawn and body.get("receipt") not in audited:
+                    audited.add(body["receipt"])
+                    audits[e["entry_hash"]] = {"recorded_at": e["recorded_at"], "answer_days": body.get("answer_days"),
+                                               "source_id": body["source_id"], "receipt": body["receipt"], "result": None}
+            else:
+                a = audits.get(body.get("request"))
+                b.check("spot_audit_result: names a request with no result", "STATED spec/12 §4 item 5",
+                        a is not None and a["result"] is None, w)
+                due = a is not None and e["recorded_at"] < C.iso(C.ts_ms(a["recorded_at"]) + a["answer_days"] * C.DAY_MS)
+                b.check("spot_audit_result: recorded before the answer deadline", "STATED spec/12 §4 item 5", due, w)
+                if a is not None and a["result"] is None and due:
+                    a["result"] = body.get("result")
+                    audit_results[e["entry_hash"]] = body["request"]
+        elif k == "dispute_opened" and (target_parties(body.get("target")) or {}).get("kind") == "audit":
+            parties = target_parties(body.get("target"))
+            a = parties["audit"]
+            src = sources.get(parties["source_id"]) or {}
+            sk = sig_keys(e, "source")
+            b.check("dispute_opened on a spot audit: signed by the audited source", "STATED spec/12 §4 item 5",
+                    len(sk) == 1 and sk[0] == src.get("key") and not sig_keys(e, "agent"), w)
+            b.check("dispute_opened on a spot audit: claim audit_result_wrong, no proposed outcome",
+                    "STATED spec/12 §4 item 5", body.get("claim") == "audit_result_wrong" and body.get("proposed_outcome") is None, w)
+            failed = a["result"] == "failed" if a["result"] is not None else \
+                e["recorded_at"] >= C.iso(C.ts_ms(a["recorded_at"]) + a["answer_days"] * C.DAY_MS)
+            b.check("dispute_opened on a spot audit: the audit failed", "STATED spec/12 §4 item 5", failed, w)
         elif k == "dispute_opened":
             parties = target_parties(body.get("target"))
             if parties is not None and parties["kind"] == "job_lapsed":
@@ -339,6 +401,8 @@ def layer2(entries):
                 if v2:
                     b.check("dispute_opened on a receipt: claim is not lapse_not_agent_fault", "STATED spec/06 §2",
                             body.get("claim") != "lapse_not_agent_fault", w)
+                if body.get("claim") == "audit_result_wrong":
+                    b.check("dispute_opened: audit_result_wrong only on a failed spot audit", "STATED spec/12 §4 item 5", False, w)
         elif k == "review_decision":
             one_role(e, "reviewer", lambda key: ident_key_ok(body.get("reviewer"), key),
                      "review_decision: reviewer role = key of body.reviewer", "STATED %s §5-§6" % MANUAL)
@@ -507,9 +571,16 @@ class FollowUpState:
         self.recall_keys = set()
         self.starts = collections.OrderedDict()  # start hash -> {"hash","body","recorded_at","receipt","lapse"}; chain order
         self.lapses = {}  # job_lapsed hash -> start hash
+        self.quals = {}  # source_id -> {"approved_at", "qualification"} (source_registered v2)
+        self.audits = collections.OrderedDict()  # request hash -> audit; chain order
+        self.audit_results = {}  # result hash -> request hash
 
     def target(self, h):
         """spec/06 §2: a dispute target's {agent, source_id, job_type}, for a receipt or a job_lapsed."""
+        ah = self.audit_results.get(h) or (h if h in self.audits and self.audits[h]["result"] is None else None)
+        if ah is not None:  # spec/12 §4 item 5: a failed spot audit
+            rb = self.receipts[self.audits[ah]["receipt"]]["body"]
+            return {"agent": rb["agent"], "source_id": self.audits[ah]["source_id"], "job_type": rb["job_type"]}
         r = self.receipts.get(h)
         if r is not None:
             return {"agent": r["body"]["agent"], "source_id": r["body"]["source_id"], "job_type": r["body"]["job_type"]}
@@ -522,7 +593,22 @@ class FollowUpState:
     def latest_dispute(self, r):
         return self.disputes.get(r["disputes"][-1]) if r["disputes"] else None
 
+    def flagged(self, r):
+        """spec/12 §4 item 5: recorded while the source was flagged by a failed spot audit: never counted."""
+        sid = r["body"]["source_id"]
+        if sid not in self.quals:
+            return False
+        state = {h: ({"result": d["result"]} if d["status"] == "resolved" else None) for h, d in self.disputes.items()}
+        by_target = collections.defaultdict(list)
+        for h, d in self.disputes.items():
+            by_target[d["target"]].append({"entry_hash": h})
+        periods = C.flag_periods([a for a in self.audits.values() if a["source_id"] == sid], state, by_target)
+        t = r["recorded_at"]
+        return any(f <= t and (to is None or t < to) for f, to in periods)
+
     def counted(self, r):
+        if self.flagged(r):
+            return False
         if r["cs"] is None and r["lapsed"] is None:
             return False
         d = self.latest_dispute(r)
@@ -579,6 +665,24 @@ class FollowUpState:
                 self.F = b  # a v:1 body after v >= 2 is refused, so it is never applied
         elif k == "source_registered":
             self.source_kid[b["source_id"]] = S.key_id(S.b64url_decode(b["source_key"], 32))
+            if b.get("v") == 2:
+                self.quals[b["source_id"]] = {"approved_at": b["approved_at"], "qualification": b["qualification"]}
+        elif k == "spot_audit_request":
+            r, q = self.receipts.get(b.get("receipt")), self.quals.get(b.get("source_id"))
+            if r is not None and q is not None and r["body"]["source_id"] == b.get("source_id") and \
+                    all(a["receipt"] != b.get("receipt") for a in self.audits.values()):
+                ends = C.ts_ms(q["approved_at"]) + q["qualification"]["probation_days"] * C.DAY_MS
+                rate = q["qualification"]["audit_rate_ppm"] if C.ts_ms(r["recorded_at"]) < ends \
+                    else q["qualification"]["post_probation_audit_rate_ppm"]
+                if C.audit_drawn(r["hash"], rate):
+                    self.audits[e["entry_hash"]] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
+                                                    "source_id": b["source_id"], "receipt": b["receipt"], "result": None,
+                                                    "deadline": C.iso(C.ts_ms(e["recorded_at"]) + b["answer_days"] * C.DAY_MS)}
+        elif k == "spot_audit_result":
+            a = self.audits.get(b.get("request"))
+            if a is not None and a["result"] is None and e["recorded_at"] < a["deadline"]:
+                a["result"] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"], "result": b.get("result")}
+                self.audit_results[e["entry_hash"]] = b["request"]
         elif k == "identity_enrolled":
             iid = S.key_id(S.b64url_decode(b["agent_key"], 32))
             self.ids[iid] = {"type": b.get("type"), "active": True, "exposed_at": None}

@@ -19,6 +19,7 @@ in README.md.
 """
 
 import bisect
+import hashlib
 from fractions import Fraction
 import collections
 import datetime
@@ -107,6 +108,49 @@ PROFILES = {"booking/v1": "booking", "crm_update/v1": "crm_update", "follow_up/v
 WINDOW_MIN_DAYS, WINDOW_MAX_DAYS = 1, 30
 MAX_EXTENSIONS, MAX_TOTAL_DAYS = 2, 60
 EXTENSION_SKEW_MS = 10 * 60 * 1000
+
+
+# spec/12 §4 item 5 (DRAFT): spot-audit follow-up.
+def audit_drawn(entry_hash, rate_ppm):
+    """spec/12 §4 item 3: the public draw."""
+    h = hashlib.sha256(("schore/spot-audit/v1:" + entry_hash).encode("utf-8")).hexdigest()
+    return int(h[:8], 16) % 1000000 < rate_ppm
+
+
+def flag_periods(audits, dispute_state, disputes):
+    """spec/12 §4 item 5: a source's flagged periods from its audits (chain order).
+
+    An audit fails at its failed result's recorded_at, or (no result) at its deadline, unless its
+    latest dispute resolved `remove`. A passed audit clears the flag at its result's recorded_at if
+    its request was recorded at or after the latest failure so far. Events in time order, a failure
+    first on a tie, then by seq. Returns [(from, to_or_None)].
+    """
+    ev = []
+    for a in audits:
+        target = a["result"]["hash"] if a["result"] else a["hash"]
+        ds = disputes.get(target, [])
+        removed = bool(ds) and (dispute_state.get(ds[-1]["entry_hash"]) or {}).get("result") == "remove"
+        if a["result"] is not None:
+            failed_at = a["result"]["recorded_at"] if a["result"]["result"] == "failed" else None
+        else:
+            failed_at = a["deadline"]
+        if failed_at is not None and not removed:
+            ev.append((failed_at, 0, a["result"]["seq"] if a["result"] else a["seq"], a["recorded_at"]))
+        elif failed_at is None and a["result"] is not None and a["result"]["result"] == "passed":
+            ev.append((a["result"]["recorded_at"], 1, a["result"]["seq"], a["recorded_at"]))
+    ev.sort()
+    out, start, last_fail = [], None, ""
+    for t, kind, _, rq in ev:
+        if kind == 0:
+            last_fail = t
+            if start is None:
+                start = t
+        elif start is not None and rq >= last_fail:
+            out.append((start, t))
+            start = None
+    if start is not None:
+        out.append((start, None))
+    return out
 
 
 def window_days(receipt_body, extensions):
@@ -254,6 +298,37 @@ class Ledger:
             elif e["kind"] == "appeal":
                 self.dispute_state[e["body"].get("dispute")] = None
 
+        # spec/12 §4 item 5 (DRAFT): spot audits of sources with qualification terms (source_registered v2).
+        # Only requests and results the ledger rules accept are folded (the draw, one request per receipt,
+        # a result recorded before the deadline). A receipt recorded while its source is flagged never counts.
+        quals = {e["body"]["source_id"]: e["body"] for e in entries
+                 if e["kind"] == "source_registered" and e["body"].get("v") == 2}
+        audits, by_receipt = collections.OrderedDict(), set()
+        for e in entries:
+            b = e["body"]
+            if e["kind"] == "spot_audit_request":
+                rec = self.by_hash.get(b.get("receipt"))
+                q = quals.get(b.get("source_id"))
+                if rec is None or rec["kind"] != "receipt" or q is None or rec["body"]["source_id"] != b.get("source_id") \
+                        or b.get("receipt") in by_receipt:
+                    continue
+                ends = ts_ms(q["approved_at"]) + q["qualification"]["probation_days"] * DAY_MS
+                rate = q["qualification"]["audit_rate_ppm"] if ts_ms(rec["recorded_at"]) < ends \
+                    else q["qualification"]["post_probation_audit_rate_ppm"]
+                if not audit_drawn(rec["entry_hash"], rate):
+                    continue
+                by_receipt.add(b["receipt"])
+                audits[e["entry_hash"]] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
+                                           "source_id": b["source_id"], "result": None,
+                                           "deadline": iso(ts_ms(e["recorded_at"]) + b["answer_days"] * DAY_MS)}
+            elif e["kind"] == "spot_audit_result":
+                a = audits.get(b.get("request"))
+                if a is not None and a["result"] is None and e["recorded_at"] < a["deadline"]:
+                    a["result"] = {"hash": e["entry_hash"], "seq": e["seq"], "recorded_at": e["recorded_at"],
+                                   "result": b.get("result")}
+        self.flags = {sid: flag_periods([a for a in audits.values() if a["source_id"] == sid],
+                                        self.dispute_state, self.disputes) for sid in quals}
+
         # §1.5 exposure: per key id, the earliest exposed_at.
         self.exposed_at = {}
         for e in entries:
@@ -282,9 +357,19 @@ class Ledger:
                         # The row it would have counted with; a start-anchored job judges exposure at its start.
                         self.rows[e["entry_hash"]] = self._exposed_row
 
+    def flagged(self, e):
+        """spec/12 §4 item 5: the receipt was recorded while its source was flagged by a failed spot audit."""
+        t = e["recorded_at"]
+        return any(f <= t and (to is None or t < to) for f, to in self.flags.get(e["body"]["source_id"], []))
+
     def _consider(self, e):
         h, b = e["entry_hash"], e["body"]
         self._last_reason = None
+        if self.flagged(e):
+            # Never counted, open or contested: checked before everything else, like the JS core.
+            self.not_counted["source flagged"] += 1
+            self._last_reason = "source flagged"
+            return
         cs = self.countersigns.get(h, [])
         if not cs:
             self.not_counted["no countersign or lapse"] += 1

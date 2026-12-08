@@ -45,6 +45,12 @@ A receipt **counts** when all of these hold:
    entries name the agent's key id, let `E` be the earliest `exposed_at`; receipts with
    `finished_at ≥ E` do not count. A version 2 receipt is judged at the time its start was
    recorded instead (§1.1 item 3), under either formula version.
+6. (draft) It was not recorded while its source was flagged by a failed spot audit (12 §4
+   item 5): a receipt whose recorded time falls in one of the source's flagged periods never
+   counts, under either formula version, even after the flag clears or a dispute on the
+   receipt resolves. Its job is **not counted** (§1.1 item 3), never open. This holds in every
+   place that uses counted receipts: the figures, rating labels, reviewer eligibility and
+   depth, the recall scan and the Ledger Test views.
 
 **Disputes and appeals.** A receipt's disputes are taken in chain order and only the
 latest matters. A dispute is resolved by its latest `dispute_resolved` entry. An `appeal`
@@ -92,7 +98,8 @@ everywhere, unchanged.
 3. **State.** Let a receipt's or a lapse's **open dispute** be a latest dispute that is not
    resolved (an appealed dispute is not resolved until round 2 resolves), and **E** the
    earliest `exposed_at` of the agent's key, if any. A production job is exactly one of:
-   - **not counted** when the job has a start recorded at or after E (the start entry's
+   - **not counted** when its receipt was recorded while its source was flagged (§1 item 6,
+     draft); or when the job has a start recorded at or after E (the start entry's
      `recorded_at ≥ E`), or, for a job with no start (a version 1 receipt), when its
      receipt has `finished_at ≥ E` (§1 item 5); or when its receipt's or lapse's latest
      dispute is resolved with the result `remove` (an excused job);

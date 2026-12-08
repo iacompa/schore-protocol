@@ -20,6 +20,10 @@
 // formula. Under a formula v1 the default output is exactly what it was before v2 existed;
 // the new figures are printed under formula v2, or with --records.
 //
+// Spot-audit follow-up (DRAFT, spec/12 §4 item 5): spot_audit_request and spot_audit_result are checked
+// (the public draw, the answer window) and folded in. A receipt recorded while its source was flagged by a
+// failed audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit.
+//
 //   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z] [--records]
 //   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
 //   node recompute.mjs --verify-only <url|file>    chain + signatures only
@@ -65,6 +69,8 @@ export const JOB_ORDER = ['booking', 'contract', 'payment', 'follow_up', 'voice_
 /** Protocol constant (display label only, never a formula input). */
 export const NEW_IDENTITY_DAYS = 90;
 const RECEIPT_CLAIMS = new Set(['outcome_wrong', 'not_my_job', 'measurement_wrong']);
+/** Spot-audit answer window in days (spec/12 §4 item 5): 14, a starting value, carried in each request. */
+export const SPOT_AUDIT_ANSWER_DAYS = 14;
 /** Formula v2 adds the lapsed outcome, windows, trajectory and the ring discount. */
 export const isV2 = (F) => !!F && F.v >= 2;
 // Published completion profiles (spec/02 §3.4): profile id -> the job type it is for.
@@ -83,7 +89,8 @@ const followUpName = (f) => `${f.kind} ${f.body.start ? 'for start ' + f.body.st
 export function replay(entries) {
   const problems = [];
   const S = { operator: null, formula: null, sources: new Map(), srcByKid: new Map(), ids: new Map(), receipts: new Map(), order: [], disputes: new Map(), favors: new Map(), recallKeys: new Set(), head: '0'.repeat(64), seq: 0,
-    starts: new Map(), startOrder: [], startKeys: new Set(), lapses: new Map(), lapseOrder: [], policies: new Map(), memberships: new Map(), handoffs: new Set() };
+    starts: new Map(), startOrder: [], startKeys: new Set(), lapses: new Map(), lapseOrder: [], policies: new Map(), memberships: new Map(), handoffs: new Set(),
+    audits: new Map(), auditOrder: [], auditByResult: new Map(), auditByReceipt: new Map() };
   let prev = '0'.repeat(64);
   // Completeness: after an entry and the follow-ups right after it, no lapse, panel draw or
   // resolution may still be due at that entry's recorded_at. Each is reported once.
@@ -147,7 +154,15 @@ export function replay(entries) {
     if (!refused && !sigBad) switch (e.kind) {
       case 'ledger_genesis': S.operator = b.operator_key; break;
       case 'formula_version': S.formula = b; break;
-      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), tools: new Set(b.tools.map((t) => t.id)), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)) }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
+      case 'source_registered': S.sources.set(b.source_id, { pub: b.source_key, kid: keyId(b.source_key), tools: new Set(b.tools.map((t) => t.id)), firstParty: new Set(b.tools.filter((t) => t.first_party === true).map((t) => t.id)), approvedAt: b.approved_at, qualification: b.v === 2 ? b.qualification : null }); S.srcByKid.set(keyId(b.source_key), { pub: b.source_key }); break;
+      case 'spot_audit_request':
+        S.audits.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, receipt: b.receipt, source_id: b.source_id, answer_days: b.answer_days, result: null, disputes: [] });
+        S.auditOrder.push(e.entry_hash); S.auditByReceipt.set(b.receipt, e.entry_hash);
+        break;
+      case 'spot_audit_result':
+        S.audits.get(b.request).result = { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, result: b.result };
+        S.auditByResult.set(e.entry_hash, b.request);
+        break;
       case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true, enrolledAt: b.enrolled_at, predecessor: null, successor: null }); break;
       case 'receipt':
         S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash);
@@ -218,6 +233,9 @@ export function replay(entries) {
  * start's). Every dispute path goes through this, so lapse disputes reuse the receipt process.
  */
 export function disputeTarget(S, hash) {
+  // A spot audit: its result entry, or its request when it has no result (spec/12 §4 item 5).
+  const ah = S.auditByResult.get(hash) ?? (S.audits.get(hash) && !S.audits.get(hash).result ? hash : undefined);
+  if (ah) { const a = S.audits.get(ah), r = S.receipts.get(a.receipt); return { kind: 'audit', ref: a, agent: r.agent, source_id: a.source_id, job_type: r.job_type }; }
   const r = S.receipts.get(hash);
   if (r) return { kind: 'receipt', ref: r, agent: r.agent, source_id: r.source_id, job_type: r.job_type };
   const l = S.lapses.get(hash);
@@ -292,9 +310,46 @@ export function standing(S, e) {
     if (Math.abs(ms(e.recorded_at) - ms(b.at)) > WINDOW.skew_ms) return 'job_lapsed `at` must be within 10 minutes of when it is recorded';
     return null;
   }
+  if (e.kind === 'spot_audit_request') {
+    const r = S.receipts.get(b.receipt);
+    if (!r) return 'the receipt does not exist';
+    if (r.source_id !== b.source_id) return "source_id is not the receipt's source";
+    const rate = auditRate(S, b.source_id, r.recorded_at);
+    if (rate === null) return 'the source has no qualification terms (source_registered v2)';
+    if (!drawn(r.hash, rate)) return 'the public spot-audit draw did not select this receipt';
+    if (S.auditByReceipt.has(r.hash)) return 'the receipt already has a spot-audit request';
+    if (b.answer_days !== SPOT_AUDIT_ANSWER_DAYS) return `answer_days must be ${SPOT_AUDIT_ANSWER_DAYS}`;
+    if (Math.abs(ms(e.recorded_at) - ms(b.at)) > WINDOW.skew_ms) return '`at` must be within 10 minutes of when it is recorded';
+    return null;
+  }
+  if (e.kind === 'spot_audit_result') {
+    const a = S.audits.get(b.request);
+    if (!a) return 'the spot-audit request does not exist';
+    if (a.result) return 'the spot audit already has a result';
+    if (e.recorded_at >= auditDeadline(a)) return `recorded at or after the answer deadline ${auditDeadline(a)} (no answer is a failed audit)`;
+    if (Math.abs(ms(e.recorded_at) - ms(b.at)) > WINDOW.skew_ms) return '`at` must be within 10 minutes of when it is recorded';
+    return null;
+  }
+  if ((e.kind === 'appeal' || e.kind === 'review_decision') && S.disputes.has(b.dispute)) {
+    const t = disputeTarget(S, S.disputes.get(b.dispute).target);
+    if (t?.kind === 'audit' && e.kind === 'appeal' && b.by !== S.sources.get(t.source_id)?.kid) return 'only the audited source may appeal a spot-audit dispute';
+    if (t?.kind === 'audit' && e.kind === 'review_decision' && b.decision === 'correct') return 'a spot audit has no outcome to correct';
+    return null;
+  }
   if (e.kind === 'dispute_opened') {
     const t = disputeTarget(S, b.target);
-    if (!t) return 'target is not a receipt or a job_lapsed in this chain';
+    if (!t) return 'target is not a receipt, a job_lapsed or a failed spot audit in this chain';
+    if (t.kind === 'audit') {
+      const a = t.ref;
+      if (b.claim !== 'audit_result_wrong') return 'a spot audit can be disputed only with claim audit_result_wrong';
+      if (b.proposed_outcome !== null) return 'a spot-audit dispute proposes no outcome';
+      if (a.result ? a.result.result !== 'failed' : e.recorded_at < auditDeadline(a)) return 'only a failed spot audit can be disputed';
+      const la = a.disputes.length ? S.disputes.get(a.disputes[a.disputes.length - 1]) : null;
+      if (la && la.open) return "the audit's latest dispute is not resolved";
+      if (b.by !== S.sources.get(t.source_id)?.kid) return 'by must be the audited source';
+      return null;
+    }
+    if (b.claim === 'audit_result_wrong') return 'claim audit_result_wrong is only for a failed spot audit';
     if (t.kind === 'lapse' && b.claim !== 'lapse_not_agent_fault') return 'a lapse can be disputed only with claim lapse_not_agent_fault';
     if (t.kind === 'receipt' && !RECEIPT_CLAIMS.has(b.claim)) return `claim ${b.claim} is not valid for a receipt`;
     const last = t.ref.disputes.length ? S.disputes.get(t.ref.disputes[t.ref.disputes.length - 1]) : null;
@@ -455,7 +510,54 @@ function exposureAnchor(S, r) {
 }
 const exposedAtOrBefore = (S, agent, at) => { const i = S.ids.get(agent); return !!i?.exposedAt && at >= i.exposedAt; };
 
+// ---------- spot audits (spec/12 §4 item 5) ----------
+/** The public draw (spec/12 §4 item 3). */
+export const drawn = (entryHash, ratePpm) => parseInt(hex('schore/spot-audit/v1:' + entryHash).slice(0, 8), 16) % 1_000_000 < ratePpm;
+/** The draw rate for a receipt recorded at `at`: the probation rate first, then the lower rate; null without terms. */
+function auditRate(S, sid, at) {
+  const s = S.sources.get(sid);
+  if (!s?.qualification) return null;
+  return ms(at) < ms(s.approvedAt) + s.qualification.probation_days * DAY ? s.qualification.audit_rate_ppm : s.qualification.post_probation_audit_rate_ppm;
+}
+export const auditDeadline = (a) => isoSec(ms(a.recorded_at) + a.answer_days * DAY);
+/** When an audit failed (its failed result, else its deadline when it has no result), unless a resolved remove voided it. */
+function auditFailedAt(S, a) {
+  const d = a.disputes.length ? S.disputes.get(a.disputes[a.disputes.length - 1]) : null;
+  if (d && !d.open && d.result === 'remove') return null;
+  if (a.result) return a.result.result === 'failed' ? a.result.recorded_at : null;
+  return auditDeadline(a);
+}
+/**
+ * A source's flagged periods: from a failure until a passed audit whose request was recorded at or after
+ * the latest failure so far (a re-audit). Events in time order, a failure first on a tie.
+ */
+export function flagPeriods(S, sid) {
+  const ev = [];
+  for (const h of S.auditOrder) {
+    const a = S.audits.get(h);
+    if (a.source_id !== sid) continue;
+    const f = auditFailedAt(S, a);
+    if (f) ev.push({ t: f, fail: true, seq: a.result ? a.result.seq : a.seq, hash: a.hash, rq: a.recorded_at });
+    else if (a.result?.result === 'passed') ev.push({ t: a.result.recorded_at, fail: false, seq: a.result.seq, hash: a.hash, rq: a.recorded_at });
+  }
+  ev.sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : x.fail !== y.fail ? (x.fail ? -1 : 1) : x.seq - y.seq));
+  const out = [];
+  let cur = null, lastFail = '';
+  for (const e of ev) {
+    if (e.fail) { lastFail = e.t; if (!cur) cur = { from: e.t, to: null, failed: [], cleared_by: null }; cur.failed.push(e.hash); }
+    else if (cur && e.rq >= lastFail) { cur.to = e.t; cur.cleared_by = e.hash; out.push(cur); cur = null; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+/** A receipt recorded while its source was flagged never counts (judged at the receipt's recorded_at). */
+export function inFlaggedPeriod(S, r) {
+  if (!S.sources.get(r.source_id)?.qualification) return false;
+  return flagPeriods(S, r.source_id).some((p) => p.from <= r.recorded_at && (p.to === null || r.recorded_at < p.to));
+}
+
 function counted(S, r) {
+  if (inFlaggedPeriod(S, r)) return false;
   if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it, unrated
   const d = r.disputes.length ? S.disputes.get(r.disputes[r.disputes.length - 1]) : null;
   if (isV2(S.formula)) {
@@ -537,7 +639,7 @@ export function jobs(S) {
   const lastDispute = (x) => (x.disputes.length ? S.disputes.get(x.disputes[x.disputes.length - 1]) : null);
   const fromReceipt = (r, st) => {
     // A test-run receipt never counts and is never open. An open job has no outcome yet.
-    const state = r.source !== 'production' ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
+    const state = r.source !== 'production' || inFlaggedPeriod(S, r) ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
     return {
     key: st ? st.hash : r.hash, agent: r.agent, source_id: r.source_id, tool: r.tool, job_type: r.job_type,
     counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,

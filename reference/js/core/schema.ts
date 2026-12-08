@@ -196,6 +196,15 @@ export const inlinePolicy = obj(policyTiers);
 /** Dispute claims valid against a receipt, and against a job_lapsed entry. */
 export const RECEIPT_CLAIMS = ['outcome_wrong', 'not_my_job', 'measurement_wrong'] as const;
 export const LAPSE_CLAIMS = ['lapse_not_agent_fault'] as const;
+/** The claim valid against a failed spot audit (spec 12 §4 item 5): only the audited source may make it. */
+export const AUDIT_CLAIMS = ['audit_result_wrong'] as const;
+/**
+ * Spot-audit follow-up (spec 12 §4 item 5, owner decision 2026-12-07). The source has `answer_days`
+ * from the request's recorded time to answer; no answer by then is a failed audit. 14 is a
+ * STARTING VALUE, carried in each request so a later change never rewrites an earlier deadline.
+ */
+export const SPOT_AUDIT = { answer_days: 14 } as const;
+export const SPOT_AUDIT_RESULTS = ['passed', 'failed'] as const;
 
 const startFields = { start_id: ref, source_id: slug, agent: keyId, tool: slug, job_type: oneOf(JOB_TYPES), counterparty };
 const startTermsV1 = { profile: profileId, countersign_days: int(WINDOW.min_days, WINDOW.max_days), complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max) };
@@ -256,11 +265,16 @@ export const BODY: Record<string, Check> = {
   }),
   // Operator follow-up: the start's completion deadline passed with no outcome receipt.
   job_lapsed: obj({ v: lit(1), start: hash, agent: keyId, complete_days: int(COMPLETE_DAYS.min, COMPLETE_DAYS.max), at: iso }),
+  // Spot-audit follow-up (spec 12 §4 item 5), both written by the operator; no evidence content.
+  // A request names a receipt the public draw selected; the source answers within answer_days.
+  spot_audit_request: obj({ v: lit(1), receipt: hash, source_id: slug, answer_days: int(1, 365), at: iso }),
+  // The operator's finding on the evidence. No result by the deadline is a failed audit (no entry needed).
+  spot_audit_result: obj({ v: lit(1), request: hash, result: oneOf(SPOT_AUDIT_RESULTS), at: iso }),
   // An org's public, versioned, append-only acceptance policy.
   acceptance_policy: obj({ v: lit(1), org: keyId, policy_id: slug, version: int(1, 100000), ...policyTiers, at: iso }),
   countersign: obj({ v: lit(1), receipt: hash, agent: keyId, agree: bool, ratings: nullable(ratings), note: nullable(note), signed_at: iso }),
   flag: obj({ v: lit(1), target: hash, by: keyId, reason: oneOf(['looks_wrong', 'possible_private_data', 'duplicate']), at: iso }),
-  dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf([...RECEIPT_CLAIMS, ...LAPSE_CLAIMS]), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
+  dispute_opened: obj({ v: lit(1), target: hash, by: keyId, claim: oneOf([...RECEIPT_CLAIMS, ...LAPSE_CLAIMS, ...AUDIT_CLAIMS]), proposed_outcome: nullable(oneOf(OUTCOMES)), evidence_ref: ref, at: iso }),
   countersign_lapsed: obj({ v: lit(1), receipt: hash, agent: keyId, window_days: int(WINDOW.min_days, WINDOW.max_total_days), at: iso }),
   window_extension: obj({ v: lit(1), receipt: hash, agent: keyId, source_id: slug, add_days: int(1, WINDOW.max_days), at: iso }),
   panel_drawn: obj({ v: lit(1), dispute: hash, round: int(1, 2), reviewers: arr(keyId, 15), seed: hash, at: iso }),

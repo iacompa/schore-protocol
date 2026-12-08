@@ -1,9 +1,9 @@
 // The ledger state machine. Every entry is authorized here (who must sign, what
 // must already exist) and then folded into derived state. Replaying the chain from
 // seq 1 through this same code rebuilds every public number from scratch.
-import { canonical, keyIdFromPub, signingMessage, verifySig, type Signature } from './crypto.ts';
+import { canonical, keyIdFromPub, sha256hex, signingMessage, verifySig, type Signature } from './crypto.ts';
 import { isV2, type Formula } from './formula.ts';
-import { AGENT_CLAIMS, LAPSE_CLAIMS, RECEIPT_CLAIMS, validateBody, WINDOW, type Basis, type JobOutcome, type JobType, type Outcome, OUTCOMES } from './schema.ts';
+import { AGENT_CLAIMS, AUDIT_CLAIMS, LAPSE_CLAIMS, RECEIPT_CLAIMS, SPOT_AUDIT, validateBody, WINDOW, type Basis, type JobOutcome, type JobType, type Outcome, OUTCOMES } from './schema.ts';
 import { PROFILES } from './profiles.ts';
 
 export interface Entry {
@@ -87,6 +87,22 @@ export interface Start {
   /** Hash of the job_lapsed entry, when the completion deadline passed with no receipt. */
   lapse?: string;
 }
+/**
+ * A spot audit (spec 12 §4 item 5): the operator's spot_audit_request for a drawn receipt and, if
+ * recorded before the deadline, its spot_audit_result. No result by the deadline is a failed audit.
+ * A failed audit can be disputed by the source; a resolved `remove` voids the failure.
+ */
+export interface Audit {
+  hash: string; seq: number; recorded_at: string; receipt: string; source_id: string; answer_days: number;
+  result?: { hash: string; seq: number; recorded_at: string; result: 'passed' | 'failed' };
+  disputes: string[];
+}
+/** Deterministic spot-audit draw (spec 12 §4 item 3): anyone can recompute it from the entry hash and the rate. */
+export const spotAuditSelected = (entryHash: string, ratePpm: number) =>
+  parseInt(sha256hex('schore/spot-audit/v1:' + entryHash).slice(0, 8), 16) % 1_000_000 < ratePpm;
+/** A flagged period of a source: from a failed audit until a passed re-audit (`to` null: still flagged). */
+export interface FlagPeriod { from: string; to: string | null; failed: string[]; cleared_by: string | null }
+
 /** A job_lapsed entry: a recorded outcome, "lapsed (abandoned)" in public text. It can be disputed. */
 export interface Lapse { hash: string; seq: number; start: string; agent: string; at: string; complete_days: number; disputes: string[] }
 
@@ -195,6 +211,9 @@ export const countersignDeadline = (r: Pick<Receipt, 'body' | 'extensions' | 're
 /** The instant a started job lapses (abandoned) with no outcome receipt: recorded_at + complete_days. */
 export const jobDeadline = (st: Pick<Start, 'recorded_at' | 'body'>) => isoAt(Date.parse(st.recorded_at) + st.body.terms.complete_days * DAY_MS);
 
+/** The instant a spot audit's answer window closes: the request's recorded_at + answer_days. */
+export const auditDeadline = (a: Pick<Audit, 'recorded_at' | 'answer_days'>) => isoAt(Date.parse(a.recorded_at) + a.answer_days * DAY_MS);
+
 export class Ledger {
   operatorPub: string | null = null;
   environment = 'local-dev';
@@ -211,6 +230,11 @@ export class Ledger {
   startOrder: string[] = [];
   lapses = new Map<string, Lapse>();
   lapseOrder: string[] = [];
+  /** spot audits by request hash, in chain order in auditOrder; result hash -> request hash. */
+  audits = new Map<string, Audit>();
+  auditOrder: string[] = [];
+  auditByResult = new Map<string, string>();
+  auditByReceipt = new Map<string, string>();
   /** `${org}/${policy_id}` -> acceptance_policy entries, in version order. */
   policies = new Map<string, Entry[]>();
   dedupe = new Set<string>();
@@ -268,6 +292,8 @@ export class Ledger {
     return this.afterExposure(r.body.agent, st ? st.recorded_at : null, r.body.finished_at);
   }
   counted(r: Receipt): boolean {
+    // A receipt recorded while its source is flagged by a failed spot audit never counts (spec 12 §4 item 5).
+    if (this.receiptInFlaggedPeriod(r)) return false;
     if (isV2(this.formula)) {
       if (this.receiptAfterExposure(r)) return false;
       const lastV2 = this.lastDispute(r.disputes);
@@ -290,10 +316,12 @@ export class Ledger {
     return !!this.sources.get(r.body.source_id)?.tools.find((t) => t.id === r.body.tool)?.first_party;
   }
   /** Human-readable standing of a receipt. */
-  standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'unresolved' | 'corrected' | 'removed' | 'after_exposure' {
+  standing(r: Receipt): 'awaiting_countersign' | 'standing' | 'contested' | 'unresolved' | 'corrected' | 'removed' | 'after_exposure' | 'source_flagged' {
     // Exposure first: a receipt finished at or after its key's exposure can never count,
     // so it is never shown as awaiting countersign.
     if (this.receiptAfterExposure(r) && !this.counted(r)) return 'after_exposure';
+    // Likewise a receipt recorded while its source was flagged by a failed spot audit.
+    if (this.receiptInFlaggedPeriod(r)) return 'source_flagged';
     if (!r.countersign && !r.lapsed) return 'awaiting_countersign';
     const last = r.disputes.length ? this.disputes.get(r.disputes[r.disputes.length - 1])! : null;
     if (last?.status === 'expired') return 'unresolved';
@@ -328,7 +356,15 @@ export class Ledger {
    * parties are those of its start). Null when the hash is neither. Every dispute path reads
    * the target through this helper.
    */
-  disputeTarget(hash: string): { kind: 'receipt' | 'lapse'; agent: string; source_id: string; job_type: JobType; disputes: string[] } | null {
+  disputeTarget(hash: string): { kind: 'receipt' | 'lapse' | 'audit'; agent: string; source_id: string; job_type: JobType; disputes: string[] } | null {
+    // A spot audit: its result entry, or its request when no result was recorded (a silent failure).
+    // Its parties are the audited source and the agent of the audited receipt; its job type is the receipt's.
+    const ah = this.auditByResult.get(hash) ?? (this.audits.get(hash) && !this.audits.get(hash)!.result ? hash : undefined);
+    if (ah) {
+      const a = this.audits.get(ah)!;
+      const ar = this.receipts.get(a.receipt)!;
+      return { kind: 'audit', agent: ar.body.agent, source_id: a.source_id, job_type: ar.body.job_type, disputes: a.disputes };
+    }
     const r = this.receipts.get(hash);
     if (r) return { kind: 'receipt', agent: r.body.agent, source_id: r.body.source_id, job_type: r.body.job_type, disputes: r.disputes };
     const l = this.lapses.get(hash);
@@ -338,6 +374,77 @@ export class Ledger {
     }
     return null;
   }
+  /** The spot-audit draw rate for a receipt of this source: by the receipt's recorded_at (spec 12 §4 item 3). Null: no terms. */
+  auditRatePpm(sourceId: string, recordedAt: string): number | null {
+    const q = this.sources.get(sourceId);
+    if (!q?.qualification) return null;
+    const ends = Date.parse(q.approvedAt) + q.qualification.probation_days * DAY_MS;
+    return Date.parse(recordedAt) < ends ? q.qualification.audit_rate_ppm : q.qualification.post_probation_audit_rate_ppm;
+  }
+  /**
+   * When the audit failed, or null: its `failed` result's recorded_at, or (no result) its deadline,
+   * counted only once `at` (default: always) has reached the deadline. A failure voided by a
+   * resolved `remove` dispute is null.
+   */
+  auditFailedAt(a: Audit, at?: string): string | null {
+    const last = this.lastDispute(a.disputes);
+    if (last?.status === 'resolved' && last.result?.result === 'remove') return null;
+    if (a.result) return a.result.result === 'failed' ? a.result.recorded_at : null;
+    const d = auditDeadline(a);
+    return at === undefined || at >= d ? d : null;
+  }
+  private flagCache: { head: string; bySource: Map<string, FlagPeriod[]> } | null = null;
+  /**
+   * A source's flagged periods (spec 12 §4 item 5), in time order. A failed audit flags the source from
+   * its failure time. A passed audit clears the flag at its result's recorded_at if its request was
+   * recorded at or after the latest failure so far (a re-audit). Failures and passes are taken in time
+   * order (a silent failure happens at its deadline), a failure first on a tie.
+   */
+  flagPeriods(sourceId: string): FlagPeriod[] {
+    const key = `${this.head.hash}:${this.formula?.v ?? 0}`;
+    if (!this.flagCache || this.flagCache.head !== key) this.flagCache = { head: key, bySource: new Map() };
+    const hit = this.flagCache.bySource.get(sourceId);
+    if (hit) return hit;
+    const ev: { t: string; fail: boolean; seq: number; hash: string; rq: string }[] = [];
+    for (const h of this.auditOrder) {
+      const a = this.audits.get(h)!;
+      if (a.source_id !== sourceId) continue;
+      const f = this.auditFailedAt(a);
+      if (f) ev.push({ t: f, fail: true, seq: a.result?.seq ?? a.seq, hash: a.hash, rq: a.recorded_at });
+      else if (a.result?.result === 'passed') ev.push({ t: a.result.recorded_at, fail: false, seq: a.result.seq, hash: a.hash, rq: a.recorded_at });
+    }
+    ev.sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : x.fail !== y.fail ? (x.fail ? -1 : 1) : x.seq - y.seq));
+    const out: FlagPeriod[] = [];
+    let cur: FlagPeriod | null = null;
+    let lastFail = '';
+    for (const e of ev) {
+      if (e.fail) {
+        lastFail = e.t;
+        if (!cur) cur = { from: e.t, to: null, failed: [], cleared_by: null };
+        cur.failed.push(e.hash);
+      } else if (cur && e.rq >= lastFail) {
+        cur.to = e.t;
+        cur.cleared_by = e.hash;
+        out.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) out.push(cur);
+    this.flagCache.bySource.set(sourceId, out);
+    return out;
+  }
+  /** Whether the source is flagged at instant t. */
+  sourceFlaggedAt(sourceId: string, t: string): boolean {
+    return this.flagPeriods(sourceId).some((p) => p.from <= t && (p.to === null || t < p.to));
+  }
+  /**
+   * Whether a receipt was recorded while its source was flagged: such a receipt never counts, in any
+   * read, even after the flag clears (spec 12 §4 item 5). Judged at the receipt's recorded_at.
+   */
+  receiptInFlaggedPeriod(r: Receipt): boolean {
+    return !!this.sources.get(r.body.source_id)?.qualification && this.sourceFlaggedAt(r.body.source_id, r.recorded_at);
+  }
+
   /** The last dispute on a target, if any. */
   private lastDispute(ds: string[]): Dispute | null {
     return ds.length ? this.disputes.get(ds[ds.length - 1])! : null;
@@ -367,6 +474,8 @@ export class Ledger {
       const attestedPending = r.body.v === 3 && r.body.terms.basis === 'attested' && !r.countersign?.agree;
       // A test-run receipt never counts and is never open (open is production only), at every moment.
       if (r.body.source !== 'production') state = 'not_counted';
+      // Recorded while its source was flagged by a failed spot audit: never counted (spec 12 §4 item 5).
+      else if (this.receiptInFlaggedPeriod(r)) state = 'not_counted';
       else if (!v2) {
         // Formula v1: contested receipts are not counted (unchanged); an attested receipt without agreement never counts.
         const standing = this.standing(r);
@@ -588,6 +697,26 @@ export class Ledger {
         if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'lapse `at` must be within 10 minutes of when it is recorded';
         return op();
       }
+      case 'spot_audit_request': {
+        const r = this.receipts.get(b.receipt);
+        if (!r) return 'receipt not found';
+        if (r.body.source_id !== b.source_id) return 'source_id must be the receipt\'s source';
+        const rate = this.auditRatePpm(b.source_id, r.recorded_at);
+        if (rate === null) return 'spot audits apply only to a source with qualification terms (source_registered version 2)';
+        if (!spotAuditSelected(r.hash, rate)) return 'this receipt was not selected by the public spot-audit draw';
+        if (this.auditByReceipt.has(r.hash)) return 'this receipt already has a spot-audit request';
+        if (b.answer_days !== SPOT_AUDIT.answer_days) return `the answer window is ${SPOT_AUDIT.answer_days} days`;
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
+      case 'spot_audit_result': {
+        const a = this.audits.get(b.request);
+        if (!a) return 'spot-audit request not found';
+        if (a.result) return 'this spot audit already has a result';
+        if (at && at >= auditDeadline(a)) return `the answer window closed at ${auditDeadline(a)}; no answer by then is a failed audit`;
+        if (at && Math.abs(Date.parse(at) - Date.parse(b.at)) > CLOCK_SKEW_MS) return 'follow-up `at` must be within 10 minutes of when it is recorded';
+        return op();
+      }
       case 'acceptance_policy': {
         const o = active(b.org, 'org');
         if (typeof o === 'string') return o;
@@ -615,7 +744,20 @@ export class Ledger {
       }
       case 'dispute_opened': {
         const t = this.disputeTarget(b.target);
-        if (!t) return 'only receipts and job lapses can be disputed';
+        if (!t) return 'only receipts, job lapses and failed spot audits can be disputed';
+        if (t.kind === 'audit') {
+          // Only the audited source, only a failed audit, only with audit_result_wrong (spec 12 §4 item 5).
+          const a = this.audits.get(this.auditByResult.get(b.target) ?? b.target)!;
+          if (!(AUDIT_CLAIMS as readonly string[]).includes(b.claim)) return `a spot-audit dispute claims ${AUDIT_CLAIMS.join(' or ')}`;
+          if (b.proposed_outcome !== null) return 'a spot-audit dispute proposes no outcome';
+          if (!a.result && !(at && at >= auditDeadline(a))) return 'this spot audit has no result yet: its answer window is still open';
+          if (a.result && a.result.result !== 'failed') return 'only a failed spot audit can be disputed';
+          const la = this.lastDispute(t.disputes);
+          if (la && la.status !== 'resolved') return 'spot audit already has an open dispute';
+          const src = this.sources.get(t.source_id)!;
+          return b.by === src.keyId ? [{ role: 'source', pub: src.pub }] : 'standing to dispute a spot audit: only the audited source';
+        }
+        if ((AUDIT_CLAIMS as readonly string[]).includes(b.claim)) return `claim ${b.claim} is only for a failed spot audit`;
         if (t.kind === 'receipt' && !(RECEIPT_CLAIMS as readonly string[]).includes(b.claim)) return `claim ${b.claim} is only for a lapsed (abandoned) job`;
         if (t.kind === 'lapse' && !(LAPSE_CLAIMS as readonly string[]).includes(b.claim)) return `a lapse dispute claims ${LAPSE_CLAIMS.join(' or ')}`;
         const last = this.lastDispute(t.disputes);
@@ -641,6 +783,7 @@ export class Ledger {
         if (!d.panel!.includes(b.reviewer)) return 'reviewer is not on this panel';
         if (d.decisions.has(b.reviewer)) return 'reviewer already decided';
         if ((b.decision === 'correct') !== (b.corrected_outcome !== null)) return 'corrected_outcome is required for, and only for, a correct decision';
+        if (b.decision === 'correct' && this.disputeTarget(d.target)!.kind === 'audit') return 'a spot audit has no outcome to correct: uphold or remove';
         const i = active(b.reviewer, 'reviewer');
         return typeof i === 'string' ? i : [{ role: 'reviewer', pub: i.pub }];
       }
@@ -650,6 +793,7 @@ export class Ledger {
         if (d.appealed) return 'a dispute can be appealed once';
         const t = this.disputeTarget(d.target)!;
         const src = this.sources.get(t.source_id)!;
+        if (t.kind === 'audit') return b.by === src.keyId ? [{ role: 'source', pub: src.pub }] : 'only the audited source may appeal a spot-audit dispute';
         if (b.by === t.agent) {
           const i = active(b.by, 'agent');
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
@@ -1052,6 +1196,15 @@ export class Ledger {
         this.lapses.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, start: b.start, agent: b.agent, at: b.at, complete_days: b.complete_days, disputes: [] });
         this.lapseOrder.push(e.entry_hash);
         this.starts.get(b.start)!.lapse = e.entry_hash;
+        break;
+      case 'spot_audit_request':
+        this.audits.set(e.entry_hash, { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, receipt: b.receipt, source_id: b.source_id, answer_days: b.answer_days, disputes: [] });
+        this.auditOrder.push(e.entry_hash);
+        this.auditByReceipt.set(b.receipt, e.entry_hash);
+        break;
+      case 'spot_audit_result':
+        this.audits.get(b.request)!.result = { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, result: b.result };
+        this.auditByResult.set(e.entry_hash, b.request);
         break;
       case 'acceptance_policy': {
         const k = `${b.org}/${b.policy_id}`;
