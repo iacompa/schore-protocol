@@ -310,6 +310,24 @@ round1 = [x["body"]["reviewer"] for x in entries if x["kind"] == "review_decisio
 check("disputes: the round-1 reviewers who removed d6's failure favored the source (control: favors are recorded)",
       len(round1) == 2 and all(fs_now.favors.get(r, {}).get(src_kid, 0) == 1 for r in round1))
 
+# 5.4, the ledger's start time (vectors/spot-audit-start.json): a job whose on-ledger start was recorded while
+# flagged never counts, whatever finish time it claims; a job without a start keeps the finish-time rule.
+with open(os.path.join(HERE, "..", "..", "vectors", "spot-audit-start.json"), encoding="utf-8") as fh:
+    XS = json.load(fh)
+LS = C.Ledger(XS["entries"])
+want = {k: r["flagged"] for k, r in XS["expected"]["receipts"].items()}
+got = {k: LS.flagged(LS.by_hash[r["entry"]]) for k, r in XS["expected"]["receipts"].items()}
+check("5.4 start: the scorer flags J1r and J3r (started while flagged; v2 and v3), not J0r or V1, as JS does",
+      got == want and want["J1r"] and want["J3r"] and not want["J0r"] and not want["V1"], got)
+fs_s = V.FollowUpState()
+for e in XS["entries"]:
+    fs_s.apply(e)
+got3 = {k: fs_s.flagged(fs_s.receipts[r["entry"]]) for k, r in XS["expected"]["receipts"].items()}
+check("5.4 start: layer 3 agrees", got3 == want, got3)
+_, l3_s = V.layer3(XS["entries"])
+check("5.4 start: the chain verifies (layer 2 and layer 3)", not layer2_failures(XS["entries"]) and l3_s == [],
+      (layer2_failures(XS["entries"]), l3_s[:3]))
+
 failed = [n for n, ok in RESULTS if not ok]
 print("%d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)))
 sys.exit(1 if failed else 0)

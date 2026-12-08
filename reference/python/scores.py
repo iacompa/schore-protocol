@@ -330,7 +330,7 @@ class Ledger:
         # Only requests and results the ledger rules accept are folded (the draw, one request per receipt,
         # a result recorded before the deadline). The draw rate is judged as the ledger judged it when the
         # request was recorded: probation periods from the audits and dispute results up to that point.
-        # A receipt recorded, or whose job finished, while its source is flagged never counts.
+        # A receipt recorded, or whose job started on the ledger or finished, while its source is flagged never counts.
         quals = {e["body"]["source_id"]: dict(e["body"], registered_at=e["recorded_at"]) for e in entries
                  if e["kind"] == "source_registered" and e["body"].get("v") == 2}
         audits, by_receipt = collections.OrderedDict(), set()
@@ -396,9 +396,15 @@ class Ledger:
                         self.rows[e["entry_hash"]] = self._exposed_row
 
     def flagged(self, e):
-        """spec/12 §4 item 5.4: the receipt was recorded, or its job finished, while its source was flagged."""
-        ps = self.flags.get(e["body"]["source_id"], [])
-        return any(f <= t and (to is None or t < to) for t in (e["recorded_at"], e["body"]["finished_at"]) for f, to in ps)
+        """spec/12 §4 item 5.4: the receipt was recorded, its job finished, or (a job with an on-ledger start) its
+        start was recorded while its source was flagged, whatever finish time the receipt claims."""
+        b = e["body"]
+        ps = self.flags.get(b["source_id"], [])
+        times = [e["recorded_at"], b["finished_at"]]
+        st = self.by_hash.get(b.get("start")) if b.get("v") in (2, 3) and b.get("start") else None
+        if st is not None and st["kind"] == "job_started":
+            times.append(st["recorded_at"])
+        return any(f <= t and (to is None or t < to) for t in times for f, to in ps)
 
     def _consider(self, e):
         h, b = e["entry_hash"], e["body"]

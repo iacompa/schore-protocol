@@ -3327,7 +3327,7 @@
      "audit": "5b971ca92e1237490871f293bc220ba31cff2eadc776c9f72f4c15ec33336f63"
     }
    ],
-   "rule": "every receipt the public draw selects gets a request; a source that fails a spot audit (or gives no answer within the request's answer_days, 14 as a starting value) is flagged until a re-audit requested after the failure passes, and returns to probation for its probation_days; a receipt recorded, or whose job finished, while flagged never counts, even after the flag clears"
+   "rule": "every receipt the public draw selects gets a request; a source that fails a spot audit (or gives no answer within the request's answer_days, 14 as a starting value) is flagged until a re-audit requested after the failure passes, and returns to probation for its probation_days; a receipt recorded while flagged, or whose job started on the ledger or finished while flagged, never counts, even after the flag clears"
   },
   "source_status": {
    "new_source": false,

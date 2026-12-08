@@ -671,14 +671,18 @@ class FollowUpState:
         return C.audit_rate(q, periods, t)
 
     def flagged(self, r):
-        """spec/12 §4 item 5: recorded, or its job finished, while the source was flagged by a failed spot audit:
-        never counted."""
+        """spec/12 §4 item 5.4: recorded, its job finished, or (a job with an on-ledger start) its start recorded,
+        while the source was flagged by a failed spot audit: never counted."""
         sid = r["body"]["source_id"]
         if sid not in self.quals:
             return False
         state, by_target = self._dispute_view()
         periods = C.flag_periods([a for a in self.audits.values() if a["source_id"] == sid], state, by_target)
-        return any(f <= t and (to is None or t < to) for t in (r["recorded_at"], r["body"]["finished_at"]) for f, to in periods)
+        times = [r["recorded_at"], r["body"]["finished_at"]]
+        st = self.starts.get(r["body"].get("start")) if r["body"].get("v") in (2, 3) and r["body"].get("start") else None
+        if st is not None:
+            times.append(st["recorded_at"])
+        return any(f <= t and (to is None or t < to) for t in times for f, to in periods)
 
     def counted(self, r):
         if self.flagged(r):

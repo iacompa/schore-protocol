@@ -79,10 +79,10 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
   }
   tick(3600);
   let n = 0;
-  const job = (k, sid, skey, tool, label, finishedAt) => {
+  const job = (k, sid, skey, tool, label, finishedAt, extra = {}) => {
     n++;
     const body = { v: 1, receipt_id: `r-${n}`, source_id: sid, agent: k.w.id, tool, tool_version: null, job_type: 'booking', outcome: 'completed', duration_sec: 40 + n, tool_calls: 3, tokens: null,
-      runtime: { software: 'rt', software_version: null, model: null }, proof: `p-${n}`, finished_at: finishedAt ?? iso(clockMs - 60_000), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 } };
+      runtime: { software: 'rt', software_version: null, model: null }, proof: `p-${n}`, finished_at: finishedAt ?? iso(clockMs - 60_000), source: 'production', task_id: null, terms: { profile: 'booking/v1', countersign_days: 7 }, ...extra };
     const r = B.write('receipt', body, [sig(skey, 'source', 'receipt', body)]);
     const cs = { v: 1, receipt: r.entry_hash, agent: k.w.id, agree: true, ratings: { usefulness: 4, ease: 4, reliability: 5 }, note: null, signed_at: tick(20) };
     B.write('countersign', cs, [sig(k.w, 'agent', 'countersign', cs)]);
@@ -96,6 +96,25 @@ export function builder(core, { probation = 10, rate = 1_000_000, post = 0, appr
     B.skipNext = skip;
     return job(A, 'src', SRC, 'tool', label, finishedAt);
   };
+  let ns = 0;
+  const NOGOAL = { present: false, category: null };
+  /**
+   * A job_started entry at the audited source (signed by the source and the agent; a cp_ pseudonym counterparty).
+   * Its claimed started_at is 8 minutes before the ledger records it (the most the 10-minute rule allows, nearly),
+   * so a test can tell the ledger's start time from the source's claim. v3: a version 2 start, for a version 3 receipt.
+   */
+  B.start = (label, { v3 = false } = {}) => {
+    ns++;
+    const terms = { profile: 'booking/v1', countersign_days: 7, complete_days: 7, ...(v3 ? { basis: 'measured', goal: NOGOAL } : {}) };
+    const b = { v: v3 ? 2 : 1, start_id: `s-${ns}`, source_id: 'src', agent: A.w.id, tool: 'tool', job_type: 'booking', counterparty: 'cp_' + 'a'.repeat(26),
+      terms, started_at: iso(clockMs - 8 * 60_000) };
+    B.R[label] = B.write('job_started', b, [sig(SRC, 'source', 'job_started', b), sig(A.w, 'agent', 'job_started', b)]).entry_hash;
+    return B.R[label];
+  };
+  /** A receipt closing the start `startLabel` (version 2, or version 3 with no chain), with a claimed finish time. */
+  B.close = (label, startLabel, { finishedAt, v3 = false } = {}) => job(A, 'src', SRC, 'tool', label, finishedAt, v3
+    ? { v: 3, start: B.R[startLabel], chain: null, terms: { profile: 'booking/v1', countersign_days: 7, basis: 'measured', goal: NOGOAL } }
+    : { v: 2, start: B.R[startLabel] });
   B.reqOf = (label) => L.auditByReceipt.get(B.R[label]) ?? null;
   B.result = (label, res) => B.op('spot_audit_result', { v: 1, request: B.reqOf(label), result: res, at: tick(60) }).entry_hash;
   B.decide = (D, decision) => {
@@ -134,6 +153,10 @@ es = json.load(open(sys.argv[1]))
 b, _ = V.layer2(es)
 _, l3 = V.layer3(es)
 out = {"l2": sorted({r for r, v in b.rules.items() if v[2] and not v[0].startswith("no rule")}), "l3": l3}
+fs = V.FollowUpState()
+for e in es:
+    fs.apply(e)
+out["l3_flagged"] = {h: fs.flagged(r) for h, r in fs.receipts.items()}
 try:
     L = C.Ledger(es)
     out.update(flagged={e["entry_hash"]: L.flagged(e) for e in es if e["kind"] == "receipt"},

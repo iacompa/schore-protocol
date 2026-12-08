@@ -22,8 +22,8 @@
 //
 // Spot-audit follow-up (DRAFT, spec/12 §4 item 5): every receipt the public draw selects gets a
 // spot_audit_request as an operator follow-up, re-derived here; spot_audit_result is checked (the answer
-// window) and folded in. A receipt recorded, or whose job finished, while its source was flagged by a failed
-// audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit; a failed
+// window) and folded in. A receipt recorded, or whose job started on the ledger or finished, while its source
+// was flagged by a failed audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit; a failed
 // audit also returns the source to probation (the probation draw rate) for probation_days.
 //
 //   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z] [--records]
@@ -607,12 +607,14 @@ export function flagPeriods(S, sid) {
   if (cur) out.push(cur);
   return out;
 }
-/** A receipt recorded, or whose job finished, while its source was flagged never counts (spec/12 §4 item 5.4). */
+/** A receipt recorded, or whose job started on the ledger or finished, while its source was flagged never counts (spec/12 §4 item 5.4). */
 export function inFlaggedPeriod(S, r) {
   if (!S.sources.get(r.source_id)?.qualification) return false;
   const inP = (t) => (p) => p.from <= t && (p.to === null || t < p.to);
   const ps = flagPeriods(S, r.source_id);
-  return ps.some(inP(r.recorded_at)) || ps.some(inP(r.finished_at));
+  // A job with an on-ledger start is judged by the start's recorded time too, whatever finish time it claims.
+  const st = (r.v === 2 || r.v === 3) && r.start ? S.starts.get(r.start) : null;
+  return ps.some(inP(r.recorded_at)) || ps.some(inP(r.finished_at)) || (!!st && ps.some(inP(st.recorded_at)));
 }
 
 function counted(S, r) {

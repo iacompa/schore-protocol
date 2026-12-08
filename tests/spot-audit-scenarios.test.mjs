@@ -8,15 +8,18 @@
 //   3  a source registered with the operator's key appeals as the source, as the core reads it
 //   4  the operator may appeal only a spot-audit dispute (recompute and Python, not only the core)
 //   5  a receipt recorded before approved_at is inside the first probation (the probation rate applies)
+//   6  a job whose on-ledger start was recorded while flagged never counts, whatever finish time it claims
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
+import { readFileSync } from 'node:fs';
 import { builder, pythonCheck, pythonAvailable, iso, DAY } from './helpers/spot-audit-builder.mjs';
 
 const ts = !!process.features.typescript;
 const skip = !ts && 'this Node does not run .ts files (needs 22.18+ or 23.6+)';
 const H = ts ? await import('../reference/js/replay.mjs') : null;
 const core = ts ? await H.loadCore() : null;
+const G6 = ts ? await import('../vectors/generate-spot-audit-start.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -125,4 +128,31 @@ test('5 a receipt recorded before approved_at is in the first probation: drawn a
   assert.deepEqual(rc.probationPeriods(rc.replay(B.entries).S, 'src').map((p) => [p.from, p.to])[0], first);
   assert.deepEqual(r.py.probation[0], first);
   assert.ok(r.py.audits.includes(B.reqOf('R1')), 'the Python scorer folds R1\'s request');
+});
+
+test('6 a job whose on-ledger start was recorded while flagged never counts, whatever finish time it claims; the same in all three', { skip: pySkip }, () => {
+  // The chain is vectors/spot-audit-start.json (rebuilt here byte for byte), so other implementations get it too.
+  const { B, vector } = G6.build(core);
+  assert.equal(JSON.stringify(vector, null, 1) + '\n', readFileSync(new URL('../vectors/spot-audit-start.json', import.meta.url), 'utf8'));
+  const [p] = B.L.flagPeriods('src');
+  const st = (k) => B.L.starts.get(B.R[k]).recorded_at, rec = (k) => B.L.receipts.get(B.R[k]);
+  // The preconditions, checked: J1 and J3 started inside the flagged period by the ledger's clock, but their own
+  // claims (started_at) fall before the failure; J0 started before it; every receipt and claimed finish after it.
+  for (const k of ['J1', 'J3']) assert.ok(p.from <= st(k) && st(k) < p.to && B.L.starts.get(B.R[k]).body.started_at < p.from, k);
+  assert.ok(st('J0') < p.from);
+  for (const k of ['J1r', 'J3r', 'J0r', 'V1']) assert.ok(rec(k).recorded_at >= p.to && rec(k).body.finished_at >= p.to, k);
+  assert.deepEqual([rec('J1r').body.v, rec('J3r').body.v], [2, 3]);
+  const want = { J1r: true, J3r: true, J0r: false, V1: false }; // flagged?
+  const r = all(B.entries);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3], [[], [], [], []]);
+  const S = rc.replay(B.entries).S;
+  for (const [k, flagged] of Object.entries(want)) {
+    assert.equal(vector.expected.receipts[k].flagged, flagged, `vector ${k}`);
+    assert.equal(B.L.receiptInFlaggedPeriod(rec(k)), flagged, `js ${k}`);
+    assert.equal(B.L.counted(rec(k)), !flagged, `js counted ${k}`);
+    assert.equal(B.L.standing(rec(k)) === 'source_flagged', flagged, `js standing ${k}`);
+    assert.equal(rc.inFlaggedPeriod(S, S.receipts.get(B.R[k])), flagged, `recompute ${k}`);
+    assert.equal(r.py.flagged[B.R[k]], flagged, `python scorer ${k}`);
+    assert.equal(r.py.l3_flagged[B.R[k]], flagged, `python layer 3 ${k}`);
+  }
 });

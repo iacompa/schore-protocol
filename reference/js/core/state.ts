@@ -479,13 +479,18 @@ export class Ledger {
     return this.flagPeriods(sourceId).some((p) => p.from <= t && (p.to === null || t < p.to));
   }
   /**
-   * Whether a receipt was recorded, or its job finished, while its source was flagged: such a receipt
-   * never counts, in any read, even after the flag clears (spec 12 §4 item 5.4). Judged at the receipt's
-   * recorded_at and at its finished_at, so a receipt held back past the flag still does not count.
+   * Whether a receipt was recorded, its job finished, or its job's on-ledger start was recorded while its
+   * source was flagged: such a receipt never counts, in any read, even after the flag clears (spec 12 §4
+   * item 5.4). Judged at the receipt's recorded_at, its finished_at and (a job with a job_started entry) the
+   * start's recorded_at, so a receipt held back past the flag, or with a later claimed finish, does not count.
    */
   receiptInFlaggedPeriod(r: Receipt): boolean {
     if (!this.sources.get(r.body.source_id)?.qualification) return false;
-    return this.sourceFlaggedAt(r.body.source_id, r.recorded_at) || this.sourceFlaggedAt(r.body.source_id, r.body.finished_at);
+    const sid = r.body.source_id;
+    // A job with an on-ledger start (job_started) is judged by the start's recorded time too, whatever
+    // finish time the receipt claims (spec 12 §4 item 5.4); a job without one keeps the finish-time rule.
+    const st = startOf(r.body) ? this.starts.get(startOf(r.body)!) : undefined;
+    return this.sourceFlaggedAt(sid, r.recorded_at) || this.sourceFlaggedAt(sid, r.body.finished_at) || (!!st && this.sourceFlaggedAt(sid, st.recorded_at));
   }
 
   /** The last dispute on a target, if any. */

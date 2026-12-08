@@ -7,6 +7,20 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-07: spot audits, the ledger's start time (draft, owner decision)
+
+- Spec 12 §4 item 5.4, spec 04 §1 item 6: for a job with an on-ledger start (`job_started`,
+  closed by a version 2 or 3 receipt), the receipt never counts if the start was recorded while
+  its source was flagged, whatever finish time it claims. The start's recorded time is the
+  ledger's own; `finished_at` is the source's statement. A job without a start keeps the
+  finish-time rule (a stated limit). The recorded-time and finish-time rules are unchanged.
+- Built in the JS reference core, the recompute tool and the Python reference (scorer and layer 3).
+  New SAMPLE vector `vectors/spot-audit-start.json` (generator `vectors/generate-spot-audit-start.mjs`):
+  version 2 and version 3 jobs started while flagged, each claiming a start time before the failure,
+  closed after the flag cleared. `tests/spot-audit-scenarios.test.mjs` scenario 6 and
+  `reference/python/test_spot_audit.py` (63 checks) check it; removing the rule from any
+  implementation, limiting it to version 2 receipts, or judging by the claimed `started_at` fails them.
+
 ### 2026-12-07: spot-audit follow-up, second round (draft, owner decisions)
 
 - Spec 12 §4 item 5.1: every receipt the public draw selects gets a `spot_audit_request`,

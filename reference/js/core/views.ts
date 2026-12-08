@@ -277,7 +277,7 @@ export function spotAudits(L: Ledger, sourceId: string, asOf: string) {
   const probation = L.probationPeriods(sourceId).filter((p) => p.from <= asOf);
   return {
     flagged, audits, flagged_periods: periods, skipped, probation_periods: probation,
-    rule: `every receipt the public draw selects gets a request; a source that fails a spot audit (or gives no answer within the request's answer_days, ${SPOT_AUDIT.answer_days} as a starting value) is flagged until a re-audit requested after the failure passes, and returns to probation for its probation_days; a receipt recorded, or whose job finished, while flagged never counts, even after the flag clears`,
+    rule: `every receipt the public draw selects gets a request; a source that fails a spot audit (or gives no answer within the request's answer_days, ${SPOT_AUDIT.answer_days} as a starting value) is flagged until a re-audit requested after the failure passes, and returns to probation for its probation_days; a receipt recorded while flagged, or whose job started on the ledger or finished while flagged, never counts, even after the flag clears`,
   };
 }
 

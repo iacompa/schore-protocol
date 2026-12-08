@@ -236,14 +236,18 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    4. **Flagged.** A failed audit flags the source from its failure time: the failed result's
       recorded time, or the deadline. A **receipt recorded while its source is flagged, or whose
       job finished (`finished_at`) while its source is flagged, never counts**, whenever it is
-      recorded: it is not counted in scores, rating labels, `counted()`, the job rows, reviewer
-      eligibility or any other figure (04 §1), under every formula version, and its standing reads
+      recorded. For a job with an on-ledger start (a `job_started` entry, closed by a version 2 or
+      3 receipt), the receipt also never counts if the start was recorded while its source was
+      flagged, whatever finish time it claims: the start's recorded time is the ledger's, not the
+      source's. A job without a start keeps the finish-time rule; its `finished_at` is the
+      source's own statement (a stated limit). Such a receipt is not counted in scores, rating labels, `counted()`, the job rows,
+      reviewer eligibility or any other figure (04 §1), under every formula version, and its standing reads
       `source_flagged`. It stays on the ledger. So a source cannot hold back receipts for work
-      finished while flagged and submit them after the flag clears. Receipts recorded and finished
+      finished while flagged and submit them after the flag clears. Receipts recorded, started and finished
       before the failure stay as they are, including the audited receipt.
    5. **Re-audit.** The flag clears at the recorded time of a `passed` result whose request was
       recorded at or after the latest failure so far. Failures and passes are taken in time order
-      (a failure first on a tie). Receipts recorded or finished during the flagged period **never
+      (a failure first on a tie). Receipts recorded, started or finished during the flagged period **never
       count, even after the flag clears**: a passed re-audit cannot launder the period.
    6. **Return to probation.** A failed audit returns the source to probation: from its failure
       time, for `probation_days` days, the draw uses `audit_rate_ppm` again (item 3). A resolved

@@ -45,9 +45,10 @@ A receipt **counts** when all of these hold:
    entries name the agent's key id, let `E` be the earliest `exposed_at`; receipts with
    `finished_at ≥ E` do not count. A version 2 receipt is judged at the time its start was
    recorded instead (§1.1 item 3), under either formula version.
-6. (draft) It was not recorded, and its job did not finish, while its source was flagged by a
-   failed spot audit (12 §4 item 5): a receipt whose recorded time or `finished_at` falls in one
-   of the source's flagged periods never counts, under either formula version, even after the flag clears or a dispute on the
+6. (draft) It was not recorded, its job did not finish, and its job's on-ledger start (a
+   `job_started` entry, version 2 and 3 receipts) was not recorded, while its source was flagged
+   by a failed spot audit (12 §4 item 5): a receipt whose recorded time, `finished_at` or start's
+   recorded time falls in one of the source's flagged periods never counts, under either formula version, even after the flag clears or a dispute on the
    receipt resolves. Its job is **not counted** (§1.1 item 3), never open. This holds in every
    place that uses counted receipts: the figures, rating labels, reviewer eligibility and
    depth, the recall scan and the Ledger Test views.
