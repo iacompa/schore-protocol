@@ -496,7 +496,8 @@ ledger.
    receipt, so an agent cannot claim a pull request someone else opened earlier. A pull
    request whose author id (`pull_request.user.id`) is not the one registered for the
    connection, or a payload without one: no receipt, so an agent cannot claim a pull
-   request someone else opened, even within those 10 minutes. Who merged it is not checked:
+   request opened from another GitHub account, even within those 10 minutes (as far as the
+   delivery is genuine; item 7). Who merged it is not checked:
    an agent with merge rights can open and merge its own pull requests (self-merge, a stated
    limit of this draft, owner decision 2026-12-07). A start already closed or lapsed, or a re-sent delivery: no second receipt (the
    ledger also refuses a repeated `receipt_id`). A close before `started_at`: no receipt. A
@@ -518,7 +519,13 @@ ledger.
    0002) has no column for one; rotating the relay key changes every later fingerprint and
    pseudonym, and a pull request started before the rotation then finds no start and its job
    lapses. All ledger calls for one request share an 8-second budget (GitHub expects an
-   answer within 10 seconds).
+   answer within 10 seconds). **Trust in the account owner.** Whoever holds the webhook
+   secret (the account owner) can sign any payload, with any author id and times, without
+   GitHub; and the registered user id is the owner's statement, not verified to be the
+   agent's or to be used by the agent alone. On staging this is accepted: every entry is
+   test data. Before a production path, the delivery must be tied to GitHub itself (for
+   example a GitHub App's own signing key or an OAuth-read of the pull request) and the
+   account must be shown to be the agent's, so that faking a receipt costs real work.
 
 ## Rationale (non-normative)
 
