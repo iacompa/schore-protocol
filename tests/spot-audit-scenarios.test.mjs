@@ -393,6 +393,15 @@ test('8b a job not counted because of a key exposure or a resolved remove is nev
     const rw = all(W.entries), jw = W.L.jobs().find((j) => j.key === W.R.s), rcw = rc.jobs(rc.replay(W.entries).S).find((j) => j.key === W.R.s);
     assert.deepEqual([rw.js, rw.rc, rw.py.l2, rw.py.l3], [[], [], [], []], 'v1 remove chain valid');
     assert.deepEqual([jw.state, rcw.state, rw.py.jobs[W.R.s]], ['open', 'open', 'open'], 'formula v1: removed before countersign');
+    // Drift row 99 (04 §1.1 item 3, formula v1 paragraph): the key exposure rule still applies under v1. The same
+    // open dispute before any countersign, with the agent's key exposed before the start: not counted in all three.
+    const X = builder(core, { formula: 'v1', probation: 0, rate: 0, post: 0 });
+    const tx = X.now();
+    X.start('s'); agentDispute(X, X.close('R', 's', { countersign: false }), 'outcome_wrong');
+    X.op('exposure', { v: 1, key: X.A.w.id, exposed_at: tx, evidence_ref: 'sample-exposure' });
+    const rx = all(X.entries), jx = X.L.jobs().find((j) => j.key === X.R.s), rcx = rc.jobs(rc.replay(X.entries).S).find((j) => j.key === X.R.s);
+    assert.deepEqual([rx.js, rx.rc, rx.py.l2, rx.py.l3], [[], [], [], []], 'v1 exposure chain valid');
+    assert.deepEqual([jx.state, rcx.state, rx.py.jobs[X.R.s]], ['not_counted', 'not_counted', 'not_counted'], 'formula v1: exposed key, no countersign');
   }
   // Reviewer eligibility counts the row 92 job too: an agent with one countersigned job and one disputed before
   // countersign has two jobs in the category and can sit on a panel; JS, recompute and Python layer 3 agree.

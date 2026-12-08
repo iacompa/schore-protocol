@@ -223,7 +223,14 @@ A source system that signs a source registration carrying the SHA-256 hash of th
 
 1. **Terms.** Every self-serve registration carries `probation_days` 90,
    `audit_rate_ppm` 100,000 (10%) and `post_probation_audit_rate_ppm` 20,000 (2%). The
-   probation cannot be shortened: the terms are in the signed entry.
+   probation cannot be shortened: the terms are in the signed entry. On the operator path
+   (07 §5 item 4) a version 2 body carries terms the business writes itself, and the self-serve
+   terms are their floor: the reference ledger refuses a version 2 body with a lower
+   `probation_days`, `audit_rate_ppm` or `post_probation_audit_rate_ppm` (400), when the request
+   is sent and when the operator approves it, under either formula; stricter terms are accepted
+   (owner decision 2026-12-08). A version 1 body carries no terms (item 4). Like item 4, this is
+   a rule of the ledger's write paths, not of the chain: a replayer does not check it, and a
+   source registered before the rule keeps the terms it was registered with.
 2. **New source.** Until `approved_at` + `probation_days` days, every read of the source
    and of its receipts carries the "new source" label (02 §5.1 item 4). Reads are
    day-granular (`as_of` is the start of a UTC day), so the label may outlast the exact end

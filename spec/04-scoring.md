@@ -110,6 +110,13 @@ everywhere, unchanged.
      *awaiting countersign*);
    - otherwise **terminal**.
 
+   **Under formula v1** the two dispute rules above for a receipt with no countersign (a
+   resolved `remove` makes the job not counted; an open dispute ends *awaiting countersign*)
+   do not apply. Such a receipt, with no countersign and no countersign lapse, is **open**
+   whatever its disputes, unless its source's flag or its agent's key exposure makes it not
+   counted. Once it has a countersign or a countersign lapse, item 8 decides it. Both rules
+   apply under formula v2 (owner decisions 2026-12-08).
+
    **Exposure is judged at the start.** A start recorded before E was signed by the agent
    while the key was still its own. It stays open until a receipt closes it (02 §9.3 item 3)
    or it lapses, and its receipt, its lapse and its open state count against the agent as

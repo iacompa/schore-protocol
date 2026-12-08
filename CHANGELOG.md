@@ -7,6 +7,26 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: operator-path terms, old-format requests, a formula v1 sentence (draft, owner decisions, drift rows 97, 98 and 99)
+
+- Spec 12 §4 item 1 and 07 §5 item 4: the self-serve terms (`probation_days` 90, `audit_rate_ppm`
+  100,000, `post_probation_audit_rate_ppm` 20,000) are the floor on the operator path. The reference
+  ledger refuses a version 2 body with any lower term (400), when the request is sent and when the
+  operator approves it, under either formula; stricter terms are accepted. Before this, a body with
+  all three terms at 0 was accepted and approved. The operator's request list prints each request's
+  terms.
+- Spec 07 §5 item 4: once formula version 2 is in force, a version 1 request that is not approved
+  shows `refused`, computed when it is read; it showed `pending operator review` although approval
+  refuses it (row 96).
+- Spec 04 §1.1 item 3 (drift row 99, wording only): under formula version 1 a receipt with no
+  countersign and no countersign lapse is open whatever its disputes; the `remove` rule and the
+  open-dispute rule for such a receipt apply under formula version 2. This is what the JS core,
+  the recompute tool and the Python scorer already did; scenario 8b now also checks that the key
+  exposure rule still makes such a receipt not counted under formula version 1, in all three.
+- The businesses quickstart's source request example is now a version 2 body (the self-serve
+  terms and the hash of the current source commitments). An app test runs the printed script
+  against a test ledger under both formulas.
+
 ### 2026-12-08: the recompute tool and the Python checkers support formula version 3 (draft, owner decision, drift rows 93 and 86)
 
 - Checker support only; formula version 3 stays off. The recompute tool, the Python scorer and the
