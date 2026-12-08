@@ -93,7 +93,7 @@ export function build() {
   write('formula_version', f3, [sig(OP, 'operator', 'formula_version', f3)]);
   const SRC = { a: sampleKey('source-a'), b: sampleKey('source-b') };
   const SID = { a: 'sample-v3-source-a', b: 'sample-v3-source-b' };
-  // A self-serve source registers new tool ids only, so each source reports on its own tool.
+  // Each source reports on its own tool.
   const TOOL = { a: 'sample-v3-booking-a', b: 'sample-v3-booking-b' };
   const QUAL = {
     a: { path: 'operator', domain: null, probation_days: 0, audit_rate_ppm: 50_000, post_probation_audit_rate_ppm: 50_000 },

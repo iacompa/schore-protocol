@@ -382,11 +382,13 @@ before it, except the genesis itself.
 2. The ledger MUST refuse a v2 body when `path` is `self_serve` and `domain` is `null`, or when
    `post_probation_audit_rate_ppm` exceeds `audit_rate_ppm`.
 3. For `path` `self_serve` the ledger MUST also refuse the body when a registered source already
-   has the same `domain` (one self-serve source per proven domain), or when any of its tool ids
-   is already reported by another source (a self-serve source registers new tool ids only).
-   For any path the ledger MUST refuse a body naming a tool id already registered to a self-serve
-   source: a self-serve source's tool ids are reported by that source alone.
-   Both rules are functions of the chain, so a replay decides them exactly as the writer did.
+   has the same `domain` (one self-serve source per proven domain). For any path the ledger MUST
+   refuse a body naming a tool id already registered to a self-serve source: from then on that tool
+   id is reported by that source alone, and sources that reported on it before keep their
+   registrations. A self-serve body may name a tool id that only operator-path or version 1 sources
+   report on: the tool's maker, once it proves its domain, joins them as a source of that tool
+   (owner decision 2026-12-08); which ids it may claim is a write-path rule (12 §2.5 item 2). Both
+   rules are functions of the chain, so a replay decides them exactly as the writer did.
 4. **New source.** Until `approved_at + probation_days`, every read of the source and of its
    receipts carries `source_status: { new_source: true, probation_until }` and the words
    "new source". A v1 source carries `{ new_source: false, probation_until: null }`.

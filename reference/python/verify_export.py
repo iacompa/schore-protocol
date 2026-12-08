@@ -172,6 +172,7 @@ class Binding:
             r[2] += 1
             if len(r[3]) < 3:
                 r[3].append(where)
+        return bool(ok)
 
 
 def sig_keys(entry, role):
@@ -373,11 +374,32 @@ def layer2(entries):
                      "STATED %s §6" % MANUAL)
             one_role(e, "operator", lambda key: key == operator_key, "source_registered: operator countersigns",
                      "STATED %s §6" % MANUAL)
-            sources[body.get("source_id")] = {"key": body.get("source_key"),
-                                              "tools": {t.get("id") for t in body.get("tools") or []},
-                                              "approved_at": body.get("approved_at"),
-                                              "registered_at": e["recorded_at"],
-                                              "qualification": body.get("qualification") if body.get("v") == 2 else None}
+            # spec/02 §5.1 item 3: one self-serve source per proven domain; a tool id registered to a self-serve
+            # source is reported by that source alone from then on. A self-serve source may list a tool id that
+            # operator-path sources already report on (owner decision 2026-12-08, drift row 104).
+            # As in the core, a source_id and a source key are registered once (found in review, 2026-12-08: without
+            # these a duplicate source_id overwrote an earlier source and erased its tool ownership), and a refused
+            # registration is not recorded.
+            q = body.get("qualification") if body.get("v") == 2 else None
+            try:
+                kid = S.key_id(S.b64url_decode(body.get("source_key"), 32))
+            except Exception:  # noqa: BLE001 - a malformed key is reported by the schema and signature checks
+                kid = None
+            used = {S.key_id(S.b64url_decode(s["key"], 32)) for s in sources.values()} | set(identities)
+            ok = b.check("source_registered: source_id registered once", "STATED %s §5.1" % MANUAL, body.get("source_id") not in sources, w)
+            ok = b.check("source_registered: source key not already in use", "STATED %s §5.1" % MANUAL, kid not in used, w) and ok
+            if isinstance(q, dict) and q.get("path") == "self_serve":
+                ok = b.check("source_registered: one self-serve source per proven domain", "STATED %s §5.1 item 3" % MANUAL,
+                             all((s.get("qualification") or {}).get("domain") != q.get("domain") for s in sources.values()), w) and ok
+            ok = b.check("source_registered: no tool id already registered to a self-serve source", "STATED %s §5.1 item 3" % MANUAL,
+                         not any((s.get("qualification") or {}).get("path") == "self_serve" and t.get("id") in s["tools"]
+                                 for t in body.get("tools") or [] for s in sources.values()), w) and ok
+            if ok:
+                sources[body.get("source_id")] = {"key": body.get("source_key"),
+                                                  "tools": {t.get("id") for t in body.get("tools") or []},
+                                                  "approved_at": body.get("approved_at"),
+                                                  "registered_at": e["recorded_at"],
+                                                  "qualification": body.get("qualification") if body.get("v") == 2 else None}
             b.check("source_registered: every tool declares first_party (true or false)", "STATED %s §3.6" % MANUAL,
                     all(isinstance(t.get("first_party"), bool) for t in body.get("tools") or []), w)
         elif k == "identity_enrolled":

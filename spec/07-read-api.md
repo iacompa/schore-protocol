@@ -157,28 +157,30 @@ principles (§1).
    | 429 | rate limit |
 
    A sender that retries SHOULD treat 409 as "already done".
-4. **Source requests.** A system that wants to become a receipt source sends
-   `POST /v1/source-requests` with a `source_registered` body signed by its own source
-   key (schema `schemas/source-request.schema.json`). The ledger answers 202 with a
-   request id; the operator, after checking the source, appends `source_registered`
-   with both signatures (02 §6). The operator MUST apply the same registration rules to
-   its own systems as to anyone else's. A version 2 body whose `commitments` is not the hash of
-   the current source commitments (12 §3 item 3) is refused with 410, both when the request is
-   sent and when the operator approves it; the source verifies again and signs the current text,
-   as at self-serve commit (12 §2.4 item 2). A version 1 body carries no commitments; once
-   formula version 2 is in force, a version 1 body is refused with 400, when the request is sent
-   and when the operator approves it (12 §4 item 4). A version 2 body whose `qualification.path` is
-   not `"operator"`, whose `qualification.domain` is not `null`, or whose terms are easier than
-   the self-serve terms (12 §4 item 1), is refused with 400, when the request is sent and when the
-   operator approves it, under either formula. The request's status (`GET /v1/source-requests/{id}`) is `pending operator review`, `approved`, or `refused` with a
-   `reason`; `refused` is computed when the status is read, in five cases where the request can
+4. **Source requests.** A system that wants to become a receipt source sends `POST
+   /v1/source-requests` with a `source_registered` body signed by its own source key (schema
+   `schemas/source-request.schema.json`). The ledger answers 202 with a request id; the operator,
+   after checking the source, appends `source_registered` with both signatures (02 §6). The
+   operator MUST apply the same registration rules to its own systems as to anyone else's. A
+   version 2 body whose `commitments` is not the hash of the current source commitments (12 §3 item
+   3) is refused with 410, both when the request is sent and when the operator approves it; the
+   source verifies again and signs the current text, as at self-serve commit (12 §2.4 item 2). A
+   version 1 body carries no commitments; once formula version 2 is in force, a version 1 body is
+   refused with 400, when the request is sent and when the operator approves it (12 §4 item 4). A
+   version 2 body whose `qualification.path` is not `"operator"`, whose `qualification.domain` is
+   not `null`, or whose terms are easier than the self-serve terms (12 §4 item 1), is refused with
+   400, when the request is sent and when the operator approves it, under either formula; so is a
+   body of either version whose `source_id` is domain-shaped (12 §4 item 1). The request's status
+   (`GET /v1/source-requests/{id}`) is `pending operator review`, `approved`, or `refused` with a
+   `reason`; `refused` is computed when the status is read, in six cases where the request can
    never be approved, checked in this order: one whose version 2 `commitments` is no longer current
    (the source sends a new request signed over the current text); once formula version 2 is in
    force, a version 1 request (the source sends a version 2 request); a version 2 request whose
    `qualification.path` is not `"operator"`, and one whose `qualification.domain` is not `null`
-   (the source uses self-serve connect, which proves the domain); and a version 2 request whose
-   terms are easier than the self-serve terms (the source sends a new request with at least those
-   terms) (owner decisions 2026-12-08).
+   (the source uses self-serve connect, which proves the domain); a request whose `source_id` is
+   domain-shaped (the source sends a new request with another `source_id`, or uses self-serve
+   connect); and a version 2 request whose terms are easier than the self-serve terms (the source
+   sends a new request with at least those terms) (owner decisions 2026-12-08).
 5. The reference ledger limits writes to 60 per minute per address. The protocol fixes
    no rate.
 

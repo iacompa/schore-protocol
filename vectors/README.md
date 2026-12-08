@@ -11,6 +11,7 @@ behind every signature are derived from public seeds; they protect nothing.
 | `sample-ledger-expected.json` | Figures for that chain at `as_of = 2026-03-01T00:00:00Z`: tool cards, Agent Track Records, sources, 28 check responses, a release check | the reference ledger implementation (see below) |
 | `sample-ledger-v2.ndjson` | A deterministic chain of 1,633 entries for the reputation layer (formula v2, spec 02 §9, 04 §1.1, §10, §11): it starts under formula v1 with version 1 receipts, then records a formula v2 entry and exercises job starts with counterparties, version 2 receipts, lapses (abandoned) and their disputes (remove, correct, uphold), a ring pair and a control, an improving and a stale trajectory, a retired identity with a linked successor, memberships (one ended), an acceptance policy in two versions, one start still open, a declining trajectory, an unlinked new identity, a record mixing ring and non-ring jobs (each start naming an identity is co-signed by it), contested work (a disagreeing countersign and an open dispute, counted as recorded), a predecessor whose recent work a policy that accepts successors still sees, a key that retires and is then exposed whose earlier starts still count (exposure is judged at the start), and a ring hidden by a key rotation (detected over lineages). 19 entry kinds; with `sample-ledger.ndjson` every entry kind of the core appears | `generate-sample-ledger-v2.mjs` |
 | `sample-ledger-v2-expected.json` | Figures for that chain at `as_of = 2026-09-01T00:00:00Z`: everything in the v1 expected file's sections, plus `policies`, `jobs` (one row per job), `policy_checks` (each SAMPLE agent against each published policy) and `gaps` | the reference ledger implementation (see below) |
+| `tool-sharing.json` | A 13-entry chain for spec 02 §5.1 item 3 as amended on 2026-12-08: two sources report on one tool (one operator-path, one version 1), an older operator-path source holds a domain, the maker registers self-serve with the same tool id and a second one and joins the first two, and all three report; then seven candidate entries every implementation must refuse, with the core's words (a new source naming either of the maker's tools, a second self-serve source for a held domain, the maker's domain or the older source's, a self-serve source of another domain naming the tool, a reused `source_id`, a reused source key), and a pair showing that a refused registration is not recorded. Checked by `tests/tool-sharing.test.mjs` (JS core, recompute) and `reference/python/test_tool_sharing.py` | `generate-tool-sharing.mjs` |
 
 ## Regenerating
 
@@ -18,6 +19,12 @@ behind every signature are derived from public seeds; they protect nothing.
 node vectors/generate-sample-ledger.mjs > vectors/sample-ledger.ndjson
 node reference/js/replay.mjs --write-expected vectors/sample-ledger-expected.json
 node vectors/generate-sample-ledger.mjs --examples vectors/sample-ledger-expected.json spec/examples
+```
+
+The tool-sharing chain (spec 02 §5.1 item 3):
+
+```
+node vectors/generate-tool-sharing.mjs > vectors/tool-sharing.json
 ```
 
 The formula v2 chain:

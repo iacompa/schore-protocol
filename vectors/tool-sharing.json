@@ -1,0 +1,987 @@
+{
+ "about": "SAMPLE DATA. spec 02 §5.1 item 3 (owner decision 2026-12-08): a self-serve maker joins operator-path sources of its tool; afterwards no new source may report on it. Refusals computed by reference/js/core. Made by vectors/generate-tool-sharing.mjs.",
+ "as_of": "2026-03-01T00:00:00Z",
+ "entries": [
+  {
+   "seq": 1,
+   "kind": "ledger_genesis",
+   "recorded_at": "2026-01-05T09:00:30Z",
+   "body": {
+    "v": 1,
+    "operator_key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+    "name": "Schore",
+    "environment": "local-dev",
+    "created_at": "2026-01-05T09:00:00Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "ASQGam2b4iMXYnQZWHvDd6lDtw1xPBS4vQNr9Vzk6-UJE_n5Ya1QFhDeqN7VtcePKim0dsKLdDWKKpGic7XDBw"
+    }
+   ],
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "entry_hash": "ab83282593531a1748e571ff5275d440b236e87e41dae50193aa4bdca2fbf495"
+  },
+  {
+   "seq": 2,
+   "kind": "formula_version",
+   "recorded_at": "2026-01-05T09:01:00Z",
+   "body": {
+    "v": 1,
+    "version": 1,
+    "status": "draft",
+    "effective_at": "2026-01-05T09:00:30Z",
+    "outcome_milli": {
+     "completed": 1000,
+     "partial": 500,
+     "blocked": 0
+    },
+    "outcome_weight_milli": 700,
+    "rating_weight_milli": 300,
+    "decay_unit_days": 30,
+    "decay_table_ppm": [
+     1000000,
+     890899,
+     793701,
+     707107,
+     629961,
+     561231,
+     500000,
+     445449,
+     396850,
+     353553,
+     314980,
+     280616,
+     250000,
+     222725,
+     198425,
+     176777,
+     157490,
+     140308,
+     125000,
+     111362,
+     99213,
+     88388,
+     78745,
+     70154,
+     62500,
+     55681,
+     49606,
+     44194,
+     39373,
+     35077,
+     31250,
+     27841,
+     24803,
+     22097,
+     19686,
+     17538,
+     15625,
+     13920,
+     12402,
+     11049,
+     9843,
+     8769,
+     7813,
+     6960,
+     6201,
+     5524,
+     4922,
+     4385,
+     3906,
+     3480,
+     3100,
+     2762,
+     2461,
+     2192,
+     1953,
+     1740,
+     1550,
+     1381,
+     1230,
+     1096,
+     977
+    ],
+    "min_cohort": 5,
+    "early_below": 10,
+    "difficulty_tier": {
+     "booking": 2,
+     "contract": 3,
+     "payment": 3,
+     "follow_up": 1,
+     "voice_setup": 2,
+     "crm_update": 1,
+     "other": 1
+    },
+    "tier_weight_tenths": {
+     "t1": 10,
+     "t2": 15,
+     "t3": 20
+    },
+    "reviewer_min_jobs": 100,
+    "reviewer_full_weight_jobs": 500,
+    "panel_size": 3,
+    "recall_min_jobs": 10,
+    "recall_score_drop_tenths": 10,
+    "recall_completion_drop_pct": 20,
+    "earnings_min_paid_jobs": 20,
+    "earnings_min_businesses": 5
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "9_AaxumldSGmlHXbfSTcPaQqEjqDDyOjXilwwRp5BQ6dYMD5MN9-PQi2-vDkC2aM4MA_cG24jvwVWwO_i9q_Bg"
+    }
+   ],
+   "prev_hash": "ab83282593531a1748e571ff5275d440b236e87e41dae50193aa4bdca2fbf495",
+   "entry_hash": "b0df7fc3fde1f40df247a9ccefb97e76481a9e53723652f2c86ea7bfc184abb7"
+  },
+  {
+   "seq": 3,
+   "kind": "source_registered",
+   "recorded_at": "2026-01-05T09:02:30Z",
+   "body": {
+    "v": 2,
+    "source_id": "sample-operator-a",
+    "name": "SAMPLE sample-operator-a",
+    "source_key": "Vhjn0pVJ_1ot7AXO2OofpZn5evMt2RkKWzz29ZJi56s",
+    "tools": [
+     {
+      "id": "sample-maker-tool",
+      "name": "Sample Maker Tool",
+      "category": "booking",
+      "first_party": false
+     }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2026-01-05T09:02:00Z",
+    "qualification": {
+     "path": "operator",
+     "domain": null,
+     "probation_days": 90,
+     "audit_rate_ppm": 100000,
+     "post_probation_audit_rate_ppm": 20000
+    },
+    "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "v-twBE-RNnXAJC69nPEXZa7VmFFBPpxkSdbR8dMnA9RKnKpvHhQACWKdf8W9WNfeffKDdd3R0ThgFDSCa6QKDw"
+    },
+    {
+     "role": "source",
+     "key": "Vhjn0pVJ_1ot7AXO2OofpZn5evMt2RkKWzz29ZJi56s",
+     "sig": "Ggp4GOqKHWvYQc4db-z6Kolwwz3AxI_0oIjejkfDLs3BH4WNocKoTNtjTfRZQUgJ9gjFAJBTppIQpJZ0XqNNCg"
+    }
+   ],
+   "prev_hash": "b0df7fc3fde1f40df247a9ccefb97e76481a9e53723652f2c86ea7bfc184abb7",
+   "entry_hash": "f47cc9fba0168937ac439cc94f426f35e0fba81b64d03e93e3636bef07e5a2ef"
+  },
+  {
+   "seq": 4,
+   "kind": "source_registered",
+   "recorded_at": "2026-01-05T09:04:00Z",
+   "body": {
+    "v": 1,
+    "source_id": "sample-operator-b",
+    "name": "SAMPLE sample-operator-b",
+    "source_key": "P0V1jqTKoXwqDUTNWsSjfBe0S-pl9BQvj2ksU_eN6Wk",
+    "tools": [
+     {
+      "id": "sample-maker-tool",
+      "name": "Sample Maker Tool",
+      "category": "booking",
+      "first_party": false
+     }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2026-01-05T09:03:30Z"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "TJuxhRhmqr4gciOtDIqWNVBEOLzrFOvrHbHVOitEXPz1hyUHECk-gMFccwJHsgFKKfQgQlmUUiu2R3JH3VtnCw"
+    },
+    {
+     "role": "source",
+     "key": "P0V1jqTKoXwqDUTNWsSjfBe0S-pl9BQvj2ksU_eN6Wk",
+     "sig": "TvYyF9ziIhiKO54mftmQCgrfG6cBhTeEhzFWgsHh2vB91pRPXnbwFyZzNq9T1iBJxGaY1Zple-DRjzT2NLg1Cg"
+    }
+   ],
+   "prev_hash": "f47cc9fba0168937ac439cc94f426f35e0fba81b64d03e93e3636bef07e5a2ef",
+   "entry_hash": "4c8c4d50ed52c7387c7a0114661d3433c97198f6c265f033b1a55f9cd6df575f"
+  },
+  {
+   "seq": 5,
+   "kind": "source_registered",
+   "recorded_at": "2026-01-05T09:05:30Z",
+   "body": {
+    "v": 2,
+    "source_id": "sample-legacy",
+    "name": "SAMPLE sample-legacy",
+    "source_key": "rJ_mdK126qHe1SnWkLb1GrsBaoihcZ1jj2oAXqbkN4o",
+    "tools": [
+     {
+      "id": "sample-legacy-tool",
+      "name": "SAMPLE sample-legacy-tool",
+      "category": "booking",
+      "first_party": false
+     }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2026-01-05T09:05:00Z",
+    "qualification": {
+     "path": "operator",
+     "domain": "sample-legacy.example",
+     "probation_days": 90,
+     "audit_rate_ppm": 100000,
+     "post_probation_audit_rate_ppm": 20000
+    },
+    "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "NhqeJk25Nh5VqgNc1WcoJ3YZncI3RNbl38e_J16tT8_JUFcWSdURUsmNdLLVEZG44kYfS0f9MRgCZeOwcSgxCQ"
+    },
+    {
+     "role": "source",
+     "key": "rJ_mdK126qHe1SnWkLb1GrsBaoihcZ1jj2oAXqbkN4o",
+     "sig": "JkbofWqx2EPiB0zdMFKwC2SgDB5lyvqxpwWNGYqCplWOn1AvpjHi1zGq7g_JNU2SKxD_EywC8yJTuxhC-Z1KBQ"
+    }
+   ],
+   "prev_hash": "4c8c4d50ed52c7387c7a0114661d3433c97198f6c265f033b1a55f9cd6df575f",
+   "entry_hash": "06da6212278037a11f324c55714ff0b0d985917acaeebbe12f9cf5dec3455b83"
+  },
+  {
+   "seq": 6,
+   "kind": "source_registered",
+   "recorded_at": "2026-01-05T09:07:00Z",
+   "body": {
+    "v": 2,
+    "source_id": "sample-maker",
+    "name": "SAMPLE sample-maker",
+    "source_key": "yqtjLbZ4uM_Z7g-NA7nCgTjj0Y3C5x9e5uCspjXuMUc",
+    "tools": [
+     {
+      "id": "sample-maker-tool",
+      "name": "SAMPLE sample-maker-tool",
+      "category": "booking",
+      "first_party": true
+     },
+     {
+      "id": "sample-maker-second",
+      "name": "SAMPLE sample-maker-second",
+      "category": "booking",
+      "first_party": true
+     }
+    ],
+    "environment": "local-dev",
+    "approved_at": "2026-01-05T09:06:30Z",
+    "qualification": {
+     "path": "self_serve",
+     "domain": "sample-maker.example",
+     "probation_days": 90,
+     "audit_rate_ppm": 100000,
+     "post_probation_audit_rate_ppm": 20000
+    },
+    "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+   },
+   "signatures": [
+    {
+     "role": "operator",
+     "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+     "sig": "2ugaWrIcEdHUW1DZvGjLrvVtQH-yE_Rbh4Pe5fJMmS6sYpLwU-siEUafbNyKjuh6X4XcJcRAVcL3GCpWO8ZZBQ"
+    },
+    {
+     "role": "source",
+     "key": "yqtjLbZ4uM_Z7g-NA7nCgTjj0Y3C5x9e5uCspjXuMUc",
+     "sig": "X53ZaKevgMn2TFb3JOMsHsYzAJ8T2D1LM5ZC-CWvSbM1wvouET4LFKcsKoCCDOnXkYVMpIQWpQMZ6sxRVq3RCg"
+    }
+   ],
+   "prev_hash": "06da6212278037a11f324c55714ff0b0d985917acaeebbe12f9cf5dec3455b83",
+   "entry_hash": "e14168dbd186c87b3ba7ac8c64be688d08f721b9d180b27aa400b50cfeebc64b"
+  },
+  {
+   "seq": 7,
+   "kind": "identity_enrolled",
+   "recorded_at": "2026-01-05T09:08:00Z",
+   "body": {
+    "v": 1,
+    "agent_key": "72LjWw8JmOsM1LqhtSPrbowqwEN8NF7hvQMmH0OKkFo",
+    "recovery_key": "Wv9emIFBzKDl4-w0YpTdtVlA016gl5RQ0FgoJaVYg68",
+    "label": "Sample TSH Agent",
+    "type": "agent",
+    "store": {
+     "kind": "exportable",
+     "name": "file"
+    },
+    "no_reset_ack": true,
+    "enrolled_at": "2026-01-05T09:07:30Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "72LjWw8JmOsM1LqhtSPrbowqwEN8NF7hvQMmH0OKkFo",
+     "sig": "v8GNsdXxjkhSK5PjxEO9oUHZPUJMZBQdC27oAh6dNmKvD3kz3gnfE7uKxi8xV43wD1rbACIG6mRAPgS7WhdHAw"
+    },
+    {
+     "role": "recovery",
+     "key": "Wv9emIFBzKDl4-w0YpTdtVlA016gl5RQ0FgoJaVYg68",
+     "sig": "gY2vyWS8h7r0AYPpGlu53XybbP4_TIEAf-HJ2CB83LgUpIdBiXOGF9relDJs-ke0egK7FjY33hTgifnvi-E1AQ"
+    }
+   ],
+   "prev_hash": "e14168dbd186c87b3ba7ac8c64be688d08f721b9d180b27aa400b50cfeebc64b",
+   "entry_hash": "10e90affc946b59bf407cad2632735b26a8cbc87d4b6504690d954074c1b0b71"
+  },
+  {
+   "seq": 8,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T10:08:30Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tsh-r-001",
+    "source_id": "sample-operator-a",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "tool": "sample-maker-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 37,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tsh-proof-001",
+    "finished_at": "2026-01-05T10:07:00Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "Vhjn0pVJ_1ot7AXO2OofpZn5evMt2RkKWzz29ZJi56s",
+     "sig": "VREdEvjbLng_1UvsMMZujTKzKZ0vIc1ElWCByEcwk0LjbLnYuy7fecvWvMFS_bhBf3aZ9dvBwPMMp3gHMd2JAw"
+    }
+   ],
+   "prev_hash": "10e90affc946b59bf407cad2632735b26a8cbc87d4b6504690d954074c1b0b71",
+   "entry_hash": "dd15fa8c7ec79d0a6bb4ab42bfd383e685db93f16c579970982156e0ac7597c8"
+  },
+  {
+   "seq": 9,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T10:09:20Z",
+   "body": {
+    "v": 1,
+    "receipt": "dd15fa8c7ec79d0a6bb4ab42bfd383e685db93f16c579970982156e0ac7597c8",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T10:08:50Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "72LjWw8JmOsM1LqhtSPrbowqwEN8NF7hvQMmH0OKkFo",
+     "sig": "ueKNbrUwzX3Hx0KAKFfRMOB6kLmBj0ODI5jbvBo_vhxkRO1gdMso41J8vjEFaAGgoHwAKtShdlruDgk9PXKNDQ"
+    }
+   ],
+   "prev_hash": "dd15fa8c7ec79d0a6bb4ab42bfd383e685db93f16c579970982156e0ac7597c8",
+   "entry_hash": "6458fc5fae6b10c34de528b2ad9509f6888f19f578f1ef7c2a7318b62cb56dfa"
+  },
+  {
+   "seq": 10,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T11:09:50Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tsh-r-002",
+    "source_id": "sample-operator-b",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "tool": "sample-maker-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 44,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tsh-proof-002",
+    "finished_at": "2026-01-05T11:08:20Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "P0V1jqTKoXwqDUTNWsSjfBe0S-pl9BQvj2ksU_eN6Wk",
+     "sig": "T6ubF1asAhd1XhsPYnSELCPXvUO4o55-r3gcvelCHREis9yIawzCDpIudO7zSnIyfsKLSSixluPc_V0aycagCQ"
+    }
+   ],
+   "prev_hash": "6458fc5fae6b10c34de528b2ad9509f6888f19f578f1ef7c2a7318b62cb56dfa",
+   "entry_hash": "182aaf043e307218f7173d33595cff6603e165e21cb17763e1c15a4f679b7b40"
+  },
+  {
+   "seq": 11,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T11:10:40Z",
+   "body": {
+    "v": 1,
+    "receipt": "182aaf043e307218f7173d33595cff6603e165e21cb17763e1c15a4f679b7b40",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T11:10:10Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "72LjWw8JmOsM1LqhtSPrbowqwEN8NF7hvQMmH0OKkFo",
+     "sig": "w9ETfAZtafKLC8fUf12QC7vFgD12Ml4Zq57uuC7RJ_-X2ur4v4-HE-hbvrzAtLwU0me52B1RDk6P3tSp44tyAw"
+    }
+   ],
+   "prev_hash": "182aaf043e307218f7173d33595cff6603e165e21cb17763e1c15a4f679b7b40",
+   "entry_hash": "d3424b1db41b6ea1f1111430e5203d81a29064b65d53cd30d9aa91116334bf48"
+  },
+  {
+   "seq": 12,
+   "kind": "receipt",
+   "recorded_at": "2026-01-05T12:11:10Z",
+   "body": {
+    "v": 1,
+    "receipt_id": "sample-tsh-r-003",
+    "source_id": "sample-maker",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "tool": "sample-maker-tool",
+    "tool_version": null,
+    "job_type": "booking",
+    "outcome": "completed",
+    "duration_sec": 51,
+    "tool_calls": 3,
+    "tokens": null,
+    "runtime": {
+     "software": "sample-runtime",
+     "software_version": null,
+     "model": null
+    },
+    "proof": "sample-tsh-proof-003",
+    "finished_at": "2026-01-05T12:09:40Z",
+    "source": "production",
+    "task_id": null,
+    "terms": {
+     "profile": "booking/v1",
+     "countersign_days": 7
+    }
+   },
+   "signatures": [
+    {
+     "role": "source",
+     "key": "yqtjLbZ4uM_Z7g-NA7nCgTjj0Y3C5x9e5uCspjXuMUc",
+     "sig": "ia7ISwGWTZQzee9bQTu53j13FAodnWJPl-oNu2IE1UXXZQVcNPPmka9PfzgeZa5Gcke4kK3s4kv_BK-xSEidCg"
+    }
+   ],
+   "prev_hash": "d3424b1db41b6ea1f1111430e5203d81a29064b65d53cd30d9aa91116334bf48",
+   "entry_hash": "ab15c612f6de30cb3f074b9acca34f8c688522533abac4a5b4d32ea13f076471"
+  },
+  {
+   "seq": 13,
+   "kind": "countersign",
+   "recorded_at": "2026-01-05T12:12:00Z",
+   "body": {
+    "v": 1,
+    "receipt": "ab15c612f6de30cb3f074b9acca34f8c688522533abac4a5b4d32ea13f076471",
+    "agent": "sc1yh2pjcgj7fhe42eopgkreae6qp",
+    "agree": true,
+    "ratings": {
+     "usefulness": 4,
+     "ease": 4,
+     "reliability": 5
+    },
+    "note": null,
+    "signed_at": "2026-01-05T12:11:30Z"
+   },
+   "signatures": [
+    {
+     "role": "agent",
+     "key": "72LjWw8JmOsM1LqhtSPrbowqwEN8NF7hvQMmH0OKkFo",
+     "sig": "QT4JjIBl3VO6H6JcD6NDoKPfRaY1P6kosBOzaKFzy-Nt94sl6tykncXqnuUEsisrXRjRU7bfXSxEBqnivDSeDw"
+    }
+   ],
+   "prev_hash": "ab15c612f6de30cb3f074b9acca34f8c688522533abac4a5b4d32ea13f076471",
+   "entry_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888"
+  }
+ ],
+ "expected": {
+  "tool": "sample-maker-tool",
+  "sources": [
+   "sample-operator-a",
+   "sample-operator-b",
+   "sample-maker"
+  ]
+ },
+ "refused": [
+  {
+   "name": "new-operator-source",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-operator-c",
+     "name": "SAMPLE sample-operator-c",
+     "source_key": "flep52N4Pk6hVngMcs4CkH5oXJySIysHOe1KfoejXOA",
+     "tools": [
+      {
+       "id": "sample-maker-tool",
+       "name": "Sample Maker Tool",
+       "category": "booking",
+       "first_party": false
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "operator",
+      "domain": null,
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "Flf3UPwIrTXEGMVWjthEwSo-LDRlQCK8iPoE4Q6-OtQViQrtLyf6dINEjhqxEEUuOycI1l03uuSdxQukYP5MAw"
+     },
+     {
+      "role": "source",
+      "key": "flep52N4Pk6hVngMcs4CkH5oXJySIysHOe1KfoejXOA",
+      "sig": "nsse0VG49TYjtHVH85LAcEuypskankqmrIwojmdDbpmcpUZCg10dE98BhusIdldO3KhZrhMCd7xaP8UBh8GNAQ"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "958b6d5426c7635be3ace5d5f3bd40bb4eb0d712127d8e8ad8e90cea31aa5767"
+   },
+   "refusal": "tool sample-maker-tool belongs to the self-serve source sample-maker; no other source may report on it"
+  },
+  {
+   "name": "second-tool-owned",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-operator-t",
+     "name": "SAMPLE sample-operator-t",
+     "source_key": "l4s9wg_HkgldPPahy-mFgT1evPAfVQpFaUPRtqsuIq4",
+     "tools": [
+      {
+       "id": "sample-fresh-tool",
+       "name": "SAMPLE sample-fresh-tool",
+       "category": "booking",
+       "first_party": false
+      },
+      {
+       "id": "sample-maker-second",
+       "name": "SAMPLE sample-maker-second",
+       "category": "booking",
+       "first_party": false
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "operator",
+      "domain": null,
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "8GsEfyH964EL4PAsW8pf1kkH3mAzMlOOuJg9gR1ToWWa2NCIAw8nYshiZGFK8XHH021KBP1UM4dUak3qNtVSDQ"
+     },
+     {
+      "role": "source",
+      "key": "l4s9wg_HkgldPPahy-mFgT1evPAfVQpFaUPRtqsuIq4",
+      "sig": "pli2LQCOMwJ_3Z2InWO0LoqPBsWIgXKgd61ldPMyjrUC28ojkD4zccU39Rb7EZKa1F0Lhh1H-w-1YkX-0ickDA"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "dfbec431c64dba4ed239aaa358c3ddbb170d1437feb01c4d7adcd8327f0d9b62"
+   },
+   "refusal": "tool sample-maker-second belongs to the self-serve source sample-maker; no other source may report on it"
+  },
+  {
+   "name": "second-self-serve",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-second",
+     "name": "SAMPLE sample-second",
+     "source_key": "gBvi2CcRQEfpGdlotZBZZB-JGe1DxRIzTUW_yuNOqfg",
+     "tools": [
+      {
+       "id": "sample-second-tool",
+       "name": "SAMPLE sample-second-tool",
+       "category": "booking",
+       "first_party": true
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "self_serve",
+      "domain": "sample-maker.example",
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "DgxRAEkLGS0pMxvSoBnJn1uITl_11LlJWEw68rk_ZHuT3_4lYQaUU1G2l7yZzREjmUR287SRZQ-2uwPc54T7Bg"
+     },
+     {
+      "role": "source",
+      "key": "gBvi2CcRQEfpGdlotZBZZB-JGe1DxRIzTUW_yuNOqfg",
+      "sig": "gZtvEJT8bfdiZ3sshEZM9SIB8vsnBs9NQKC8X08yBUT00Bzv1rl9BL_hkPgclGr-QaJFg8teIfJ9BnIiS6I9AQ"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "a8980aba47bfcf96d9fd200938bc2a55173f92df48fe9701a8537602ab92562f"
+   },
+   "refusal": "domain sample-maker.example already has a self-serve source"
+  },
+  {
+   "name": "legacy-domain",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-legacy-owner",
+     "name": "SAMPLE sample-legacy-owner",
+     "source_key": "IspIC4wVZyQ5giPDcAfU28FdqJRvwJUBW0rzX_sFhjA",
+     "tools": [
+      {
+       "id": "sample-legacy-owner-tool",
+       "name": "SAMPLE sample-legacy-owner-tool",
+       "category": "booking",
+       "first_party": true
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "self_serve",
+      "domain": "sample-legacy.example",
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "OC0PKFf_XC98BJD7vlm2VL_gmzv0ITvt-eOTENWhi-K6yPD1bJ4eRqQdScs03KGvPaT79ZgVoOj5P0sJctQAAA"
+     },
+     {
+      "role": "source",
+      "key": "IspIC4wVZyQ5giPDcAfU28FdqJRvwJUBW0rzX_sFhjA",
+      "sig": "WuzjsWHpUHipnNEUqniv49qJvWQvyN1dn9Nu0q4I82zNwyyEFe1XSpu2nsmvVMcPnqaHrNK13gKwDho6QlDLCw"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "1c8f5dc038c2046c8fcf15e0dc7e1136bb077a869222d7c160616ba5a0cbfb2f"
+   },
+   "refusal": "domain sample-legacy.example already has a self-serve source"
+  },
+  {
+   "name": "other-self-serve",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-other",
+     "name": "SAMPLE sample-other",
+     "source_key": "VfAo7TTZh5e_Oo_cx01suj1u2dZsE-tQ1_c8RkKUCWk",
+     "tools": [
+      {
+       "id": "sample-maker-tool",
+       "name": "Sample Maker Tool",
+       "category": "booking",
+       "first_party": true
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "self_serve",
+      "domain": "sample-other.example",
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "8_Mm0hKjgUnLMM3MejtZqx4VNTIc1Y4y0zZNStjk43Xp8G0MH3F5u-4sTgpEvp2--sD8XZAMTm70aILDPBLYCQ"
+     },
+     {
+      "role": "source",
+      "key": "VfAo7TTZh5e_Oo_cx01suj1u2dZsE-tQ1_c8RkKUCWk",
+      "sig": "A0IsEzPz3dEio7gSzamRAoy65f8G5jIshICPrtz4qw-K6fnHpQ4-Jxb68zlXl9cXCjp4OYKAW_rktit6yohFAg"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "5c9bc796bea19701497d545d286c758dc242b187ba565120e444a8a3487de7d6"
+   },
+   "refusal": "tool sample-maker-tool belongs to the self-serve source sample-maker; no other source may report on it"
+  },
+  {
+   "name": "duplicate-source-id",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-maker",
+     "name": "SAMPLE sample-maker",
+     "source_key": "HtKyANDbLkmpLzdVVzEQZ2kjM9LSnryYrZ-8XIVxH9M",
+     "tools": [
+      {
+       "id": "sample-duplicate-tool",
+       "name": "SAMPLE sample-duplicate-tool",
+       "category": "booking",
+       "first_party": false
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "operator",
+      "domain": null,
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "gqb76GWWJHdUqic-CzvkQDaRCJTQTjam4KwQratfyApg2OE4r7I6ZBkQZ207A_8WCqJ_yEXcPHL8azgAzmQ4BQ"
+     },
+     {
+      "role": "source",
+      "key": "HtKyANDbLkmpLzdVVzEQZ2kjM9LSnryYrZ-8XIVxH9M",
+      "sig": "n55GkEpC3XjEIXPmYsUhOdqQuPzs0aR3meeE0Fvp3x8lELXpbGIy2DqBmO5Vu069LuFyWPaI1GP4TaA8NhsODA"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "96190a66f549fa05c0f67faae6c8cd19690d2abfe3d325df73393fbc6de94241"
+   },
+   "refusal": "source sample-maker already registered"
+  },
+  {
+   "name": "reused-key",
+   "entry": {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-reused",
+     "name": "SAMPLE sample-reused",
+     "source_key": "yqtjLbZ4uM_Z7g-NA7nCgTjj0Y3C5x9e5uCspjXuMUc",
+     "tools": [
+      {
+       "id": "sample-reused-tool",
+       "name": "SAMPLE sample-reused-tool",
+       "category": "booking",
+       "first_party": false
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "operator",
+      "domain": null,
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "p9T4Q2WUgL8HWj7TVPRNfTjgNx-rYdr7cp6Ms_Hxryb1klRjHrlU2DYpxwQc5dUtbOHz3s9oOp9tELAK8B-3BA"
+     },
+     {
+      "role": "source",
+      "key": "yqtjLbZ4uM_Z7g-NA7nCgTjj0Y3C5x9e5uCspjXuMUc",
+      "sig": "mm8vjJN0gDfX43RMY9loRswRcx7bFHawwd4B-EDu0NKzYaFdP99zIbxhI6HLnzTcFpwUURyB-hODqjD7MWXGDA"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "32a90965dc65c0842b51af6aecb8058f93bb5136a7ffde87fbb4917e1e512f50"
+   },
+   "refusal": "source key already in use"
+  }
+ ],
+ "pair": {
+  "entries": [
+   {
+    "seq": 14,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:13:30Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-pair-one",
+     "name": "SAMPLE sample-pair-one",
+     "source_key": "XLqx91c3_DZ_zBV_1W7mlFAHTVl1hw9lJkHDVTkIOdk",
+     "tools": [
+      {
+       "id": "sample-maker-tool",
+       "name": "SAMPLE sample-maker-tool",
+       "category": "booking",
+       "first_party": true
+      },
+      {
+       "id": "sample-pair-tool",
+       "name": "SAMPLE sample-pair-tool",
+       "category": "booking",
+       "first_party": true
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:13:00Z",
+     "qualification": {
+      "path": "self_serve",
+      "domain": "sample-pair.example",
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "FyVfsVhjtMXq8iHngtvZKoDqYT84gQuKDPJQ62Q5KgBmlrtfFYzt6YbryzP1Xgo1u4ycmucoOfFAN_PIhmQqDA"
+     },
+     {
+      "role": "source",
+      "key": "XLqx91c3_DZ_zBV_1W7mlFAHTVl1hw9lJkHDVTkIOdk",
+      "sig": "LUyn9OGWmksjktZjk56ncUfbPZ3KF-TRajUFbulegwrjBxapnuc3olQcxsJQHaCzLMFEmcHXo9zKh1ufJ1v4DA"
+     }
+    ],
+    "prev_hash": "0f1e43bbd66fa3559ca149377ec2a1757ee85e1af3300a0bf55223207d2ac888",
+    "entry_hash": "a6906fabf59ebf65e922359bbf450cccf006ced413d0a53b06331ac74f8b673a"
+   },
+   {
+    "seq": 15,
+    "kind": "source_registered",
+    "recorded_at": "2026-01-05T13:15:00Z",
+    "body": {
+     "v": 2,
+     "source_id": "sample-pair-two",
+     "name": "SAMPLE sample-pair-two",
+     "source_key": "u-15q-cTolx4TyLK5i_RtGheEtdtIqiHIUmDlJ_t55U",
+     "tools": [
+      {
+       "id": "sample-pair-tool",
+       "name": "SAMPLE sample-pair-tool",
+       "category": "booking",
+       "first_party": false
+      }
+     ],
+     "environment": "local-dev",
+     "approved_at": "2026-01-05T13:14:30Z",
+     "qualification": {
+      "path": "operator",
+      "domain": null,
+      "probation_days": 90,
+      "audit_rate_ppm": 100000,
+      "post_probation_audit_rate_ppm": 20000
+     },
+     "commitments": "521bb7e19c1bdaf53ef5dd2969c1dd623f7ca1c2c3dee4516b8cd60d8a4f974a"
+    },
+    "signatures": [
+     {
+      "role": "operator",
+      "key": "U5Zss-RBeK0FsgxZT9GUd0N7IAidtw1RIhDADBBQiV4",
+      "sig": "lp-y_nkCCnA_o6B1LL11q1YYXqHyisV7VeeZXw-aYpVWgSJUZe2mUmk-yNNMq8N-zHjEsoHnnGgCMs_P11gXAA"
+     },
+     {
+      "role": "source",
+      "key": "u-15q-cTolx4TyLK5i_RtGheEtdtIqiHIUmDlJ_t55U",
+      "sig": "MFJsAFhi0XwtB0YtV90tHjiRYr0XDGr3O2frEtNHJcCed9rfDIVqw74sWEXbNqgTstjI6vpTOouVsGwLTbdMBA"
+     }
+    ],
+    "prev_hash": "a6906fabf59ebf65e922359bbf450cccf006ced413d0a53b06331ac74f8b673a",
+    "entry_hash": "db1a38b1df76d9511b931586d7a543b1e3e569e6a98bf1c34f8ef46aa6a71d08"
+   }
+  ],
+  "refusal": "tool sample-maker-tool belongs to the self-serve source sample-maker; no other source may report on it"
+ }
+}

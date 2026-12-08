@@ -353,6 +353,21 @@ const ms = (iso) => Date.parse(iso);
 /** Why the rules refuse this entry at its recorded_at; null if they do not. */
 export function standing(S, e) {
   const b = e.body;
+  // spec 02 §5.1 items 3, with the core's checks in the core's order and words: one self-serve source per proven domain; a tool id registered
+  // to a self-serve source is reported by that source alone from then on. A self-serve source may list a tool id that
+  // operator-path sources already report on (owner decision 2026-12-08, drift row 104).
+  if (e.kind === 'source_registered') {
+    // First the core's two checks before them (found in review, 2026-12-08: without them a duplicate source_id
+    // overwrote an earlier source's record and erased its tool ownership).
+    if (S.sources.has(b.source_id)) return `source ${b.source_id} already registered`;
+    const kid = keyId(b.source_key);
+    if (S.srcByKid.has(kid) || S.ids.has(kid)) return 'source key already in use';
+    if (b.v === 2 && b.qualification?.path === 'self_serve')
+      for (const x of S.sources.values()) if (x.qualification?.domain === b.qualification.domain) return `domain ${b.qualification.domain} already has a self-serve source`;
+    for (const t of b.tools ?? [])
+      for (const [id, x] of S.sources) if (x.qualification?.path === 'self_serve' && x.tools.has(t.id)) return `tool ${t.id} belongs to the self-serve source ${id}; no other source may report on it`;
+    return null;
+  }
   if (e.kind === 'formula_version') {
     if (S.formula && isV2(S.formula) && !isV2(b)) return 'formula body version cannot step back';
     return null;

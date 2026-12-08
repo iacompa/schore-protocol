@@ -7,6 +7,42 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: a tool's maker may join operator-path sources of its tool (draft, owner decision, drift row 104)
+
+- Spec 02 §5.1 item 3 (chain rule): a self-serve source may name a tool id that only operator-path
+  sources report on. Before this the chain refused it, so once any business reported on a catalog
+  tool through the operator path, the tool's own maker could never connect under its catalog id.
+  A tool id registered to a self-serve source is still reported by that source alone from then
+  on: new sources are refused, and sources that reported on it before keep their registrations.
+  One self-serve source per proven domain is unchanged.
+- The rule is now in all three implementations: the JS core (`reference/js/core/state.ts`), the
+  recompute tool (`tools/recompute/recompute.mjs`, which did not check §5.1 item 3 before) and the
+  Python verifier (`reference/python/verify_export.py`, likewise). Recompute and the Python
+  verifier now also refuse a `source_id` or source key registered twice, as the core does, and the
+  Python verifier no longer records a refused registration; before this, a duplicate `source_id`
+  could overwrite an earlier source there and erase its tool ownership (found in review).
+- Spec 12 §4 item 1 says what is still open: tool ids on the operator path are not checked
+  against the catalog or vendors' domain labels, so a look-alike or non-catalog id registered
+  there still blocks the vendor from claiming it.
+- Spec 12 §2.5 item 2 (write path): rule (a) has one exception, the vendor's own catalog id under
+  rule (b) when every source reporting on it registered through the operator path or with a
+  version 1 body.
+- New SAMPLE vector `vectors/tool-sharing.json` (generator `vectors/generate-tool-sharing.mjs`),
+  with `tests/tool-sharing.test.mjs` and `reference/python/test_tool_sharing.py`.
+
+### 2026-12-08: the operator path refuses a domain-shaped source_id (draft, owner decision, drift row 104)
+
+- Spec 12 §4 item 1 defines a domain-shaped `source_id`: one the self-serve domain check (§2.2
+  item 2) would accept as a domain. Both operator paths refuse one (400), for a version 1 or 2 body,
+  under either formula. Self-serve `source_id` defaults to the domain, so before this an operator
+  registration could take the name a domain's owner signs up under, and the owner's sign-up was
+  refused with 409. Sources already registered keep what they have.
+- Spec 12 §2.2 item 1: at self-serve connect a domain-shaped `source_id` must be the proven
+  domain or a name under it (400 otherwise), so the same names cannot be taken through
+  self-serve with another domain either (found in review, 2026-12-08).
+- Spec 07 §5 item 4: such a stored request shows `refused` when read; six refused cases, in order.
+- `schemas/source-request.schema.json`: its description adds the rule.
+
 ### 2026-12-08: the operator path refuses a domain; stored self-serve and domain requests show refused (draft, owner decisions, drift row 103)
 
 - Spec 12 §4 item 1 and 07 §5 item 4: only self-serve connect, which proves control of the domain,

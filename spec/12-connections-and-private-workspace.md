@@ -57,7 +57,10 @@ and then submits receipts through the normal write API. No operator action is in
 ### 2.2 Start
 
 1. Request: `domain`, `name`, `source_key` (43 base64url characters), `tools` (1 to 50 of
-   `{ id, name, category }`) and an optional `source_id`, which defaults to `domain`.
+   `{ id, name, category }`) and an optional `source_id`, which defaults to `domain`. A
+   `source_id` that is domain-shaped (§4 item 1) MUST be `domain` itself or a name under it;
+   another domain's name is refused with 400, as it is kept for that domain's owner (owner
+   decision 2026-12-08).
    Field formats are those of the `source_registered` schema
    (`../schemas/body/source_registered.schema.json`).
 2. `domain` MUST be a public DNS name: lowercase; at least two labels; no IP address,
@@ -121,7 +124,12 @@ and then submits receipts through the normal write API. No operator action is in
 
 1. One source per domain. A source key is used for one registration only. `source_id`
    MUST be free.
-2. Tool ids. (a) An id that another source already reports on is refused. (b) An id of the
+2. Tool ids. (a) An id that another source already reports on is refused, with one exception:
+   the vendor's own catalog id, when the proven domain qualifies under rule (b) and every source
+   reporting on it registered through the operator path or with a version 1 body. The vendor
+   then joins them as a source
+   of that tool, and from then on no new source may report on it (02 §5.1 item 3); the sources
+   already reporting keep their registrations (owner decision 2026-12-08). (b) An id of the
    tool catalog is accepted only when the proven domain is exactly that catalog entry's
    homepage host, its `www.` twin, or the homepage host's registrable apex (and its `www.`
    twin) — never any other subdomain, and never an apex that is a shared-hosting suffix
@@ -145,7 +153,7 @@ Every refusal is `{ "error": "<message>" }`.
 
 | Status | When |
 |---|---|
-| 400 | a malformed body or field; an unknown field; a domain that is not a public DNS name (§2.2 item 2); `first_party: false`; a duplicate tool id; a token that is malformed, not issued by this ledger or of the wrong type; a body changed after verify; a signature that does not verify |
+| 400 | a malformed body or field; an unknown field; a domain that is not a public DNS name (§2.2 item 2); a domain-shaped `source_id` that is not the domain or a name under it (§2.2 item 1); `first_party: false`; a duplicate tool id; a token that is malformed, not issued by this ledger or of the wrong type; a body changed after verify; a signature that does not verify |
 | 409 | `source_id` already registered (also a replayed commit); the domain already has a source; the source key is already in use; tool id rule (a), (b), (c) or (d) |
 | 410 | `connect_id` or `proof` expired; at commit, a body carrying a commitments hash that is no longer current (§2.4 item 2) |
 | 413 | a body larger than 16,384 bytes |
@@ -235,8 +243,18 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    paths refuse a version 2 body whose `qualification.domain` is not `null` (400), under either
    formula (owner decision 2026-12-08). An unproved domain on an operator registration would
    otherwise block the domain's real owner at self-serve connect, one source per domain (§2.5).
-   This rule covers the domain only: the `source_id` and tool ids an operator registration takes
-   are still first come, first served, and the operator checks them when reviewing the request.
+   A `source_id` is **domain-shaped** when the check of §2.2 item 2 would accept it as a `domain`:
+   two or more dot-separated labels of lowercase letters, digits and hyphens, an alphabetic
+   top-level label, at most 253 characters, and not under a name that is not public. The
+   reference ledger uses one function for this check wherever it applies. A domain-shaped
+   `source_id` is kept for the domain's owner, whose self-serve `source_id` defaults to the domain
+   (§2.2 item 1): both operator paths refuse one (400), for a version 1 or version 2 body, under
+   either formula (owner decision 2026-12-08). The tool ids an operator registration lists are
+   not checked against the catalog or against vendors' domain labels; only the chain rule applies
+   (02 §5.1 item 3). A vendor whose catalog id is reported only through the operator path may
+   still join (§2.5 item 2), but an operator registration of a look-alike id (such as a catalog
+   id followed by `-`) or of a non-catalog id still blocks that vendor from claiming it at
+   self-serve connect; the operator checks tool ids when reviewing a request.
    Like item 4, these are rules of the ledger's write paths, not of the chain: a
    replayer does not check them, and a source registered before them keeps the registration it
    has.

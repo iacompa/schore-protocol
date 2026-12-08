@@ -645,12 +645,14 @@ export class Ledger {
         if (this.sources.has(b.source_id)) return `source ${b.source_id} already registered`;
         const kid = keyIdFromPub(b.source_key);
         if (this.sourceByKeyId.has(kid) || this.identities.has(kid)) return 'source key already in use';
-        // A self-serve source: one per proven domain, and never a tool id another source already reports on.
+        // A self-serve source: one per proven domain. It may list a tool id that operator-path sources already report on
+        // (owner decision 2026-12-08, drift row 104: the vendor that proves its domain joins them; which ids it may claim
+        // is a write-path rule, spec 12 §2.5 item 2).
         if (b.v === 2 && b.qualification.path === 'self_serve') {
           for (const x of this.sources.values()) if (x.qualification?.domain === b.qualification.domain) return `domain ${b.qualification.domain} already has a self-serve source`;
-          for (const t of b.tools) if (this.tools.has(t.id)) return `tool ${t.id} is already reported by another source; a self-serve source registers new tool ids only`;
         }
-        // A tool id a self-serve source registered belongs to that source alone, whatever path the newcomer takes.
+        // A tool id a self-serve source registered belongs to that source alone from then on: no new source, whatever its
+        // path, may report on it. Sources that already reported on it keep their registrations.
         for (const t of b.tools) {
           const owner = this.tools.get(t.id)?.sources.map((id) => this.sources.get(id)!).find((x) => x.qualification?.path === 'self_serve');
           if (owner) return `tool ${t.id} belongs to the self-serve source ${owner.id}; no other source may report on it`;

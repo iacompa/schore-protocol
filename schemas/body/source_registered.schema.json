@@ -130,7 +130,7 @@
               "maximum": 1000000
             }
           },
-          "description": "How the source qualified (spec 02 §5.1). Not expressible here: post_probation_audit_rate_ppm may not exceed audit_rate_ppm; a self-serve domain is unique on the ledger.",
+          "description": "How the source qualified (spec 02 §5.1). Not expressible here: post_probation_audit_rate_ppm may not exceed audit_rate_ppm; a self-serve source's domain must not be held by any other source (spec 02 §5.1 item 3).",
           "if": {
             "properties": {
               "path": {
