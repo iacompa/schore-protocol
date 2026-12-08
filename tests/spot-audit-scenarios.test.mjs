@@ -487,20 +487,19 @@ test('9c a version 3 receipt with start null is a job of its own, keyed by the r
   assert.equal(r.py.l3_start_receipt[P], undefined, 'no start links it');
 });
 
-test('9d formula version 3 is "version 2 or later" in Python too: on the v3 sample ledger the scorer and layer 3 agree with JS, except the attested-basis jobs (the next stage)', { skip: pySkip }, () => {
+test('9d formula version 3 is "version 2 or later" everywhere: on the v3 sample ledger JS, recompute, the Python scorer and layers 2 and 3 agree on every row (drift rows 86, 87, 93)', { skip: pySkip }, () => {
   const es = H.parseNdjson(readFileSync(fileURLToPath(new URL('../vectors/sample-ledger-v3.ndjson', import.meta.url)), 'utf8'));
   assert.ok(es.some((e) => e.kind === 'formula_version' && e.body.v === 3), 'the chain runs under formula version 3');
-  const r = all(es), L = H.replay(core, es).L;
-  assert.deepEqual(r.js, []);
-  assert.deepEqual(r.py.l3, [], 'layer 3 re-derives every follow-up');
-  assert.ok(!r.py.l2.some((x) => x.startsWith('receipt:')), `no receipt rule fails in layer 2: ${r.py.l2.join('; ')}`);
-  const attested = (j) => j.basis === 'attested';
-  assert.equal(L.jobs().filter(attested).length, 2, 'two attested-basis jobs are left out');
-  const diff = L.jobs().filter((j) => !attested(j) && (r.py.jobs[j.key] !== j.state || r.py.jobs_contested[j.key] !== j.contested)).map((j) => j.key.slice(0, 10));
-  assert.deepEqual(diff, [], 'every non-attested row agrees on state and contested');
-  assert.ok(L.jobs().filter((j) => !attested(j)).length >= 15, 'most rows are compared');
-  // Layer 3's counted() agrees with the core's on every receipt that is not attested.
-  const cdiff = [...L.receipts.values()].filter((x) => x.body.terms?.basis !== 'attested' && r.py.l3_counted[x.hash] !== L.counted(x)).map((x) => x.hash.slice(0, 10));
+  const r = all(es), L = H.replay(core, es).L, rcj = new Map(rc.jobs(rc.replay(es).S).map((j) => [j.key, j]));
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], 'a valid chain in every checker');
+  const rows = L.jobs();
+  assert.equal(rows.length, 20);
+  assert.equal(rows.filter((j) => j.basis === 'attested').length, 2, 'the two attested-basis jobs are compared too');
+  const diff = rows.filter((j) => rcj.get(j.key)?.state !== j.state || rcj.get(j.key)?.contested !== j.contested
+    || r.py.jobs[j.key] !== j.state || r.py.jobs_contested[j.key] !== j.contested).map((j) => j.key.slice(0, 10));
+  assert.deepEqual(diff, [], 'every row agrees on state and contested');
+  // Layer 3's counted() agrees with the core's on every receipt.
+  const cdiff = [...L.receipts.values()].filter((x) => r.py.l3_counted[x.hash] !== L.counted(x)).map((x) => x.hash.slice(0, 10));
   assert.deepEqual(cdiff, [], 'layer 3 counted() agrees with the core');
 });
 

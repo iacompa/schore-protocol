@@ -7,6 +7,40 @@ All notable changes to the Schore Protocol specification, schemas, vectors and t
 Stability: what may and may not change within protocol version `v1` is stated in
 `spec/10-governance-and-versioning.md` §1 item 5.
 
+### 2026-12-08: the recompute tool and the Python checkers support formula version 3 (draft, owner decision, drift rows 93 and 86)
+
+- Checker support only; formula version 3 stays off. The recompute tool, the Python scorer and the
+  Python verifier (`reference/python/verify_export.py`) now follow the JS core on every version 3
+  entry: the attested basis (spec 02 §3.7: the attester's signature, who may dispute, the 30-day
+  dispute deadline and `dispute_expired`, the job states open, not counted and contested), claims
+  (`claim_filed`, `claim_panel_drawn`, `claim_resolved`, `claim_expired`), `engagement`,
+  `engagement_state`, `period_summary` and `subscription`. Recompute and layer 3 re-derive the
+  follow-ups `dispute_expired`, `claim_panel_drawn` and `claim_expired`; panels leave out every party
+  of the receipt's chain of work. Layer 2 knows the signer rule of every version 3 kind and checks a
+  version 3 receipt against its start.
+- Measured on `vectors/sample-ledger-v3.ndjson`: JS, recompute and the Python scorer now agree on
+  state and `contested` on all 20 job rows (before, recompute differed from the core on 2 rows and
+  the Python scorer on 1, both attested); recompute reports 0 problems (30 before);
+  the Python verifier exits 0 with no failing layer-2 rule (25 failures before: 24 "kind has a known
+  signer rule", 1 dispute signer) and 0 layer-3 problems. Every other chain in `vectors/`: the same
+  rows as before, recompute's published figures byte-identical, and the verifier output
+  byte-identical on the six chains with no version 3 entry. On the two other chains with version 3
+  entries (`spot-audit-start.json`, `v3-closes-start.json`) the verifier adds passing rule lines and
+  checks their version 3 receipts under the receipt rules too (more passes, no failure). On a chain that
+  already has problems, recompute now lists an entry's refusal before its signature faults and no
+  longer also reports a refused follow-up as missing, as the core does; the problems themselves
+  are the same.
+- Not re-checked by recompute: the shape and signatures of a chain of work's links (it reads each
+  link's `verified` mark) and body schemas; a malformed body is refused as "malformed body" rather
+  than with the core's schema text. Layer 2 checks the engagement, period-summary and claim state
+  rules too (unique engagement ids, one engagement per pair and job type at a time, pause and
+  resume, notice when one party ends it alone, a summary listing exactly the pair's counted jobs).
+- Tests: `tests/recompute-v3.test.mjs` (the sample chain and every prefix of it, a refused entry of
+  each version 3 kind with the core's first problem text, attested jobs under formula v1 and v2 in
+  all three checkers, panels and expiry); `reference/python/test_formula_v3.py` (the scorer's rows,
+  the verifier, a rejected copy for each new layer-2 rule and layer-3 follow-up); scenario 9d now
+  compares every row of the version 3 sample ledger, attested ones included.
+
 ### 2026-12-08: version 3 receipts close their starts in every checker (draft, owner decision, drift row 87)
 
 - Spec 02 §9.3: a version 2 or version 3 receipt with `start` closes that `job_started`, and the two

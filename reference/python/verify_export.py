@@ -64,6 +64,81 @@ MANUAL = "spec/02-receipts-and-entries.md"
 KEYID_RE = re.compile(r"^sc1[a-z2-7]{26}$")
 CP_RE = re.compile(r"^cp_[a-z2-7]{26}$")
 V2_KINDS = ("job_started", "job_lapsed", "acceptance_policy")
+# Kinds that exist only with version 3 receipts and job starts (spec/02 §3.7-§3.8, §9.5-§9.7; spec/06 §7).
+V3_KINDS = ("claim_filed", "claim_panel_drawn", "claim_resolved", "claim_expired", "dispute_expired", "engagement",
+            "engagement_state", "period_summary")
+AGENT_CLAIMS = ("agent_failed", "not_delivered")  # filed by a verified hirer against the worker (spec/06 §7 item 2)
+RELATION_TYPES = {"org_hires_org": ("org", "org"), "org_hires_agent": ("org", "agent"),
+                  "org_assigns_member": ("org", "agent"), "agent_hires_agent": ("agent", "agent")}
+REVIEW_DEADLINE_DAYS = 30  # claims, and disputes on attested receipts, close unresolved after this (spec/06 §7)
+
+
+def uses_v3(entries):
+    """True when an export carries a job_started v2, a receipt v3 or a version 3 kind. Only then are the version 3
+    rules checked, so the report on a version 1 or 2 export is unchanged."""
+    return any(e["kind"] in V3_KINDS or (e["kind"] == "job_started" and e["body"].get("v") == 2)
+               or (e["kind"] == "receipt" and e["body"].get("v") == 3) for e in entries)
+
+
+def plus_days(t, days):
+    return C.iso(C.ts_ms(t) + days * C.DAY_MS)
+
+
+def chain_problem(body, source_key, identities, active):
+    """None if a receipt v3's chain of work (spec/02 §3.8) is well formed and every link signature verifies, else
+    the first problem, in the JS core's order (chainError)."""
+    c = body.get("chain")
+    if c is None:
+        return None
+    links = c.get("links") or []
+    if not 1 <= len(links) <= 16:
+        return "a chain has 1 to 16 links"
+    if links[0].get("hirer") != c.get("originator"):
+        return "the first link's hirer must be the originator"
+    for k, l in enumerate(links):
+        if l.get("hirer") == l.get("hired"):
+            return "link %d: hirer and hired must differ" % k
+        if k + 1 < len(links) and l.get("hired") != links[k + 1].get("hirer"):
+            return "link %d: its hired party must be the next link's hirer" % k
+    if links[-1].get("hired") != body.get("agent"):
+        return "the last link's hired party must be the worker"
+    seq = [links[0].get("hirer")] + [l.get("hired") for l in links]
+    if len(set(seq)) != len(seq):
+        return "every party must be different; a chain may not loop back"
+    if c.get("responsible") != links[0].get("hired"):
+        return "responsible must be the first link's hired party"
+    for k, l in enumerate(links):
+        types = RELATION_TYPES.get(l.get("relation"))
+        if types is None:
+            return "link %d: unknown relation" % k
+        hi, di = identities.get(l.get("hirer")), identities.get(l.get("hired"))
+        if hi is not None and hi.get("type") != types[0]:
+            return "link %d: %s needs an %s hirer" % (k, l["relation"], types[0])
+        if di is not None and di.get("type") != types[1]:
+            return "link %d: %s needs an %s as the hired party" % (k, l["relation"], types[1])
+        msg = S.canonical({"t": "schore/chain-link/v1", "receipt_id": body.get("receipt_id"),
+                           "source_id": body.get("source_id"), "job_type": body.get("job_type"), "index": k,
+                           "hirer": l.get("hirer"), "hired": l.get("hired"), "relation": l.get("relation")}).encode("utf-8")
+
+        def sig_ok(sig, key):
+            try:
+                return sig.get("key") == key and S.ed25519_verify(S.b64url_decode(key, 32), msg, S.b64url_decode(sig.get("sig"), 64))
+            except (S.SchoreError, AttributeError, TypeError):
+                return False
+        hs, ss = l.get("hirer_sig"), l.get("source_sig")
+        if hs is not None and (hi is None or not sig_ok(hs, hi["agent_key"])):
+            return "link %d: hirer_sig does not verify with the hirer's enrolled key" % k
+        if ss is not None and not sig_ok(ss, source_key):
+            return "link %d: source_sig does not verify with the receipt's source key" % k
+        if l.get("verified") is True and (hi is None or not active(l.get("hirer")) or hs is None or ss is None):
+            return "link %d: marked verified without an active hirer and both signatures" % k
+    return None
+
+
+def verified_hirers(body):
+    """The hirers of a receipt v3's verified chain links (spec/02 §3.8 item 5): the parties with standing."""
+    c = body.get("chain") if body.get("v") == 3 else None
+    return {l.get("hirer") for l in ((c or {}).get("links") or []) if l.get("verified") is True}
 
 
 def uses_reputation_layer(entries):
@@ -131,6 +206,11 @@ def layer2(entries):
     # ledger judged it when the request was recorded (spec/12 §4 item 5.6: a failed audit restarts probation).
     ds_now, dt_now = {}, collections.defaultdict(list)
     sa_views = collections.OrderedDict()  # request hash -> the scorer's audit shape (C.audit_failed_at)
+    v3 = uses_v3(entries)
+    # Disputes on receipts and lapses: round, open, expired, and when the current round began (spec/06 §7.1).
+    dstate = {}  # dispute hash -> {"target", "round", "open", "expired", "round_at"}
+    claims = collections.OrderedDict()  # claim hash -> {"target", "by", "at", "panel", "closed"} (spec/06 §7)
+    engagements = {}  # engagement hash -> {"parties", "ended", "periods"} (spec/02 §9.6)
 
     def deadline(rec):
         """spec/02 §3.3: recorded_at + (terms.countersign_days + extensions) days."""
@@ -170,6 +250,37 @@ def layer2(entries):
         src = sources.get(parties["source_id"])
         return (len(ak) == 1 and e["body"].get("by") == parties["agent"] and ident_key_ok(e["body"].get("by"), ak[0])) or \
                (len(sk) == 1 and src is not None and sk[0] == src["key"])
+
+    def attester_signed(e, target):
+        """On an attested receipt the hirer who attested it is a party too (spec/02 §6, spec/06 §7.1): signed
+        `attester` by its active working key, when body.by names it."""
+        t = by_hash.get(target)
+        att = C.attester_of(t["body"]) if t is not None and t["kind"] == "receipt" else None
+        ak = sig_keys(e, "attester")
+        return att is not None and e["body"].get("by") == att and len(ak) == 1 and ident_key_ok(att, ak[0]) and active(att)
+
+    def pair_jobs_in(e, g, fr, to):
+        """spec/02 §9.7: the entry hashes (receipt, or job_lapsed) of the counted production jobs, recorded before e,
+        between both parties of engagement g (each the worker, an identity counterparty of the start, or the hirer of
+        a verified chain link) of its job types whose outcome time is in [fr, to). None if the prefix does not verify."""
+        prefix = entries[:next(i for i, x in enumerate(entries) if x is e)]
+        try:
+            R = C.Reputation(C.Ledger(prefix))
+        except S.SchoreError:
+            return None
+        out = []
+        for j in R.jobs():
+            if j["state"] != "terminal" or not j["production"] or j["job_type"] not in g["job_types"] \
+                    or j["at"] is None or not (fr <= j["at"] < to):
+                continue
+            on = {j["agent"]}
+            if j["receipt"] is not None:
+                on |= verified_hirers(R.L.by_hash[j["receipt"]]["body"])
+            if isinstance(j["counterparty"], str) and j["counterparty"].startswith("sc1"):
+                on.add(j["counterparty"])
+            if all(p in on for p in g["parties"]):
+                out.append(j["receipt"] if j["receipt"] is not None else j["lapse"]["hash"])
+        return out
 
     def one_role(e, role, ok_fn, rule, basis):
         keys = sig_keys(e, role)
@@ -252,6 +363,10 @@ def layer2(entries):
                 panels[body.get("dispute")] = set(body.get("reviewers") or [])
             if k == "dispute_resolved" and body.get("dispute") in audit_disputes:
                 audit_disputes[body["dispute"]]["open"] = False
+            dd = dstate.get(body.get("dispute"))
+            if v3 and k == "dispute_resolved" and dd is not None and dd["expires"]:
+                b.check("dispute_resolved: on an attested receipt, before the round's 30-day deadline", "STATED spec/06 §7.1",
+                        isinstance(body.get("at"), str) and body["at"] < plus_days(dd["round_at"], REVIEW_DEADLINE_DAYS), w)
         elif k == "source_registered":
             one_role(e, "source", lambda key: key == body.get("source_key"),
                      "source_registered: source role = body.source_key",
@@ -296,7 +411,36 @@ def layer2(entries):
                 b.check("receipt: under formula v2 a production receipt must close a job_started (receipt v2)",
                         "STATED spec/02 §9.3", not (isinstance(formula_v, int) and formula_v >= 2) or body.get("v") == 2
                         or (body.get("v") == 3 and body.get("start") is not None), w)
-            if body.get("v") == 2:
+            if body.get("v") == 3:
+                # A receipt v3 (spec/02 §3.7-§3.8): its chain, and on the attested basis the hirer's signature.
+                src_key = (src or {}).get("key")
+                b.check("receipt v3: chain shape, party types and link signatures", "STATED spec/02 §3.8",
+                        chain_problem(body, src_key, identities, active) is None, w)
+                if C.attested(body):
+                    links = (body.get("chain") or {}).get("links") or []
+                    hirer = links[-1].get("hirer") if links else None
+                    one_role(e, "attester", lambda key: hirer is not None and ident_key_ok(hirer, key) and active(hirer),
+                             "receipt v3 attested: attester role = active key of the last chain link's hirer",
+                             "STATED spec/02 §3.7 item 4, §6")
+                else:
+                    b.check("receipt v3: an attester signature only on an attested receipt", "STATED spec/02 §6",
+                            not sig_keys(e, "attester"), w)
+            if v3 and body.get("v") in (2, 3) and body.get("start") is not None:
+                # Basis and goal are fixed when the job starts (spec/02 §3.7 item 1).
+                st = starts.get(body.get("start"))
+                sv = st["body"].get("v") if st is not None else None
+                if body.get("v") == 2:
+                    b.check("receipt v2: does not close a job_started v2 (closed by a receipt v3)", "STATED spec/02 §3.7 item 1",
+                            sv != 2, w)
+                else:
+                    b.check("receipt v3: closes a job_started v2 (the start fixes basis and goal)",
+                            "STATED spec/02 §3.7 item 1", sv == 2, w)
+                    stt = (st["body"].get("terms") or {}) if st is not None else {}
+                    b.check("receipt v3: basis and goal equal the terms signed at the start", "STATED spec/02 §3.7 item 1",
+                            st is not None and stt.get("basis") == terms.get("basis")
+                            and S.canonical(stt.get("goal")) == S.canonical(terms.get("goal")), w)
+            if body.get("v") == 2 or (body.get("v") == 3 and body.get("start") is not None):
+                # A receipt v3 with a start closes it under every rule of §9.3 item 3, as a receipt v2 (spec/02 §3.7 item 5).
                 st = starts.get(body.get("start"))
                 sb = st["body"] if st is not None else {}
                 b.check("receipt v2: source is production", "STATED spec/02 §9.3", body.get("source") == "production", w)
@@ -312,9 +456,15 @@ def layer2(entries):
                 b.check("receipt v2: start is a job_started entry", "STATED spec/02 §9.3", st is not None, w)
                 b.check("receipt v2: agent, source_id, tool and job_type are the start's", "STATED spec/02 §9.3",
                         st is not None and all(sb.get(f) == body.get(f) for f in ("agent", "source_id", "tool", "job_type")), w)
+                want = {"profile": (sb.get("terms") or {}).get("profile"),
+                        "countersign_days": (sb.get("terms") or {}).get("countersign_days")}
+                if body.get("v") == 3:  # basis and goal are checked above
+                    terms_ok = set(terms) == {"profile", "countersign_days", "basis", "goal"} and \
+                        {f: terms.get(f) for f in want} == want
+                else:
+                    terms_ok = terms == want
                 b.check("receipt v2: terms equal the start's profile and countersign_days", "STATED spec/02 §9.3",
-                        st is not None and terms == {"profile": (sb.get("terms") or {}).get("profile"),
-                                                     "countersign_days": (sb.get("terms") or {}).get("countersign_days")}, w)
+                        st is not None and terms_ok, w)
                 b.check("receipt v2: no other receipt references the start", "STATED spec/02 §9.3",
                         st is not None and st["receipt"] is None, w)
                 b.check("receipt v2: the start is not lapsed (abandoned)", "STATED spec/02 §9.3", st is not None and st["lapse"] is None, w)
@@ -431,7 +581,12 @@ def layer2(entries):
                         body.get("claim") == "lapse_not_agent_fault", w)
             else:
                 b.check("dispute_opened: signed by the receipt's agent or its source",
-                        "STATED %s §6" % MANUAL, parties is not None and party_signed(e, parties), w)
+                        "STATED %s §6" % MANUAL, parties is not None and (party_signed(e, parties)
+                                                                         or attester_signed(e, body.get("target"))), w)
+                if v3:
+                    last = [d for d in dstate.values() if d["target"] == body.get("target")][-1:]
+                    b.check("dispute_opened: none after a dispute on the receipt closed unresolved at its deadline",
+                            "STATED spec/06 §7.1", not (last and last[0]["expired"]), w)
                 if v2:
                     b.check("dispute_opened on a receipt: claim is not lapse_not_agent_fault", "STATED spec/06 §2",
                             body.get("claim") != "lapse_not_agent_fault", w)
@@ -499,7 +654,8 @@ def layer2(entries):
                         party_signed(e, parties), w)
             else:
                 b.check("appeal: signed by the receipt's agent or its source", "STATED %s §6" % MANUAL,
-                        parties is not None and party_signed(e, parties), w)
+                        parties is not None and (party_signed(e, parties)
+                                                 or attester_signed(e, dis["body"].get("target"))), w)
         elif k == "membership_end":
             ok_party = body.get("by") in (body.get("org"), body.get("member"))
             one_role(e, "party", lambda key: ok_party and ident_key_ok(body.get("by"), key),
@@ -584,8 +740,199 @@ def layer2(entries):
                     prob is None or all(p in C.PROFILES for p in prob.get("allowed_profiles") or []), w)
             if body.get("version") == policy_versions.get(pk, 0) + 1:
                 policy_versions[pk] = body["version"]
+        elif k == "dispute_expired":
+            # spec/02 §6, spec/06 §7.1: an operator follow-up; layer 3 re-derives it.
+            one_role(e, "operator", lambda key: key == operator_key, "dispute_expired signed by genesis operator key",
+                     "STATED spec/02 §6")
+            dd = dstate.get(body.get("dispute"))
+            b.check("dispute_expired: a dispute on an attested receipt, open in that round", "STATED spec/02 §5, spec/06 §7.1",
+                    dd is not None and dd["expires"] and dd["open"] and dd["round"] == body.get("round"), w)
+            b.check("dispute_expired: at is at or after the round's 30-day deadline", "STATED spec/06 §7.1",
+                    dd is not None and isinstance(body.get("at"), str)
+                    and body["at"] >= plus_days(dd["round_at"], REVIEW_DEADLINE_DAYS), w)
+        elif k == "claim_filed":
+            # spec/02 §6: claimant -> key of body.by; spec/06 §7 item 2: standing from a verified chain link.
+            by, against = body.get("by"), body.get("against")
+            one_role(e, "claimant", lambda key: ident_key_ok(by, key) and active(by),
+                     "claim_filed: claimant role = active key of body.by", "STATED spec/02 §6")
+            t = by_hash.get(body.get("target"))
+            rb = t["body"] if t is not None and t["kind"] == "receipt" else None
+            b.check("claim_filed: target is a production receipt", "STATED spec/02 §5",
+                    rb is not None and rb.get("source") == "production", w)
+            hirers = verified_hirers(rb or {})
+            if body.get("claim") in AGENT_CLAIMS:
+                standing = rb is not None and against == rb.get("agent") and by in hirers
+            else:
+                standing = rb is not None and by == rb.get("agent") and against in hirers
+            b.check("claim_filed: standing (a verified hirer against the worker, or the worker against one)",
+                    "STATED spec/06 §7 item 2", standing and by != against and against in identities, w)
+            b.check("claim_filed: one claim per party per receipt", "STATED spec/02 §9.5 item 5",
+                    not any(c["target"] == body.get("target") and c["by"] == by for c in claims.values()), w)
+            b.check("claim_filed: at within 10 minutes of recorded_at", "STATED spec/02 §5",
+                    isinstance(body.get("at"), str) and
+                    abs(C.ts_ms(body["at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+            claims[e["entry_hash"]] = {"target": body.get("target"), "by": by, "at": body.get("at"), "panel": None,
+                                       "closed": False}
+        elif k in ("claim_panel_drawn", "claim_expired"):
+            one_role(e, "operator", lambda key: key == operator_key, "%s signed by genesis operator key" % k,
+                     "STATED spec/02 §6")
+            c = claims.get(body.get("claim"))
+            due = plus_days(c["at"], REVIEW_DEADLINE_DAYS) if c is not None and isinstance(c["at"], str) else None
+            at = body.get("at") if isinstance(body.get("at"), str) else None
+            if k == "claim_panel_drawn":
+                b.check("claim_panel_drawn: the claim is open, has no panel, before its 30-day deadline",
+                        "STATED spec/02 §5, spec/06 §7 item 3",
+                        c is not None and not c["closed"] and c["panel"] is None and due is not None and at is not None
+                        and at < due, w)
+                if c is not None and c["panel"] is None:
+                    c["panel"] = list(body.get("reviewers") or [])
+            else:
+                b.check("claim_expired: the claim is open, at or after its 30-day deadline", "STATED spec/02 §5, spec/06 §7 item 5",
+                        c is not None and not c["closed"] and due is not None and at is not None and at >= due, w)
+                if c is not None:
+                    c["closed"] = True
+        elif k == "claim_resolved":
+            # spec/02 §6: operator, and reviewer_1 ... reviewer_n -> keys of body.reviewers in list order.
+            one_role(e, "operator", lambda key: key == operator_key, "claim_resolved: operator countersigns",
+                     "STATED spec/02 §6")
+            revs = body.get("reviewers") or []
+            ok_revs = all(len(sig_keys(e, "reviewer_%d" % (i + 1))) == 1
+                          and ident_key_ok(r, sig_keys(e, "reviewer_%d" % (i + 1))[0]) for i, r in enumerate(revs))
+            b.check("claim_resolved: reviewer_1..n roles = keys of body.reviewers, in order", "STATED spec/02 §6",
+                    bool(revs) and ok_revs, w)
+            c = claims.get(body.get("claim"))
+            b.check("claim_resolved: at is at or after the claim's at (resolved after it is filed)", "STATED spec/02 §5",
+                    c is not None and isinstance(body.get("at"), str) and isinstance(c["at"], str) and body["at"] >= c["at"], w)
+            b.check("claim_resolved: at within 10 minutes of recorded_at", "STATED spec/02 §5",
+                    isinstance(body.get("at"), str) and
+                    abs(C.ts_ms(body["at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+            b.check("claim_resolved: the open claim's drawn panel, in drawn order, before its deadline",
+                    "STATED spec/02 §5, spec/06 §7 items 4-5",
+                    c is not None and not c["closed"] and c["panel"] == revs and isinstance(body.get("at"), str)
+                    and body["at"] < plus_days(c["at"], REVIEW_DEADLINE_DAYS), w)
+            if c is not None:
+                c["closed"] = True
+        elif k == "engagement":
+            # spec/02 §6: party_a -> key of body.parties[0], party_b -> key of body.parties[1].
+            ps = body.get("parties") or [None, None]
+            pa, pb = (ps + [None, None])[:2]
+            one_role(e, "party_a", lambda key: ident_key_ok(pa, key) and active(pa),
+                     "engagement: party_a role = active key of body.parties[0]", "STATED spec/02 §6")
+            one_role(e, "party_b", lambda key: ident_key_ok(pb, key) and active(pb),
+                     "engagement: party_b role = active key of body.parties[1]", "STATED spec/02 §6")
+            kinds = "_".join(sorted([(identities.get(pa) or {}).get("type") or "?", (identities.get(pb) or {}).get("type") or "?"]))
+            b.check("engagement: two different parties whose types match pair_kind", "STATED spec/02 §9.6",
+                    pa != pb and kinds == body.get("pair_kind"), w)
+            jts = body.get("job_types") or []
+            b.check("engagement: job_types are distinct", "STATED spec/02 §9.6", len(set(jts)) == len(jts), w)
+            pair = tuple(sorted([str(pa), str(pb)]))
+            b.check("engagement: engagement_id unique for the pair", "STATED spec/02 §9.6",
+                    not any(tuple(sorted(map(str, g["parties"]))) == pair and g["id"] == body.get("engagement_id")
+                            for g in engagements.values()), w)
+            # One engagement per pair and job type at a time, so a job sits in only one engagement's summaries.
+            clash = [g for g in engagements.values() if set(g["parties"]) == {pa, pb}
+                     and not (g["end_at"] is not None and g["end_at"] <= str(body.get("start")))
+                     and set(g["job_types"]) & set(jts)]
+            b.check("engagement: none current for the pair over a shared job type", "STATED spec/02 §9.6", not clash, w)
+            b.check("engagement: at within 10 minutes of recorded_at", "STATED spec/02 §9.6",
+                    isinstance(body.get("at"), str) and
+                    abs(C.ts_ms(body["at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+            engagements[e["entry_hash"]] = {"parties": [pa, pb], "ended": False, "periods": 0, "id": body.get("engagement_id"),
+                                            "job_types": list(jts), "start": body.get("start"), "state": "active",
+                                            "last_eff": None, "end_at": None, "prev_to": None,
+                                            "notice_days": body.get("notice_days")}
+        elif k in ("engagement_state", "period_summary"):
+            g = engagements.get(body.get("engagement"))
+            pa, pb = g["parties"] if g is not None else (None, None)
+            if k == "engagement_state" and body.get("by") is not None:
+                by = body.get("by")
+                one_role(e, "party", lambda key: by in (pa, pb) and ident_key_ok(by, key) and active(by),
+                         "engagement_state: party role = key of body.by, a party", "STATED spec/02 §6, §9.6 item 4")
+                b.check("engagement_state: one party alone may only end it", "STATED spec/02 §9.6 item 4",
+                        body.get("state") == "ended", w)
+            else:
+                one_role(e, "party_a", lambda key: ident_key_ok(pa, key),
+                         "%s: party_a role = key of the engagement's parties[0]" % k, "STATED spec/02 §6")
+                one_role(e, "party_b", lambda key: ident_key_ok(pb, key),
+                         "%s: party_b role = key of the engagement's parties[1]" % k, "STATED spec/02 §6")
+            if k == "engagement_state":
+                b.check("engagement_state: the engagement exists and has not ended", "STATED spec/02 §9.6 item 3",
+                        g is not None and not g["ended"], w)
+                stt, eff = body.get("state"), body.get("effective_at")
+                if stt == "paused":
+                    b.check("engagement_state: only an active engagement can be paused", "STATED spec/02 §9.6 item 3",
+                            g is not None and g["state"] == "active", w)
+                if stt == "resumed":
+                    b.check("engagement_state: only a paused engagement can be resumed", "STATED spec/02 §9.6 item 3",
+                            g is not None and g["state"] == "paused", w)
+                b.check("engagement_state: effective_at not before the last state change (or the start)",
+                        "STATED spec/02 §9.6 item 3", g is not None and isinstance(eff, str)
+                        and eff >= (g["last_eff"] or g["start"] or ""), w)
+                b.check("engagement_state: at within 10 minutes of recorded_at", "STATED spec/02 §9.6 item 3",
+                        isinstance(body.get("at"), str) and
+                        abs(C.ts_ms(body["at"]) - C.ts_ms(e["recorded_at"])) <= C.EXTENSION_SKEW_MS, w)
+                if body.get("by") is not None:
+                    # One party ending it alone gives notice: effective_at at least notice_days after at (§9.6 item 4).
+                    b.check("engagement_state: ending alone gives the engagement's notice", "STATED spec/02 §9.6 item 4",
+                            g is not None and isinstance(body.get("at"), str) and isinstance(g["notice_days"], int)
+                            and isinstance(eff, str) and eff >= plus_days(body["at"], g["notice_days"]), w)
+                if g is not None and not g["ended"]:
+                    g["last_eff"] = eff
+                    g["state"] = "active" if stt == "resumed" else stt
+                    if stt == "ended":
+                        g["ended"], g["end_at"] = True, eff
+            else:
+                # spec/02 §9.7: counts recompute from the referenced receipts and job_lapsed entries.
+                n = {"jobs": 0, "completed": 0, "partial": 0, "blocked": 0, "lapsed_abandoned": 0}
+                known = True
+                for h in body.get("jobs") or []:
+                    t = by_hash.get(h)
+                    if t is not None and t["kind"] == "receipt" and t["body"].get("outcome") in ("completed", "partial", "blocked"):
+                        n[t["body"]["outcome"]] += 1
+                    elif t is not None and t["kind"] == "job_lapsed":
+                        n["lapsed_abandoned"] += 1
+                    else:
+                        known = False
+                    n["jobs"] += 1
+                b.check("period_summary: the engagement exists; period numbers run 1, 2, ...", "STATED spec/02 §9.7",
+                        g is not None and body.get("period") == g["periods"] + 1, w)
+                fr, to = body.get("from"), body.get("to")
+                b.check("period_summary: from is before to", "STATED spec/02 §9.7",
+                        isinstance(fr, str) and isinstance(to, str) and fr < to, w)
+                b.check("period_summary: from at or after the previous period's end (or the start); to not after the "
+                        "engagement's end or the recording", "STATED spec/02 §9.7",
+                        g is not None and isinstance(fr, str) and isinstance(to, str)
+                        and fr >= (g["prev_to"] or g["start"] or "") and to <= e["recorded_at"]
+                        and (g["end_at"] is None or to <= g["end_at"]), w)
+                listed = body.get("jobs") or []
+                due = pair_jobs_in(e, g, fr, to) if g is not None and isinstance(fr, str) and isinstance(to, str) else None
+                b.check("period_summary: lists exactly the pair's counted jobs of its job types that ended in [from, to)",
+                        "STATED spec/02 §9.7", due is not None and len(set(listed)) == len(listed)
+                        and set(listed) == set(due), w)
+                b.check("period_summary: counts recompute from the referenced entries", "STATED spec/02 §9.7",
+                        known and S.canonical(n) == S.canonical(body.get("counts")), w)
+                if g is not None and body.get("period") == g["periods"] + 1:
+                    g["periods"] += 1
+                    g["prev_to"] = to
         else:
             b.check("kind has a known signer rule", "no rule for kind %r in the published text" % k, False, w)
+
+        # Dispute rounds on receipts and lapses, for the version 3 deadline rules (spec/06 §7.1).
+        if k == "dispute_opened" and body.get("target") not in audits and body.get("target") not in audit_results:
+            t = by_hash.get(body.get("target"))
+            exp = t is not None and t["kind"] == "receipt" and C.attester_of(t["body"]) is not None
+            dstate[e["entry_hash"]] = {"target": body.get("target"), "round": 1, "open": True, "expired": False,
+                                       "expires": exp, "round_at": body.get("at")}
+        elif k == "dispute_resolved" and body.get("dispute") in dstate:
+            dstate[body["dispute"]]["open"] = False
+        elif k == "appeal" and body.get("dispute") in dstate:
+            dd = dstate[body["dispute"]]
+            if not dd["open"] and not dd["expired"] and dd["round"] == 1:
+                dd.update(round=2, open=True, round_at=body.get("at"))
+        elif k == "dispute_expired" and body.get("dispute") in dstate:
+            dd = dstate[body["dispute"]]
+            if dd["open"] and dd["expires"]:
+                dd.update(open=False, expired=True)
 
         by_hash[e["entry_hash"]] = e
 
@@ -597,7 +944,7 @@ def layer2(entries):
 # ---------------------------------------------------------------------------
 
 FOLLOW_UP_KINDS = ("countersign_lapsed", "panel_drawn", "dispute_resolved", "recall_notice", "job_lapsed",
-                   "spot_audit_request")
+                   "spot_audit_request", "dispute_expired", "claim_panel_drawn", "claim_expired")
 V1_FOLLOW_UP_KINDS = FOLLOW_UP_KINDS[:4]
 DECISIONS = ("uphold", "correct", "remove")
 OUTCOMES = ("completed", "partial", "blocked")  # spec/02 §3.1 order; ties in a correction go to the first
@@ -628,6 +975,7 @@ class FollowUpState:
         self.audits = collections.OrderedDict()  # request hash -> audit; chain order
         self.audit_results = {}  # result hash -> request hash
         self.audit_candidates = []  # receipts whose draw number the source's higher rate selects; chain order
+        self.claims = collections.OrderedDict()  # claim hash -> {"hash","target","by","against","at","panel","closed"}
 
     def target(self, h):
         """spec/06 §2: a dispute target's {agent, source_id, job_type}, for a receipt or a job_lapsed."""
@@ -703,6 +1051,8 @@ class FollowUpState:
             return False
         if d is not None and d["result"] == "remove":
             return False
+        if d is not None and d["status"] == "expired":
+            return False  # a dispute on an attested receipt closed unresolved at its deadline (spec/06 §7.1)
         if r["cs"] is not None and r["cs"].get("agree") is not True and (d is None or d["result"] is None) and not v2:
             return False
         who = self.ids.get(r["body"]["agent"])
@@ -822,7 +1172,7 @@ class FollowUpState:
             self.disputes[e["entry_hash"]] = {
                 "hash": e["entry_hash"], "target": b["target"], "by": b.get("by"), "by_agent": b.get("by") == t["agent"],
                 "round": 1, "status": "awaiting_panel", "panel": None, "decisions": collections.OrderedDict(),
-                "prior": set(), "result": None, "corrected": None,
+                "prior": set(), "result": None, "corrected": None, "round_at": b.get("at"),
             }
         elif k == "panel_drawn":
             d = self.disputes.get(b.get("dispute"))
@@ -855,7 +1205,7 @@ class FollowUpState:
             if d is not None and d["round"] == 1 and d["status"] == "resolved":
                 d["prior"].update(d["panel"] or [])
                 d.update(round=2, status="awaiting_panel", panel=None, decisions=collections.OrderedDict(),
-                         result=None, corrected=None)
+                         result=None, corrected=None, round_at=b.get("at"))
         elif k == "retirement":
             i = self.ids.get(b.get("retired"))
             if i is not None:
@@ -868,6 +1218,38 @@ class FollowUpState:
                 i["active"] = False
         elif k == "recall_notice":
             self.recall_keys.add((b.get("tool"), b.get("job_type"), b.get("version")))
+        elif k == "dispute_expired":
+            d = self.disputes.get(b.get("dispute"))
+            if d is not None and d["status"] not in ("resolved", "expired") and self.expires(d):
+                d["status"] = "expired"
+        elif k == "claim_filed":
+            if b.get("target") in self.receipts:
+                self.claims[e["entry_hash"]] = {"hash": e["entry_hash"], "target": b["target"], "by": b.get("by"),
+                                                "against": b.get("against"), "at": b.get("at"), "panel": None,
+                                                "closed": False}
+        elif k == "claim_panel_drawn":
+            c = self.claims.get(b.get("claim"))
+            if c is not None and not c["closed"] and c["panel"] is None:
+                c["panel"] = list(b.get("reviewers") or [])
+        elif k in ("claim_resolved", "claim_expired"):
+            c = self.claims.get(b.get("claim"))
+            if c is not None:
+                c["closed"] = True
+
+    def expires(self, d):
+        """A dispute on an attested receipt has a 30-day deadline per round (spec/06 §7.1)."""
+        r = self.receipts.get(d["target"])
+        return r is not None and C.attester_of(r["body"]) is not None
+
+    def chain_parties(self, r):
+        """Every party of a receipt v3's chain of work: originator, responsible, each link's hirer and hired."""
+        c = r["body"].get("chain") if r is not None and r["body"].get("v") == 3 else None
+        if not c:
+            return set()
+        out = {c.get("originator"), c.get("responsible")}
+        for l in c.get("links") or []:
+            out.update((l.get("hirer"), l.get("hired")))
+        return out
 
     def window_days(self, r):
         return C.window_days(r["body"], r["extensions"])
@@ -916,10 +1298,19 @@ class FollowUpState:
         for d in self.disputes.values():
             t = self.target(d["target"])
             job = t["job_type"]
+            if d["status"] == "expired":
+                continue
+            # spec/06 §7.1: a dispute on an attested receipt unresolved 30 days into its round closes as unresolved.
+            if d["status"] != "resolved" and self.expires(d) and now >= C.iso(C.ts_ms(d["round_at"]) + 30 * C.DAY_MS):
+                out.append(("dispute_expired", {"v": 1, "dispute": d["hash"], "round": d["round"], "at": now}))
+                continue
             if d["status"] == "awaiting_panel":
+                # On an attested receipt no party of its chain may review (spec/06 §7.1).
+                rec = self.receipts.get(d["target"])
+                chain = self.chain_parties(rec) if rec is not None and C.attester_of(rec["body"]) is not None else set()
                 elig = [i for i, rec in self.ids.items()
                         if rec["type"] == "agent" and rec["active"] and i != t["agent"] and i not in d["prior"]
-                        and self.jobs_in(i, job) >= F["reviewer_min_jobs"]]
+                        and i != d["by"] and i not in chain and self.jobs_in(i, job) >= F["reviewer_min_jobs"]]
                 if len(elig) < F["panel_size"]:
                     continue
                 seed = d["hash"] if d["round"] == 1 else sha256hex(d["hash"] + ":round:" + str(d["round"]))
@@ -962,6 +1353,26 @@ class FollowUpState:
                     "v": 1, "dispute": d["hash"], "round": d["round"], "result": result, "corrected_outcome": corrected,
                     "decisions": [d["decisions"][p]["hash"] for p in decided],
                     "weights_ppm": [weights[panel.index(p)] for p in decided], "at": now}))
+        # spec/06 §7: claims close unresolved at their 30-day deadline; until then a panel is drawn by the same
+        # public seeded rule as disputes, from active agents that are no party to the claim. Claims in filing order.
+        for c in self.claims.values():
+            if c["closed"]:
+                continue
+            if now >= C.iso(C.ts_ms(c["at"]) + 30 * C.DAY_MS):
+                out.append(("claim_expired", {"v": 1, "claim": c["hash"], "at": now}))
+                continue
+            if c["panel"] is not None:
+                continue
+            r = self.receipts[c["target"]]
+            parties = self.chain_parties(r) | {c["by"], c["against"], r["body"]["agent"],
+                                               self.source_kid.get(r["body"]["source_id"])}
+            elig = [i for i, rec in self.ids.items() if rec["type"] == "agent" and rec["active"] and i not in parties
+                    and self.jobs_in(i, r["body"]["job_type"]) >= F["reviewer_min_jobs"]]
+            if len(elig) >= F["panel_size"]:
+                seed = c["hash"]
+                reviewers = [i for _, i in sorted((sha256hex(seed + ":" + i), i) for i in elig)][: F["panel_size"]]
+                out.append(("claim_panel_drawn", {"v": 1, "claim": c["hash"], "reviewers": reviewers, "seed": seed,
+                                                  "at": now}))
         # spec/06 §6: recall scan, the newest version (by first counted receipt) against the one before.
         groups = collections.OrderedDict()
         for h in self.order:
@@ -1002,6 +1413,8 @@ def _name(kind, body):
         return "job_lapsed for start %s" % body["start"]
     if kind == "spot_audit_request":
         return "spot_audit_request for receipt %s" % body["receipt"]
+    if kind in ("claim_panel_drawn", "claim_expired"):
+        return "%s for claim %s" % (kind, body["claim"])
     if "dispute" in body:
         return "%s for dispute %s round %s" % (kind, body["dispute"], body["round"])
     return "%s for %s/%s %s" % (kind, body.get("tool"), body.get("job_type"), body.get("version"))
@@ -1096,6 +1509,9 @@ def main(argv):
     shown = FOLLOW_UP_KINDS[:5] if uses_reputation_layer(entries) else V1_FOLLOW_UP_KINDS
     if any(e["kind"] == "spot_audit_request" for e in entries):
         shown = shown + ("spot_audit_request",)
+    # Version 3 follow-ups (spec/06 §7), shown when the export uses version 3.
+    if uses_v3(entries):
+        shown = shown + ("dispute_expired", "claim_panel_drawn", "claim_expired")
     for kind in shown:
         print("  %-22s re-derived %4d  not re-derived %3d" % (kind, counts[(kind, True)], counts[(kind, False)]))
     print("  problems               %d" % len(fu_problems))

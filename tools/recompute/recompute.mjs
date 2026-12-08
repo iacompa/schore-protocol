@@ -26,6 +26,12 @@
 // was flagged by a failed audit (a failed result, or no answer by the deadline) never counts, even after a passed re-audit; a failed
 // audit also returns the source to probation (the probation draw rate) for probation_days.
 //
+// Formula v3 entries (checker support only; spec 02 §3.7, §9.7, spec 06 §7): receipt v3 and its start, the attested
+// basis (the attester's signature, its disputes and their 30-day deadline, dispute_expired), claims (claim_filed,
+// claim_panel_drawn, claim_resolved, claim_expired), engagement, engagement_state, period_summary and subscription
+// are checked and folded, and their follow-ups re-derived. Not re-checked here: the shape and signatures of a chain
+// of work's links (each link's `verified` mark is read as recorded) and the schema of each body.
+//
 //   node recompute.mjs --export <url|file.ndjson> [--as-of YYYY-MM-DDT00:00:00Z] [--records]
 //   node recompute.mjs --compare <base_url>        fetch export + published numbers, compare every one
 //   node recompute.mjs --verify-only <url|file>    chain + signatures only
@@ -65,7 +71,7 @@ export function sigOk(pub, kind, body, sig) {
 export const entryHashOf = (prev, e) => sha(prev + canon({ seq: e.seq, kind: e.kind, recorded_at: e.recorded_at, body: e.body, signatures: e.signatures })).toString('hex');
 
 // ---------- verify chain + signatures, and fold what scores need ----------
-const FOLLOW_UP_KINDS = new Set(['spot_audit_request', 'job_lapsed', 'countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice']);
+const FOLLOW_UP_KINDS = new Set(['spot_audit_request', 'job_lapsed', 'countersign_lapsed', 'panel_drawn', 'dispute_resolved', 'recall_notice', 'dispute_expired', 'claim_panel_drawn', 'claim_expired']);
 export const KEYID_RE = /^sc1[a-z2-7]{26}$/;
 export const CP_RE = /^cp_[a-z2-7]{26}$/;
 /** Job types in the fixed display order of spec/04 §3. */
@@ -88,13 +94,66 @@ export const windowDays = (r) => r.terms.countersign_days + r.extensions.reduce(
 export const deadline = (r) => isoSec(Date.parse(r.recorded_at) + windowDays(r) * DAY);
 /** The instant a started job lapses (abandoned) without an outcome receipt. */
 export const jobDeadline = (st) => isoSec(Date.parse(st.recorded_at) + st.body.terms.complete_days * DAY);
-const followUpName = (f) => `${f.kind} ${f.body.start ? 'for start ' + f.body.start : f.body.receipt ? 'for receipt ' + f.body.receipt : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : ''}`;
+const followUpName = (f) => `${f.kind} ${f.body.start ? 'for start ' + f.body.start : f.body.receipt ? 'for receipt ' + f.body.receipt : f.body.dispute ? `for dispute ${f.body.dispute} round ${f.body.round}` : f.body.claim ? 'for claim ' + f.body.claim : ''}`;
+
+// ---------- formula v3 support: attested basis, claims, engagements (spec 02 §3.7, §9.7; spec 05 §10; spec 06 §7) ----------
+// Checker support only: written from the published rules, in the JS core's order of checks and with its refusal texts.
+/** Claims, and disputes on attested receipts, close unresolved after this many days (spec 06 §7 item 5, §7.1). */
+export const REVIEW_DEADLINE_DAYS = 30;
+const AGENT_CLAIMS = new Set(['agent_failed', 'not_delivered']);
+/** Every refusal of an entry stated at most this far from its recorded time (the core's clock-skew rule). */
+const skewed = (e, at) => Math.abs(Date.parse(e.recorded_at) - Date.parse(at)) > WINDOW.skew_ms;
+/** A claim's deadline: its `at` plus 30 days. */
+export const claimDeadline = (c) => isoSec(Date.parse(c.at) + REVIEW_DEADLINE_DAYS * DAY);
+/** The hirer who attested an attested receipt (its chain's last link), else null (spec 02 §3.7 item 4). */
+export const attesterOf = (r) => (r.v === 3 && r.terms?.basis === 'attested' && r.chain?.links?.length ? r.chain.links[r.chain.links.length - 1].hirer : null);
+/** Every party of a receipt's chain of work (originator, responsible, each link's hirer and hired). */
+export function chainParties(r) {
+  const out = new Set();
+  const ch = r && r.v === 3 ? r.chain : null;
+  if (!ch) return out;
+  out.add(ch.originator); out.add(ch.responsible);
+  for (const l of ch.links ?? []) { out.add(l.hirer); out.add(l.hired); }
+  return out;
+}
+/** Hirers of the verified links of a chain (each signed its link); this tool reads the `verified` mark as recorded. */
+const verifiedHirers = (c) => new Set((c?.links ?? []).filter((l) => l.verified).map((l) => l.hirer));
+/** A dispute on an attested receipt has a 30-day deadline per round (spec 06 §7.1). */
+export const disputeExpires = (S, d) => { const r = S.receipts.get(d.target); return !!r && attesterOf(r) !== null; };
+/** The start of the dispute's current round (its `at`, or the appeal's) plus 30 days. */
+export const disputeDeadline = (d) => isoSec(Date.parse(d.round === 2 && d.appealAt ? d.appealAt : d.at) + REVIEW_DEADLINE_DAYS * DAY);
+/** An enrolled identity whose status is active, or the core's refusal text naming `what`. */
+function activeId(S, id, what) {
+  const i = S.ids.get(id);
+  if (!i) return `${what} ${id} is not enrolled`;
+  if (i.status !== 'active') return `${what} ${id} is ${i.status} and accepts no new entries`;
+  return i;
+}
+/** The public seeded draw (spec 06 §3 item 2): eligible ids sorted by SHA-256(seed + ":" + id) hex, the first n. */
+const drawPanel = (seed, elig, n) => elig.map((id) => [hex(seed + ':' + id), id]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, n).map((x) => x[1]);
+/**
+ * The entry hashes (receipt, or job_lapsed) of the counted production jobs between both parties (each is the worker,
+ * an identity counterparty of the start, or the hirer of a verified chain link) of the given job types whose outcome
+ * time is in [from, to), in chain order (spec 02 §9.7).
+ */
+export function pairJobsIn(S, parties, jobTypes, from, to) {
+  const out = [];
+  for (const j of jobs(S)) {
+    if (j.state !== 'terminal' || !j.production || !jobTypes.includes(j.job_type) || j.at < from || j.at >= to) continue;
+    const on = verifiedHirers(j.receipt && j.receipt.v === 3 ? j.receipt.chain : null);
+    on.add(j.agent);
+    if (j.counterparty && j.counterparty.startsWith('sc1')) on.add(j.counterparty);
+    if (parties.every((p) => on.has(p))) out.push(j.receipt ? j.receipt.hash : j.lapse.hash);
+  }
+  return out;
+}
 
 export function replay(entries) {
   const problems = [];
   const S = { operator: null, formula: null, sources: new Map(), srcByKid: new Map(), ids: new Map(), receipts: new Map(), order: [], disputes: new Map(), favors: new Map(), recallKeys: new Set(), head: '0'.repeat(64), seq: 0,
     starts: new Map(), startOrder: [], startKeys: new Set(), lapses: new Map(), lapseOrder: [], policies: new Map(), memberships: new Map(), handoffs: new Set(),
-    audits: new Map(), auditOrder: [], auditByResult: new Map(), auditByReceipt: new Map() };
+    audits: new Map(), auditOrder: [], auditByResult: new Map(), auditByReceipt: new Map(),
+    claims: new Map(), claimOrder: [], engagements: new Map(), engagementOrder: [], engagementKeys: new Set(), subscriptions: new Map() };
   let prev = '0'.repeat(64);
   // Completeness: after an entry and the follow-ups right after it, no lapse, panel draw or
   // resolution may still be due at that entry's recorded_at. Each is reported once.
@@ -119,21 +178,27 @@ export function replay(entries) {
     const b = e.body;
     // Who must have signed this entry.
     const idPub = (kid) => S.ids.get(kid)?.pub ?? S.srcByKid.get(kid)?.pub;
-    const need = {
+    // Is b.by the hirer who attested the receipt `target`?
+    const byAttester = (target) => { const r = target ? S.receipts.get(target) : null; return !!r && attesterOf(r) !== null && attesterOf(r) === b.by; };
+    const engParties = (h) => { const p = S.engagements.get(h)?.body.parties ?? []; return [['party_a', S.ids.get(p[0])?.pub], ['party_b', S.ids.get(p[1])?.pub]]; };
+    let need;
+    try { need = {
       ledger_genesis: [['operator', b.operator_key]],
       source_registered: [['operator', S.operator], ['source', b.source_key]],
       identity_enrolled: [['agent', b.agent_key], ['recovery', b.recovery_key]],
-      receipt: [['source', S.sources.get(b.source_id)?.pub]],
+      // An attested receipt v3 is also signed by the hirer who attests it: its chain's last link (spec 02 §3.7).
+      receipt: [['source', S.sources.get(b.source_id)?.pub], ...(attesterOf(b) ? [['attester', S.ids.get(attesterOf(b))?.pub]] : [])],
       // An identity named as counterparty co-signs with its working key; a cp_ pseudonym needs no signature.
       job_started: [['source', S.sources.get(b.source_id)?.pub], ['agent', S.ids.get(b.agent)?.pub], ...(typeof b.counterparty === 'string' && KEYID_RE.test(b.counterparty) ? [['counterparty', S.ids.get(b.counterparty)?.pub]] : [])],
       acceptance_policy: [['org', S.ids.get(b.org)?.pub]],
       countersign: [['agent', S.ids.get(b.agent)?.pub]],
       window_extension: [['agent', S.ids.get(b.agent)?.pub], ['source', S.sources.get(b.source_id)?.pub]],
       flag: [['agent', S.ids.get(b.by)?.pub]],
-      dispute_opened: [[S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
+      // The hirer who attested an attested receipt signs as the attester (spec 06 §7.1).
+      dispute_opened: [[byAttester(b.target) ? 'attester' : S.ids.has(b.by) ? 'agent' : 'source', idPub(b.by)]],
       // A spot-audit dispute may also be appealed by the operator (spec/12 §4 item 5.7).
       // A source registered with the operator's key signs as the source, as the core reads it.
-      appeal: [S.ids.has(b.by) ? ['agent', idPub(b.by)] : S.operator && b.by === keyId(S.operator) && !S.srcByKid.has(b.by) ? ['operator', S.operator] : ['source', idPub(b.by)]],
+      appeal: [byAttester(S.disputes.get(b.dispute)?.target) ? ['attester', idPub(b.by)] : S.ids.has(b.by) ? ['agent', idPub(b.by)] : S.operator && b.by === keyId(S.operator) && !S.srcByKid.has(b.by) ? ['operator', S.operator] : ['source', idPub(b.by)]],
       review_decision: [['reviewer', S.ids.get(b.reviewer)?.pub]],
       handoff: [['from', S.ids.get(b.from)?.pub], ['to', S.ids.get(b.to)?.pub]],
       subscription: [['agent', S.ids.get(b.agent)?.pub]],
@@ -143,20 +208,31 @@ export function replay(entries) {
       membership_end: [['party', S.ids.get(b.by)?.pub]],
       payment: [['source', S.sources.get(b.source_id)?.pub]],
       refund: [['source', S.sources.get(b.source_id)?.pub]],
-    }[e.kind] ?? [['operator', S.operator]];
+      claim_filed: [['claimant', S.ids.get(b.by)?.pub]],
+      // The operator and each reviewer of the drawn panel, in drawn order.
+      claim_resolved: [['operator', S.operator], ...(Array.isArray(b.reviewers) ? b.reviewers : []).map((x, k) => [`reviewer_${k + 1}`, S.ids.get(x)?.pub])],
+      engagement: [['party_a', S.ids.get(b.parties?.[0])?.pub], ['party_b', S.ids.get(b.parties?.[1])?.pub]],
+      // Pausing and resuming need both parties (by null); one party alone may only end it.
+      engagement_state: b.by === null ? engParties(b.engagement) : [['party', S.ids.get(b.by)?.pub]],
+      period_summary: engParties(b.engagement),
+    }[e.kind] ?? [['operator', S.operator]]; } catch (err) { need = [['operator', S.operator]]; problems.push(`seq ${e.seq} (${e.kind}): malformed body (${err.message})`); }
+    // Standing rules that depend on terms and the clock. A refused entry is not folded in. As in the core, a refusal
+    // is reported before any signature fault of the same entry.
+    // An entry with a missing or invalid signature is refused too: it is reported and not folded in.
+    // A malformed body is reported as a problem and refused, never a crash (this tool does not re-run the schema).
+    let refused;
+    try { refused = standing(S, e); } catch (err) { refused = `malformed body (${err.message})`; }
+    if (refused) problems.push(`seq ${e.seq} (${e.kind}): ${refused}`);
     if (e.signatures.length !== need.length) problems.push(`seq ${e.seq} (${e.kind}): expected ${need.length} signature(s)`);
     let sigBad = e.signatures.length !== need.length;
     for (const [role, pub] of need) {
       const s = e.signatures.find((x) => x.role === role);
       if (!pub || !s || s.key !== pub || !sigOk(pub, e.kind, b, s.sig)) { sigBad = true; problems.push(`seq ${e.seq} (${e.kind}): ${role} signature missing or invalid`); }
     }
-    // Operator follow-ups: the body must be one the rules compute from the entries before it.
-    if (isFollowUp && S.formula && !followUps(S, b.at).some((f) => f.kind === e.kind && canon(f.body) === canon(b)))
+    // Operator follow-ups: the body must be one the rules compute from the entries before it. As in the core,
+    // this is asked of a follow-up the standing rules accept; a refused one is reported once, with its refusal.
+    if (isFollowUp && !refused && S.formula && !followUps(S, b.at).some((f) => f.kind === e.kind && canon(f.body) === canon(b)))
       problems.push(`seq ${e.seq} (${e.kind}): not the follow-up the rules compute at this point`);
-    // Standing rules that depend on terms and the clock. A refused entry is not folded in.
-    // An entry with a missing or invalid signature is refused too: it is reported and not folded in.
-    const refused = standing(S, e);
-    if (refused) problems.push(`seq ${e.seq} (${e.kind}): ${refused}`);
     if (!refused && !sigBad) switch (e.kind) {
       case 'ledger_genesis': S.operator = b.operator_key; break;
       case 'formula_version': S.formula = b; break;
@@ -169,7 +245,7 @@ export function replay(entries) {
         S.audits.get(b.request).result = { hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, result: b.result };
         S.auditByResult.set(e.entry_hash, b.request);
         break;
-      case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true, enrolledAt: b.enrolled_at, predecessor: null, successor: null }); break;
+      case 'identity_enrolled': S.ids.set(keyId(b.agent_key), { pub: b.agent_key, recovery: b.recovery_key, exposedAt: null, label: b.label, type: b.type, active: true, status: 'active', enrolledAt: b.enrolled_at, predecessor: null, successor: null }); break;
       case 'receipt':
         S.receipts.set(e.entry_hash, { ...b, hash: e.entry_hash, seq: e.seq, recorded_at: e.recorded_at, cs: null, lapsed: null, disputes: [], extensions: [] }); S.order.push(e.entry_hash);
         if (startOf(b)) S.starts.get(b.start).receipt = e.entry_hash; // a v2 or v3 receipt closes its start (spec/02 §9.3)
@@ -191,7 +267,8 @@ export function replay(entries) {
       case 'window_extension': S.receipts.get(b.receipt).extensions.push(b); break;
       case 'dispute_opened': {
         const t = disputeTarget(S, b.target);
-        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: t.agent === b.by, open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null });
+        // status 'expired' (dispute_expired) keeps open true: like the core, an expired dispute is not resolved.
+        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: t.agent === b.by, open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null, at: b.at, appealAt: null });
         t.ref.disputes.push(e.entry_hash);
         break;
       }
@@ -216,18 +293,38 @@ export function replay(entries) {
       }
       case 'appeal': {
         const d = S.disputes.get(b.dispute);
-        if (d) { for (const p of d.panel ?? []) d.prior.add(p); d.open = true; d.status = 'awaiting_panel'; d.round = 2; d.panel = null; d.decisions = new Map(); d.result = null; d.corrected = null; }
+        if (d) { for (const p of d.panel ?? []) d.prior.add(p); d.open = true; d.status = 'awaiting_panel'; d.round = 2; d.panel = null; d.decisions = new Map(); d.result = null; d.corrected = null; d.appealAt = b.at; }
         break;
       }
       case 'retirement': {
         const i = S.ids.get(b.retired);
-        if (i) { i.active = false; i.successor = b.successor; }
+        if (i) { i.active = false; i.status = b.reason === 'rotated' ? 'retired' : 'compromised'; i.successor = b.successor; }
         const s = b.successor === null ? undefined : S.ids.get(b.successor);
         if (s) s.predecessor = b.retired;
         break;
       }
-      case 'exposure': { const i = S.ids.get(b.key); if (i) { if (!i.exposedAt || b.exposed_at < i.exposedAt) i.exposedAt = b.exposed_at; i.active = false; } break; }
+      case 'exposure': { const i = S.ids.get(b.key); if (i) { if (!i.exposedAt || b.exposed_at < i.exposedAt) i.exposedAt = b.exposed_at; if (i.status === 'active') i.status = 'compromised'; i.active = false; } break; }
       case 'recall_notice': S.recallKeys.add(`${b.tool}|${b.job_type}|${b.version}`); break;
+      case 'dispute_expired': S.disputes.get(b.dispute).status = 'expired'; break;
+      case 'claim_filed':
+        S.claims.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, against: b.against, claim: b.claim, at: b.at, side: AGENT_CLAIMS.has(b.claim) ? 'agent' : 'org', panel: null, resolved: null });
+        S.claimOrder.push(e.entry_hash);
+        break;
+      case 'claim_panel_drawn': S.claims.get(b.claim).panel = b.reviewers; break;
+      case 'claim_resolved': S.claims.get(b.claim).resolved = { result: b.result, at: b.at, hash: e.entry_hash }; break;
+      case 'claim_expired': S.claims.get(b.claim).resolved = { result: 'unresolved', at: b.at, hash: e.entry_hash }; break;
+      case 'engagement':
+        S.engagements.set(e.entry_hash, { hash: e.entry_hash, body: b, state: 'active', states: [], periods: [] });
+        S.engagementOrder.push(e.entry_hash); S.engagementKeys.add(`${[...b.parties].sort().join('|')}:${b.engagement_id}`);
+        break;
+      case 'engagement_state': {
+        const g = S.engagements.get(b.engagement);
+        g.states.push({ hash: e.entry_hash, state: b.state, by: b.by, effective_at: b.effective_at, at: b.at });
+        g.state = b.state === 'resumed' ? 'active' : b.state;
+        break;
+      }
+      case 'period_summary': S.engagements.get(b.engagement).periods.push({ hash: e.entry_hash, period: b.period, from: b.from, to: b.to, jobs: b.jobs, counts: b.counts, outcome: b.outcome, at: b.at }); break;
+      case 'subscription': S.subscriptions.set(b.agent, { tools: b.tools, hash: e.entry_hash, at: b.at }); break;
     }
     if (!isFollowUp) trigger = e;
     prev = e.entry_hash; S.head = prev; S.seq = e.seq;
@@ -303,6 +400,13 @@ export function standing(S, e) {
       // The completion window closes at the deadline, whether or not a job_lapsed was appended yet.
       if (e.recorded_at >= jobDeadline(st)) return `job's completion window closed at ${jobDeadline(st)}; it is lapsed (abandoned). To contest it, dispute the lapse with evidence.`;
     }
+    // Attested basis (spec 02 §3.7): the completion statement is this receipt plus the signature of the party that hired
+    // the worker (the chain's last link's hirer, an active enrolled key). The chain's own checks (spec 02 §3.8) are not re-run here.
+    if (b.v === 3 && b.terms.basis === 'attested') {
+      if (!b.chain) return 'attested basis needs a chain whose last link names the hirer who signs the completion statement';
+      const h = activeId(S, b.chain.links[b.chain.links.length - 1].hirer, 'attesting hirer');
+      if (typeof h === 'string') return `attested basis: ${h}`;
+    }
     return null;
   }
   if (e.kind === 'job_started') {
@@ -365,6 +469,17 @@ export function standing(S, e) {
     const srcKid = t ? S.sources.get(t.source_id)?.kid : undefined;
     if (t?.kind === 'audit' && e.kind === 'appeal' && b.by !== srcKid && b.by !== opKid) return 'only the audited source or the operator may appeal a spot-audit dispute';
     if (t?.kind !== 'audit' && e.kind === 'appeal' && b.by === opKid && b.by !== srcKid) return 'the operator may appeal only a spot-audit dispute';
+    // Only a party may appeal a receipt or lapse dispute: the agent (active), the source, or the hirer who attested an
+    // attested receipt (active), in the core's order and words.
+    if (t && t.kind !== 'audit' && e.kind === 'appeal' && b.by !== srcKid) {
+      if (b.by === t.agent) { const i = activeId(S, b.by, 'agent'); if (typeof i === 'string') return i; }
+      else {
+        const att = t.kind === 'receipt' ? attesterOf(t.ref) : null;
+        if (!(att && b.by === att)) return 'only a party to the dispute may appeal';
+        const i = activeId(S, b.by, 'attester');
+        if (typeof i === 'string') return i;
+      }
+    }
     if (t?.kind === 'audit' && e.kind === 'review_decision' && b.decision === 'correct') return 'a spot audit has no outcome to correct';
     return null;
   }
@@ -384,10 +499,16 @@ export function standing(S, e) {
     if (t.kind === 'lapse' && b.claim !== 'lapse_not_agent_fault') return 'a lapse can be disputed only with claim lapse_not_agent_fault';
     if (t.kind === 'receipt' && !RECEIPT_CLAIMS.has(b.claim)) return `claim ${b.claim} is not valid for a receipt`;
     const last = t.ref.disputes.length ? S.disputes.get(t.ref.disputes[t.ref.disputes.length - 1]) : null;
+    if (last && last.status === 'expired') return 'a dispute on this receipt closed unresolved at its deadline; no further dispute may be opened';
     if (last && last.open) return "the target's latest dispute is not resolved";
-    const byAgent = b.by === t.agent && S.ids.get(b.by)?.active;
+    // The agent must be active to dispute (the core's text names its status).
+    if (b.by === t.agent) { const i = activeId(S, b.by, 'agent'); if (typeof i === 'string') return i; }
+    const byAgent = b.by === t.agent;
     const bySource = b.by === S.sources.get(t.source_id)?.kid;
-    if (!byAgent && !bySource) return `by must be the ${t.kind === 'lapse' ? "start's" : "receipt's"} agent (active) or its source`;
+    // A contested attested job: the hirer who attested it may also take it to a panel (spec 06 §7.1).
+    const att = t.kind === 'receipt' ? attesterOf(t.ref) : null;
+    if (!byAgent && !bySource && att && b.by === att) { const i = activeId(S, b.by, 'attester'); return typeof i === 'string' ? i : null; }
+    if (!byAgent && !bySource) return `standing to dispute: only the agent on the ${t.kind === 'lapse' ? 'start' : 'receipt'} or its source system (anyone else may flag)`;
     return null;
   }
   if (e.kind === 'handoff') {
@@ -439,6 +560,177 @@ export function standing(S, e) {
     if (Math.abs(Date.parse(e.recorded_at) - Date.parse(b.at)) > WINDOW.skew_ms) return 'extension `at` must be within 10 minutes of when it is recorded';
     return null;
   }
+  return standingV3(S, e);
+}
+
+/** Formula v3 kinds and the attested-dispute deadline: why the rules refuse the entry, in the core's order and words; null if not. */
+function standingV3(S, e) {
+  const b = e.body, F = S.formula;
+  const followUpSkew = 'follow-up `at` must be within 10 minutes of when it is recorded';
+  switch (e.kind) {
+    case 'dispute_resolved': {
+      // A dispute with a deadline (attested receipt) is resolved only before it, at the time it is recorded.
+      const d = S.disputes.get(b.dispute);
+      if (!d || d.status !== 'in_review' || d.round !== b.round || !disputeExpires(S, d)) return null;
+      if (b.at >= disputeDeadline(d)) return "the dispute's 30-day deadline has passed";
+      if (skewed(e, b.at)) return followUpSkew;
+      return null;
+    }
+    case 'dispute_expired': {
+      const d = S.disputes.get(b.dispute);
+      if (!d || d.status === 'resolved' || d.status === 'expired' || d.round !== b.round) return 'dispute is not open in that round';
+      if (!disputeExpires(S, d)) return 'only a dispute on an attested receipt has a deadline';
+      if (b.at < disputeDeadline(d)) return 'a dispute closes unresolved only at its 30-day deadline';
+      if (skewed(e, b.at)) return followUpSkew;
+      return null;
+    }
+    case 'claim_panel_drawn': {
+      const c = S.claims.get(b.claim);
+      if (!c || c.resolved) return 'claim is not open';
+      if (c.panel) return 'claim already has a panel';
+      if (b.at >= claimDeadline(c)) return "the claim's 30-day deadline has passed";
+      if (skewed(e, b.at)) return followUpSkew;
+      return null;
+    }
+    case 'claim_expired': {
+      const c = S.claims.get(b.claim);
+      if (!c || c.resolved) return 'claim is not open';
+      if (b.at < claimDeadline(c)) return 'a claim closes unresolved only at its 30-day deadline';
+      if (skewed(e, b.at)) return followUpSkew;
+      return null;
+    }
+    case 'claim_filed': {
+      const r = S.receipts.get(b.target);
+      if (!r) return 'a claim targets a receipt';
+      if (r.source !== 'production') return 'test runs carry no claims';
+      if (b.by === b.against) return 'a party cannot file a claim against itself';
+      const hirers = verifiedHirers(r.v === 3 ? r.chain ?? null : null);
+      if (AGENT_CLAIMS.has(b.claim)) {
+        if (b.against !== r.agent) return 'an agent-targeted claim is against the worker named on the receipt';
+        if (!hirers.has(b.by)) return "standing to claim: only a hirer on a verified link of the receipt's chain may file an agent-targeted claim";
+      } else {
+        if (b.by !== r.agent) return 'an org-targeted claim is filed by the worker named on the receipt';
+        if (!hirers.has(b.against)) return "an org-targeted claim is against a hirer on a verified link of the receipt's chain (never the worker)";
+      }
+      // One claim per party per receipt, ever.
+      for (const h of S.claimOrder) { const x = S.claims.get(h); if (x.target === b.target && x.by === b.by) return x.resolved ? 'this party already filed a claim on this receipt and it was resolved; a claim cannot be re-filed' : 'this party already has an open claim on this receipt'; }
+      if (skewed(e, b.at)) return 'claim `at` must be within 10 minutes of when it is recorded';
+      const i = activeId(S, b.by, 'claimant');
+      if (typeof i === 'string') return i;
+      if (!S.ids.get(b.against)) return `party ${b.against} is not enrolled`;
+      return null;
+    }
+    case 'claim_resolved': {
+      const c = S.claims.get(b.claim);
+      if (!c) return 'claim not found';
+      if (c.resolved) return 'claim already resolved';
+      if (!F) return 'ledger has no formula yet';
+      if (!c.panel) return 'a claim is resolved only by its drawn panel, and none is drawn yet';
+      if (b.reviewers.length !== c.panel.length || b.reviewers.some((x, k) => x !== c.panel[k])) return 'reviewers must be the drawn panel, in drawn order';
+      if (b.at >= claimDeadline(c)) return "the claim's 30-day deadline has passed; it closes unresolved";
+      if (b.reviewers.length !== F.panel_size) return `a claim panel has ${F.panel_size} reviewers`;
+      if (new Set(b.reviewers).size !== b.reviewers.length) return 'reviewers must be distinct';
+      const r = S.receipts.get(c.target);
+      const parties = chainParties(r);
+      for (const x of [c.by, c.against, r.agent, S.sources.get(r.source_id).kid]) parties.add(x);
+      for (const id of b.reviewers) {
+        if (parties.has(id)) return `reviewer ${id} is a party to the claim`;
+        const i = activeId(S, id, 'reviewer');
+        if (typeof i === 'string') return i;
+        if (i.type !== 'agent') return 'reviewers are agent identities';
+        if (jobsIn(S, id, r.job_type) < F.reviewer_min_jobs) return `reviewer ${id} has fewer than ${F.reviewer_min_jobs} counted ${r.job_type} jobs`;
+      }
+      if (b.at < c.at) return 'a claim is resolved after it is filed';
+      if (skewed(e, b.at)) return 'resolution `at` must be within 10 minutes of when it is recorded';
+      return null;
+    }
+    case 'engagement': {
+      const [pa, pb] = b.parties;
+      if (pa === pb) return 'an engagement has two different parties';
+      const a = activeId(S, pa, 'party'), c = activeId(S, pb, 'party');
+      if (typeof a === 'string') return a;
+      if (typeof c === 'string') return c;
+      const kinds = [a.type, c.type].sort().join('_');
+      const want = b.pair_kind === 'agent_org' ? 'agent_org' : b.pair_kind === 'agent_agent' ? 'agent_agent' : 'org_org';
+      if (kinds !== want) return `pair_kind ${b.pair_kind} does not match the parties (${a.type} and ${c.type})`;
+      if (new Set(b.job_types).size !== b.job_types.length) return 'job_types must be distinct';
+      if (S.engagementKeys.has(`${[pa, pb].sort().join('|')}:${b.engagement_id}`)) return 'duplicate engagement_id for this pair';
+      // One engagement per pair and job type at a time, so a job can sit in only one engagement's summaries.
+      for (const h of S.engagementOrder) {
+        const g = S.engagements.get(h);
+        if (!(g.body.parties.includes(pa) && g.body.parties.includes(pb))) continue;
+        const end = g.states.find((x) => x.state === 'ended');
+        if (end && end.effective_at <= b.start) continue;
+        const shared = b.job_types.filter((t) => g.body.job_types.includes(t));
+        if (shared.length) return `the pair already has an engagement covering ${shared.join(', ')} over these dates (${g.body.engagement_id}); end it first`;
+      }
+      if (skewed(e, b.at)) return 'engagement `at` must be within 10 minutes of when it is recorded';
+      return null;
+    }
+    case 'engagement_state': {
+      const g = S.engagements.get(b.engagement);
+      if (!g) return 'engagement not found';
+      if (g.state === 'ended') return 'the engagement has ended';
+      if (b.state === 'paused' && g.state !== 'active') return 'only an active engagement can be paused';
+      if (b.state === 'resumed' && g.state !== 'paused') return 'only a paused engagement can be resumed';
+      const last = g.states[g.states.length - 1];
+      if (b.effective_at < (last ? last.effective_at : g.body.start)) return "effective_at may not precede the engagement's last state change (or its start)";
+      if (skewed(e, b.at)) return 'state `at` must be within 10 minutes of when it is recorded';
+      if (b.by === null) return null;
+      const [pa, pb] = g.body.parties;
+      // One party alone may only end it, and only on its notice terms.
+      if (b.state !== 'ended') return 'pausing and resuming need both parties (by: null)';
+      if (b.by !== pa && b.by !== pb) return 'only a party may end an engagement';
+      const due = isoSec(Date.parse(b.at) + g.body.notice_days * DAY);
+      if (b.effective_at < due) return `ending alone needs notice: effective_at at least ${g.body.notice_days} days after at (${due})`;
+      const p = activeId(S, b.by, 'party');
+      return typeof p === 'string' ? p : null;
+    }
+    case 'period_summary': {
+      const g = S.engagements.get(b.engagement);
+      if (!g) return 'engagement not found';
+      if (b.period !== g.periods.length + 1) return `period must be ${g.periods.length + 1}`;
+      if (b.from >= b.to) return 'from must be before to';
+      const prev = g.periods[g.periods.length - 1];
+      if (b.from < (prev ? prev.to : g.body.start)) return 'a period starts at or after the previous period (or the engagement start)';
+      if (b.to > e.recorded_at) return 'a period can be summarized only after it ends';
+      const end = g.states.find((x) => x.state === 'ended');
+      if (end && b.to > end.effective_at) return "a period cannot extend past the engagement's end";
+      if (new Set(b.jobs).size !== b.jobs.length) return 'jobs must be distinct';
+      const pair = g.body.parties;
+      const n = { jobs: 0, completed: 0, partial: 0, blocked: 0, lapsed_abandoned: 0 };
+      for (const h of b.jobs) {
+        const r = S.receipts.get(h), l = S.lapses.get(h);
+        if (!r && !l) return `job ${h} is not a receipt or a job_lapsed entry`;
+        const st = r ? (startOf(r) ? S.starts.get(r.start) : undefined) : S.starts.get(l.start);
+        const agent = r ? r.agent : l.agent;
+        const jt = r ? r.job_type : st.body.job_type;
+        const t = r ? r.finished_at : l.at;
+        if (r && r.source !== 'production') return `job ${h} is a test run`;
+        const on = verifiedHirers(r && r.v === 3 ? r.chain : null);
+        on.add(agent);
+        if (st && st.body.counterparty.startsWith('sc1')) on.add(st.body.counterparty);
+        if (!pair.every((p) => on.has(p))) return `job ${h} is not between the engagement's parties`;
+        if (!g.body.job_types.includes(jt)) return `job ${h} is a ${jt} job, outside the engagement's job types`;
+        if (t < b.from || t >= b.to) return `job ${h} ended outside the period`;
+        n.jobs++;
+        if (l) n.lapsed_abandoned++;
+        else n[r.outcome]++;
+      }
+      if (canon(n) !== canon(b.counts)) return `counts do not recompute from the referenced entries: expected ${canon(n)}`;
+      // The summary lists exactly the pair's counted jobs of the engagement's job types that ended in [from, to): none left out.
+      const due = pairJobsIn(S, pair, g.body.job_types, b.from, b.to);
+      const listed = new Set(b.jobs);
+      const missing = due.filter((h) => !listed.has(h));
+      if (missing.length || due.length !== listed.size) return `the summary must list exactly the pair's counted jobs of the period: ${missing.length ? `missing ${missing.join(', ')}` : 'it lists a job that is not counted'}`;
+      if (skewed(e, b.at)) return 'summary `at` must be within 10 minutes of when it is recorded';
+      return null;
+    }
+    case 'subscription': {
+      const i = activeId(S, b.agent, 'agent');
+      return typeof i === 'string' ? i : null;
+    }
+  }
   return null;
 }
 
@@ -489,11 +781,20 @@ export function followUps(S, now) {
   }
   for (const d of S.disputes.values()) {
     const r = disputeTarget(S, d.target);
+    if (d.status === 'expired') continue;
+    // A dispute on an attested receipt unresolved 30 days into its round closes as unresolved (spec 06 §7.1).
+    if (d.status !== 'resolved' && disputeExpires(S, d) && now >= disputeDeadline(d)) {
+      out.push({ kind: 'dispute_expired', body: { v: 1, dispute: d.hash, round: d.round, at: now } });
+      continue;
+    }
     if (d.status === 'awaiting_panel') {
-      const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.active && id !== r.agent && !d.prior.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
+      // On an attested receipt no party of its chain may review (spec 06 §7.1); the disputer never reviews.
+      const rec = S.receipts.get(d.target);
+      const chain = rec && attesterOf(rec) ? chainParties(rec) : new Set();
+      const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.active && id !== r.agent && id !== d.by && !d.prior.has(id) && !chain.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
       if (elig.length < F.panel_size) continue;
       const seed = d.round === 1 ? d.hash : hex(d.hash + ':round:' + d.round);
-      const reviewers = elig.map((id) => [hex(seed + ':' + id), id]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, F.panel_size).map((x) => x[1]);
+      const reviewers = drawPanel(seed, elig, F.panel_size);
       out.push({ kind: 'panel_drawn', body: { v: 1, dispute: d.hash, round: d.round, reviewers, seed, at: now } });
     } else if (d.status === 'in_review' && d.panel) {
       const w = d.panel.map((p) => weightPpm(S, p, r.job_type));
@@ -518,6 +819,20 @@ export function followUps(S, now) {
       const decided = d.panel.filter((p) => d.decisions.has(p));
       out.push({ kind: 'dispute_resolved', body: { v: 1, dispute: d.hash, round: d.round, result, corrected_outcome: corrected, decisions: decided.map((p) => d.decisions.get(p).hash), weights_ppm: decided.map((p) => w[d.panel.indexOf(p)]), at: now } });
     }
+  }
+  // Claims (spec 06 §7): a 30-day deadline, and a panel drawn by the same public seeded rule as disputes.
+  for (const h of S.claimOrder) {
+    const c = S.claims.get(h);
+    if (c.resolved) continue;
+    if (now >= claimDeadline(c)) { out.push({ kind: 'claim_expired', body: { v: 1, claim: c.hash, at: now } }); continue; }
+    if (c.panel) continue;
+    // Eligible: active agent identities that are no party to the claim (claimant, the party claimed against, the worker,
+    // the receipt's source, any party of its chain), with reviewer_min_jobs counted jobs of the type; enrollment order.
+    const r = S.receipts.get(c.target);
+    const parties = chainParties(r);
+    for (const x of [c.by, c.against, r.agent, S.sources.get(r.source_id).kid]) parties.add(x);
+    const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.status === 'active' && !parties.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
+    if (elig.length >= F.panel_size) out.push({ kind: 'claim_panel_drawn', body: { v: 1, claim: c.hash, reviewers: drawPanel(c.hash, elig, F.panel_size), seed: c.hash, at: now } });
   }
   // Recall scan: per tool and job type, the newest version (by first counted receipt) against the one before it.
   const groups = new Map();
@@ -651,6 +966,8 @@ function counted(S, r) {
     // awaiting countersign (spec/04 §1.1 item 3, as in the JS core).
     if (!r.cs && !r.lapsed && !(d && d.open)) return false;
     if (d && !d.open && d.result === 'remove') return false;
+    // A contested attested job that reached its deadline unresolved is not counted (spec 06 §7.1).
+    if (d && d.status === 'expired') return false;
     return !exposedAtOrBefore(S, r.agent, exposureAnchor(S, r));
   }
   if (!r.cs && !r.lapsed) return false; // a lapsed receipt counts as the source reported it, unrated
@@ -730,7 +1047,22 @@ export function jobs(S) {
     // A test-run receipt never counts and is never open. An open job has no outcome yet.
     // Under formula v2 a latest dispute resolved `remove` excuses the job before the open rule applies (04 §1.1 item 3).
     const removed = isV2(S.formula) && (() => { const d = lastDispute(r); return !!d && !d.open && d.result === 'remove'; })();
-    const state = r.source !== 'production' || inFlaggedPeriod(S, r) ? 'not_counted' : counted(S, r) ? 'terminal' : afterExposure(r) || removed ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted';
+    const usual = () => (counted(S, r) ? 'terminal' : afterExposure(r) || removed ? 'not_counted' : !r.cs && !r.lapsed ? 'open' : 'not_counted');
+    // Attested basis (spec 02 §3.7): the completion statement needs the worker's AGREEING countersign. Until it exists
+    // the job has no outcome; a disagreement (or a lapsed window) leaves it contested. `attestedContested` is the
+    // row's contested flag where an attested rule decides the state, else null.
+    const attested = r.v === 3 && r.terms?.basis === 'attested';
+    const attestedPending = attested && !r.cs?.agree;
+    const last = lastDispute(r);
+    let state, attestedContested = null;
+    if (r.source !== 'production' || inFlaggedPeriod(S, r)) state = 'not_counted';
+    // Formula v1: an attested receipt without agreement never counts (open while nothing has answered it).
+    else if (!isV2(S.formula)) state = attestedPending ? (!r.cs && !r.lapsed ? 'open' : 'not_counted') : usual();
+    // v2 and later: a dispute on an attested receipt that closed unresolved at its deadline: never counted, contested.
+    else if (attested && last?.status === 'expired') { state = 'not_counted'; attestedContested = true; }
+    // Open (no outcome, in no rate) until the worker agrees or a dispute about the receipt resolves.
+    else if (attestedPending && last?.status !== 'resolved' && !afterExposure(r)) { state = 'open'; attestedContested = !!r.cs || !!r.lapsed; }
+    else state = usual();
     return {
     key: st ? st.hash : r.hash, agent: r.agent, source_id: r.source_id, tool: r.tool, job_type: r.job_type,
     counterparty: st ? st.body.counterparty : null, started_at: st ? st.body.started_at : null,
@@ -739,8 +1071,8 @@ export function jobs(S) {
     state,
     // contested is defined under formula v2 only, and only on a counted (terminal) row, as in the JS core for every
     // receipt this tool reads: a row that counts nowhere (flagged, after exposure, removed) is never reported
-    // contested. (The JS core also flags attested version 3 receipts, which this tool does not implement.)
-    outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: state === 'terminal' && isV2(S.formula) && contested(S, r),
+    // contested. An attested version 3 receipt is the exception, as in the core: open or unresolved, yet contested.
+    outcome: state === 'open' ? null : outcomeOf(S, r), at: r.finished_at, receipt: r, lapse: null, ratings: r.cs?.ratings ?? null, contested: attestedContested ?? (state === 'terminal' && isV2(S.formula) && contested(S, r)),
     production: r.source === 'production', first_party: firstParty(S, r), seq: r.seq,
   }; };
   // A legacy job: a receipt that closes no start (version 1, or version 3 with start null).

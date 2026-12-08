@@ -661,6 +661,17 @@ def score_tenths_weighted(F, rows, as_of_ms):
     return round_half_up(50 * num, 1_000_000 * den)
 
 
+def attested(body):
+    """A receipt v3 on the attested basis (spec/02 §3.7): its completion statement needs the worker's agreeing countersign."""
+    return body.get("v") == 3 and (body.get("terms") or {}).get("basis") == "attested"
+
+
+def attester_of(body):
+    """The hirer who attested an attested receipt: the last link's hirer of its chain (spec/02 §3.7 item 4), else None."""
+    links = (body.get("chain") or {}).get("links") or [] if attested(body) else []
+    return links[-1].get("hirer") if links else None
+
+
 class Reputation:
     """Jobs (spec/04 §1.1) and the views built on them, from a verified Ledger."""
 
@@ -715,6 +726,26 @@ class Reputation:
                                                    "complete_days": b.get("complete_days")}
             elif k == "acceptance_policy":
                 self.policies["%s/%s" % (b.get("org"), b.get("policy_id"))].append(e)
+        # Disputes closed unresolved at their 30-day deadline (dispute_expired, spec/06 §7.1). Only a dispute on
+        # an attested receipt has a deadline; one is folded only while it is open in the round it names.
+        self.expired = set()
+        rounds, open_now = {}, set()
+        for e in L.entries:
+            k, b = e["kind"], e["body"]
+            if k == "dispute_opened":
+                rounds[e["entry_hash"]] = 1
+                open_now.add(e["entry_hash"])
+            elif k == "dispute_resolved":
+                open_now.discard(b.get("dispute"))
+            elif k == "appeal" and b.get("dispute") in rounds and b.get("dispute") not in open_now \
+                    and b.get("dispute") not in self.expired and rounds[b.get("dispute")] == 1:
+                rounds[b["dispute"]] = 2
+                open_now.add(b["dispute"])
+            elif k == "dispute_expired" and b.get("dispute") in open_now and rounds.get(b.get("dispute")) == b.get("round"):
+                tgt = L.by_hash.get(L.by_hash[b["dispute"]]["body"].get("target"))
+                if tgt is not None and tgt["kind"] == "receipt" and attested(tgt["body"]):
+                    open_now.discard(b["dispute"])
+                    self.expired.add(b["dispute"])
         self._jobs = self._build_jobs()
         # Ring pairs (spec/04 §10.4): (agent, counterparty) over terminal production jobs, all time, with
         # every identity key mapped to its lineage root, so rotating a key between the legs hides nothing.
@@ -736,6 +767,24 @@ class Reputation:
             # spec/04 §1.1 item 2: a Ledger Test job is not counted at every moment, under both formula
             # versions: never terminal and never open. Ledger Test runs are read from their receipts (§8).
             return "not_counted", None, None, False
+        if b.get("v") == 3 and attested(b) and st != "source flagged":
+            # Attested basis (spec/02 §3.7): the completion statement needs the worker's AGREEING countersign. Until it
+            # exists the job has no outcome; a disagreement or a lapsed window leaves it contested. As the JS core.
+            first = (L.countersigns.get(h) or [None])[0]
+            agreed = first is not None and first["kind"] == "countersign" and first["body"].get("agree") is True
+            ds = L.disputes.get(h, [])
+            last = ds[-1]["entry_hash"] if ds else None
+            if not self.v2:
+                # Formula v1: an attested receipt without agreement never counts; open only until it is settled.
+                if not agreed:
+                    return ("open" if first is None else "not_counted"), None, None, False
+            elif last is not None and last in self.expired:
+                # A dispute on it closed unresolved at the 30-day deadline (spec/06 §7.1), whether or not the
+                # worker agreed: never counted, labelled unresolved (contested).
+                return "not_counted", None, None, True
+            elif not agreed and not exposed and (last is None or L.dispute_state.get(last) is None):
+                # Open (no outcome, in no rate) until the worker agrees or a dispute about the receipt resolves.
+                return "open", None, None, first is not None
         if st == "counted" or (st == "after exposure" and not exposed):
             if exposed:
                 return "not_counted", None, None, False
@@ -833,7 +882,10 @@ class Reputation:
             if j["at"] is not None:
                 j["at_ms"] = ts_ms(j["at"])
             if j["state"] != "terminal":
-                j["outcome"], j["contested"] = None, False
+                # Only an attested receipt is contested off the counted rows: open with a disagreement or a lapsed
+                # window, or not counted after its dispute expired (spec/02 §3.7, spec/06 §7.1), as the JS core.
+                keep = j["receipt"] is not None and attested(L.by_hash[j["receipt"]]["body"])
+                j["outcome"], j["contested"] = None, j["contested"] and keep
         out.sort(key=lambda j: j["seq"])  # chain order by the terminal (or latest) entry
         return out
 
