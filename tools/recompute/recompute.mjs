@@ -197,10 +197,12 @@ export function replay(entries) {
         d.open = false; d.status = 'resolved'; d.result = b.result; d.corrected = b.corrected_outcome;
         // Each reviewer's decision favored one party: the other side when upholding, the disputer otherwise.
         const t = disputeTarget(S, d.target);
-        const other = d.byAgent ? S.sources.get(t.source_id).kid : t.agent;
+        // On a spot audit the other side is the operator, not the receipt's agent: an uphold favors no party.
+        const other = t.kind === 'audit' ? null : d.byAgent ? S.sources.get(t.source_id).kid : t.agent;
         for (const [rev, dec] of d.decisions) {
-          const m = S.favors.get(rev) ?? new Map();
           const favored = dec.decision === 'uphold' ? other : d.by;
+          if (favored === null) continue;
+          const m = S.favors.get(rev) ?? new Map();
           m.set(favored, (m.get(favored) ?? 0) + 1);
           S.favors.set(rev, m);
         }

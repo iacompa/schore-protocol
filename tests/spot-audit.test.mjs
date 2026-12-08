@@ -135,6 +135,24 @@ test('(c) a pass clears the flag only for a re-audit requested at or after the f
   assert.equal(L.counted(L.receipts.get(E.receipts.R11.entry)), false);
 });
 
+test('(c) a failure and a pass at the same second: the failure comes first, so the pass (requested before it) does not end the flag; core and recompute', { skip }, () => {
+  // Mutate a1 into a failure recorded at the very second a3's pass is recorded. Failure first: the latest failure
+  // is then that second, a3 was requested before it, so the flag that a2 started never clears. Pass first would
+  // instead end a2's flag at that second and start a new one there.
+  const L = ledgerUntil();
+  const a1 = L.audits.get(E.audits.a1), a3 = L.audits.get(E.audits.a3);
+  a1.result = { ...a1.result, result: 'failed', recorded_at: a3.result.recorded_at };
+  L.flagCache = null;
+  const p = L.flagPeriods(E.source);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].to, null);
+  const { S } = rc.replay(X.entries);
+  const r1 = S.audits.get(E.audits.a1), r3 = S.audits.get(E.audits.a3);
+  r1.result = { ...r1.result, result: 'failed', recorded_at: r3.result.recorded_at };
+  const q = rc.flagPeriods(S, E.source);
+  assert.deepEqual(q.map((x) => [x.from, x.to]), p.map((x) => [x.from, x.to]));
+});
+
 test('(d) no answer within answer_days (14, a starting value) is a failed audit at the deadline', { skip }, () => {
   assert.equal(core.schema.SPOT_AUDIT.answer_days, 14);
   const a5 = E.spot_audits.audits.find((a) => a.request === E.audits.a5);
@@ -179,6 +197,19 @@ test('disputes: only the audited source disputes a failed audit; upheld keeps th
   const early = ledgerUntil(E.receipts.R15.entry); // a4 requested, deadline not reached
   const t0 = L.audits.get(E.audits.a4).recorded_at;
   assert.match(early.check('dispute_opened', d(E.audits.a4, srcId, { at: t0 }), srcSig('dispute_opened', d(E.audits.a4, srcId, { at: t0 })), t0), /answer window is still open/);
+});
+
+test('disputes: reviewers on a spot-audit dispute are not recorded as favoring the receipt\'s agent (an uphold favors the operator, no party); a remove favors the source', { skip }, () => {
+  const L = ledgerUntil(null);
+  const { S } = rc.replay(X.entries);
+  const agent = L.receipts.get(E.receipts.R11.entry).body.agent;
+  const srcId = L.sources.get(E.source).keyId;
+  const d2 = L.disputes.get(E.disputes.d2), d4 = L.disputes.get(E.disputes.d4);
+  assert.equal(d2.result.result, 'uphold'); assert.equal(d4.result.result, 'remove');
+  for (const favors of [L.favors, S.favors]) {
+    for (const [, m] of favors) assert.equal(m.get(agent) ?? 0, 0, 'no reviewer favored the audited receipt\'s agent');
+    for (const rev of d4.decisions.keys()) assert.equal(favors.get(rev)?.get(srcId) ?? 0, 1, 'a remove decision favored the source');
+  }
 });
 
 test('recompute agrees from the export alone: the same figures, flagged periods and job states', () => {

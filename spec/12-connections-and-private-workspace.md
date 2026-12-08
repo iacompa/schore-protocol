@@ -213,9 +213,11 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    1. **Request.** The operator asks the source for session evidence on a selected receipt with a
       `spot_audit_request` entry `{v: 1, receipt, source_id, answer_days, at}` (02 §3, §5). The
       receipt must be one the draw in item 3 selects; a receipt is requested at most once.
-      `answer_days` is **14, a starting value**: it is carried in each request, so a later change
-      never moves an earlier deadline. The request's **deadline** is its recorded time plus
-      `answer_days` days.
+      `answer_days` is **14, a starting value**, and a request with any other value is refused.
+      Each request carries it, and its deadline is computed from the request alone. Changing the
+      value is a change to these rules and needs a new version of them: today every checker
+      compares each request to the one value 14, so a changed value would make old requests fail
+      replay. The request's **deadline** is its recorded time plus `answer_days` days.
    2. **Result.** The operator records its finding with a `spot_audit_result` entry
       `{v: 1, request, result, at}`, `result` `passed` or `failed`, before the deadline. Neither
       entry carries evidence content: the evidence stays with the source and the operator.
@@ -241,9 +243,19 @@ A source system that signs a source registration carrying the SHA-256 hash of th
    7. The source's public record lists its audits and flagged periods (`spot_audits`). The SAMPLE
       chain `vectors/spot-audit.json` exercises every rule above; the reference core, the recompute
       tool and the Python reference agree on it.
-   8. Not decided here: whether every selected receipt must be requested (the operator chooses
-      which selected receipts to request; it cannot request any other), and any return to
-      probation after a failure.
+   8. Not decided here (open questions for the owner):
+      1. Whether every selected receipt must be requested (the operator chooses which selected
+         receipts to request; it cannot request any other), and any return to probation after a
+         failure.
+      2. **Held-back receipts.** Item 4 judges a receipt by its `recorded_at` only, and nothing
+         bounds how long after `finished_at` a receipt may be recorded. A flagged source can hold
+         back receipts for work finished while flagged, pass a re-audit, then submit them: they
+         count. Closing this needs a rule, for example judging by `finished_at` as well, or a
+         limit on the gap between `finished_at` and `recorded_at`.
+      3. **Disputing again.** As for receipts (06 §1 item 4), a new dispute may be opened on a
+         failed audit once the previous one resolved, and only the source may dispute or appeal.
+         So a source can dispute again after an `uphold`, and a `remove` cannot be appealed by
+         anyone.
 
 ## 5. The private workspace: boundary (draft)
 

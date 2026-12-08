@@ -119,6 +119,7 @@ def layer2(entries):
     audits = {}  # spot_audit_request hash -> {"recorded_at", "answer_days", "source_id", "receipt", "result"}
     audit_results = {}  # spot_audit_result hash -> request hash
     audited = set()  # receipt hashes with a request
+    audit_disputes = {}  # dispute hash on a spot audit -> {"request": request hash, "open": bool}
 
     def deadline(rec):
         """spec/02 §3.3: recorded_at + (terms.countersign_days + extensions) days."""
@@ -140,7 +141,7 @@ def layer2(entries):
         if ah is not None:
             rb = by_hash[audits[ah]["receipt"]]["body"]
             return {"agent": rb.get("agent"), "source_id": audits[ah]["source_id"], "job_type": rb.get("job_type"),
-                    "kind": "audit", "audit": audits[ah]}
+                    "kind": "audit", "audit": audits[ah], "request": ah}
         t = by_hash.get(h)
         if t is not None and t["kind"] == "receipt":
             return {"agent": t["body"].get("agent"), "source_id": t["body"].get("source_id"),
@@ -232,6 +233,8 @@ def layer2(entries):
                     formula_v = body.get("v")
             if k == "panel_drawn":
                 panels[body.get("dispute")] = set(body.get("reviewers") or [])
+            if k == "dispute_resolved" and body.get("dispute") in audit_disputes:
+                audit_disputes[body["dispute"]]["open"] = False
         elif k == "source_registered":
             one_role(e, "source", lambda key: key == body.get("source_key"),
                      "source_registered: source role = body.source_key",
@@ -388,6 +391,9 @@ def layer2(entries):
             failed = a["result"] == "failed" if a["result"] is not None else \
                 e["recorded_at"] >= C.iso(C.ts_ms(a["recorded_at"]) + a["answer_days"] * C.DAY_MS)
             b.check("dispute_opened on a spot audit: the audit failed", "STATED spec/12 §4 item 5", failed, w)
+            b.check("dispute_opened on a spot audit: no other dispute on that audit is open", "STATED spec/06 §1 item 4",
+                    not any(d["request"] == parties["request"] and d["open"] for d in audit_disputes.values()), w)
+            audit_disputes[e["entry_hash"]] = {"request": parties["request"], "open": True}
         elif k == "dispute_opened":
             parties = target_parties(body.get("target"))
             if parties is not None and parties["kind"] == "job_lapsed":
@@ -408,6 +414,9 @@ def layer2(entries):
                      "review_decision: reviewer role = key of body.reviewer", "STATED %s §5-§6" % MANUAL)
             b.check("review_decision: reviewer was drawn on the panel", "STATED %s §6" % MANUAL,
                     body.get("reviewer") in panels.get(body.get("dispute"), set()), w)
+            if body.get("dispute") in audit_disputes:
+                b.check("review_decision on a spot-audit dispute: uphold or remove (correct does not apply)",
+                        "STATED spec/12 §4 item 5", body.get("decision") != "correct", w)
         elif k == "subscription":
             one_role(e, "agent", lambda key: ident_key_ok(body.get("agent"), key),
                      "subscription: agent role = key of body.agent", "STATED %s §5-§6" % MANUAL)
@@ -442,7 +451,15 @@ def layer2(entries):
         elif k == "appeal":
             dis = by_hash.get(body.get("dispute"))
             parties = target_parties(dis["body"].get("target")) if dis is not None else None
-            if parties is not None and parties["kind"] == "job_lapsed":
+            if body.get("dispute") in audit_disputes:
+                # The audit dispute's target resolves through its request (a result hash is no longer "open").
+                a = audits[audit_disputes[body["dispute"]]["request"]]
+                src = sources.get(a["source_id"]) or {}
+                sk = sig_keys(e, "source")
+                b.check("appeal on a spot-audit dispute: signed by the audited source only", "STATED spec/12 §4 item 5",
+                        len(sk) == 1 and sk[0] == src.get("key") and not sig_keys(e, "agent"), w)
+                audit_disputes[body["dispute"]]["open"] = True
+            elif parties is not None and parties["kind"] == "job_lapsed":
                 b.check("appeal on a lapse: signed by the start's agent or its source", "STATED spec/06 §2",
                         party_signed(e, parties), w)
             else:
@@ -580,7 +597,7 @@ class FollowUpState:
         ah = self.audit_results.get(h) or (h if h in self.audits and self.audits[h]["result"] is None else None)
         if ah is not None:  # spec/12 §4 item 5: a failed spot audit
             rb = self.receipts[self.audits[ah]["receipt"]]["body"]
-            return {"agent": rb["agent"], "source_id": self.audits[ah]["source_id"], "job_type": rb["job_type"]}
+            return {"agent": rb["agent"], "source_id": self.audits[ah]["source_id"], "job_type": rb["job_type"], "kind": "audit"}
         r = self.receipts.get(h)
         if r is not None:
             return {"agent": r["body"]["agent"], "source_id": r["body"]["source_id"], "job_type": r["body"]["job_type"]}
@@ -750,9 +767,12 @@ class FollowUpState:
                 return
             d["status"], d["result"], d["corrected"] = "resolved", b.get("result"), b.get("corrected_outcome")
             t = self.target(d["target"])
-            other = self.source_kid.get(t["source_id"]) if d["by_agent"] else t["agent"]
+            # On a spot audit the other side is the operator, not the receipt's agent: an uphold favors no party.
+            other = None if t.get("kind") == "audit" else self.source_kid.get(t["source_id"]) if d["by_agent"] else t["agent"]
             for rev, dec in d["decisions"].items():
                 favored = other if dec["decision"] == "uphold" else d["by"]
+                if favored is None:
+                    continue
                 m = self.favors.setdefault(rev, {})
                 m[favored] = m.get(favored, 0) + 1
         elif k == "appeal":

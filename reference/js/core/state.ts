@@ -1251,13 +1251,15 @@ export class Ledger {
         // Reviewer decisions land on each reviewer's own record, including whom they favored.
         const t = this.disputeTarget(d.target)!;
         const src = this.sources.get(t.source_id)!;
-        const other = d.byRole === 'agent' ? src.keyId : t.agent;
+        // On a spot audit the other side is the operator, not the receipt's agent: an uphold favors no party.
+        const other = t.kind === 'audit' ? null : d.byRole === 'agent' ? src.keyId : t.agent;
         for (const [rev, dec] of d.decisions) {
           const st = this.reviewerStats.get(rev) ?? { decisions: 0, withResult: 0 };
           st.decisions++;
           if (dec.decision === b.result) st.withResult++;
           this.reviewerStats.set(rev, st);
           const favored = dec.decision === 'uphold' ? other : d.by;
+          if (favored === null) continue;
           const m = this.favors.get(rev) ?? new Map<string, number>();
           m.set(favored, (m.get(favored) ?? 0) + 1);
           this.favors.set(rev, m);

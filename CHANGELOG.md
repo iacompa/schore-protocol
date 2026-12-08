@@ -30,7 +30,15 @@ Stability: what may and may not change within protocol version `v1` is stated in
   `vectors/spot-audit.json` (generator `vectors/generate-spot-audit.mjs`); tests
   `tests/spot-audit.test.mjs` and `reference/python/test_spot_audit.py`, one per rule with
   negative controls.
-- Not decided: whether every drawn receipt must be requested; any return to probation.
+- Review fixes: the Python verifier also reports an appeal of a spot-audit dispute not signed
+  by the audited source, a `correct` decision on one, and a second dispute opened while one is
+  open on the same audit. Reviewers on a spot-audit dispute are no longer recorded as favoring
+  the receipt's agent (an uphold favors the operator, no party), in the core, the recompute tool
+  and the Python verifier. The order on a tie (a failure first) is tested in all three. Spec 12
+  now states that changing `answer_days` needs a new version of the rules.
+- Not decided (spec 12 §4 item 5.8): whether every drawn receipt must be requested; any return
+  to probation; receipts held back past a flag (judged by `recorded_at` only); disputing a
+  failed audit again after an uphold, with no appeal of a removal.
 
 ### 2026-12-07: GitHub merges count only for the registered author; receipts released on staging
 
