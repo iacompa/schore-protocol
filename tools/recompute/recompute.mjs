@@ -657,8 +657,10 @@ function standingV3(S, e) {
       const r = S.receipts.get(c.target);
       const parties = chainParties(r);
       for (const x of [c.by, c.against, r.agent, S.sources.get(r.source_id).kid]) parties.add(x);
+      const succ = S.ids.get(r.agent)?.successor;
       for (const id of b.reviewers) {
         if (parties.has(id)) return `reviewer ${id} is a party to the claim`;
+        if (id === succ) return `reviewer ${id} is the successor of the claim's worker`;
         const i = activeId(S, id, 'reviewer');
         if (typeof i === 'string') return i;
         if (i.type !== 'agent') return 'reviewers are agent identities';
@@ -857,6 +859,8 @@ export function followUps(S, now) {
     const r = S.receipts.get(c.target);
     const parties = chainParties(r);
     for (const x of [c.by, c.against, r.agent, S.sources.get(r.source_id).kid]) parties.add(x);
+    // Nor the successor a retirement recorded for the worker (spec 06 §7 item 3, decided 2026-12-09).
+    if (S.ids.get(r.agent)?.successor) parties.add(S.ids.get(r.agent).successor);
     const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.status === 'active' && !parties.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
     if (elig.length >= F.panel_size) out.push({ kind: 'claim_panel_drawn', body: { v: 1, claim: c.hash, reviewers: drawPanel(c.hash, elig, F.panel_size), seed: c.hash, at: now } });
   }

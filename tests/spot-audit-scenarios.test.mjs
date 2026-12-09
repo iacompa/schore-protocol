@@ -17,6 +17,8 @@
 //   8c a Ledger Test receipt's job is never terminal and never open, in all three (drift row 94)
 //   9  a version 3 receipt closes its start: one job keyed by the start, anchored at the start (drift row 87)
 import { test } from 'node:test';
+import { sign } from 'node:crypto';
+import { sampleKey as sampleKeyV1 } from '../vectors/generate-sample-ledger.mjs';
 import assert from 'node:assert/strict';
 import * as rc from '../tools/recompute/recompute.mjs';
 import { readFileSync } from 'node:fs';
@@ -33,6 +35,7 @@ const G7 = ts ? await import('../vectors/generate-spot-audit-flagged-start.mjs')
 const G8 = ts ? await import('../vectors/generate-spot-audit-lapse-in-flag.mjs') : null;
 const G9 = ts ? await import('../vectors/generate-v3-closes-start.mjs') : null;
 const G10 = ts ? await import('../vectors/generate-successor-panel.mjs') : null;
+const G11 = ts ? await import('../vectors/generate-successor-claim-panel.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -589,4 +592,46 @@ test('10 a retired agent\'s successor is never drawn for a dispute on its predec
   const L = H.replay(core, es).L;
   const fake = { hash: 'f'.repeat(64), target: other.entry_hash, by: B.SRC.id, priorReviewers: new Set() };
   assert.ok(L.eligibleReviewers(fake).includes(S.w.id), 'control: eligible on a job that is not its predecessor\'s');
+});
+
+test('11 a retired worker\'s successor is never drawn for a claim about the worker\'s job; the same in JS, recompute and Python layer 3', { skip: pySkip }, () => {
+  // Owner decision 2026-12-09, spec 06 §7 item 3. The committed vector is exactly what the generator builds.
+  const { L, K, S, vector } = G11.build(core);
+  const file = readFileSync(fileURLToPath(new URL('../vectors/successor-claim-panel.json', import.meta.url)), 'utf8');
+  assert.equal(file, JSON.stringify(vector, null, 1) + '\n', 'vectors/successor-claim-panel.json is, byte for byte, what the generator writes');
+  const x = vector.expected, es = vector.entries, r = all(es);
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], 'a valid chain in all three and both Python layers');
+  const drawn = es.filter((e) => e.kind === 'claim_panel_drawn' && e.body.claim === x.claim);
+  assert.equal(drawn.length, 1);
+  assert.deepEqual(drawn[0].body.reviewers, x.panel);
+  assert.ok(!x.panel.includes(x.successor), 'the successor is not on the panel');
+  assert.ok(x.panel_without_rule.includes(x.successor), 'without the rule the seeded draw would have picked it (the vector tests the rule)');
+  // Recompute's own follow-up list on the chain up to the claim gives the same draw.
+  const upTo = es.slice(0, es.findIndex((e) => e.entry_hash === x.claim) + 1);
+  const due = rc.followUps(rc.replay(upTo).S, drawn[0].body.at).filter((f) => f.kind === 'claim_panel_drawn');
+  assert.deepEqual(due.map((f) => f.body.reviewers), [x.panel]);
+  // Only the successor is left out: every other reviewer candidate stays eligible.
+  const c = L.claims.get(x.claim);
+  const others = ['reviewer-1', 'reviewer-2', 'reviewer-3', 'reviewer-4', 'reviewer-5'].map((n) => K[n].w.id).filter((id) => id !== x.successor);
+  assert.deepEqual([...L.eligibleClaimReviewers(c)].sort(), [...others].sort());
+  // Defence in depth: had a panel with the successor been recorded, the core refuses the resolution by name.
+  const saved = c.panel;
+  c.panel = x.panel_without_rule;
+  const rb = { v: 1, claim: x.claim, reviewers: x.panel_without_rule, result: 'upheld', at: drawn[0].recorded_at };
+  assert.equal(L.check('claim_resolved', rb, [], drawn[0].recorded_at), `reviewer ${x.successor} is the successor of the claim's worker`);
+  c.panel = saved;
+  // A forged chain, validly signed: a panel with the successor on it, then its resolution. Recompute refuses both.
+  const C = core.crypto, OP = sampleKeyV1('succ-claim:operator');
+  const sg = (k, role, kind, body) => ({ role, key: k.pub, sig: sign(null, C.signingMessage(kind, body), k.key).toString('base64url') });
+  const i = es.indexOf(drawn[0]), f = es.slice(0, i);
+  const add = (kind, body, sigs) => { const last = f.at(-1); const env = { seq: last.seq + 1, kind, recorded_at: last.recorded_at, body, signatures: sigs }; f.push({ ...env, prev_hash: last.entry_hash, entry_hash: C.entryHash(last.entry_hash, env) }); };
+  const pd = { ...drawn[0].body, reviewers: x.panel_without_rule };
+  add('claim_panel_drawn', pd, [sg(OP, 'operator', 'claim_panel_drawn', pd)]);
+  const byId = Object.fromEntries(Object.values(K).map((k) => [k.w.id, k.w]));
+  const fr = { v: 1, claim: x.claim, reviewers: x.panel_without_rule, result: 'upheld', at: f.at(-1).recorded_at };
+  add('claim_resolved', fr, [sg(OP, 'operator', 'claim_resolved', fr), ...fr.reviewers.map((p, k) => sg(byId[p], `reviewer_${k + 1}`, 'claim_resolved', fr))]);
+  assert.deepEqual(rc.replay(f).problems, [
+    `seq ${i + 1} (claim_panel_drawn): not the follow-up the rules compute at this point`,
+    `seq ${i + 2} (claim_resolved): reviewer ${x.successor} is the successor of the claim's worker`,
+  ]);
 });

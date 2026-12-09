@@ -1391,6 +1391,10 @@ class FollowUpState:
             r = self.receipts[c["target"]]
             parties = self.chain_parties(r) | {c["by"], c["against"], r["body"]["agent"],
                                                self.source_kid.get(r["body"]["source_id"])}
+            # Nor the successor a retirement recorded for the worker (spec/06 §7 item 3, decided 2026-12-09).
+            succ = self.ids.get(r["body"]["agent"], {}).get("successor")
+            if succ:
+                parties.add(succ)
             elig = [i for i, rec in self.ids.items() if rec["type"] == "agent" and rec["active"] and i not in parties
                     and self.jobs_in(i, r["body"]["job_type"]) >= F["reviewer_min_jobs"]]
             if len(elig) >= F["panel_size"]:

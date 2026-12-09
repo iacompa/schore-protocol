@@ -179,7 +179,9 @@ claim says the receipt is right but a party failed. Bodies are in 02 §9.5.
    production receipt; the claimant must be active and signs with role `claimant`.
 3. **Panel: drawn by the public seeded rule.** An eligible claim reviewer is an active `agent`
    identity that is not a party to the claim (claimant, the party claimed against, the worker,
-   the receipt's source, or any party of its chain) and has at least `reviewer_min_jobs` counted
+   the receipt's source, or any party of its chain), is not the successor that a `retirement`
+   recorded for the worker (decided 2026-12-09, the same rule as §3 item 1; direct successor
+   only), and has at least `reviewer_min_jobs` counted
    production jobs of the receipt's job type. While a claim is open, has no panel, and at least
    `panel_size` identities are eligible, the operator MUST append a `claim_panel_drawn` follow-up
    (02 §9.5) whose `seed` is the claim's entry hash and whose `reviewers` are drawn exactly as in

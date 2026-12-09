@@ -1040,10 +1040,12 @@ export class Ledger {
         const ch = r.body.v === 3 ? r.body.chain : null;
         for (const l of ch?.links ?? []) { parties.add(l.hirer); parties.add(l.hired); }
         if (ch) { parties.add(ch.originator); parties.add(ch.responsible); }
+        const succ = this.identities.get(r.body.agent)?.successor;
         const req: Req[] = [];
         for (let k = 0; k < b.reviewers.length; k++) {
           const id = b.reviewers[k];
           if (parties.has(id)) return `reviewer ${id} is a party to the claim`;
+          if (id === succ) return `reviewer ${id} is the successor of the claim's worker`;
           const i = active(id, 'reviewer');
           if (typeof i === 'string') return i;
           if (i.type !== 'agent') return 'reviewers are agent identities';
@@ -1525,6 +1527,10 @@ export class Ledger {
     const r = this.receipts.get(c.target)!;
     const parties = this.chainParties(r);
     for (const x of [c.by, c.against, r.body.agent, this.sources.get(r.body.source_id)!.keyId]) parties.add(x);
+    // The successor a retirement recorded for the worker never reviews a claim about that worker's job (spec 06 §7
+    // item 4, decided 2026-12-09; the same rule as dispute panels, spec 06 §3 item 1).
+    const succ = this.identities.get(r.body.agent)?.successor;
+    if (succ) parties.add(succ);
     const out: string[] = [];
     for (const i of this.identities.values()) {
       if (i.type !== 'agent' || i.status !== 'active' || parties.has(i.id)) continue;

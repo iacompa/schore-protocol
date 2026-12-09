@@ -234,6 +234,23 @@ def main():
     record("successor panel: layer 3 refuses a panel with the successor on it",
            any("seq %d (panel_drawn): not the follow-up" % (i + 1) in p for p in followup_problems(t)))
 
+    # ---- the same exclusion on claim panels (spec/06 §7 item 3; owner decision 2026-12-09) ----
+    vec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "vectors",
+                                      "successor-claim-panel.json")))
+    x, es = vec["expected"], vec["entries"]
+    record("successor claim panel: the vector passes layers 1-3",
+           not S.verify_chain(es)[1] and stated_failures(es) == 0 and followup_problems(es) == [])
+    i = next(j for j, e in enumerate(es) if e["kind"] == "claim_panel_drawn" and e["body"]["claim"] == x["claim"])
+    record("successor claim panel: the drawn panel is the expected one, without the successor",
+           es[i]["body"]["reviewers"] == x["panel"] and x["successor"] not in x["panel"])
+    t = copy.deepcopy(es[:i])
+    append(t, "claim_panel_drawn", dict(es[i]["body"], reviewers=x["panel_without_rule"]),
+           sample_seed("succ-claim:operator"), "operator", es[i]["recorded_at"])
+    record("successor claim panel: a claim panel with the successor on it passes layers 1-2",
+           not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    record("successor claim panel: layer 3 refuses a claim panel with the successor on it",
+           any("seq %d (claim_panel_drawn): not the follow-up" % (i + 1) in p for p in followup_problems(t)))
+
     bad = [n for n, ok in results if not ok]
     print("controls passed %d / %d" % (len(results) - len(bad), len(results)))
     return 1 if bad else 0
