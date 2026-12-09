@@ -840,6 +840,10 @@ export class Ledger {
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
+        if (this.successorStanding(t, b.target, b.by)) {
+          const i = active(b.by, 'successor');
+          return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
+        }
         // A contested attested job: the hirer who attested it may also take it to a panel (spec 06 §7.1).
         const att = t.kind === 'receipt' ? this.attesterOf(this.receipts.get(b.target)!) : null;
         if (att && b.by === att) {
@@ -875,6 +879,10 @@ export class Ledger {
           return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
         }
         if (b.by === src.keyId) return [{ role: 'source', pub: src.pub }];
+        if (this.successorStanding(t, d.target, b.by)) {
+          const i = active(b.by, 'successor');
+          return typeof i === 'string' ? i : [{ role: 'agent', pub: i.pub }];
+        }
         // The hirer who attested an attested receipt is a party too (spec 06 §7.1).
         const att = t.kind === 'receipt' ? this.attesterOf(this.receipts.get(d.target)!) : null;
         if (att && b.by === att) {
@@ -1309,7 +1317,7 @@ export class Ledger {
         const t = this.disputeTarget(b.target)!;
         t.disputes.push(e.entry_hash);
         this.disputes.set(e.entry_hash, {
-          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === t.agent ? 'agent' : b.by === this.sources.get(t.source_id)!.keyId ? 'source' : 'attester', claim: b.claim, proposed: b.proposed_outcome,
+          hash: e.entry_hash, target: b.target, by: b.by, byRole: b.by === t.agent || this.successorStanding(t, b.target, b.by) ? 'agent' : b.by === this.sources.get(t.source_id)!.keyId ? 'source' : 'attester', claim: b.claim, proposed: b.proposed_outcome,
           evidence_ref: b.evidence_ref, at: b.at, round: 1, panel: null, decisions: new Map(), status: 'awaiting_panel', history: [], appealed: false, priorReviewers: new Set(),
         });
         break;
@@ -1454,6 +1462,20 @@ export class Ledger {
     }
     const recipPpm = total === 0 ? 0 : Math.floor((reciprocal * 1_000_000) / total);
     return Math.floor((depth * (1_000_000 - recipPpm)) / 1_000_000);
+  }
+
+  /**
+   * Drift rows 47 and 55 (owner decision 2026-12-08; spec 06 §1 item 7): the successor named by a retirement,
+   * which co-signed it (01 §6), may dispute as the agent a lapse of its predecessor's start, or a receipt
+   * that closes one, and appeal the decision. A receipt with no start is not covered.
+   */
+  successorStanding(t: { kind: string; agent?: string }, target: string, by: string): boolean {
+    if (t.kind !== 'lapse' && t.kind !== 'receipt') return false;
+    const pred = t.agent ? this.identities.get(t.agent) : undefined;
+    if (!pred?.successor || pred.successor !== by) return false;
+    if (t.kind === 'lapse') return true;
+    const r = this.receipts.get(target);
+    return !!r && startOf(r.body) !== null;
   }
 
   eligibleReviewers(d: Dispute): string[] {

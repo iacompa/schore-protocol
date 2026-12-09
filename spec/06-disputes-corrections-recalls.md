@@ -37,11 +37,13 @@ view of a receipt or a lapse MUST show its disputes and their results.
    source (signing as `source`, with `by` set to the source key's key id), as in item 2.
    A retired or compromised identity's open starts still lapse against it (02 §9.2 item 2):
    rotating a key does not escape a lapse. The source keeps its standing to dispute such a
-   lapse. The retired agent cannot sign a new entry (01 §6 item 3). **Open owner
-   decision:** whether the successor named by the retirement may dispute its predecessor's
-   lapses, or the receipts that close the predecessor's open starts after the retirement
-   (02 §9.3 item 3), as the agent. Not decided here; until it is, only the source can
-   dispute them.
+   lapse. The retired agent cannot sign a new entry (01 §6 item 3). **Successor
+   standing** (decided 2026-12-08): the successor named by the retirement, which co-signed
+   it (01 §6), MAY dispute, while active, a lapse of its predecessor's start, or a receipt
+   that closes one of its predecessor's starts (02 §9.3), with `by` set to its own key id
+   and signing as `agent` with its own working key. It MAY appeal the decision on such a
+   dispute (§5). The dispute counts as the agent's side. A receipt with no start is not
+   covered.
 8. **Process.** Panels (§3), decisions and resolution (§4) and appeals (§5) apply
    unchanged to a lapse, with the target's job type for reviewer eligibility and reviewer
    weight. The two parties of a lapse dispute are the start's agent and the start's source,

@@ -268,7 +268,7 @@ export function replay(entries) {
       case 'dispute_opened': {
         const t = disputeTarget(S, b.target);
         // status 'expired' (dispute_expired) keeps open true: like the core, an expired dispute is not resolved.
-        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: t.agent === b.by, open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null, at: b.at, appealAt: null });
+        S.disputes.set(e.entry_hash, { hash: e.entry_hash, target: b.target, by: b.by, byAgent: t.agent === b.by || successorStanding(S, t, b.by), open: true, status: 'awaiting_panel', round: 1, panel: null, decisions: new Map(), prior: new Set(), result: null, corrected: null, at: b.at, appealAt: null });
         t.ref.disputes.push(e.entry_hash);
         break;
       }
@@ -337,6 +337,13 @@ export function replay(entries) {
  * A dispute target's parties and job type: a receipt, or a job_lapsed (whose parties are its
  * start's). Every dispute path goes through this, so lapse disputes reuse the receipt process.
  */
+/**
+ * The successor named by a retirement (which co-signed it) may dispute, as the agent, a lapse of its
+ * predecessor's start or a receipt that closes one, and appeal the decision (spec 06 §1 item 7; owner decision
+ * 2026-12-08, drift rows 47 and 55). A receipt with no start is not covered.
+ */
+export const successorStanding = (S, t, by) =>
+  !!t && (t.kind === 'lapse' || (t.kind === 'receipt' && startOf(t.ref) !== null)) && !!S.ids.get(t.agent)?.successor && S.ids.get(t.agent).successor === by;
 export function disputeTarget(S, hash) {
   // A spot audit: its result entry, or its request when it has no result (spec/12 §4 item 5).
   const ah = S.auditByResult.get(hash) ?? (S.audits.get(hash) && !S.audits.get(hash).result ? hash : undefined);
@@ -488,6 +495,7 @@ export function standing(S, e) {
     // attested receipt (active), in the core's order and words.
     if (t && t.kind !== 'audit' && e.kind === 'appeal' && b.by !== srcKid) {
       if (b.by === t.agent) { const i = activeId(S, b.by, 'agent'); if (typeof i === 'string') return i; }
+      else if (successorStanding(S, t, b.by)) { const i = activeId(S, b.by, 'successor'); if (typeof i === 'string') return i; }
       else {
         const att = t.kind === 'receipt' ? attesterOf(t.ref) : null;
         if (!(att && b.by === att)) return 'only a party to the dispute may appeal';
@@ -520,6 +528,7 @@ export function standing(S, e) {
     if (b.by === t.agent) { const i = activeId(S, b.by, 'agent'); if (typeof i === 'string') return i; }
     const byAgent = b.by === t.agent;
     const bySource = b.by === S.sources.get(t.source_id)?.kid;
+    if (!byAgent && !bySource && successorStanding(S, t, b.by)) { const i = activeId(S, b.by, 'successor'); return typeof i === 'string' ? i : null; }
     // A contested attested job: the hirer who attested it may also take it to a panel (spec 06 §7.1).
     const att = t.kind === 'receipt' ? attesterOf(t.ref) : null;
     if (!byAgent && !bySource && att && b.by === att) { const i = activeId(S, b.by, 'attester'); return typeof i === 'string' ? i : null; }

@@ -534,11 +534,9 @@ a job with an implicit start.
 5. `counterparty` MUST NOT equal `agent`, whatever the source. The refusal text is
    `counterparty may not be the agent itself`.
 6. `counterparty` is public metadata: it is in the body, the export and every read of the
-   entry. It names no person and no business (§7). **Open owner decision:** the scope of the
-   pseudonym, and with it the byte encoding of item 4 (the HMAC input and the base32 form).
-   As written, it is per source, so one business served by two sources has two pseudonyms
-   and can be counted twice in `distinct` (04 §10.3). A pseudonym shared across sources
-   would need a shared key and possibly another encoding. Not decided here.
+   entry. It names no person and no business (§7). **Scope: per source** (decided
+   2026-12-08), with the encoding of item 4. One business served by two sources therefore
+   has two pseudonyms and can be counted twice in `distinct` (04 §10.3).
 7. The job is **open** from its start until a version 2 receipt (§9.3) or a `job_lapsed`
    (§9.2) names it.
 
