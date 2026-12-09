@@ -29,6 +29,7 @@ Controls:
 
 import copy
 import hashlib
+import json
 import os
 import sys
 
@@ -213,6 +214,25 @@ def main():
     record("self-succession: layer 2 refuses it (a different, active identity)",
            rules.rules["retirement: the successor is a different identity"][2] == 1
            and rules.rules["retirement: the successor is active"][2] == 0)
+
+    # ---- the successor's panel exclusion (spec/06 §3 item 1; owner decision 2026-12-09) ----
+    # vectors/successor-panel.json: a source disputes a retired agent's receipt; the draw leaves out the successor.
+    vec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "vectors", "successor-panel.json")))
+    x, es = vec["expected"], vec["entries"]
+    record("successor panel: the vector passes layers 1-3",
+           not S.verify_chain(es)[1] and stated_failures(es) == 0 and followup_problems(es) == [])
+    i = next(j for j, e in enumerate(es) if e["kind"] == "panel_drawn" and e["body"]["dispute"] == x["dispute"])
+    record("successor panel: the drawn panel is the expected one, without the successor",
+           es[i]["body"]["reviewers"] == x["panel"] and x["successor"] not in x["panel"])
+    # A panel that keeps the successor in (the draw with no exclusion), validly signed by the vector's operator:
+    # layers 1-2 pass, layer 3 refuses it as not the follow-up.
+    t = copy.deepcopy(es[:i])
+    append(t, "panel_drawn", dict(es[i]["body"], reviewers=x["panel_without_rule"]), sample_seed("spa-scn:operator"),
+           "operator", es[i]["recorded_at"])
+    record("successor panel: a panel with the successor on it passes layers 1-2",
+           not S.verify_chain(t)[1] and stated_failures(t) == 0)
+    record("successor panel: layer 3 refuses a panel with the successor on it",
+           any("seq %d (panel_drawn): not the follow-up" % (i + 1) in p for p in followup_problems(t)))
 
     bad = [n for n, ok in results if not ok]
     print("controls passed %d / %d" % (len(results) - len(bad), len(results)))

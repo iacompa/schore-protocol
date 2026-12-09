@@ -85,7 +85,10 @@ view of a receipt or a lapse MUST show its disputes and their results.
 
 1. **Eligibility.** For a dispute whose target's job type is `J` (§2 item 5), an identity is
    an eligible reviewer when it is an active `agent` identity, is not the target's agent,
-   did not sit on an earlier round of the same dispute, and has at least
+   is not the successor that a `retirement` recorded for the target's agent (decided
+   2026-12-09: the successor inherits that agent's standing, §1 item 7, so it never judges
+   that agent's jobs; only the direct successor is meant), did not sit on an earlier round
+   of the same dispute, and has at least
    `reviewer_min_jobs` counted production receipts of job type `J` ("counted" as in 04 §1,
    which under formula v2 includes contested work).
 2. **Draw.** While a dispute awaits a panel and at least `panel_size` identities are

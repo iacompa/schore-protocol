@@ -1232,6 +1232,7 @@ class FollowUpState:
             i = self.ids.get(b.get("retired"))
             if i is not None:
                 i["active"] = False
+                i["successor"] = b.get("successor")
         elif k == "exposure":
             i = self.ids.get(b.get("key"))
             if i is not None:
@@ -1327,11 +1328,13 @@ class FollowUpState:
                 out.append(("dispute_expired", {"v": 1, "dispute": d["hash"], "round": d["round"], "at": now}))
                 continue
             if d["status"] == "awaiting_panel":
-                # On an attested receipt no party of its chain may review (spec/06 §7.1).
+                # On an attested receipt no party of its chain may review (spec/06 §7.1); nor may the successor a
+                # retirement recorded for the agent on the job (spec/06 §3 item 1, decided 2026-12-09).
                 rec = self.receipts.get(d["target"])
                 chain = self.chain_parties(rec) if rec is not None and C.attester_of(rec["body"]) is not None else set()
+                succ = self.ids.get(t["agent"], {}).get("successor")
                 elig = [i for i, rec in self.ids.items()
-                        if rec["type"] == "agent" and rec["active"] and i != t["agent"] and i not in d["prior"]
+                        if rec["type"] == "agent" and rec["active"] and i != t["agent"] and i != succ and i not in d["prior"]
                         and i != d["by"] and i not in chain and self.jobs_in(i, job) >= F["reviewer_min_jobs"]]
                 if len(elig) < F["panel_size"]:
                     continue

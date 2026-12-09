@@ -32,6 +32,7 @@ const G6 = ts ? await import('../vectors/generate-spot-audit-start.mjs') : null;
 const G7 = ts ? await import('../vectors/generate-spot-audit-flagged-start.mjs') : null;
 const G8 = ts ? await import('../vectors/generate-spot-audit-lapse-in-flag.mjs') : null;
 const G9 = ts ? await import('../vectors/generate-v3-closes-start.mjs') : null;
+const G10 = ts ? await import('../vectors/generate-successor-panel.mjs') : null;
 const pySkip = skip || (!pythonAvailable && 'python3 not available');
 const all = (entries) => ({ js: H.replay(core, entries).problems, rc: rc.replay(entries).problems, py: pySkip ? null : pythonCheck(entries) });
 const MISSING_REQ = /missing follow-up spot_audit_request/;
@@ -563,4 +564,29 @@ test('9b a receipt that does not fit its start is refused by the JS core and rec
     assert.equal(js[0], at + want, `${name}: JS replay`);
     assert.equal(rcp[0], at + want, `${name}: recompute`);
   }
+});
+
+test('10 a retired agent\'s successor is never drawn for a dispute on its predecessor\'s job; the same in JS, recompute and Python layer 3', { skip: pySkip }, () => {
+  // Owner decision 2026-12-09, spec 06 §3 item 1. The committed vector is exactly what the generator builds.
+  const { B, S, vector } = G10.build(core);
+  const file = readFileSync(fileURLToPath(new URL('../vectors/successor-panel.json', import.meta.url)), 'utf8');
+  assert.equal(file, JSON.stringify(vector, null, 1) + '\n', 'vectors/successor-panel.json is, byte for byte, what the generator writes');
+  const x = vector.expected, es = vector.entries, r = all(es);
+  // A valid chain everywhere: recompute and Python re-derive the same panel (layer 3), so each excludes the successor too.
+  assert.deepEqual([r.js, r.rc, r.py.l2, r.py.l3, r.py.scorer_refused], [[], [], [], [], null], 'a valid chain in all three and both Python layers');
+  const drawn = es.filter((e) => e.kind === 'panel_drawn' && e.body.dispute === x.dispute);
+  assert.equal(drawn.length, 1);
+  assert.deepEqual(drawn[0].body.reviewers, x.panel);
+  assert.ok(!x.panel.includes(x.successor), 'the successor is not on the panel');
+  assert.ok(x.panel_without_rule.includes(x.successor), 'without the rule the seeded draw would have picked it (the vector tests the rule)');
+  assert.equal(new Set(x.panel).size, B.L.formula.panel_size);
+  // Recompute's own follow-up list on the chain up to the dispute gives the same draw.
+  const upTo = es.slice(0, es.findIndex((e) => e.entry_hash === x.dispute) + 1);
+  const due = rc.followUps(rc.replay(upTo).S, drawn[0].body.at).filter((f) => f.kind === 'panel_drawn');
+  assert.deepEqual(due.map((f) => f.body.reviewers), [x.panel]);
+  // Control: the same successor stays eligible for a dispute on anyone else's job.
+  const other = es.find((e) => e.kind === 'receipt' && e.body.agent !== x.retired && e.body.agent !== x.successor);
+  const L = H.replay(core, es).L;
+  const fake = { hash: 'f'.repeat(64), target: other.entry_hash, by: B.SRC.id, priorReviewers: new Set() };
+  assert.ok(L.eligibleReviewers(fake).includes(S.w.id), 'control: eligible on a job that is not its predecessor\'s');
 });

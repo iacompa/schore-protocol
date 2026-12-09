@@ -812,10 +812,12 @@ export function followUps(S, now) {
       continue;
     }
     if (d.status === 'awaiting_panel') {
-      // On an attested receipt no party of its chain may review (spec 06 §7.1); the disputer never reviews.
+      // On an attested receipt no party of its chain may review (spec 06 §7.1); the disputer never reviews; nor does the
+      // successor a retirement recorded for the agent on the job (spec 06 §3 item 1, decided 2026-12-09).
       const rec = S.receipts.get(d.target);
       const chain = rec && attesterOf(rec) ? chainParties(rec) : new Set();
-      const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.active && id !== r.agent && id !== d.by && !d.prior.has(id) && !chain.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
+      const succ = S.ids.get(r.agent)?.successor;
+      const elig = [...S.ids].filter(([id, i]) => i.type === 'agent' && i.active && id !== r.agent && id !== succ && id !== d.by && !d.prior.has(id) && !chain.has(id) && jobsIn(S, id, r.job_type) >= F.reviewer_min_jobs).map(([id]) => id);
       if (elig.length < F.panel_size) continue;
       const seed = d.round === 1 ? d.hash : hex(d.hash + ':round:' + d.round);
       const reviewers = drawPanel(seed, elig, F.panel_size);

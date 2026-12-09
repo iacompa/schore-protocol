@@ -1480,13 +1480,15 @@ export class Ledger {
 
   eligibleReviewers(d: Dispute): string[] {
     const t = this.disputeTarget(d.target)!;
-    // On an attested receipt no party of its chain may review (spec 06 §7.1); otherwise none is excluded here.
+    // On an attested receipt no party of its chain may review (spec 06 §7.1). The successor a retirement recorded for
+    // the agent on the job never reviews a dispute on that job (spec 06 §3 item 1, decided 2026-12-09).
     const rec = this.receipts.get(d.target);
     const chain = rec && this.attesterOf(rec) ? this.chainParties(rec) : new Set<string>();
+    const succ = this.identities.get(t.agent)?.successor;
     const out: string[] = [];
     for (const i of this.identities.values()) {
       if (i.type !== 'agent' || i.status !== 'active') continue;
-      if (i.id === t.agent || i.id === d.by || d.priorReviewers.has(i.id) || chain.has(i.id)) continue;
+      if (i.id === t.agent || i.id === succ || i.id === d.by || d.priorReviewers.has(i.id) || chain.has(i.id)) continue;
       if (this.jobsInCategory(i.id, t.job_type) >= this.formula!.reviewer_min_jobs) out.push(i.id);
     }
     return out;
