@@ -300,8 +300,9 @@ a recovery kit is private by design and never appears on a ledger (§8.3 item 4)
    item 1 states is not receiving a private key.
 7. The reference ledger's relay endpoints, all outside the ledger's entry formats:
    `POST /v1/onboarding` (signed as kind `onboarding_start` by both keys, with the
-   signing message of 02 §2), `POST /v1/onboarding/{id}/links` (kind `onboarding_link`,
-   working key), `GET /v1/onboarding/{id}/events`, and the backup page's own
+   signing message of 02 §2), `POST /v1/onboarding/links` (kind `onboarding_link`,
+   working key), `GET /v1/onboarding/events` (the id in the `Schore-Onboarding-Id` header,
+   never in the URL), and the backup page's own
    `POST /v1/backup/open` and `POST /v1/backup/event`. Request and response shapes,
    events and refusals are documented on the reference ledger's `/docs/onboarding` page,
    not here.

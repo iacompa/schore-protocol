@@ -17,7 +17,7 @@ import {
   generateKeyPairSync, randomBytes, pbkdf2Sync, sign as edSign, verify as edVerify,
   diffieHellman, hkdfSync,
 } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, readdirSync, unlinkSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, readdirSync, unlinkSync, renameSync, statSync, utimesSync } from 'node:fs';
 import { createServer as createNetServer, connect as netConnect } from 'node:net';
 import { homedir, platform } from 'node:os';
 import { join } from 'node:path';
@@ -825,8 +825,8 @@ const HINTS = {
 const line = (x) => process.stdout.write(JSON.stringify(x) + '\n');
 const TRAILING_EXPIRED_MS = 3000;
 
-async function getJson(path) {
-  const res = await fetch(baseUrl() + path, { cache: 'no-store' });
+async function getJson(path, headers = {}) {
+  const res = await fetch(baseUrl() + path, { cache: 'no-store', headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(`${res.status}: ${data.error || res.statusText}`); e.status = res.status; throw e; }
   return data;
@@ -842,7 +842,7 @@ async function waitForOutcome(onboardingId, link, { after = 0, timeoutS = 2400, 
   for (;;) {
     if (onTick && !result) { const n = await onTick(); if (n) current = n; }
     let r = null;
-    try { r = await getJson(`/v1/onboarding/${encodeURIComponent(onboardingId)}/events?after=${after}`); }
+    try { r = await getJson(`/v1/onboarding/events?after=${after}`, { 'schore-onboarding-id': onboardingId }); }
     catch (e) { emit({ event: 'poll-error', error: e.message, hint: 'Could not reach the ledger; still waiting.' }); }
     for (const e of r?.events ?? []) {
       after = Math.max(after, e.seq);
@@ -864,9 +864,9 @@ async function waitForOutcome(onboardingId, link, { after = 0, timeoutS = 2400, 
   }
 }
 
-/** POST /v1/onboarding/{id}/links, re-signing once if the ledger refuses a same-second signature (replay guard). */
+/** POST /v1/onboarding/links (the id only in the signed body), re-signing once if the ledger refuses a same-second signature (replay guard). */
 async function requestLink(onboardingId, sign, sealed) {
-  const ask = () => { const body = { v: 1, onboarding_id: onboardingId, signed_at: isoNow() }; return post(`/v1/onboarding/${encodeURIComponent(onboardingId)}/links`, { body, signatures: [sign(body)], sealed }); };
+  const ask = () => { const body = { v: 1, onboarding_id: onboardingId, signed_at: isoNow() }; return post('/v1/onboarding/links', { body, signatures: [sign(body)], sealed }); };
   return ask().catch(async (e) => { if (e.status !== 409 || !/already used/.test(e.message)) throw e; await new Promise((ok) => setTimeout(ok, 1100)); return ask(); });
 }
 
@@ -902,19 +902,66 @@ const lockPath = () => join(onbDir(), 'run.lock');
 const reissuePath = () => join(onbDir(), 'reissue-request.json');
 const pendingPath = () => join(onbDir(), 'pending-config.json');
 const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-const lockHolder = () => { try { const pid = JSON.parse(readFileSync(lockPath(), 'utf8')).pid; return Number.isSafeInteger(pid) && pidAlive(pid) ? pid : null; } catch { return null; } };
-function takeRunLock() {
+// The run lock names its process and is refreshed (mtime) every RUN_LOCK_HEARTBEAT_MS while the run
+// waits. It counts as held only while that process is alive AND the lock is fresh, so a reused pid of an
+// unrelated process cannot block onboarding forever (drift row 40). A stale lock is taken over by an
+// takeover mutex: of several runs that find the same stale lock, one removes it under the mutex,
+// and whichever run then creates the lock first (wx) holds it; the others see a live lock and stop.
+export const RUN_LOCK_HEARTBEAT_MS = Number(process.env.SCHORE_RUN_LOCK_HEARTBEAT_MS || 10_000);
+export const RUN_LOCK_STALE_MS = Number(process.env.SCHORE_RUN_LOCK_STALE_MS || 60_000);
+let lockBeat = null, lockRaw = null;
+const readLock = () => {
+  try {
+    const mtime = statSync(lockPath()).mtimeMs, raw = readFileSync(lockPath(), 'utf8');
+    let pid = null; try { pid = JSON.parse(raw).pid; } catch {}
+    return { raw, mtime, pid: Number.isSafeInteger(pid) ? pid : null };
+  } catch { return null; }
+};
+const lockFresh = (l) => Date.now() - l.mtime < RUN_LOCK_STALE_MS;
+// A lock still being written (no pid yet) counts as held while it is fresh.
+const lockLive = (l) => !!l && lockFresh(l) && (l.pid === null || pidAlive(l.pid));
+const lockHolder = () => { const l = readLock(); return lockLive(l) ? (l.pid ?? -1) : null; };
+export function takeRunLock() {
   ensureDir(onbDir());
-  try { writeFileSync(lockPath(), JSON.stringify({ pid: process.pid, started_at: isoNow() }), { flag: 'wx', mode: 0o600 }); }
-  catch (e) {
-    if (e.code !== 'EEXIST') throw e;
-    const pid = lockHolder();
-    if (pid) throw new Error(`another "onboard run" is already waiting in ${home()} (pid ${pid}). Use "schore backup-link" for a fresh link, or stop that run first.`);
-    unlinkSync(lockPath()); // stale: its process is gone
-    return takeRunLock();
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const raw = JSON.stringify({ pid: process.pid, started_at: isoNow() });
+    try {
+      writeFileSync(lockPath(), raw, { flag: 'wx', mode: 0o600 });
+      lockRaw = raw;
+      lockBeat = setInterval(() => { try { if (readFileSync(lockPath(), 'utf8') === lockRaw) { const t = new Date(); utimesSync(lockPath(), t, t); } } catch {} }, RUN_LOCK_HEARTBEAT_MS);
+      lockBeat.unref?.();
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    const l = readLock();
+    if (!l) continue; // removed meanwhile: try again
+    if (lockLive(l)) throw new Error(`another "onboard run" is already waiting in ${home()} (pid ${l.pid ?? 'starting'}). Use "schore backup-link" for a fresh link, or stop that run first.`);
+    // Only the holder of the short takeover mutex may remove another run's lock, and only after
+    // re-reading it under the mutex: a run that has not got the mutex only ever creates (wx).
+    // Test-only: widens the gap between judging the lock stale and acting on it (tests/kit-runlock.test.ts).
+    const pause = Number(process.env.SCHORE_TEST_LOCK_PAUSE_MS || 0);
+    if (pause > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
+    const mutex = `${lockPath()}.takeover`;
+    try { writeFileSync(mutex, String(process.pid), { flag: 'wx', mode: 0o600 }); }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      // A mutex left by a run that crashed mid-takeover (it is held for milliseconds) is cleared after 10 s.
+      try { if (Date.now() - statSync(mutex).mtimeMs > 10_000) unlinkSync(mutex); } catch {}
+      continue;
+    }
+    try {
+      const again = readLock();
+      if (again && again.raw === l.raw && !lockLive(again)) unlinkSync(lockPath());
+    } finally { try { unlinkSync(mutex); } catch {} }
   }
+  throw new Error(`could not take the run lock in ${home()}; try again`);
 }
-const releaseRunLock = () => { try { if (JSON.parse(readFileSync(lockPath(), 'utf8')).pid === process.pid) unlinkSync(lockPath()); } catch {} };
+export const releaseRunLock = () => {
+  if (lockBeat) { clearInterval(lockBeat); lockBeat = null; }
+  try { if (lockRaw && readFileSync(lockPath(), 'utf8') === lockRaw) unlinkSync(lockPath()); } catch {}
+  lockRaw = null;
+};
 
 // A fresh-link request is answered only while it is young and its asking process is alive, so a request file
 // left behind by a killed `backup-link` never replaces the link the owner already has.
@@ -1125,7 +1172,7 @@ export const COUNTERSIGN_HOWTO = 'After each job: schore countersign <receipt> -
 async function reconcileBackup(cfg, serverBackup) {
   if (cfg.onboarding?.backup !== 'not_backed_up' || !cfg.onboarding.id) return false;
   let state = serverBackup;
-  if (!state) { try { state = (await getJson(`/v1/onboarding/${encodeURIComponent(cfg.onboarding.id)}/events?after=0`)).backup; } catch { return false; } }
+  if (!state) { try { state = (await getJson('/v1/onboarding/events?after=0', { 'schore-onboarding-id': cfg.onboarding.id })).backup; } catch { return false; } }
   if (state !== 'backed_up') return false;
   if (cfg.onboarding.local_kit_store) STORES[cfg.onboarding.local_kit_store].eraseKit(cfg);
   cfg.onboarding = { ...cfg.onboarding, backup: 'backed_up', local_kit_store: null, outcome: 'backed-up-later' };
@@ -1142,7 +1189,7 @@ export async function backupLink({ timeoutS = 2400, emit = line } = {}) {
   const cfg = loadConfig();
   if (!cfg.onboarding?.id) throw new Error('this identity was not set up with "schore onboard run"; there is no backup session to reissue');
   if (cfg.onboarding.backup === 'backed_up') return { backup: 'backed_up', link_issued: false, note: 'already backed up; nothing to do' };
-  const seen = await getJson(`/v1/onboarding/${encodeURIComponent(cfg.onboarding.id)}/events?after=0`);
+  const seen = await getJson('/v1/onboarding/events?after=0', { 'schore-onboarding-id': cfg.onboarding.id });
   if (await reconcileBackup(cfg, seen.backup)) return { backup: 'backed_up', link_issued: false, local_recovery_kit: 'erased', note: 'The owner already saved the recovery kit (the ledger says backed_up). Erased the local copy; no new link.' };
   const kitStore = STORES[cfg.onboarding.local_kit_store];
   const { sealed, k } = sealKit(kitStore.getKit(cfg), cfg.key_id);
