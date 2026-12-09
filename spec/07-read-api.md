@@ -186,8 +186,16 @@ principles (§1).
    such a request is accepted when sent (202) and reads refused at once, or later once the tool
    comes to belong to a self-serve source (the source sends a new request without that tool)
    (owner decisions 2026-12-08).
-5. The reference ledger limits writes to 60 per minute per address. The protocol fixes
-   no rate.
+5. The protocol fixes no rate. The reference ledger keeps one counter per client address
+   (in memory, per server instance), reset every minute, which every rate-limited request
+   adds to; each endpoint refuses with
+   429 once that shared counter passes its own limit: 60 for signed writes (and the MCP
+   `submit_receipt` tool), 120 for `POST /v1/verify`, 10 for `POST /v1/source-requests` and
+   the three self-serve connect calls, 60 for starting onboarding or asking for a new backup
+   link, 120 for the backup page, 600 for reading onboarding events. On the reference
+   deployment the address is the one the hosting platform records for the connection, never
+   a header the client sets; IPv6 addresses count by their /64 prefix. One address may start
+   at most 5 onboarding sessions an hour, and the whole server at most 100.
 
 ## 6. Token budget
 

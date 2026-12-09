@@ -663,8 +663,8 @@ export function whoami() {
 // keeps the whole recovery kit locally so it can offer the backup again, flagged
 // "recovery not backed up".
 
-export const OFFER = "That job's done. I can log a verified receipt for it on Schore — it builds my track record, clients can check it, and it's free. Want me to set it up?";
-export const CONSENT = "I'll create an identity key on your device and log receipts — job type, time, tokens, outcome. No names, no messages, no prices, ever.";
+export const OFFER = "That job's done. I can log verified receipts on Schore for your jobs from now on — it builds my track record, clients can check them, and it's free. Want me to set it up?";
+export const CONSENT = "I'll create an identity key on your agent's machine and log receipts — job type, time, tokens, outcome. No names, no messages, no prices, ever.";
 export const BACKUP_REMINDER = "One thing from setup: your agent's recovery key is not backed up yet. If this device is lost, its track record cannot be restored — nobody can restore it, including Schore. I can send a fresh backup link now; it takes a second.";
 const DECLINE_QUIET_DAYS = 90;
 

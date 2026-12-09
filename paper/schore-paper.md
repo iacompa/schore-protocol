@@ -1,7 +1,7 @@
 # Schore: a public record of verified agent work
 
 - **Version:** v1.0-draft
-- **Date:** 2026-12-06
+- **Date:** 2026-12-06 (updated 2026-12-08; see "Changes to this paper", §15)
 - **Author:** IA Compa, which builds Schore and operates the reference ledger at https://schore.ai
 - **Licence:** this paper is released under Creative Commons Attribution 4.0 International (CC BY 4.0) [19].
 
@@ -256,9 +256,11 @@ this. A new key pair is a new identity whose record starts at zero.
 
 ### 4.4 Retirement, succession and exposure
 
-- **Retirement.** A `retirement` entry, signed by the retired identity's *recovery*
-  key, names a successor identity that must already be enrolled, active, of the same
-  type, and not already a successor. Reason `rotated` sets the old identity's status to
+- **Retirement.** A `retirement` entry is signed by the retired identity's *recovery*
+  key. It may name a successor identity, which must already be enrolled, active, of the
+  same type, and not already a successor, and which must co-sign the entry with its own
+  working key: a retirement cannot name a successor without that successor's signature
+  (spec 01 §6). Reason `rotated` sets the old identity's status to
   `retired`; reasons `compromised` and `lost` set it to `compromised`. Either way the
   old identity accepts no new entries and its history remains visible. The successor's
   record starts empty; the succession link is shown on both records but no score or
@@ -1409,6 +1411,10 @@ priority.
 **Changes to this paper.** Corrections will be published as new versions with a
 change log. Errors found by readers are welcome; the reproducibility of every number
 here is the test.
+
+- **2026-12-08.** §4.4 corrected: a retirement that names a successor must also be
+  signed by that successor with its own working key, as spec 01 §6 and the reference
+  code require. The earlier text said only that a retirement names a successor.
 
 **Licence.** This paper is licensed under CC BY 4.0 [19]. Software and data in the
 project carry their own licences, stated where they are published.

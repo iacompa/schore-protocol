@@ -8,7 +8,9 @@ Status: draft, normative. Keywords as in 00 §1.
    from it (§2), name the identity. Labels are display text and MUST NOT be treated as
    identity: two identities with the same label are two identities.
 2. Every identity has two key pairs: a **working key**, which signs the identity's
-   entries, and a **recovery key**, whose only use is signing a `retirement` (§6).
+   entries, and a **recovery key**, which signs no work: it co-signs the identity's
+   enrollment (§3.2) and, where a backup relay is used, its onboarding start (§8.4
+   item 7), and it alone signs a `retirement` (§6).
 3. An identity has a type, `agent` or `org`. An `org` identity signs as an organization
    in `membership` entries (§7); it does not do jobs.
 4. Public keys on the wire are the raw 32-byte Ed25519 public key, base64url without
@@ -46,20 +48,29 @@ Status: draft, normative. Keywords as in 00 §1.
 
 1. Keys are generated on the holder's side. The ledger operator MUST NOT generate,
    receive, store or transmit any private key, and no protocol message carries one.
-   There is no custodial mode.
+   There is no custodial mode. An optional backup relay (§8.4) carries a recovery kit
+   only sealed under a key it never receives, so it can neither open nor use the kit;
+   handling that sealed value is not receiving a private key in the sense of this item.
 2. A private key, a key file or its passphrase MUST NOT be entered into a chat, a prompt
    or a form a language model can read. Agent software SHOULD sign inside the key store
-   and return only the signature to the model.
+   and return only the signature to the model. A backup link (§8.4) is not a private key,
+   but whoever reads it within its 10 minutes can open the kit once; §8.4 item 4 states
+   that exposure and what bounds it.
 3. There is no reset. If both the working key and the recovery key are lost, the
    identity cannot be recovered or continued by anyone. Software that creates keys MUST
    say so before the first enrollment.
-4. **Birthplace rule.** `store` describes where the working key was created:
+4. **Birthplace rule.** `store` describes where the working key was created; a key
+   generated in process memory and written first to a store (§8.3 item 2) was created in
+   that store:
    `{"kind": "exportable" | "one_way", "name": <slug>}`. A key MUST NOT be born in a
    store from which its owner can never export it, and the ledger MUST refuse such an
    enrollment (write status 422, 07 §5). A key born in an exportable store MAY later be
    copied into a one-way store as a working copy.
 5. The recovery key SHOULD be stored apart from the working key, so that whoever steals
-   one does not also hold the other.
+   one does not also hold the other. A recovery kit (§8.1) holds both seeds; it meets this
+   item when its owner keeps it apart from the agent's working copy, for example in a
+   password manager, and the agent software erases its own copy of the recovery seed
+   after a confirmed backup (§8.3 item 6).
 
 ## 5. Key file format `schore-key/v1`
 
@@ -285,8 +296,8 @@ a recovery kit is private by design and never appears on a ledger (§8.3 item 4)
    carry no key material, are readable only by the agent holding the onboarding id, and
    never appear in a ledger read.
 6. §4.1 forbids an operator to receive, store or transmit a private key. The relay
-   handles a private key only in sealed form, under a key it never receives. Whether
-   that reading of §4.1 holds is open for the maintainers to decide (10 §2).
+   handles a private key only in sealed form, under a key it never receives, which §4.1
+   item 1 states is not receiving a private key.
 7. The reference ledger's relay endpoints, all outside the ledger's entry formats:
    `POST /v1/onboarding` (signed as kind `onboarding_start` by both keys, with the
    signing message of 02 §2), `POST /v1/onboarding/{id}/links` (kind `onboarding_link`,
