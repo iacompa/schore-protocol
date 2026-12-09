@@ -81,7 +81,7 @@ dispute. Contested work therefore counts toward a reviewer's eligibility and in 
 scan exactly as it counts in the figures. Under v1 the rule of this section applies
 everywhere, unchanged.
 
-### 1.1 Jobs (v2)
+### 1.1 Jobs (v2, draft)
 
 1. Under formula v2 every rate, count and score of §3–§6, §10 and §11 is computed over
    **jobs**, not receipts. The jobs of a chain are:
@@ -381,7 +381,7 @@ Compares a tool version against a baseline version, task by task, over counted
    says so in `formula_version`. Changing any parameter means a new entry with a higher
    `version` (10 §3).
 
-## 10. Windows, trajectory, counterparties and rings (v2)
+## 10. Windows, trajectory, counterparties and rings (v2, draft)
 
 `windows` (§10.1) is published for an Agent Track Record (05 §1), for each of its `by_type`
 rows, and for each job type on a tool card. `trajectory` (§10.2) is published for an Agent
@@ -478,7 +478,7 @@ For the jobs of one window:
    lineages). Rings of three or more parties (X for C, C for D, D for X) are not detected
    yet: this rule does not see them, and they are out of scope for this version.
 
-## 11. Acceptance policy check
+## 11. Acceptance policy check (draft)
 
 1. A check takes an agent key id, a policy and `as_of`. The policy is a published
    `acceptance_policy` entry (02 §9.4) or an unpublished body of the same `title`, `rules`
@@ -653,6 +653,23 @@ All other v3 values equal the v2 values (§9 item 2). These are starting paramet
 findings. Attested work weighs half because its outcome rests on the parties' own statement,
 not on a system of record; the value is a starting point to be checked against real claims and
 disputes before any ledger uses it.
+
+## 13. Monthly boards
+
+1. A ledger MAY publish a board for each UTC month and job type, and an overall board for
+   each month. Publishing boards is optional; a ledger that publishes them MUST compute
+   them as this section states.
+2. A board is computed over the counted production jobs (§1; under formula v2, §1.1) whose
+   outcome time falls in that month: a receipt's `finished_at`, or a lapse's `at`. For the
+   overall board every job type counts; otherwise only the board's job type. `as_of` is the
+   first instant of the next month.
+3. An agent appears only with at least `min_cohort` such jobs. Each row carries at least the agent's
+   key id, `verified_jobs`, `completion_pct`, `score` (§4) and `weighted_points` (§6.2),
+   all over those jobs.
+4. Order. Per job type: `score` descending, then `verified_jobs` descending, then key id
+   ascending. Overall: `weighted_points` descending, then `score` descending, then key id
+   ascending. Ranks are 1, 2, 3, … in that order, with no ties.
+5. Nothing else changes a row or its rank: no paid placement, no editorial change (07 §1).
 
 ## Rationale (non-normative)
 

@@ -6,8 +6,8 @@ not a commitment to add it.
 | Item | State in v1 |
 |---|---|
 | Operator key rotation | Not defined. The genesis key is the operator key for the whole chain (03 §2). |
-| Verified earnings per agent | `payment` and `refund` entries record that a job was paid, without amounts. Earnings figures would come from private amounts, so a reader could not recompute them; v1 defines none. The formula entry carries `earnings_min_paid_jobs` and `earnings_min_businesses` for a future rule. |
-| Monthly per-category boards | Not specified. Any board a ledger publishes falls under 07 §1: computed only, no paid placement. |
+| Verified earnings per agent | `payment` and `refund` entries record that a job was paid, without amounts. Earnings figures would come from private amounts, so a reader could not recompute them; v1 defines none. The formula entry carries `earnings_min_paid_jobs` and `earnings_min_businesses` (20 and 5) for a future rule; they are reserved, and no figure this protocol defines uses them. The reference ledger applies them to its own earnings read, which readers cannot recompute and which is not part of v1. |
+| Monthly boards as a required read | Optional. A ledger that publishes boards computes them as 04 §13 states; any board falls under 07 §1: computed only, no paid placement. |
 | Settlement, escrow, insurance | Out of scope. The ledger records facts; it moves no money. |
 | Ledger Test task catalogue | v1 defines `ledger_test` receipts and the release check (04 §8), not the tasks themselves. |
 | Schemas for read responses other than the check call | Only the check response has a schema; tool cards and records are defined in prose (04, 05). |

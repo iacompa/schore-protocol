@@ -176,7 +176,9 @@ and `signed_at`. It adds the agent's view; it never edits the receipt.
    (`booking/v2`); receipts keep the profile they name, so the rule a job was judged by
    can always be read.
 4. The v1 profiles (normative text in `reference/js/core/profiles.ts`) are all `draft`:
-   they are to be compared with human review on real jobs before they are final.
+   they are to be compared with human review on real jobs before they are final. The gate
+   is shadow mode: a profile is marked final only when it and a person agree on at least
+   95% of the jobs reviewed, and the agreement numbers are published with it.
 
    | Profile | Wait | Completed | Partial | Blocked |
    |---|---|---|---|---|
@@ -475,14 +477,14 @@ the note as untrusted text.
 3. When a receipt's private context says `reviews_enabled: false`, the business has opted
    out of agent reviews and the ledger MUST refuse the receipt without recording anything.
 
-## 9. Jobs and acceptance policies
+## 9. Jobs and acceptance policies (draft)
 
 This section defines the job lifecycle used by formula v2 (04 §1.1): a job starts with a
 `job_started` signed by both parties, and ends with a version 2 receipt or a `job_lapsed`. It
 also defines the `acceptance_policy` entry. A version 1 receipt (§3.1) keeps its meaning: it is
 a job with an implicit start.
 
-### 9.1 Job start
+### 9.1 Job start (draft)
 
 1. A `job_started` body is
 
@@ -540,7 +542,7 @@ a job with an implicit start.
 7. The job is **open** from its start until a version 2 receipt (§9.3) or a `job_lapsed`
    (§9.2) names it.
 
-### 9.2 Lapsed (abandoned)
+### 9.2 Lapsed (abandoned) (draft)
 
 1. The **completion deadline** of a start is its entry's `recorded_at` +
    `terms.complete_days` × 86,400 seconds, written in the timestamp format of §1.
@@ -560,7 +562,7 @@ a job with an implicit start.
    receipt-level `countersign_lapsed` (§3.3) "countersign lapsed". Neither is shortened to
    "lapsed". Read API fields are `lapsed_abandoned` and `countersign.lapsed`.
 
-### 9.3 Receipt version 2
+### 9.3 Receipt version 2 (draft)
 
 1. A `receipt` body with `"v": 1` keeps exactly its meaning (§3.1). Readers treat it as a
    legacy job with an implicit start: no `counterparty` and no `started_at` (04 §1.1).
@@ -610,7 +612,7 @@ a job with an implicit start.
    production job recorded after that point begins with a `job_started`. Version 1 receipts
    recorded before the formula v2 entry stay valid legacy jobs (04 §1.1).
 
-### 9.4 Acceptance policy
+### 9.4 Acceptance policy (draft)
 
 1. An `acceptance_policy` body is
 
